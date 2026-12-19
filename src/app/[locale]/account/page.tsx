@@ -81,19 +81,17 @@ export default async function AccountPage({
           Community
         </a>
         <a
+          href={getSubdomainUrl('templates')}
+          className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+        >
+          Templates
+        </a>
+        <a
           href={getSubdomainUrl('partners')}
           className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
         >
           Partners
         </a>
-        {profile.role === 'admin' && (
-          <a
-            href={getSubdomainUrl('admin')}
-            className="rounded-lg bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-700"
-          >
-            Admin Panel
-          </a>
-        )}
       </div>
 
       {/* Payment Requests */}

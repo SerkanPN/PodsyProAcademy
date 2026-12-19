@@ -45,18 +45,6 @@ export function AppHeader({ active, profile }: AppHeaderProps) {
                 {item.label}
               </a>
             ))}
-            {profile?.role === 'admin' && (
-              <a
-                href={getSubdomainUrl('admin', '/')}
-                className={`rounded-lg px-3 py-1.5 text-sm font-semibold transition ${
-                  active === 'admin'
-                    ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'
-                    : 'text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40'
-                }`}
-              >
-                Admin
-              </a>
-            )}
           </nav>
         </div>
 
