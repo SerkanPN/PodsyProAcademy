@@ -9,34 +9,22 @@ export async function MarketingHeader() {
   const session = await getSessionProfile();
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur dark:border-slate-800 dark:bg-slate-900/90">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+    <header className="sticky top-0 z-30 border-b border-stone-200/90 bg-[#F7F6F2]/95 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-4 sm:px-6">
         <Link
           href="/"
-          className="flex items-center gap-2.5 font-bold tracking-tight text-slate-900 dark:text-white"
+          className="font-display text-lg font-bold tracking-tight text-stone-950 whitespace-nowrap shrink-0"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-sm font-extrabold text-white">
-            P
-          </span>
-          <span className="hidden sm:inline">Podsy Pro</span>
+          Podsy Pro
         </Link>
 
-        <nav className="hidden items-center gap-6 text-sm font-medium text-slate-600 dark:text-slate-300 md:flex">
-          <Link href="/" className="hover:text-indigo-600 dark:hover:text-indigo-400">
-            {t('home')}
-          </Link>
-          <Link href="/pricing" className="hover:text-indigo-600 dark:hover:text-indigo-400">
-            {t('pricing')}
-          </Link>
-        </nav>
-
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-3 sm:gap-5 shrink-0">
           <LanguageSwitcher />
           {session ? (
             <>
               <Link
                 href="/account"
-                className="rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-700"
+                className="bg-stone-950 px-4 py-2 text-xs font-semibold text-stone-50 transition-colors duration-150 hover:bg-stone-800 whitespace-nowrap shrink-0"
               >
                 {t('account')}
               </Link>
@@ -46,15 +34,15 @@ export async function MarketingHeader() {
             <>
               <Link
                 href="/login"
-                className="rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                className="text-xs font-semibold text-stone-700 underline-offset-4 transition-colors duration-150 hover:text-stone-950 hover:underline whitespace-nowrap shrink-0"
               >
                 {t('login')}
               </Link>
               <Link
-                href="/register"
-                className="rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-700"
+                href="/pricing"
+                className="bg-stone-950 px-4 py-2 text-xs font-semibold text-stone-50 transition-colors duration-150 hover:bg-amber-700 whitespace-nowrap shrink-0"
               >
-                {t('register')}
+                {t('pricing')}
               </Link>
             </>
           )}

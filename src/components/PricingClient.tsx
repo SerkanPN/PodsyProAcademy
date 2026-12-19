@@ -25,6 +25,7 @@ export function PricingClient({
   channelsText,
 }: PricingClientProps) {
   const t = useTranslations('pricing');
+  const tNav = useTranslations('nav');
   const [selectedId, setSelectedId] = useState<string>(plans[0]?.id || '');
   const [currency, setCurrency] = useState<'USD' | 'TRY' | 'IDR'>(
     locale === 'tr' ? 'TRY' : locale === 'id' ? 'IDR' : 'USD'
@@ -96,25 +97,26 @@ export function PricingClient({
 
   if (plans.length === 0) {
     return (
-      <div className="rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500 dark:border-slate-700">
+      <div className="border border-stone-300 bg-white p-10 text-center text-sm text-stone-600">
         {t('noPlans')}
       </div>
     );
   }
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-12">
       {/* Currency Switch */}
       <div className="flex justify-center">
-        <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 text-xs font-semibold shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="inline-flex border border-stone-300 bg-white p-0.5 text-xs font-mono">
           {(['USD', 'TRY', 'IDR'] as const).map((cur) => (
             <button
               key={cur}
+              type="button"
               onClick={() => setCurrency(cur)}
-              className={`rounded-lg px-4 py-1.5 transition ${
+              className={`px-5 py-2 transition-colors ${
                 currency === cur
-                  ? 'bg-indigo-600 text-white'
-                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                  ? 'bg-stone-950 text-stone-50 font-medium'
+                  : 'text-stone-600 hover:text-stone-950'
               }`}
             >
               {cur}
@@ -132,17 +134,25 @@ export function PricingClient({
             <div
               key={plan.id}
               onClick={() => setSelectedId(plan.id)}
-              className={`cursor-pointer rounded-2xl border p-6 transition ${
+              className={`flex cursor-pointer flex-col border p-7 transition-colors ${
                 isSelected
-                  ? 'border-indigo-600 bg-white shadow-md ring-2 ring-indigo-600/20 dark:bg-slate-900'
-                  : 'border-slate-200 bg-white hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900'
+                  ? 'border-stone-950 bg-stone-950 text-stone-50'
+                  : 'border-stone-200 bg-white text-stone-900 hover:border-stone-400'
               }`}
             >
-              <div className="flex items-center justify-between">
-                <span className="rounded-md bg-indigo-50 px-2 py-0.5 text-[11px] font-bold uppercase text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
+              <div className="flex items-center justify-between gap-2">
+                <span
+                  className={`font-mono text-[11px] uppercase tracking-wider ${
+                    isSelected ? 'text-amber-400' : 'text-amber-800'
+                  }`}
+                >
                   {plan.grants_role}
                 </span>
-                <span className="text-xs text-slate-400">
+                <span
+                  className={`text-xs ${
+                    isSelected ? 'text-stone-400' : 'text-stone-500'
+                  }`}
+                >
                   {plan.billing_type === 'one_time'
                     ? t('oneTime')
                     : plan.billing_type === 'monthly'
@@ -151,21 +161,43 @@ export function PricingClient({
                 </span>
               </div>
 
-              <h3 className="mt-4 text-lg font-bold text-slate-900 dark:text-white">
+              <h3
+                className={`mt-4 font-display text-xl font-bold tracking-tight ${
+                  isSelected ? 'text-stone-50' : 'text-stone-950'
+                }`}
+              >
                 {pickI18n(plan.name_i18n, locale, plan.slug)}
               </h3>
-              <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+              <p
+                className={`mt-2 text-xs leading-relaxed ${
+                  isSelected ? 'text-stone-300' : 'text-stone-600'
+                }`}
+              >
                 {pickI18n(plan.description_i18n, locale)}
               </p>
 
-              <p className="mt-5 text-3xl font-extrabold text-slate-900 dark:text-white">
+              <p
+                className={`mt-6 border-t pt-5 font-display text-3xl font-bold tabular-nums tracking-tight ${
+                  isSelected
+                    ? 'border-stone-800 text-stone-50'
+                    : 'border-stone-200 text-stone-950'
+                }`}
+              >
                 {formatPrice(plan)}
               </p>
 
-              <ul className="mt-5 space-y-2 text-xs text-slate-600 dark:text-slate-300">
+              <ul
+                className={`mt-6 flex-1 space-y-2.5 text-xs ${
+                  isSelected ? 'text-stone-300' : 'text-stone-700'
+                }`}
+              >
                 {features.map((feat, idx) => (
-                  <li key={idx} className="flex items-start gap-2">
-                    <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-500" />
+                  <li key={idx} className="flex items-start gap-2.5">
+                    <Check
+                      className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${
+                        isSelected ? 'text-amber-400' : 'text-amber-700'
+                      }`}
+                    />
                     <span>{feat}</span>
                   </li>
                 ))}
@@ -174,10 +206,10 @@ export function PricingClient({
               <button
                 type="button"
                 onClick={() => setSelectedId(plan.id)}
-                className={`mt-6 w-full rounded-lg py-2 text-xs font-semibold transition ${
+                className={`mt-8 w-full py-2.5 text-xs font-semibold tracking-wide transition-colors ${
                   isSelected
-                    ? 'bg-indigo-600 text-white'
-                    : 'bg-slate-100 text-slate-800 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200'
+                    ? 'bg-amber-600 text-stone-950 hover:bg-amber-500'
+                    : 'border border-stone-900 bg-transparent text-stone-950 hover:bg-stone-950 hover:text-stone-50'
                 }`}
               >
                 {t('selectPlan')}
@@ -189,33 +221,37 @@ export function PricingClient({
 
       {/* Payment Instructions + Manual Confirmation Form */}
       {selectedPlan && (
-        <div className="mx-auto max-w-2xl rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-8">
-          <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-            {t('instructionsTitle')} — {pickI18n(selectedPlan.name_i18n, locale, selectedPlan.slug)} ({formatPrice(selectedPlan)})
+        <div className="mx-auto max-w-2xl border border-stone-200 bg-white p-6 sm:p-10">
+          <h2 className="font-display text-lg font-bold tracking-tight text-stone-950">
+            {t('instructionsTitle')} —{' '}
+            {pickI18n(selectedPlan.name_i18n, locale, selectedPlan.slug)}{' '}
+            <span className="font-mono text-amber-800 tabular-nums">
+              ({formatPrice(selectedPlan)})
+            </span>
           </h2>
-          <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+          <p className="mt-3 text-sm leading-relaxed text-stone-600">
             {instructions}
           </p>
           {channelsText && (
-            <div className="mt-4 whitespace-pre-line rounded-xl bg-slate-50 p-4 font-mono text-xs text-slate-700 dark:bg-slate-950 dark:text-slate-300">
+            <div className="mt-5 whitespace-pre-line border border-stone-200 bg-[#F7F6F2] p-4 font-mono text-xs leading-relaxed text-stone-800">
               {channelsText}
             </div>
           )}
 
           {!isLoggedIn ? (
-            <div className="mt-6 rounded-xl border border-indigo-200 bg-indigo-50 p-4 text-center text-sm text-indigo-900 dark:border-indigo-900 dark:bg-indigo-950/40 dark:text-indigo-200">
-              <p className="mb-3">{t('loginRequired')}</p>
+            <div className="mt-8 border border-stone-300 bg-[#F7F6F2] p-6 text-center text-sm text-stone-700">
+              <p className="mb-4">{t('loginRequired')}</p>
               <Link
                 href="/login"
-                className="inline-block rounded-lg bg-indigo-600 px-5 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+                className="inline-block bg-stone-950 px-6 py-2.5 text-xs font-semibold text-stone-50 transition-colors hover:bg-amber-700"
               >
-                Sign In / Create Account
+                {tNav('login')}
               </Link>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+            <form onSubmit={handleSubmit} className="mt-8 space-y-5 border-t border-stone-200 pt-6">
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                <label className="mb-1.5 block text-xs font-semibold text-stone-800">
                   {t('referenceLabel')}
                 </label>
                 <textarea
@@ -224,16 +260,16 @@ export function PricingClient({
                   value={referenceNote}
                   onChange={(e) => setReferenceNote(e.target.value)}
                   placeholder={t('referencePlaceholder')}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-950"
+                  className="w-full border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-stone-900 outline-none transition-colors focus:border-stone-950"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                <label className="mb-1.5 block text-xs font-semibold text-stone-800">
                   {t('receiptLabel')}
                 </label>
-                <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-dashed border-slate-300 px-4 py-3 text-xs text-slate-600 hover:border-indigo-400 dark:border-slate-700 dark:text-slate-300">
-                  <Upload className="h-4 w-4 text-indigo-500" />
+                <label className="flex cursor-pointer items-center gap-2.5 border border-dashed border-stone-400 bg-[#F7F6F2] px-4 py-3 text-xs text-stone-700 transition-colors hover:border-stone-950">
+                  <Upload className="h-4 w-4 text-amber-700" />
                   <span>{file ? file.name : 'PNG / JPG / PDF'}</span>
                   <input
                     type="file"
@@ -245,12 +281,12 @@ export function PricingClient({
               </div>
 
               {error && (
-                <div className="rounded-lg bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 dark:bg-rose-950/50 dark:text-rose-300">
+                <div className="border border-rose-300 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-800">
                   {error}
                 </div>
               )}
               {success && (
-                <div className="rounded-lg bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">
+                <div className="border border-emerald-300 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-800">
                   {t('success')}
                 </div>
               )}
@@ -258,7 +294,7 @@ export function PricingClient({
               <button
                 type="submit"
                 disabled={submitting}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-50"
+                className="inline-flex w-full items-center justify-center gap-2 bg-stone-950 py-3.5 text-sm font-semibold text-stone-50 transition-colors hover:bg-amber-700 disabled:opacity-50"
               >
                 <Send className="h-4 w-4" />
                 {submitting ? '...' : t('submitNotice')}

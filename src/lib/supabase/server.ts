@@ -1,8 +1,12 @@
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
-import { getCookieDomain } from '@/lib/config/domains';
+import { getCookieDomain, isSupabaseConfigured } from '@/lib/config/domains';
 
 export async function createClient() {
+  if (!isSupabaseConfigured()) {
+    throw new Error('Supabase environment variables are not configured');
+  }
+
   const cookieStore = await cookies();
   const cookieDomain = getCookieDomain();
 

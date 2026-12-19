@@ -4,6 +4,7 @@ import createIntlMiddleware from 'next-intl/middleware';
 import { routing } from '@/i18n/routing';
 import {
   getCookieDomain,
+  isSupabaseConfigured,
   parseSubdomain,
   ROOT_DOMAIN,
   type SubdomainKey,
@@ -30,6 +31,7 @@ export async function middleware(request: NextRequest) {
   if (
     pathname.startsWith('/_next') ||
     pathname.startsWith('/favicon') ||
+    pathname.startsWith('/images/') ||
     /\.(svg|png|jpg|jpeg|gif|webp|ico|css|js|map|txt|xml)$/i.test(pathname)
   ) {
     return NextResponse.next();
@@ -47,48 +49,54 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // Helper to apply Supabase SSO cookie refresh onto a response
+  // Helper to apply Supabase SSO cookie refresh onto a response when configured
   let supabaseResponse = NextResponse.next({ request });
 
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll() {
-          return request.cookies.getAll();
-        },
-        setAll(
-          cookiesToSet: {
-            name: string;
-            value: string;
-            options?: Record<string, unknown>;
-          }[]
-        ) {
-          cookiesToSet.forEach(({ name, value }) =>
-            request.cookies.set(name, value)
-          );
-          supabaseResponse = NextResponse.next({ request });
-          cookiesToSet.forEach(({ name, value, options }) =>
-            supabaseResponse.cookies.set(name, value, {
-              ...options,
-              ...(cookieDomain
-                ? {
-                    domain: cookieDomain,
-                    path: '/',
-                    sameSite: 'lax',
-                    secure: true,
-                  }
-                : {}),
-            })
-          );
-        },
-      },
-    }
-  );
+  if (isSupabaseConfigured()) {
+    try {
+      const supabase = createServerClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+        {
+          cookies: {
+            getAll() {
+              return request.cookies.getAll();
+            },
+            setAll(
+              cookiesToSet: {
+                name: string;
+                value: string;
+                options?: Record<string, unknown>;
+              }[]
+            ) {
+              cookiesToSet.forEach(({ name, value }) =>
+                request.cookies.set(name, value)
+              );
+              supabaseResponse = NextResponse.next({ request });
+              cookiesToSet.forEach(({ name, value, options }) =>
+                supabaseResponse.cookies.set(name, value, {
+                  ...options,
+                  ...(cookieDomain
+                    ? {
+                        domain: cookieDomain,
+                        path: '/',
+                        sameSite: 'lax',
+                        secure: true,
+                      }
+                    : {}),
+                })
+              );
+            },
+          },
+        }
+      );
 
-  // Refresh auth session (important for SSO across subdomains)
-  await supabase.auth.getUser();
+      // Refresh auth session (important for SSO across subdomains)
+      await supabase.auth.getUser();
+    } catch {
+      // Keep request flowing cleanly if auth refresh fails transiently
+    }
+  }
 
   // Subdomain rewrite for app modules (academy, tools, community, templates, partners, admin)
   if (APP_SUBDOMAINS.includes(subdomain)) {
@@ -105,7 +113,6 @@ export async function middleware(request: NextRequest) {
     rewriteUrl.search = search;
 
     const rewriteRes = NextResponse.rewrite(rewriteUrl);
-    // Carry refreshed Supabase cookies
     supabaseResponse.cookies.getAll().forEach((c) => {
       rewriteRes.cookies.set(c);
     });
@@ -122,6 +129,18 @@ export async function middleware(request: NextRequest) {
         const redirectUrl = `https://${sub}.${ROOT_DOMAIN}${rest}${search}`;
         return NextResponse.redirect(redirectUrl, 307);
       }
+    }
+  }
+
+  // In non-prod preview, let app module paths resolve directly without locale prefixing
+  if (!isProdRoot) {
+    for (const sub of APP_SUBDOMAINS) {
+      if (pathname === `/${sub}` || pathname.startsWith(`/${sub}/`)) {
+        return supabaseResponse;
+      }
+    }
+    if (pathname === '/unauthorized' || pathname.startsWith('/unauthorized/')) {
+      return supabaseResponse;
     }
   }
 

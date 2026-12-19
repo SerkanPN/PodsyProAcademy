@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
-import { getLoginUrl } from '@/lib/config/domains';
+import { getLoginUrl, isSupabaseConfigured } from '@/lib/config/domains';
 import type { Profile, UserRole } from '@/lib/types';
 
 export async function getSessionProfile(): Promise<{
@@ -8,22 +8,28 @@ export async function getSessionProfile(): Promise<{
   email: string;
   profile: Profile;
 } | null> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  if (!isSupabaseConfigured()) return null;
 
-  if (!user) return null;
+  try {
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
 
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('*')
-    .eq('id', user.id)
-    .single<Profile>();
+    if (!user) return null;
 
-  if (!profile) return null;
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('id', user.id)
+      .single<Profile>();
 
-  return { userId: user.id, email: user.email || profile.email, profile };
+    if (!profile) return null;
+
+    return { userId: user.id, email: user.email || profile.email, profile };
+  } catch {
+    return null;
+  }
 }
 
 export async function requireAuth(returnUrl?: string) {

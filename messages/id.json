@@ -1,49 +1,211 @@
 {
   "brand": {
     "name": "Podsy Pro Digital Art Academy",
-    "short": "PodsyPro",
-    "tagline": "Model Hibrida Etsy Global, Alat Otomasi, dan Ekosistem Akademi"
+    "short": "Podsy Pro",
+    "division": "Divisi dari Digital Art House LTD — Inggris Raya",
+    "tagline": "Model Hibrida Etsy Global, Sistem Otomasi, dan Akademi Commerce Digital"
   },
   "nav": {
-    "home": "Beranda",
-    "pricing": "Paket",
-    "academy": "Akademi",
-    "tools": "Alat",
-    "community": "Komunitas",
-    "templates": "Template",
-    "partners": "Mitra",
-    "admin": "Admin",
-    "account": "Akun",
     "login": "Masuk",
-    "register": "Daftar",
+    "pricing": "Daftar",
+    "account": "Dashboard",
     "logout": "Keluar"
   },
-  "hero": {
-    "badge": "Platform Live • EN / TR / ID",
-    "title": "Bangun Bisnis Digital Art & POD yang Skalabel",
-    "subtitle": "Satu ekosistem terpadu untuk pelatihan video Level 1 & Level 2, alat otomasi PodsyPro, template, komunitas, dan program mitra.",
-    "ctaPrimary": "Lihat Paket",
-    "ctaSecondary": "Masuk Akademi"
-  },
-  "features": {
-    "title": "Satu Akun untuk Seluruh Ekosistem (SSO)",
-    "subtitle": "Masuk sekali di podsy.pro dan berpindah mulus antar akademi, alat, komunitas, template, dan mitra.",
-    "academyTitle": "Akademi (LMS)",
-    "academyDesc": "Kurikulum video terstruktur dengan pelacakan progres dan materi terlindungi.",
-    "toolsTitle": "Pusat Alat",
-    "toolsDesc": "Akses terpadu ke 365 Workflow, Creator, Mockup App, dan Listing Wizard.",
-    "communityTitle": "Komunitas Siswa",
-    "communityDesc": "Tanya jawab, pengumuman, panduan tersemat, dan area aktivasi.",
-    "templatesTitle": "Pustaka Template",
-    "templatesDesc": "Kartu unduhan PDF siap pakai, panduan ukuran, dan aset tambahan.",
-    "partnersTitle": "Pusat Mitra",
-    "partnersDesc": "Pantau tautan referral, pendaftaran, dan sumber daya mitra.",
-    "adminTitle": "Kontrol Admin",
-    "adminDesc": "Setujui pembayaran, kelola peran, pelajaran, alat, dan pengaturan situs."
+  "landing": {
+    "heroKicker": "Digital Art Academy · Batch 1 Pendiri Level 1",
+    "heroTitle": "Ubah Satu Produk Digital Menjadi Toko Print & Digital Global.",
+    "heroSubtitle": "Sistem lengkap berisi 20 video langkah demi langkah, panduan tugas harian 365 hari, generator produk & mockup 300 DPI, serta template chat bahasa Inggris siap pakai — dirancang khusus untuk pemula dari nol.",
+    "heroPrimaryCta": "Lihat Paket & Daftar",
+    "heroSecondaryCta": "Masuk Anggota",
+    "heroNote": "Terbatas 100 kursi per batch Level 1 · Akses langsung ke dashboard pribadi setelah aktivasi",
+    "metrics": [
+      { "value": "100", "label": "Kuota per batch Level 1" },
+      { "value": "20", "label": "Video pelajaran terstruktur" },
+      { "value": "365", "label": "Tugas harian siap ikuti" },
+      { "value": "$1 → $100", "label": "Entry digital ke upsell cetak" },
+      { "value": "40", "label": "Listing gratis via tautan resmi" }
+    ],
+    "shiftKicker": "Perbedaan Model Hibrida",
+    "shiftTitle": "Mengapa Toko Online Biasa Mandek — dan Cara Sistem Hibrida Melindungi Modal Anda",
+    "shiftIntro": "Sebagian besar pemula berhenti di 60 hari pertama karena dua alasan: mengunci modal pada stok fisik, atau membakar biaya iklan untuk produk POD $40 tanpa ulasan. Arsitektur kami memisahkan pencarian trafik dari pemenuhan fisik.",
+    "oldWayTitle": "Cara Konvensional",
+    "oldWayItems": [
+      "Modal awal besar untuk stok, pengemasan, atau uji iklan sejak hari pertama",
+      "Menebak ide produk tanpa data pasar terstruktur",
+      "Membayar banyak langganan bulanan untuk desain, mockup, dan SEO",
+      "Menulis kebijakan toko, tag, dan balasan bahasa Inggris secara manual",
+      "Kesulitan arus kas selama masa penyelesaian dana 90 hari pertama di Etsy"
+    ],
+    "newWayTitle": "Sistem Hibrida Podsy Pro",
+    "newWayItems": [
+      "Mulai dari produk digital $1 tanpa biaya stok, tanpa kirim, tanpa iklan di hari 1–90",
+      "Pilih dari 100 database niche evergreen yang aman hak cipta",
+      "Hasilkan file 300 DPI multi-rasio, mockup, judul, dan 13 tag dari satu sistem",
+      "Kebijakan toko dan template chat pelanggan bahasa Inggris tinggal salin-tempel",
+      "Buka upsell cetak & bingkai $25–$100 di opsi Custom setelah pencairan hari berikutnya aktif"
+    ],
+    "shiftFootnote": "Proyeksi angka di dalam materi menunjukkan simulasi alur kerja dan konteks kurs mata uang, bukan jaminan keuntungan. Hasil setiap peserta bergantung pada konsistensi, pemilihan niche, dan permintaan pasar.",
+    "systemKicker": "Isi Sistem",
+    "systemTitle": "Bukan Sekadar Kursus Teori, Melainkan Sistem Kerja Siap Pakai",
+    "systemSubtitle": "Setiap modul di dalam dashboard anggota dirancang untuk menghapus hambatan teknis agar Anda cukup fokus menerbitkan produk setiap hari.",
+    "pillars": [
+      {
+        "num": "01",
+        "title": "Fondasi Toko & Pencairan Langsung",
+        "desc": "Panduan pembukaan akun tanpa VPN, koneksi bank lokal (Bank Jago atau Jenius), opsi LLC AS & Payoneer, tautan 40 listing gratis, serta aturan keamanan hak cipta."
+      },
+      {
+        "num": "02",
+        "title": "Workflow 365 Hari & Database Niche",
+        "desc": "Hapus kebingungan harian. Buka satu tugas jelas setiap hari di 365-Day Workflow App, didukung 100 niche evergreen di kategori dekorasi, dapur, hadiah keluarga, dan planner."
+      },
+      {
+        "num": "03",
+        "title": "Otomasi Produk, Mockup & SEO",
+        "desc": "Buat file cetak 300 DPI rasio AS dan ISO (2:3, 3:4, 4:5, A4–A2), pasang pada mockup ruang tamu, dan hasilkan judul 140 karakter, 13 tag, serta deskripsi tanpa software rumit."
+      },
+      {
+        "num": "04",
+        "title": "Pengiriman, Template & Skalabilitas Fase 2",
+        "desc": "Kelola pengiriman digital otomatis termasuk batas 80 MB / 5 file dengan kartu PDF Google Drive, balas chat dengan skrip bahasa Inggris, lalu aktifkan Printify setelah hari ke-90."
+      }
+    ],
+    "showcaseLabelA": "Mockup interior berkualitas galeri untuk meningkatkan rasio klik pembeli AS dan Eropa.",
+    "showcaseLabelB": "File 300 DPI sesuai standar bingkai AS & ISO dengan opsi bingkai hitam, oak, dan putih.",
+    "tiersKicker": "Peta Jalan Akademi 3 Tingkat",
+    "tiersTitle": "Bertumbuh dari Produk Digital Pertama hingga Brand Omnichannel",
+    "tiersSubtitle": "Level 1 dibuka dengan kuota ketat 100 peserta agar pendampingan dan bedah toko mingguan tetap maksimal. Level berikutnya terbuka seiring perkembangan bisnis Anda.",
+    "tiers": [
+      {
+        "level": "Level 1 · Fondasi & Otomasi",
+        "badge": "Dibuka Sekarang · 100 Kuota",
+        "price": "Rp 1.000.000",
+        "compare": "Harga normal: Rp 3.000.000",
+        "desc": "Untuk pemula yang membangun toko hibrida Etsy pertama tanpa risiko stok.",
+        "points": [
+          "20 video pelajaran Level 1 terstruktur (5–10 menit)",
+          "Akses inti Podsy Pro: Workflow 365, Creator, Mockup & SEO",
+          "Database 100 niche evergreen & kit chat bahasa Inggris",
+          "Sesi live tanya jawab & bedah toko mingguan tertutup",
+          "Sertifikat Partisipasi (Program Non-Akademik)"
+        ],
+        "active": true
+      },
+      {
+        "level": "Level 2 · Data, Iklan & Multi-Marketplace",
+        "badge": "Siklus Berikutnya · 300 Kuota",
+        "price": "Rp 4.000.000",
+        "compare": "Alumni Level 1 diskon 50% (Rp 2.000.000)",
+        "desc": "Untuk penjual aktif yang ingin berkembang lewat data nyata, iklan, Amazon, dan Shopee.",
+        "points": [
+          "Membuka 3 alat otomasi lanjutan & analitik bulk",
+          "Membedakan data kata kunci nyata vs. estimasi & uji A/B",
+          "Anggaran Etsy Ads, kontrol ROAS & rencana musiman Q4",
+          "Mekanisme Amazon POD/KDP & Shopee marketplace",
+          "Diversifikasi risiko akun & rencana pertumbuhan 90 hari"
+        ],
+        "active": false
+      },
+      {
+        "level": "Level 3 · Omnichannel & Brand Mastermind",
+        "badge": "Mastermind · 500 Kuota",
+        "price": "Rp 6.000.000",
+        "compare": "Diskon alumni: 25% satu level / 50% dua level",
+        "desc": "Untuk founder yang membangun website D2C, funnel penjualan, tim, dan nilai brand.",
+        "points": [
+          "Akses penuh seluruh modul perangkat lunak Podsy Pro",
+          "Psikologi konsumen, harga berbasis nilai & narasi brand",
+          "Website D2C, daftar email & funnel audiens milik sendiri",
+          "Unit economics, SOP, delegasi tim & kepemimpinan",
+          "Top 5 alumni omzet tertinggi berpeluang menjadi Mitra Resmi"
+        ],
+        "active": false
+      }
+    ],
+    "tiersCta": "Amankan Kuota Level 1",
+    "curriculumKicker": "Kurikulum Level 1",
+    "curriculumTitle": "Daftar Lengkap 20 Pelajaran Inti Level 1",
+    "curriculumSubtitle": "Tanpa teori bertele-tele. Setiap pelajaran fokus pada satu langkah nyata dari pembukaan toko hingga publikasi konsisten.",
+    "lessons": [
+      { "num": "01", "title": "Logika Mesin Penjualan Hibrida", "summary": "Mengapa model stok dan dropshipping awal sering gagal, serta matematika entry digital $1 dengan upsell cetak $25–$100 setelah hari ke-90." },
+      { "num": "02", "title": "Setup Bank & Kartu Lokal", "summary": "Membuka Bank Jago atau Jenius untuk pencairan lancar, mengaktifkan transaksi Visa internasional, dan menyamakan identitas resmi." },
+      { "num": "03", "title": "Setup LLC AS & Payoneer", "summary": "Jalur opsional bagi yang ingin membentuk New Mexico LLC, nomor EIN, dan akun penerimaan USD melalui Payoneer." },
+      { "num": "04", "title": "Buka Toko Etsy dari Nol", "summary": "Membuat akun bersih tanpa VPN, mengatur mata uang USD, dan memakai tautan resmi untuk kredit 40 listing gratis." },
+      { "num": "05", "title": "Pembayaran, Pajak & Keamanan 2FA", "summary": "Menghubungkan Bank Jago/Jenius, memasukkan NPWP atau NIK, verifikasi identitas, dan mengaktifkan autentikasi dua faktor." },
+      { "num": "06", "title": "Perisai Suspend & Garis Merah", "summary": "Batasan hak cipta, merek dagang, produk terlarang, orisinalitas, dan konsistensi jaringan agar akun tetap aman." },
+      { "num": "07", "title": "Akun Podsy Pro & Koneksi Toko", "summary": "Mengaktifkan dashboard anggota dan mengatur identitas toko, pengumuman, serta kebijakan otomatis." },
+      { "num": "08", "title": "Setup Workflow App 365 Hari", "summary": "Menjalankan rutinitas harian 45 menit dengan daftar tugas terstruktur agar langkah harian selalu jelas." },
+      { "num": "09", "title": "Pemilihan 100 Niche Terbukti", "summary": "Memilih 1 kategori utama dan 4 sub-niche dari database evergreen AS/Eropa agar algoritma mengenali toko dengan tepat." },
+      { "num": "10", "title": "Produksi File Digital 300 DPI", "summary": "Membuat desain orisinal siap cetak tanpa Photoshop dalam rasio standar AS & ISO (2:3, 3:4, 4:5, A4/A3/A2)." },
+      { "num": "11", "title": "Set Mockup Konversi Tinggi", "summary": "Memasang desain ke ruang tamu, varian warna bingkai, detail dekat, panduan ukuran, dan kartu info digital vs. cetak." },
+      { "num": "12", "title": "Listing Wizard & SEO Lengkap", "summary": "Menyusun judul 140 karakter, 13 tag panjang, deskripsi persuasif, dan alt text gambar dengan pemeriksaan hak cipta singkat." },
+      { "num": "13", "title": "Aktivasi Order Minggu Pertama", "summary": "Memulai hitungan mundur 90 hari sejak awal dan menyelesaikan 40 listing gratis dalam 30 hari pertama." },
+      { "num": "14", "title": "Pengiriman & Batas File 80 MB", "summary": "Otomasi unduhan digital serta solusi paket lebih dari 5 file / 80 MB memakai folder Google Drive dan kartu PDF." },
+      { "num": "15", "title": "Kupon & Diskon Otomatis", "summary": "Mengaktifkan penawaran keranjang ditinggalkan, favorit, dan kupon terima kasih tanpa biaya iklan." },
+      { "num": "16", "title": "Strategi Arus Kas 90 Hari Pertama", "summary": "Mengelola siklus pencairan 14 hari tanpa iklan dan hanya fokus produk digital selama 3 bulan awal." },
+      { "num": "17", "title": "Komunikasi Pembeli Bahasa Inggris", "summary": "Menyimpan template balasan ke Etsy Snippets agar semua pertanyaan dijawab cepat dalam 24 jam." },
+      { "num": "18", "title": "Ulasan Bintang 5 & Resolusi Masalah", "summary": "Mendorong ulasan organik sesuai aturan dan protokol refund digital untuk menjaga reputasi toko." },
+      { "num": "19", "title": "Setup Pemasok POD (Printify)", "summary": "Menyiapkan akun Printify, penyedia cetak AS, dan kartu pembayaran menjelang hari ke-90." },
+      { "num": "20", "title": "Fase Dua: Skalabilitas Upsell Fisik", "summary": "Setelah pencairan hari berikutnya aktif, menambahkan 5 opsi cetak & bingkai (+$24 hingga +$99) pada menu Custom." }
+    ],
+    "realityKicker": "Transparansi Penuh Sebelum Bergabung",
+    "realityTitle": "Ekspektasi Nyata, Biaya Jelas, dan Tanpa Syarat Tersembunyi",
+    "realityItems": [
+      {
+        "title": "90 Hari Pertama Fokus Digital & Tanpa Iklan",
+        "desc": "Pada toko Etsy baru, dana penjualan tersedia 14 hari setelah transaksi selama 90 hari sejak order pertama, dan biaya listing dipotong dari saldo masuk terdekat. Karena itu kami menjalankan produk digital tanpa iklan agar arus kas Anda tetap aman."
+      },
+      {
+        "title": "Biaya Pembukaan Langsung ke Etsy",
+        "desc": "Etsy membebankan biaya pendaftaran/verifikasi satu kali (sekitar Rp 350.000–400.000 tergantung wilayah dan kurs) langsung ke pihak Etsy, bukan kepada kami. Tautan resmi kami membantu menghemat lewat 40 kredit listing gratis."
+      },
+      {
+        "title": "Pengungkapan Penggunaan AI & Otomasi",
+        "desc": "Sebagian fitur pembuatan produk, mockup, dan SEO di dalam Podsy Pro menggunakan alat bantu berbasis AI. Setiap template disertai daftar periksa orisinalitas dan kepatuhan merek dagang."
+      },
+      {
+        "title": "Keterangan Sertifikat Non-Akademik",
+        "desc": "Peserta yang menyelesaikan program menerima Sertifikat Partisipasi Digital Art Academy dari Digital Art House LTD (Inggris Raya). Ini adalah sertifikat pelatihan swasta non-akademik dan bukan gelar/diploma resmi."
+      }
+    ],
+    "faqKicker": "Pertanyaan Umum",
+    "faqTitle": "Hal Penting yang Perlu Anda Ketahui",
+    "faqs": [
+      {
+        "q": "Apakah perlu pengalaman e-commerce, desain, atau bahasa Inggris?",
+        "a": "Tidak perlu. Level 1 dibuat khusus untuk pemula. Generator produk, mockup, SEO, kebijakan toko, dan template balasan bahasa Inggris sudah tersedia di dalam sistem."
+      },
+      {
+        "q": "Bisakah diakses hanya lewat HP?",
+        "a": "Untuk menonton materi, melihat tugas harian, dan membalas chat bisa dari HP. Namun untuk setup awal toko Etsy dan file 300 DPI sangat disarankan memakai laptop atau PC."
+      },
+      {
+        "q": "Bagaimana cara aktivasi setelah membayar?",
+        "a": "Setelah memilih paket dan mengirim konfirmasi pembayaran, akun Anda diverifikasi dan diaktifkan secara digital langsung di dashboard pribadi tanpa menunggu pengiriman fisik."
+      },
+      {
+        "q": "Bagaimana jika kuota 100 kursi Level 1 sudah penuh?",
+        "a": "Pendaftaran batch tersebut ditutup otomatis agar pendampingan dan bedah toko tetap optimal. Batch berikutnya akan dibuka pada siklus kuartal selanjutnya dengan harga normal."
+      },
+      {
+        "q": "Apakah ada jaminan keuntungan atau penjualan pasti?",
+        "a": "Tidak. Kami menyediakan kurikulum terstruktur, alat bantu kerja, dan strategi harga, bukan jaminan pendapatan. Hasil aktual bergantung pada konsistensi, produk, dan permintaan pasar."
+      },
+      {
+        "q": "Bagaimana kebijakan pengembalian dana?",
+        "a": "Karena akses materi dan perangkat digital diberikan secara elektronik setelah verifikasi, pengembalian dana mengikuti Kebijakan Pengembalian & Pembatalan kami. Transaksi ganda atau kendala teknis ditangani melalui serkan@podsy.pro."
+      }
+    ],
+    "finalKicker": "Level 1 · Batch 1",
+    "finalTitle": "Amankan Satu dari 100 Kursi Pendiri Hari Ini.",
+    "finalSubtitle": "Mulai dengan panduan 20 pelajaran jelas, sistem harian 365 hari, dan satu dashboard pribadi — tanpa risiko stok atau kerumitan teknis.",
+    "finalPrimaryCta": "Lanjut ke Paket & Pembayaran",
+    "finalSecondaryCta": "Masuk Anggota Lama"
   },
   "pricing": {
+    "kicker": "Pendaftaran & Pembayaran",
     "title": "Pilih Paket Akses Anda",
-    "subtitle": "Pilih paket, selesaikan pembayaran sesuai instruksi, lalu kirim konfirmasi untuk aktivasi instan oleh admin.",
+    "subtitle": "Pilih mata uang dan paket, ikuti instruksi pembayaran resmi, lalu kirim konfirmasi untuk aktivasi akun.",
     "oneTime": "Sekali bayar",
     "monthly": "Bulanan",
     "yearly": "Tahunan",
@@ -53,30 +215,30 @@
     "referenceLabel": "ID Transaksi / Catatan Referensi",
     "referencePlaceholder": "Masukkan nama pengirim, referensi bank/Payoneer/2Checkout...",
     "receiptLabel": "Bukti Transfer / Tangkapan Layar (Opsional)",
-    "loginRequired": "Masuk untuk mengirim konfirmasi pembayaran.",
-    "success": "Konfirmasi pembayaran berhasil dikirim. Akses aktif setelah disetujui admin.",
-    "pendingTitle": "Menunggu Persetujuan",
-    "noPlans": "Belum ada paket aktif yang tersedia."
+    "loginRequired": "Masuk atau buat akun untuk mengirim konfirmasi pembayaran.",
+    "success": "Konfirmasi pembayaran berhasil dikirim. Dashboard anggota Anda akan diperbarui setelah verifikasi.",
+    "pendingTitle": "Menunggu Verifikasi",
+    "noPlans": "Paket pendaftaran sedang diperbarui. Silakan coba kembali sebentar lagi atau hubungi serkan@podsy.pro."
   },
   "auth": {
-    "loginTitle": "Masuk ke PodsyPro",
-    "loginSubtitle": "Single sign-on untuk semua aplikasi podsy.pro.",
+    "loginTitle": "Masuk Anggota",
+    "loginSubtitle": "Akses dashboard pribadi, materi pelatihan, dan ruang kerja Anda.",
     "registerTitle": "Buat Akun Anda",
-    "registerSubtitle": "Mulai gratis dan buka Akademi & Alat kapan saja.",
+    "registerSubtitle": "Daftar sekali untuk mendaftar paket dan memantau status keanggotaan.",
     "fullName": "Nama Lengkap",
     "email": "Alamat Email",
     "password": "Kata Sandi",
     "referralCode": "Kode Referral (Opsional)",
     "signInBtn": "Masuk",
-    "signUpBtn": "Daftar",
+    "signUpBtn": "Buat Akun",
     "noAccount": "Belum punya akun?",
     "hasAccount": "Sudah punya akun?"
   },
   "account": {
-    "title": "Akun Saya",
-    "role": "Peran Saat Ini",
+    "title": "Dashboard Saya",
+    "role": "Tingkat Keanggotaan",
     "referralLink": "Tautan Referral Anda",
-    "paymentsTitle": "Permintaan Pembayaran",
+    "paymentsTitle": "Konfirmasi Pembayaran",
     "noPayments": "Belum ada permintaan pembayaran.",
     "status": {
       "pending": "Menunggu",
@@ -88,11 +250,26 @@
   "legal": {
     "privacy": "Kebijakan Privasi",
     "terms": "Ketentuan Layanan",
-    "refund": "Kebijakan Pengembalian",
+    "refund": "Kebijakan Pengembalian & Pembatalan",
+    "cookies": "Kebijakan Cookie",
+    "acceptableUse": "Penggunaan yang Dapat Diterima & HKI",
+    "disclaimer": "Penafian Pendapatan",
+    "aiDisclosure": "Pengungkapan AI & Otomasi",
+    "delivery": "Kebijakan Pengiriman Digital",
     "affiliate": "Pengungkapan Afiliasi",
     "contact": "Kontak & Dukungan"
   },
   "footer": {
-    "rights": "© 2026 Podsy Pro Digital Art Academy. Hak cipta dilindungi."
+    "description": "Digital Art Academy & Podsy Pro menyediakan pelatihan e-commerce terstruktur, alat otomasi alur kerja, dan sertifikat partisipasi non-akademik bagi kreator digital independen.",
+    "colProgram": "Akses",
+    "colLegal": "Kebijakan & Hukum",
+    "colCompliance": "Pengungkapan & Dukungan",
+    "supportLabel": "Email Dukungan",
+    "hoursLabel": "Jam Dukungan",
+    "hoursValue": "Sen–Sab · 09:00–18:00 WIB (SLA balasan email 24 jam)",
+    "entityNotice": "Dioperasikan oleh Digital Art House LTD (Inggris Raya). Podsy Pro Digital Art Academy adalah platform pendidikan dan perangkat lunak independen yang tidak berafiliasi dengan, didukung oleh, atau disponsori oleh Etsy, Amazon, Shopee, Printify, Bank Jago, Jenius, atau Payoneer.",
+    "certificateNotice": "Sertifikat yang diterbitkan merupakan Sertifikat Partisipasi non-akademik dan tidak memberikan kredit akademik atau kualifikasi resmi pemerintah.",
+    "rights": "© 2026 Digital Art House LTD · Podsy Pro Digital Art Academy. Hak cipta dilindungi.",
+    "accepted": "Saluran Verifikasi: Visa / Mastercard · Transfer Bank · QRIS & Virtual Account"
   }
 }

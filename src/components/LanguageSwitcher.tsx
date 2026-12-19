@@ -19,15 +19,20 @@ export function LanguageSwitcher() {
   }
 
   return (
-    <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-xs font-semibold dark:border-slate-700 dark:bg-slate-800">
+    <div
+      className="inline-flex items-center border border-stone-300 bg-stone-100/80 p-0.5 text-[11px] font-semibold"
+      role="group"
+      aria-label="Language"
+    >
       {LOCALES.map((item) => (
         <button
           key={item.code}
+          type="button"
           onClick={() => switchTo(item.code)}
-          className={`rounded-md px-2 py-1 transition ${
+          className={`whitespace-nowrap px-2 py-1 transition-colors duration-150 ${
             locale === item.code
-              ? 'bg-white text-indigo-600 shadow-sm dark:bg-slate-700 dark:text-white'
-              : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+              ? 'bg-stone-950 text-stone-50'
+              : 'text-stone-600 hover:text-stone-950'
           }`}
         >
           {item.label}

@@ -1,49 +1,211 @@
 {
   "brand": {
     "name": "Podsy Pro Digital Art Academy",
-    "short": "PodsyPro",
-    "tagline": "Global Etsy Hibrit Modeli, Otomasyon Araçları ve Akademi Ekosistemi"
+    "short": "Podsy Pro",
+    "division": "Digital Art House LTD — Birleşik Krallık İştiraki",
+    "tagline": "Global Etsy Hibrit Modeli, Otomasyon Araçları ve Dijital Ticaret Akademisi"
   },
   "nav": {
-    "home": "Ana Sayfa",
-    "pricing": "Paketler",
-    "academy": "Akademi",
-    "tools": "Araçlar",
-    "community": "Topluluk",
-    "templates": "Şablonlar",
-    "partners": "Ortaklık",
-    "admin": "Yönetim",
-    "account": "Hesabım",
     "login": "Giriş Yap",
-    "register": "Kayıt Ol",
+    "pricing": "Kayıt Ol",
+    "account": "Panelim",
     "logout": "Çıkış Yap"
   },
-  "hero": {
-    "badge": "Canlı Platform • EN / TR / ID",
-    "title": "Ölçeklenebilir Dijital Sanat ve POD İşinizi Kurun",
-    "subtitle": "Level 1 ve Level 2 video eğitimler, PodsyPro otomasyon araçları, şablonlar, topluluk ve ortaklık sistemi tek merkezde.",
-    "ctaPrimary": "Paketleri İncele",
-    "ctaSecondary": "Akademiye Gir"
-  },
-  "features": {
-    "title": "Tüm Ekosistemde Tek Hesap (SSO)",
-    "subtitle": "podsy.pro üzerinden bir kez giriş yapın; akademi, araçlar, topluluk, şablonlar ve ortaklık paneline şifresiz geçiş yapın.",
-    "academyTitle": "Akademi (LMS)",
-    "academyDesc": "İlerleme takipli video müfredat ve korumalı ders kaynakları.",
-    "toolsTitle": "Araçlar Merkezi",
-    "toolsDesc": "365 Workflow, Creator, Mockup App ve Listing Wizard'a tek noktadan erişim.",
-    "communityTitle": "Öğrenci Topluluğu",
-    "communityDesc": "Soru-cevap, duyurular, sabitlenmiş rehberler ve aktivasyon alanı.",
-    "templatesTitle": "Şablon Kütüphanesi",
-    "templatesDesc": "Hazır PDF indirme kartları, boyut rehberleri ve ek kaynaklar.",
-    "partnersTitle": "Ortaklık Merkezi",
-    "partnersDesc": "Referans linkinizi, kayıtlarınızı ve iş ortaklığı bağlantılarını takip edin.",
-    "adminTitle": "Yönetim Paneli",
-    "adminDesc": "Ödeme onayları, rol yönetimi, ders/video, araçlar ve site ayarları."
+  "landing": {
+    "heroKicker": "Digital Art Academy · Level 1 Kurucu Grup",
+    "heroTitle": "Tek Bir Dijital Ürünü Küresel Bir Dijital ve Baskılı Mağazaya Dönüştürün.",
+    "heroSubtitle": "20 adımlık video eğitim, 365 günlük günlük görev sistemi, otomatik 300 DPI ürün ve mockup üretimi ile hazır İngilizce müşteri mesaj kiti — sıfırdan başlayanlar için anahtar teslim altyapı.",
+    "heroPrimaryCta": "Paketleri İncele ve Başla",
+    "heroSecondaryCta": "Üye Girişi",
+    "heroNote": "Level 1 her dönem 100 kişiyle sınırlıdır · Onay sonrası doğrudan kişisel panele erişim",
+    "metrics": [
+      { "value": "100", "label": "Level 1 dönemlik kontenjan" },
+      { "value": "20", "label": "Adım adım video ders" },
+      { "value": "365", "label": "Günlük rehberli görev planı" },
+      { "value": "$1 → $100", "label": "Dijital girişten baskılı upsell'e" },
+      { "value": "40", "label": "Davet linkiyle ücretsiz listeleme" }
+    ],
+    "shiftKicker": "Hibrit Model Farkı",
+    "shiftTitle": "Klasik Mağazalar Neden Tıkanır ve Hibrit Sistem Sermayenizi Nasıl Korur?",
+    "shiftIntro": "Yeni satıcıların büyük bölümü ilk 60 günde iki sebeple durur: Ya fiziksel stoğa para bağlarlar ya da sıfır yorumlu 40 dolarlık ürünlerde reklam bütçesi yakarlar. Bizim sistemimiz trafik kazanımı ile fiziksel gönderimi birbirinden ayırır.",
+    "oldWayTitle": "Geleneksel Yöntem",
+    "oldWayItems": [
+      "İlk günden stok, paketleme veya yüksek reklam maliyeti riski",
+      "Gerçek pazar verisi olmadan tahminle ürün seçmek",
+      "Tasarım, mockup ve SEO için her ay ayrı abonelik ödemek",
+      "İngilizce mağaza politikalarını, etiketleri ve mesajları elle yazmak",
+      "Etsy'nin ilk 90 günlük ödeme bekleme sürecinde nakit sıkışması yaşamak"
+    ],
+    "newWayTitle": "Podsy Pro Hibrit Sistemi",
+    "newWayItems": [
+      "İlk 90 gün sıfır maliyetli $1 dijital ürün — stok yok, kargo yok, reklam harcaması yok",
+      "ABD ve Avrupa'da yıl boyu talep gören 100 kanıtlanmış niş veritabanından seçim",
+      "300 DPI çoklu oran dosya, mockup, başlık ve 13 etiketi tek merkezden üretme",
+      "Hazır İngilizce mağaza politikaları ve kopyala-yapıştır müşteri yanıt şablonları",
+      "90 gün sonunda ertesi gün ödeme açıldığında $25–$100 baskılı ve custom upsell"
+    ],
+    "shiftFootnote": "Eğitim içindeki gelir projeksiyonları iş akışı matematiğini ve kur bağlamını göstermek içindir; kazanç garantisi değildir. Sonuçlar uygulama düzeni, niş seçimi ve pazar talebine göre değişir.",
+    "systemKicker": "Sistemde Neler Var?",
+    "systemTitle": "Sadece Video İzleten Bir Kurs Değil, Çalışan Bir Operasyon Merkezi",
+    "systemSubtitle": "Özel üye panelinizdeki her modül teknik engelleri ortadan kaldırıp günlük rutininizi tamamen yayına ve büyümeye odaklar.",
+    "pillars": [
+      {
+        "num": "01",
+        "title": "Mağaza ve Doğrudan Ödeme Altyapısı",
+        "desc": "VPN riski olmadan güvenli hesap açılışı, doğrudan yerel banka bağlantısı (Bank Jago / Jenius), opsiyonel ABD LLC ve Payoneer özeti, 40 ücretsiz listeleme rehberi ve telif güvenlik kontrol listesi."
+      },
+      {
+        "num": "02",
+        "title": "365 Günlük Workflow ve Niş Veritabanı",
+        "desc": "Her gün ne yapacağım belirsizliğini bitirin. 365 günlük görev uygulamasında her gün tek bir somut adım uygulayın ve 100 telifsiz, evergreen niş veritabanından odak kategorinizi seçin."
+      },
+      {
+        "num": "03",
+        "title": "Otomatik Ürün, Mockup ve SEO Araçları",
+        "desc": "Photoshop bilmeden ABD ve ISO çerçeve oranlarında (2:3, 3:4, 4:5, A4–A2) 300 DPI baskı dosyaları, yaşam alanı mockup'ları, 140 karakter başlık, 13 etiket ve açıklama üretin."
+      },
+      {
+        "num": "04",
+        "title": "Teslimat, Şablonlar ve 2. Faz Ölçekleme",
+        "desc": "Etsy'nin 80 MB / 5 dosya sınırını Google Drive PDF indirme kartıyla yönetin, hazır İngilizce şablonlarla yanıt verin ve 90. gün sonunda Printify baskılı upsell'i devreye alın."
+      }
+    ],
+    "showcaseLabelA": "ABD ve Avrupa alıcılarında tıklama oranını artırmak için hazırlanmış yaşam alanı mockup'ları.",
+    "showcaseLabelB": "ABD ve ISO çerçeve oranlarına tam uyumlu 300 DPI dosyalar ve siyah, meşe, beyaz çerçeve seçenekleri.",
+    "tiersKicker": "3 Seviyeli Akademi Yol Haritası",
+    "tiersTitle": "İlk Dijital Üründen Çoklu Kanal Markasına Kadar Planlı Büyüme",
+    "tiersSubtitle": "Level 1, her grupta yakından destek ve haftalık canlı mağaza incelemesi sunabilmek için kesin 100 kişi sınırıyla açılır. Üst seviyeler işiniz büyüdükçe devreye girer.",
+    "tiers": [
+      {
+        "level": "Level 1 · Kurulum ve Otomasyon",
+        "badge": "Şimdi Açık · 100 Kişi",
+        "price": "Rp 1.000.000",
+        "compare": "Standart dönem ücreti: Rp 3.000.000",
+        "desc": "Sıfırdan başlayanlar ve stok riski olmadan ilk Etsy hibrit mağazasını kurmak isteyenler için.",
+        "points": [
+          "20 odaklı Level 1 video ders (her biri 5–10 dk)",
+          "Podsy Pro Çekirdek Araçlar: 365 Workflow, Creator, Mockup ve SEO",
+          "100 kanıtlanmış niş veritabanı ve İngilizce mesaj kiti",
+          "Haftalık kapalı canlı soru-cevap ve mağaza incelemesi",
+          "Katılım Sertifikası (Gayriresmî Özel Eğitim Belgesi)"
+        ],
+        "active": true
+      },
+      {
+        "level": "Level 2 · Veri, Reklam ve Çoklu Pazaryeri",
+        "badge": "Sonraki Dönem · 300 Kişi",
+        "price": "Rp 4.000.000",
+        "compare": "Level 1 mezunlarına %50 indirim (Rp 2.000.000)",
+        "desc": "Gerçek arama verisi, reklam optimizasyonu, Amazon ve Shopee ile büyümek isteyen satıcılar için.",
+        "points": [
+          "3 ek ileri otomasyon, toplu yükleme ve analiz aracı",
+          "Gerçek veri vs. tahmin tuzağı ve A/B test stratejisi",
+          "Etsy Ads bütçe yönetimi, ROAS ve sezonluk Q4 planlaması",
+          "Amazon POD/KDP ve Shopee pazaryeri dinamikleri",
+          "Hesap güvenliği, risk çeşitlendirme ve 90 günlük büyüme planı"
+        ],
+        "active": false
+      },
+      {
+        "level": "Level 3 · Omnichannel ve Marka Mastermind",
+        "badge": "Mastermind · 500 Kişi",
+        "price": "Rp 6.000.000",
+        "compare": "Mezun indirimi: Tek seviye %25 / İki seviye %50",
+        "desc": "Kendi D2C web sitesi, satış hunileri, ekibi ve güçlü marka kimliğini kurmak isteyen kurucular için.",
+        "points": [
+          "Tüm Podsy Pro yazılım araçlarına tam erişim",
+          "Tüketici psikolojisi, değer bazlı fiyatlama ve marka anlatısı",
+          "Kendi web sitesi (D2C), e-posta listesi ve satış hunileri",
+          "Birim ekonomisi, SOP, ekip kurma ve liderlik yapısı",
+          "En yüksek ciro yapan ilk 5 mezuna Akredite İş Ortaklığı fırsatı"
+        ],
+        "active": false
+      }
+    ],
+    "tiersCta": "Level 1 Kontenjanını Ayırt",
+    "curriculumKicker": "Level 1 Müfredatı",
+    "curriculumTitle": "Level 1 İçindeki 20 Odaklı Dersin Tam Listesi",
+    "curriculumSubtitle": "Uzun ve sıkıcı teori maratonları yok. Her video tek bir somut adımı çözer; mağazanızı kurar, sistemi bağlar ve düzenli ürün yayınlarsınız.",
+    "lessons": [
+      { "num": "01", "title": "Hibrit Satış Makinesi Mantığı", "summary": "Klasik stoklu e-ticaretin neden tıkandığını ve $1 dijital giriş ile $25–$100 baskılı/custom upsell modelinin 90. gün sonrası net kâr matematiğini kuruyoruz." },
+      { "num": "02", "title": "Endonezya Banka ve Kart Kurulumu", "summary": "Sorunsuz uluslararası ödeme ve tahsilat için Bank Jago veya Jenius hesap açılışı ve Visa kart ayarlarını tamamlıyoruz." },
+      { "num": "03", "title": "ABD LLC ve Payoneer Kurulumu", "summary": "İsteğe bağlı olarak ABD New Mexico LLC kuruluşu, EIN alımı ve Payoneer ticari hesap altyapısını ele alıyoruz." },
+      { "num": "04", "title": "Sıfırdan Etsy Mağaza Açılışı", "summary": "VPN kullanmadan temiz konumdan satıcı hesabı açma, USD vitrin seçimi ve davet linkiyle 40 ücretsiz listeleme tanımlama adımları." },
+      { "num": "05", "title": "Etsy Ödeme, Vergi ve 2FA", "summary": "Banka hesabı bağlantısı, NPWP veya NIK vergi bilgilerinin girilmesi, kimlik doğrulama ve iki aşamalı güvenlik kilidi." },
+      { "num": "06", "title": "Suspend Kalkanı ve Kırmızı Çizgiler", "summary": "Telif ve marka ihlallerinden kaçınma, kopya içerik yasakları ve mağazayı güvende tutacak cihaz/ağ tutarlılığı kuralları." },
+      { "num": "07", "title": "Podsy Pro Hesap ve Mağaza Bağlantısı", "summary": "Üye panelini aktif etme, mağaza kimliği metinlerini, duyuruları ve politikaları tek merkezden yapılandırma." },
+      { "num": "08", "title": "365 Günlük Workflow App Kurulumu", "summary": "Günlük 45 dakikalık disiplinli aksiyon planını devreye alarak her gün ne yapılacağını netleştirme." },
+      { "num": "09", "title": "100 Kanıtlanmış Niş Veritabanı Seçimi", "summary": "ABD ve Avrupa pazarında yıl boyu satan evergreen veritabanından 1 ana kategori ve 4 alt niş seçimi." },
+      { "num": "10", "title": "Podsy Pro Creator ile Ürün Üretimi", "summary": "Tasarım bilgisi olmadan ABD ve ISO çerçeve oranlarında (2:3, 3:4, 4:5, A4/A3/A2) 300 DPI dijital dosyalar üretme." },
+      { "num": "11", "title": "Mockup App ile Vitrin Görselleri", "summary": "Salon sahneleri, farklı çerçeve renkleri, yakın plan detay, boyut rehberi ve bilgilendirme kartlarıyla yüksek dönüşümlü galeri kurma." },
+      { "num": "12", "title": "Listing Wizard ile Tam SEO", "summary": "140 karakterlik başlık, 13 uzun kuyruklu etiket, ikna edici açıklama ve görsel alt metinlerini tek tıkla üretip 30 saniyede kontrol etme." },
+      { "num": "13", "title": "İlk Hafta İlk Sipariş Aktivasyonu", "summary": "90 günlük ödeme sayacını ilk haftadan başlatmak ve ilk 30 günde 40 ücretsiz listeleme hakkının tamamını doldurmak." },
+      { "num": "14", "title": "Ürün Yönetimi ve Teslimat Yolları", "summary": "Otomatik dijital teslimatı yapılandırma ve Etsy'nin 5 dosya / 80 MB sınırını Google Drive PDF indirme kartıyla aşma." },
+      { "num": "15", "title": "Otomatik Kupon ve İndirim Kurulumu", "summary": "Reklam vermeden terk edilmiş sepet, favori ekleyenler ve satın alma sonrası teşekkür kuponlarını otopilota alma." },
+      { "num": "16", "title": "İlk 90 Gün Nakit Akışı", "summary": "14 günlük ödeme bekleme ve kesinti mantığını yöneterek ilk 3 ay reklamsız, sıfır maliyetli dijital ürünlerle temel kurma." },
+      { "num": "17", "title": "İngilizce Bilmeden Müşteri İletişimi", "summary": "Hazır İngilizce şablonları Etsy Snippets içine kaydedip tüm sorulara 24 saat içinde profesyonel yanıt verme." },
+      { "num": "18", "title": "5 Yıldız ve Kriz Yönetimi", "summary": "Kurallara uygun organik yorum toplama ve olası memnuniyetsizliklerde sıfır zararlı dijital iade protokolü uygulama." },
+      { "num": "19", "title": "POD Tedarikçi Hesap ve Kurulumu", "summary": "90. güne yaklaşırken Printify hesabını, ABD yerel üreticilerini ve ödeme kartını fiziksel gönderime hazır hale getirme." },
+      { "num": "20", "title": "İkinci Faz: Fiziksel Upsell Ölçekleme", "summary": "Ertesi gün ödeme açıldığı an kazanan dijital ürünlere Personalization/Custom içinden +$24 ila +$99 arası 5 baskılı seçenek ekleme." }
+    ],
+    "realityKicker": "Kayıt Öncesi Tam Şeffaflık",
+    "realityTitle": "Gerçekçi Beklentiler, Net Maliyetler ve Sıfır Gizli Şart",
+    "realityItems": [
+      {
+        "title": "İlk 90 Gün Sadece Dijital ve Reklamsızdır",
+        "desc": "Yeni Etsy mağazalarında ilk siparişten itibaren 90 gün boyunca her satışın hakedişi 14 gün sonra açılır ve arada oluşan kesintiler en erken gelecek bakiyeden düşülür. Bu nedenle ilk 3 ay sermaye riske etmeden yalnızca dijital ürünlerle ve reklamsız ilerliyoruz."
+      },
+      {
+        "title": "Doğrudan Etsy Açılış Ücreti",
+        "desc": "Etsy yeni satıcı hesaplarından bölgeye göre tek seferlik bir açılış/doğrulama ücreti (yaklaşık Rp 350.000–400.000) alır. Bu ücret akademiye değil doğrudan Etsy'ye ödenir; davet linkimiz 40 ücretsiz listelemeyle bunun önemli kısmını dengeler."
+      },
+      {
+        "title": "Yapay Zekâ ve Otomasyon Bildirimi",
+        "desc": "Podsy Pro içindeki seçili ürün üretimi, mockup ve SEO akışları yapay zekâ destekli araçlar kullanır. Tüm şablonlar özgünlük ve marka/telif uyum kontrol listesiyle sunulur."
+      },
+      {
+        "title": "Gayriresmî Katılım Sertifikası Bilgisi",
+        "desc": "Programı tamamlayan üyelere Digital Art House LTD (Birleşik Krallık) tarafından Katılım Sertifikası verilir. Bu belge özel eğitim katılım belgesidir; resmî üniversite diploması veya devlet akreditasyonlu yeterlilik belgesi değildir."
+      }
+    ],
+    "faqKicker": "Sıkça Sorulan Sorular",
+    "faqTitle": "Kayıt Olmadan Önce Merak Edilenler",
+    "faqs": [
+      {
+        "q": "E-ticaret, tasarım veya İngilizce bilmem gerekiyor mu?",
+        "a": "Hayır. Level 1 sıfırdan başlayanlar için hazırlanmıştır. Ürün üretimi, mockup giydirme, SEO metinleri, mağaza politikaları ve İngilizce müşteri yanıt şablonları sistem içinde hazır gelir."
+      },
+      {
+        "q": "Sadece telefondan ilerleyebilir miyim?",
+        "a": "Dersleri izleyebilir, günlük görevleri takip edebilir ve mesajlara telefondan dönebilirsiniz. Ancak Etsy mağaza kurulumu ve yüksek çözünürlüklü 300 DPI dosyalar için bilgisayar kullanmanız önerilir."
+      },
+      {
+        "q": "Ödeme sonrası erişimim nasıl açılır?",
+        "a": "Paket sayfasından ödeme bildiriminizi ilettikten sonra kaydınız doğrulanır ve kişisel üye paneliniz dijital olarak aktif edilir; kargo veya fiziksel bekleme yoktur."
+      },
+      {
+        "q": "Level 1'de 100 kişi dolunca ne olur?",
+        "a": "Her üyeye odaklanmış destek ve canlı mağaza incelemesi verebilmek için kontenjan dolduğunda dönem kapanır. Sonraki alım bir sonraki çeyrekte standart dönem ücretiyle açılır."
+      },
+      {
+        "q": "Kazanç veya kesin satış garantisi veriliyor mu?",
+        "a": "Hayır. Biz kanıtlanmış bir iş akışı, yazılım altyapısı ve eğitim müfredatı sunarız; gelir garantisi vermeyiz. Sonuçlar uygulama disiplini, ürün seçimi ve pazar talebine bağlıdır."
+      },
+      {
+        "q": "İade ve iptal koşullarınız nedir?",
+        "a": "Dijital eğitim içerikleri ve yazılım erişimi doğrulama sonrasında elektronik olarak tanımlandığı için iadeler İade ve İptal Politikamız kapsamında değerlendirilir. Mükerrer çekim veya teknik erişim sorunlarında serkan@podsy.pro üzerinden hızlı destek sağlanır."
+      }
+    ],
+    "finalKicker": "Level 1 · 1. Dönem",
+    "finalTitle": "100 Kurucu Koltuktan Birini Bugün Ayırtın.",
+    "finalSubtitle": "20 net ders, 365 günlük görev sistemi ve tek bir özel panel ile stok riski, reklam kumarı ve teknik karmaşa olmadan başlayın.",
+    "finalPrimaryCta": "Paketlere ve Ödemeye Git",
+    "finalSecondaryCta": "Mevcut Üye Girişi"
   },
   "pricing": {
+    "kicker": "Kayıt ve Ödeme",
     "title": "Erişim Paketinizi Seçin",
-    "subtitle": "Paketinizi seçin, ödeme talimatlarına göre işleminizi yapın ve yönetici onayı için bildirim gönderin.",
+    "subtitle": "Para biriminizi ve paketinizi seçin, resmî ödeme talimatlarını uygulayın ve hızlı aktivasyon için onay bildiriminizi gönderin.",
     "oneTime": "Tek seferlik",
     "monthly": "Aylık",
     "yearly": "Yıllık",
@@ -53,31 +215,31 @@
     "referenceLabel": "İşlem No / Referans Notu",
     "referencePlaceholder": "Gönderen adı, banka/Payoneer/2Checkout referans numarası...",
     "receiptLabel": "Dekont / Ekran Görüntüsü (İsteğe Bağlı)",
-    "loginRequired": "Ödeme bildirimi göndermek için giriş yapın.",
-    "success": "Ödeme bildiriminiz alındı. Yönetici onayının ardından erişiminiz anında açılacaktır.",
-    "pendingTitle": "Onay Bekliyor",
-    "noPlans": "Henüz aktif paket tanımlanmadı."
+    "loginRequired": "Ödeme bildirimi göndermek için giriş yapın veya hesap oluşturun.",
+    "success": "Ödeme bildiriminiz alındı. Doğrulamanın ardından üye paneliniz hemen güncellenecektir.",
+    "pendingTitle": "Doğrulama Bekliyor",
+    "noPlans": "Paketler şu anda güncellenmektedir. Kısa süre sonra tekrar kontrol edin veya serkan@podsy.pro adresine yazın."
   },
   "auth": {
-    "loginTitle": "PodsyPro'ya Giriş Yap",
-    "loginSubtitle": "Tüm podsy.pro uygulamaları için tek giriş.",
+    "loginTitle": "Üye Girişi",
+    "loginSubtitle": "Kişisel panelinize, eğitim içeriklerinize ve çalışma alanınıza giriş yapın.",
     "registerTitle": "Hesap Oluştur",
-    "registerSubtitle": "Ücretsiz başlayın, hazır olduğunuzda Akademi ve Araçları açın.",
+    "registerSubtitle": "Kayıt olup üyelik aktivasyonunuzu tek noktadan takip edin.",
     "fullName": "Ad Soyad",
     "email": "E-posta Adresi",
     "password": "Şifre",
     "referralCode": "Referans Kodu (İsteğe Bağlı)",
     "signInBtn": "Giriş Yap",
-    "signUpBtn": "Kayıt Ol",
+    "signUpBtn": "Hesap Oluştur",
     "noAccount": "Hesabınız yok mu?",
     "hasAccount": "Zaten hesabınız var mı?"
   },
   "account": {
-    "title": "Hesabım",
-    "role": "Mevcut Rol",
+    "title": "Panelim",
+    "role": "Üyelik Seviyesi",
     "referralLink": "Referans Linkiniz",
     "paymentsTitle": "Ödeme Bildirimlerim",
-    "noPayments": "Henüz ödeme bildiriminiz yok.",
+    "noPayments": "Henüz ödeme bildiriminiz bulunmuyor.",
     "status": {
       "pending": "Beklemede",
       "approved": "Onaylandı",
@@ -87,12 +249,27 @@
   },
   "legal": {
     "privacy": "Gizlilik Politikası",
-    "terms": "Kullanım Koşulları",
-    "refund": "İade Politikası",
+    "terms": "Hizmet Şartları",
+    "refund": "İade ve İptal Koşulları",
+    "cookies": "Çerez Politikası",
+    "acceptableUse": "Kabul Edilebilir Kullanım ve Telif",
+    "disclaimer": "Kazanç Feragatnamesi",
+    "aiDisclosure": "Yapay Zekâ ve Otomasyon Bildirimi",
+    "delivery": "Dijital Teslimat Politikası",
     "affiliate": "Ortaklık Beyanı",
     "contact": "İletişim ve Destek"
   },
   "footer": {
-    "rights": "© 2026 Podsy Pro Digital Art Academy. Tüm hakları saklıdır."
+    "description": "Digital Art Academy ve Podsy Pro, bağımsız dijital içerik üreticileri için yapılandırılmış e-ticaret eğitimi, iş akışı otomasyon araçları ve gayriresmî katılım sertifikaları sunan özel bir platformdur.",
+    "colProgram": "Erişim",
+    "colLegal": "Politikalar ve Yasal",
+    "colCompliance": "Bildirimler ve Destek",
+    "supportLabel": "Destek E-postası",
+    "hoursLabel": "Destek Saatleri",
+    "hoursValue": "Pzt–Cmt · 09:00–18:00 WIB (24 saat e-posta dönüş SLA)",
+    "entityNotice": "Digital Art House LTD (Birleşik Krallık) tarafından işletilmektedir. Podsy Pro Digital Art Academy bağımsız bir eğitim ve yazılım platformudur; Etsy, Amazon, Shopee, Printify, Bank Jago, Jenius veya Payoneer ile herhangi bir resmî ortaklığı veya bağı bulunmamaktadır.",
+    "certificateNotice": "Program sonunda verilen belgeler gayriresmî Katılım Sertifikasıdır; akademik kredi veya devlet onaylı diploma yerine geçmez.",
+    "rights": "© 2026 Digital Art House LTD · Podsy Pro Digital Art Academy. Tüm hakları saklıdır.",
+    "accepted": "Doğrulama Kanalları: Visa / Mastercard · Banka Transferi · QRIS & Sanal Hesap"
   }
 }
