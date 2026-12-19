@@ -1,0 +1,126 @@
+export type UserRole = 'free' | 'level_1' | 'level_2' | 'tools_only' | 'admin';
+export type PaymentProvider = 'manual' | '2checkout' | 'payoneer' | 'stripe' | 'paypal';
+export type PaymentStatus = 'pending' | 'approved' | 'rejected' | 'refunded';
+export type AppLocale = 'en' | 'tr' | 'id';
+export type I18nText = { en?: string; tr?: string; id?: string; [key: string]: string | undefined };
+export type I18nList = { en?: string[]; tr?: string[]; id?: string[]; [key: string]: string[] | undefined };
+
+export interface Profile {
+  id: string;
+  email: string;
+  full_name: string;
+  role: UserRole;
+  preferred_locale: AppLocale;
+  referral_code: string;
+  referred_by: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Plan {
+  id: string;
+  slug: string;
+  grants_role: UserRole;
+  name_i18n: I18nText;
+  description_i18n: I18nText;
+  features_i18n: I18nList;
+  price_usd: number;
+  price_try: number;
+  price_idr: number;
+  billing_type: 'one_time' | 'monthly' | 'yearly';
+  duration_days: number | null;
+  is_active: boolean;
+  sort_order: number;
+}
+
+export interface PaymentRequest {
+  id: string;
+  user_id: string;
+  plan_id: string;
+  provider: PaymentProvider;
+  amount: number;
+  currency: 'USD' | 'TRY' | 'IDR';
+  reference_note: string;
+  receipt_path: string | null;
+  status: PaymentStatus;
+  admin_note: string | null;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  external_tx_id: string | null;
+  created_at: string;
+  plans?: Pick<Plan, 'slug' | 'grants_role' | 'name_i18n'> | null;
+  profiles?: Pick<Profile, 'email' | 'full_name' | 'role'> | null;
+}
+
+export interface Course {
+  id: string;
+  slug: string;
+  required_role: UserRole[];
+  title_i18n: I18nText;
+  description_i18n: I18nText;
+  sort_order: number;
+  is_published: boolean;
+}
+
+export interface Lesson {
+  id: string;
+  course_id: string;
+  lesson_number: number;
+  slug: string;
+  title_i18n: I18nText;
+  summary_i18n: I18nText;
+  video_path: string;
+  duration_seconds: number | null;
+  resource_pdf_path: string | null;
+  is_free_preview: boolean;
+  is_published: boolean;
+  sort_order: number;
+}
+
+export interface ToolItem {
+  id: string;
+  slug: string;
+  name_i18n: I18nText;
+  description_i18n: I18nText;
+  url: string;
+  github_repo: string | null;
+  required_role: UserRole[];
+  embed_mode: 'external_sso' | 'iframe';
+  icon: string;
+  is_active: boolean;
+  sort_order: number;
+}
+
+export interface TemplateItem {
+  id: string;
+  slug: string;
+  title_i18n: I18nText;
+  description_i18n: I18nText;
+  preview_image_path: string | null;
+  storage_file_path: string;
+  required_role: UserRole[];
+  category: string;
+  is_published: boolean;
+  sort_order: number;
+}
+
+export interface AffiliateLink {
+  id: string;
+  slug: string;
+  title: string;
+  description_i18n: I18nText;
+  target_url: string;
+  category: string;
+  sort_order: number;
+  is_active: boolean;
+}
+
+export function pickI18n(obj: I18nText | null | undefined, locale: string, fallback = ''): string {
+  if (!obj) return fallback;
+  return obj[locale] || obj.en || obj.tr || obj.id || fallback;
+}
+
+export function pickI18nList(obj: I18nList | null | undefined, locale: string): string[] {
+  if (!obj) return [];
+  return obj[locale] || obj.en || obj.tr || obj.id || [];
+}

@@ -1,0 +1,138 @@
+import { NextResponse, type NextRequest } from 'next/server';
+import { createServerClient } from '@supabase/ssr';
+import createIntlMiddleware from 'next-intl/middleware';
+import { routing } from '@/i18n/routing';
+import {
+  getCookieDomain,
+  parseSubdomain,
+  ROOT_DOMAIN,
+  type SubdomainKey,
+} from '@/lib/config/domains';
+
+const intlMiddleware = createIntlMiddleware(routing);
+
+const APP_SUBDOMAINS: SubdomainKey[] = [
+  'academy',
+  'tools',
+  'community',
+  'templates',
+  'partners',
+  'admin',
+];
+
+export async function middleware(request: NextRequest) {
+  const { pathname, search } = request.nextUrl;
+  const host = request.headers.get('host');
+  const subdomain = parseSubdomain(host);
+  const cookieDomain = getCookieDomain();
+
+  // Always let Next internals and static assets pass
+  if (
+    pathname.startsWith('/_next') ||
+    pathname.startsWith('/favicon') ||
+    /\.(svg|png|jpg|jpeg|gif|webp|ico|css|js|map|txt|xml)$/i.test(pathname)
+  ) {
+    return NextResponse.next();
+  }
+
+  // Handle api.podsy.pro -> /api/*
+  if (subdomain === 'api' && !pathname.startsWith('/api')) {
+    const url = request.nextUrl.clone();
+    url.pathname = `/api${pathname === '/' ? '' : pathname}`;
+    return NextResponse.rewrite(url);
+  }
+
+  // Handle /api/* on any host
+  if (pathname.startsWith('/api')) {
+    return NextResponse.next();
+  }
+
+  // Helper to apply Supabase SSO cookie refresh onto a response
+  let supabaseResponse = NextResponse.next({ request });
+
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        getAll() {
+          return request.cookies.getAll();
+        },
+        setAll(
+          cookiesToSet: {
+            name: string;
+            value: string;
+            options?: Record<string, unknown>;
+          }[]
+        ) {
+          cookiesToSet.forEach(({ name, value }) =>
+            request.cookies.set(name, value)
+          );
+          supabaseResponse = NextResponse.next({ request });
+          cookiesToSet.forEach(({ name, value, options }) =>
+            supabaseResponse.cookies.set(name, value, {
+              ...options,
+              ...(cookieDomain
+                ? {
+                    domain: cookieDomain,
+                    path: '/',
+                    sameSite: 'lax',
+                    secure: true,
+                  }
+                : {}),
+            })
+          );
+        },
+      },
+    }
+  );
+
+  // Refresh auth session (important for SSO across subdomains)
+  await supabase.auth.getUser();
+
+  // Subdomain rewrite for app modules (academy, tools, community, templates, partners, admin)
+  if (APP_SUBDOMAINS.includes(subdomain)) {
+    const prefix = `/${subdomain}`;
+    const targetPath =
+      pathname === prefix || pathname.startsWith(`${prefix}/`)
+        ? pathname
+        : pathname === '/'
+          ? prefix
+          : `${prefix}${pathname}`;
+
+    const rewriteUrl = request.nextUrl.clone();
+    rewriteUrl.pathname = targetPath;
+    rewriteUrl.search = search;
+
+    const rewriteRes = NextResponse.rewrite(rewriteUrl);
+    // Carry refreshed Supabase cookies
+    supabaseResponse.cookies.getAll().forEach((c) => {
+      rewriteRes.cookies.set(c);
+    });
+    return rewriteRes;
+  }
+
+  // Root domain: if someone visits podsy.pro/academy etc., redirect to subdomain in prod
+  const cleanHost = (host || '').split(':')[0].toLowerCase();
+  const isProdRoot = cleanHost === ROOT_DOMAIN || cleanHost === `www.${ROOT_DOMAIN}`;
+  if (isProdRoot) {
+    for (const sub of APP_SUBDOMAINS) {
+      if (pathname === `/${sub}` || pathname.startsWith(`/${sub}/`)) {
+        const rest = pathname.slice(`/${sub}`.length) || '/';
+        const redirectUrl = `https://${sub}.${ROOT_DOMAIN}${rest}${search}`;
+        return NextResponse.redirect(redirectUrl, 307);
+      }
+    }
+  }
+
+  // Root marketing site with next-intl (/, /tr, /id)
+  const intlRes = intlMiddleware(request);
+  supabaseResponse.cookies.getAll().forEach((c) => {
+    intlRes.cookies.set(c);
+  });
+  return intlRes;
+}
+
+export const config = {
+  matcher: ['/((?!_next/static|_next/image|favicon.ico).*)'],
+};

@@ -1,0 +1,98 @@
+{
+  "brand": {
+    "name": "Podsy Pro Digital Art Academy",
+    "short": "PodsyPro",
+    "tagline": "Global Etsy Hybrid Model, Automation Tools & Academy Ecosystem"
+  },
+  "nav": {
+    "home": "Home",
+    "pricing": "Pricing",
+    "academy": "Academy",
+    "tools": "Tools",
+    "community": "Community",
+    "templates": "Templates",
+    "partners": "Partners",
+    "admin": "Admin",
+    "account": "Account",
+    "login": "Sign In",
+    "register": "Create Account",
+    "logout": "Sign Out"
+  },
+  "hero": {
+    "badge": "Live Platform • EN / TR / ID",
+    "title": "Build a Scalable Digital Art & POD Business",
+    "subtitle": "One unified ecosystem for Level 1 & Level 2 video training, PodsyPro automation tools, templates, community, and partner rewards.",
+    "ctaPrimary": "View Plans",
+    "ctaSecondary": "Enter Academy"
+  },
+  "features": {
+    "title": "One Account Across the Entire Ecosystem",
+    "subtitle": "Sign in once on podsy.pro and move seamlessly between academy, tools, community, templates, and partners.",
+    "academyTitle": "Academy (LMS)",
+    "academyDesc": "Structured video curriculum with progress tracking and protected resources.",
+    "toolsTitle": "Tools Hub",
+    "toolsDesc": "Unified access to 365 Workflow, Creator, Mockup App, and Listing Wizard.",
+    "communityTitle": "Student Community",
+    "communityDesc": "Q&A, announcements, pinned guides, and milestone sharing.",
+    "templatesTitle": "Templates Library",
+    "templatesDesc": "Ready-to-use PDF delivery cards, size guides, and bonus assets.",
+    "partnersTitle": "Partner Center",
+    "partnersDesc": "Track your referral link, signups, and curated partner resources.",
+    "adminTitle": "Admin Control",
+    "adminDesc": "Approve payments, manage roles, lessons, tools, and global settings."
+  },
+  "pricing": {
+    "title": "Choose Your Access Plan",
+    "subtitle": "Select a plan, complete payment using the instructions, and submit confirmation for instant admin activation.",
+    "oneTime": "One-time",
+    "monthly": "Monthly",
+    "yearly": "Yearly",
+    "selectPlan": "Select Plan",
+    "submitNotice": "I Have Paid — Submit Confirmation",
+    "instructionsTitle": "Payment Instructions",
+    "referenceLabel": "Transaction ID / Reference Note",
+    "referencePlaceholder": "Enter sender name, bank/Payoneer/2Checkout reference...",
+    "receiptLabel": "Receipt / Screenshot (Optional)",
+    "loginRequired": "Sign in to submit your payment confirmation.",
+    "success": "Payment confirmation submitted. Your access will activate right after admin approval.",
+    "pendingTitle": "Pending Approval",
+    "noPlans": "No active plans are configured yet."
+  },
+  "auth": {
+    "loginTitle": "Sign In to PodsyPro",
+    "loginSubtitle": "Single sign-on for all podsy.pro apps.",
+    "registerTitle": "Create Your Account",
+    "registerSubtitle": "Start free and unlock Academy & Tools whenever you are ready.",
+    "fullName": "Full Name",
+    "email": "Email Address",
+    "password": "Password",
+    "referralCode": "Referral Code (Optional)",
+    "signInBtn": "Sign In",
+    "signUpBtn": "Create Account",
+    "noAccount": "Don't have an account?",
+    "hasAccount": "Already have an account?"
+  },
+  "account": {
+    "title": "My Account",
+    "role": "Current Role",
+    "referralLink": "Your Referral Link",
+    "paymentsTitle": "Payment Requests",
+    "noPayments": "No payment requests yet.",
+    "status": {
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "refunded": "Refunded"
+    }
+  },
+  "legal": {
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service",
+    "refund": "Refund Policy",
+    "affiliate": "Affiliate Disclosure",
+    "contact": "Contact & Support"
+  },
+  "footer": {
+    "rights": "© 2026 Podsy Pro Digital Art Academy. All rights reserved."
+  }
+}

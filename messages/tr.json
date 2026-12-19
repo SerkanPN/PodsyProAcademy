@@ -1,0 +1,98 @@
+{
+  "brand": {
+    "name": "Podsy Pro Digital Art Academy",
+    "short": "PodsyPro",
+    "tagline": "Global Etsy Hibrit Modeli, Otomasyon Araçları ve Akademi Ekosistemi"
+  },
+  "nav": {
+    "home": "Ana Sayfa",
+    "pricing": "Paketler",
+    "academy": "Akademi",
+    "tools": "Araçlar",
+    "community": "Topluluk",
+    "templates": "Şablonlar",
+    "partners": "Ortaklık",
+    "admin": "Yönetim",
+    "account": "Hesabım",
+    "login": "Giriş Yap",
+    "register": "Kayıt Ol",
+    "logout": "Çıkış Yap"
+  },
+  "hero": {
+    "badge": "Canlı Platform • EN / TR / ID",
+    "title": "Ölçeklenebilir Dijital Sanat ve POD İşinizi Kurun",
+    "subtitle": "Level 1 ve Level 2 video eğitimler, PodsyPro otomasyon araçları, şablonlar, topluluk ve ortaklık sistemi tek merkezde.",
+    "ctaPrimary": "Paketleri İncele",
+    "ctaSecondary": "Akademiye Gir"
+  },
+  "features": {
+    "title": "Tüm Ekosistemde Tek Hesap (SSO)",
+    "subtitle": "podsy.pro üzerinden bir kez giriş yapın; akademi, araçlar, topluluk, şablonlar ve ortaklık paneline şifresiz geçiş yapın.",
+    "academyTitle": "Akademi (LMS)",
+    "academyDesc": "İlerleme takipli video müfredat ve korumalı ders kaynakları.",
+    "toolsTitle": "Araçlar Merkezi",
+    "toolsDesc": "365 Workflow, Creator, Mockup App ve Listing Wizard'a tek noktadan erişim.",
+    "communityTitle": "Öğrenci Topluluğu",
+    "communityDesc": "Soru-cevap, duyurular, sabitlenmiş rehberler ve aktivasyon alanı.",
+    "templatesTitle": "Şablon Kütüphanesi",
+    "templatesDesc": "Hazır PDF indirme kartları, boyut rehberleri ve ek kaynaklar.",
+    "partnersTitle": "Ortaklık Merkezi",
+    "partnersDesc": "Referans linkinizi, kayıtlarınızı ve iş ortaklığı bağlantılarını takip edin.",
+    "adminTitle": "Yönetim Paneli",
+    "adminDesc": "Ödeme onayları, rol yönetimi, ders/video, araçlar ve site ayarları."
+  },
+  "pricing": {
+    "title": "Erişim Paketinizi Seçin",
+    "subtitle": "Paketinizi seçin, ödeme talimatlarına göre işleminizi yapın ve yönetici onayı için bildirim gönderin.",
+    "oneTime": "Tek seferlik",
+    "monthly": "Aylık",
+    "yearly": "Yıllık",
+    "selectPlan": "Paketi Seç",
+    "submitNotice": "Ödeme Yaptım — Bildirim Gönder",
+    "instructionsTitle": "Ödeme Talimatları",
+    "referenceLabel": "İşlem No / Referans Notu",
+    "referencePlaceholder": "Gönderen adı, banka/Payoneer/2Checkout referans numarası...",
+    "receiptLabel": "Dekont / Ekran Görüntüsü (İsteğe Bağlı)",
+    "loginRequired": "Ödeme bildirimi göndermek için giriş yapın.",
+    "success": "Ödeme bildiriminiz alındı. Yönetici onayının ardından erişiminiz anında açılacaktır.",
+    "pendingTitle": "Onay Bekliyor",
+    "noPlans": "Henüz aktif paket tanımlanmadı."
+  },
+  "auth": {
+    "loginTitle": "PodsyPro'ya Giriş Yap",
+    "loginSubtitle": "Tüm podsy.pro uygulamaları için tek giriş.",
+    "registerTitle": "Hesap Oluştur",
+    "registerSubtitle": "Ücretsiz başlayın, hazır olduğunuzda Akademi ve Araçları açın.",
+    "fullName": "Ad Soyad",
+    "email": "E-posta Adresi",
+    "password": "Şifre",
+    "referralCode": "Referans Kodu (İsteğe Bağlı)",
+    "signInBtn": "Giriş Yap",
+    "signUpBtn": "Kayıt Ol",
+    "noAccount": "Hesabınız yok mu?",
+    "hasAccount": "Zaten hesabınız var mı?"
+  },
+  "account": {
+    "title": "Hesabım",
+    "role": "Mevcut Rol",
+    "referralLink": "Referans Linkiniz",
+    "paymentsTitle": "Ödeme Bildirimlerim",
+    "noPayments": "Henüz ödeme bildiriminiz yok.",
+    "status": {
+      "pending": "Beklemede",
+      "approved": "Onaylandı",
+      "rejected": "Reddedildi",
+      "refunded": "İade Edildi"
+    }
+  },
+  "legal": {
+    "privacy": "Gizlilik Politikası",
+    "terms": "Kullanım Koşulları",
+    "refund": "İade Politikası",
+    "affiliate": "Ortaklık Beyanı",
+    "contact": "İletişim ve Destek"
+  },
+  "footer": {
+    "rights": "© 2026 Podsy Pro Digital Art Academy. Tüm hakları saklıdır."
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "brand": {
+    "name": "Podsy Pro Digital Art Academy",
+    "short": "PodsyPro",
+    "tagline": "Model Hibrida Etsy Global, Alat Otomasi, dan Ekosistem Akademi"
+  },
+  "nav": {
+    "home": "Beranda",
+    "pricing": "Paket",
+    "academy": "Akademi",
+    "tools": "Alat",
+    "community": "Komunitas",
+    "templates": "Template",
+    "partners": "Mitra",
+    "admin": "Admin",
+    "account": "Akun",
+    "login": "Masuk",
+    "register": "Daftar",
+    "logout": "Keluar"
+  },
+  "hero": {
+    "badge": "Platform Live • EN / TR / ID",
+    "title": "Bangun Bisnis Digital Art & POD yang Skalabel",
+    "subtitle": "Satu ekosistem terpadu untuk pelatihan video Level 1 & Level 2, alat otomasi PodsyPro, template, komunitas, dan program mitra.",
+    "ctaPrimary": "Lihat Paket",
+    "ctaSecondary": "Masuk Akademi"
+  },
+  "features": {
+    "title": "Satu Akun untuk Seluruh Ekosistem (SSO)",
+    "subtitle": "Masuk sekali di podsy.pro dan berpindah mulus antar akademi, alat, komunitas, template, dan mitra.",
+    "academyTitle": "Akademi (LMS)",
+    "academyDesc": "Kurikulum video terstruktur dengan pelacakan progres dan materi terlindungi.",
+    "toolsTitle": "Pusat Alat",
+    "toolsDesc": "Akses terpadu ke 365 Workflow, Creator, Mockup App, dan Listing Wizard.",
+    "communityTitle": "Komunitas Siswa",
+    "communityDesc": "Tanya jawab, pengumuman, panduan tersemat, dan area aktivasi.",
+    "templatesTitle": "Pustaka Template",
+    "templatesDesc": "Kartu unduhan PDF siap pakai, panduan ukuran, dan aset tambahan.",
+    "partnersTitle": "Pusat Mitra",
+    "partnersDesc": "Pantau tautan referral, pendaftaran, dan sumber daya mitra.",
+    "adminTitle": "Kontrol Admin",
+    "adminDesc": "Setujui pembayaran, kelola peran, pelajaran, alat, dan pengaturan situs."
+  },
+  "pricing": {
+    "title": "Pilih Paket Akses Anda",
+    "subtitle": "Pilih paket, selesaikan pembayaran sesuai instruksi, lalu kirim konfirmasi untuk aktivasi instan oleh admin.",
+    "oneTime": "Sekali bayar",
+    "monthly": "Bulanan",
+    "yearly": "Tahunan",
+    "selectPlan": "Pilih Paket",
+    "submitNotice": "Saya Sudah Bayar — Kirim Konfirmasi",
+    "instructionsTitle": "Instruksi Pembayaran",
+    "referenceLabel": "ID Transaksi / Catatan Referensi",
+    "referencePlaceholder": "Masukkan nama pengirim, referensi bank/Payoneer/2Checkout...",
+    "receiptLabel": "Bukti Transfer / Tangkapan Layar (Opsional)",
+    "loginRequired": "Masuk untuk mengirim konfirmasi pembayaran.",
+    "success": "Konfirmasi pembayaran berhasil dikirim. Akses aktif setelah disetujui admin.",
+    "pendingTitle": "Menunggu Persetujuan",
+    "noPlans": "Belum ada paket aktif yang tersedia."
+  },
+  "auth": {
+    "loginTitle": "Masuk ke PodsyPro",
+    "loginSubtitle": "Single sign-on untuk semua aplikasi podsy.pro.",
+    "registerTitle": "Buat Akun Anda",
+    "registerSubtitle": "Mulai gratis dan buka Akademi & Alat kapan saja.",
+    "fullName": "Nama Lengkap",
+    "email": "Alamat Email",
+    "password": "Kata Sandi",
+    "referralCode": "Kode Referral (Opsional)",
+    "signInBtn": "Masuk",
+    "signUpBtn": "Daftar",
+    "noAccount": "Belum punya akun?",
+    "hasAccount": "Sudah punya akun?"
+  },
+  "account": {
+    "title": "Akun Saya",
+    "role": "Peran Saat Ini",
+    "referralLink": "Tautan Referral Anda",
+    "paymentsTitle": "Permintaan Pembayaran",
+    "noPayments": "Belum ada permintaan pembayaran.",
+    "status": {
+      "pending": "Menunggu",
+      "approved": "Disetujui",
+      "rejected": "Ditolak",
+      "refunded": "Dikembalikan"
+    }
+  },
+  "legal": {
+    "privacy": "Kebijakan Privasi",
+    "terms": "Ketentuan Layanan",
+    "refund": "Kebijakan Pengembalian",
+    "affiliate": "Pengungkapan Afiliasi",
+    "contact": "Kontak & Dukungan"
+  },
+  "footer": {
+    "rights": "© 2026 Podsy Pro Digital Art Academy. Hak cipta dilindungi."
+  }
+}
