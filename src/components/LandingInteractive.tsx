@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ChevronLeft,
   ChevronRight,
@@ -9,7 +9,9 @@ import {
   Plus,
   Quote,
   Star,
+  Users,
 } from 'lucide-react';
+import type { FoundingSeatStats } from '@/lib/seats';
 
 export interface FaqItem {
   q: string;
@@ -31,8 +33,8 @@ export interface CountdownLabels {
   seconds: string;
 }
 
-const DEADLINE_KEY = 'podsy_founding_deadline_v1';
-const WINDOW_MS = (3 * 24 * 60 * 60 + 14 * 60 * 60 + 28 * 60) * 1000; // 3d 14h 28m
+const DEADLINE_KEY = 'podsy_founding_deadline_v2';
+const WINDOW_MS = (3 * 24 * 60 * 60 + 14 * 60 * 60 + 28 * 60) * 1000;
 
 interface TimeLeft {
   days: number;
@@ -54,51 +56,222 @@ function pad(n: number) {
   return String(n).padStart(2, '0');
 }
 
+export function ScrollReveal({
+  children,
+  className = '',
+  delayMs = 0,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  delayMs?: number;
+}) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setVisible(true);
+      return;
+    }
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setVisible(true);
+          obs.disconnect();
+        }
+      },
+      { threshold: 0.12 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  return (
+    <div
+      ref={ref}
+      className={`transition-all duration-700 ease-out ${
+        visible
+          ? 'translate-y-0 opacity-100'
+          : 'translate-y-6 opacity-0'
+      } ${className}`}
+      style={{ transitionDelay: `${delayMs}ms` }}
+    >
+      {children}
+    </div>
+  );
+}
+
+export function LiveSeatCounter({
+  initialStats,
+  bannerText,
+  leftLabel,
+  filledLabel,
+  variant = 'hero',
+}: {
+  initialStats: FoundingSeatStats;
+  bannerText: string;
+  leftLabel: string;
+  filledLabel: string;
+  variant?: 'hero' | 'dark' | 'card';
+}) {
+  const [stats, setStats] = useState<FoundingSeatStats>(initialStats);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/seats', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: FoundingSeatStats | null) => {
+        if (!cancelled && data && typeof data.total === 'number') {
+          setStats(data);
+        }
+      })
+      .catch(() => {
+        // retain SSR database stats
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const filledPct =
+    stats.total > 0 ? Math.min(100, Math.round((stats.filled / stats.total) * 100)) : 0;
+
+  if (variant === 'hero') {
+    return (
+      <div className="mx-auto max-w-xl rounded-2xl border border-[#F1641E]/35 bg-[#212121] p-4 text-white shadow-[0_20px_50px_-20px_rgba(241,100,30,0.35)] sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-left">
+          <div className="flex items-center gap-2">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#F1641E] text-white">
+              <Users className="h-4 w-4" />
+            </span>
+            <p className="font-display text-xs font-bold tracking-tight text-white sm:text-sm">
+              {bannerText}
+            </p>
+          </div>
+          <div className="flex items-baseline gap-1 font-mono tabular-nums">
+            <span className="text-xl font-extrabold text-[#F1641E] sm:text-2xl">
+              {stats.remaining}
+            </span>
+            <span className="text-xs text-neutral-400">
+              / {stats.total} {leftLabel}
+            </span>
+          </div>
+        </div>
+
+        <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-white/10">
+          <div
+            className="h-full rounded-full bg-gradient-to-r from-[#F1641E] to-[#FF8A4C] transition-all duration-700"
+            style={{ width: `${Math.max(stats.filled > 0 ? filledPct : 4, 4)}%` }}
+          />
+        </div>
+
+        <div className="mt-2 flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-neutral-400 tabular-nums">
+          <span>
+            {stats.filled} {filledLabel}
+          </span>
+          <span>
+            {stats.remaining} {leftLabel}
+          </span>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className={`rounded-2xl border p-4 ${
+        variant === 'dark'
+          ? 'border-[#F1641E]/35 bg-white/[0.06] text-white'
+          : 'border-[#F1641E]/25 bg-[#FFF1EB] text-[#212121]'
+      }`}
+    >
+      <div className="flex items-baseline justify-between gap-2">
+        <span
+          className={`text-xs font-semibold ${
+            variant === 'dark' ? 'text-[#FFB088]' : 'text-[#C94B0F]'
+          }`}
+        >
+          {bannerText}
+        </span>
+        <span className="font-mono text-sm font-extrabold tabular-nums">
+          <span className="text-[#F1641E]">{stats.remaining}</span>
+          <span
+            className={variant === 'dark' ? 'text-neutral-400' : 'text-neutral-500'}
+          >
+            {' '}
+            / {stats.total} {leftLabel}
+          </span>
+        </span>
+      </div>
+      <div
+        className={`mt-2.5 h-2 w-full overflow-hidden rounded-full ${
+          variant === 'dark' ? 'bg-white/10' : 'bg-[#F1641E]/15'
+        }`}
+      >
+        <div
+          className="h-full rounded-full bg-gradient-to-r from-[#F1641E] to-[#FF8A4C] transition-all duration-700"
+          style={{ width: `${Math.max(stats.filled > 0 ? filledPct : 4, 4)}%` }}
+        />
+      </div>
+    </div>
+  );
+}
+
 export function CountdownTimer({
   label,
   labels,
+  deadlineIso,
 }: {
   label: string;
   labels: CountdownLabels;
+  deadlineIso?: string | null;
 }) {
   const [timeLeft, setTimeLeft] = useState<TimeLeft | null>(null);
 
   useEffect(() => {
+    const parsedDbDeadline = deadlineIso ? Date.parse(deadlineIso) : NaN;
     let deadline = 0;
-    try {
-      const saved = Number(window.localStorage.getItem(DEADLINE_KEY));
-      if (saved && saved > Date.now()) {
-        deadline = saved;
-      } else {
+
+    if (!Number.isNaN(parsedDbDeadline) && parsedDbDeadline > Date.now()) {
+      deadline = parsedDbDeadline;
+    } else {
+      try {
+        const saved = Number(window.localStorage.getItem(DEADLINE_KEY));
+        if (saved && saved > Date.now()) {
+          deadline = saved;
+        } else {
+          deadline = Date.now() + WINDOW_MS;
+          window.localStorage.setItem(DEADLINE_KEY, String(deadline));
+        }
+      } catch {
         deadline = Date.now() + WINDOW_MS;
-        window.localStorage.setItem(DEADLINE_KEY, String(deadline));
       }
-    } catch {
-      deadline = Date.now() + WINDOW_MS;
     }
 
     setTimeLeft(computeTimeLeft(deadline));
 
     const timer = window.setInterval(() => {
-      if (Date.now() >= deadline) {
+      if (Date.now() >= deadline && Number.isNaN(parsedDbDeadline)) {
         deadline = Date.now() + WINDOW_MS;
         try {
           window.localStorage.setItem(DEADLINE_KEY, String(deadline));
         } catch {
-          // ignore storage errors
+          // ignore
         }
       }
       setTimeLeft(computeTimeLeft(deadline));
     }, 1000);
 
     return () => window.clearInterval(timer);
-  }, []);
+  }, [deadlineIso]);
 
   const units = [
-    { value: timeLeft ? pad(timeLeft.days) : '03', text: labels.days },
-    { value: timeLeft ? pad(timeLeft.hours) : '14', text: labels.hours },
-    { value: timeLeft ? pad(timeLeft.minutes) : '28', text: labels.minutes },
-    { value: timeLeft ? pad(timeLeft.seconds) : '00', text: labels.seconds },
+    { value: timeLeft ? pad(timeLeft.days) : '--', text: labels.days },
+    { value: timeLeft ? pad(timeLeft.hours) : '--', text: labels.hours },
+    { value: timeLeft ? pad(timeLeft.minutes) : '--', text: labels.minutes },
+    { value: timeLeft ? pad(timeLeft.seconds) : '--', text: labels.seconds },
   ];
 
   return (
@@ -127,6 +300,81 @@ export function CountdownTimer({
           </div>
         ))}
       </div>
+    </div>
+  );
+}
+
+export function GrowthCurveGraphic({ dark = false }: { dark?: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 320 96"
+      className="h-24 w-full overflow-visible"
+      fill="none"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id="podsyCurveFill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#F1641E" stopOpacity={dark ? '0.35' : '0.24'} />
+          <stop offset="100%" stopColor="#F1641E" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M 8 84 L 8 74 C 68 72, 102 64, 154 48 C 206 32, 250 20, 312 8 L 312 84 Z"
+        fill="url(#podsyCurveFill)"
+      />
+      <path
+        d="M 8 74 C 68 72, 102 64, 154 48 C 206 32, 250 20, 312 8"
+        stroke="#F1641E"
+        strokeWidth="3.2"
+        strokeLinecap="round"
+        className="animate-draw-curve"
+      />
+      <circle cx="312" cy="8" r="5" fill="#F1641E" />
+      <circle cx="312" cy="8" r="10" fill="#F1641E" fillOpacity="0.25" />
+      <line
+        x1="8"
+        y1="84"
+        x2="312"
+        y2="84"
+        stroke={dark ? 'rgba(255,255,255,0.12)' : 'rgba(33,33,33,0.1)'}
+        strokeWidth="1"
+      />
+    </svg>
+  );
+}
+
+export function MarginGaugeGraphic() {
+  const radius = 38;
+  const circumference = 2 * Math.PI * radius;
+  const targetOffset = circumference * (1 - 0.84);
+
+  return (
+    <div className="relative inline-flex h-28 w-28 items-center justify-center">
+      <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90" aria-hidden="true">
+        <circle
+          cx="50"
+          cy="50"
+          r={radius}
+          fill="none"
+          stroke="rgba(33,33,33,0.08)"
+          strokeWidth="10"
+        />
+        <circle
+          cx="50"
+          cy="50"
+          r={radius}
+          fill="none"
+          stroke="#F1641E"
+          strokeWidth="10"
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          strokeDashoffset={targetOffset}
+          className="transition-all duration-1000"
+        />
+      </svg>
+      <span className="absolute font-display text-xl font-extrabold tracking-tight text-[#212121] tabular-nums">
+        80%+
+      </span>
     </div>
   );
 }
@@ -171,7 +419,6 @@ export function TestimonialsCarousel({
       onMouseLeave={() => setPaused(false)}
       className="relative"
     >
-      {/* Cards Grid showing 1 on mobile, 2 on md, 3 on lg */}
       <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
         {visibleIndices.map((itemIdx, position) => {
           const item = items[itemIdx];
@@ -235,7 +482,6 @@ export function TestimonialsCarousel({
         })}
       </div>
 
-      {/* Controls */}
       <div className="mt-8 flex items-center justify-between gap-4">
         <div className="flex items-center gap-2" role="tablist" aria-label="Testimonial slides">
           {items.map((item, idx) => (

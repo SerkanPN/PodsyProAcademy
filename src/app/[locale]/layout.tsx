@@ -82,10 +82,10 @@ export default async function LocaleLayout({
                   <p>
                     <span className="text-neutral-200 font-medium">{tFooter('supportLabel')}:</span>{' '}
                     <a
-                      href="mailto:serkan@podsy.pro"
+                      href="mailto:support@podsy.pro"
                       className="text-white underline decoration-[#F1641E] underline-offset-4 transition-colors hover:text-[#F1641E]"
                     >
-                      serkan@podsy.pro
+                      support@podsy.pro
                     </a>
                   </p>
                   <p>

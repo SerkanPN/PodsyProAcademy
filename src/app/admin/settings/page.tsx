@@ -1,11 +1,13 @@
-import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
+import { requireRole } from '@/lib/auth/guards';
 import { updateSiteSettingsAction } from '@/app/admin/actions';
 
 export const dynamic = 'force-dynamic';
 
 export default async function AdminSettingsPage() {
-  const supabase = await createClient();
-  const { data: settings } = await supabase
+  await requireRole(['admin']);
+  const admin = createAdminClient();
+  const { data: settings } = await admin
     .from('site_settings')
     .select('key, value');
 

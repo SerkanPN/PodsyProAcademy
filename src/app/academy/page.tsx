@@ -22,7 +22,9 @@ export default async function AcademyPage() {
       .order('sort_order', { ascending: true }),
     supabase
       .from('lessons')
-      .select('*')
+      .select(
+        'id, course_id, lesson_number, slug, title_i18n, summary_i18n, duration_seconds, resource_pdf_path, is_free_preview, is_published, sort_order, created_at, updated_at'
+      )
       .eq('is_published', true)
       .order('sort_order', { ascending: true }),
     session
@@ -64,12 +66,12 @@ export default async function AcademyPage() {
 
         {!courses || courses.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">
-            No published courses yet. Add courses from admin.podsy.pro/academy.
+            No published courses are available yet. Please check back soon.
           </div>
         ) : (
           <div className="space-y-10">
             {(courses as Course[]).map((course) => {
-              const courseLessons = ((lessons || []) as Lesson[]).filter(
+              const courseLessons = ((lessons || []) as Omit<Lesson, 'video_path'>[]).filter(
                 (l) => l.course_id === course.id
               );
               const unlocked = profile

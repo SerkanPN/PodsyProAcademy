@@ -1,12 +1,14 @@
-import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
+import { requireRole } from '@/lib/auth/guards';
 import { updateLessonVideoAction } from '@/app/admin/actions';
 import { pickI18n, type Lesson } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
 
 export default async function AdminAcademyPage() {
-  const supabase = await createClient();
-  const { data: lessons } = await supabase
+  await requireRole(['admin']);
+  const admin = createAdminClient();
+  const { data: lessons } = await admin
     .from('lessons')
     .select('*')
     .order('sort_order', { ascending: true });

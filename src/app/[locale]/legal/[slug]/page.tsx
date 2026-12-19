@@ -74,10 +74,10 @@ export default async function LegalPage({
               </dt>
               <dd className="mt-1">
                 <a
-                  href="mailto:serkan@podsy.pro"
+                  href="mailto:support@podsy.pro"
                   className="font-semibold text-[#F1641E] underline underline-offset-4 transition-colors hover:text-[#212121]"
                 >
-                  serkan@podsy.pro
+                  support@podsy.pro
                 </a>
               </dd>
             </div>

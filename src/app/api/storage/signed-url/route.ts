@@ -2,15 +2,23 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { hasRoleAccess } from '@/lib/auth/guards';
+import { normalizeSafeStoragePath } from '@/lib/security/validation';
 import type { UserRole } from '@/lib/types';
+
+const ALLOWED_BUCKETS = new Set(['payment-receipts', 'lesson-resources', 'templates-files']);
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
-  const bucket = searchParams.get('bucket');
-  const path = searchParams.get('path');
+  const bucket = (searchParams.get('bucket') || '').trim();
+  const rawPath = searchParams.get('path');
 
-  if (!bucket || !path) {
-    return NextResponse.json({ error: 'Missing bucket or path' }, { status: 400 });
+  if (!bucket || !ALLOWED_BUCKETS.has(bucket)) {
+    return NextResponse.json({ error: 'Invalid storage bucket' }, { status: 400 });
+  }
+
+  const safePath = normalizeSafeStoragePath(rawPath);
+  if (!safePath) {
+    return NextResponse.json({ error: 'Invalid file path' }, { status: 400 });
   }
 
   const supabase = await createClient();
@@ -31,19 +39,37 @@ export async function GET(request: NextRequest) {
   }
 
   const role = profile.role as UserRole;
+  const admin = createAdminClient();
   let allowed = role === 'admin';
 
   if (!allowed && bucket === 'payment-receipts') {
-    allowed = path.startsWith(`${user.id}/`);
+    const firstSegment = safePath.split('/')[0];
+    allowed = firstSegment === user.id;
   } else if (!allowed && bucket === 'lesson-resources') {
-    allowed = hasRoleAccess(role, ['level_1', 'level_2', 'admin']);
+    // Verify the requested file belongs to a specific published lesson the user's role can access
+    const { data: lesson } = await admin
+      .from('lessons')
+      .select('is_published, is_free_preview, courses(required_role)')
+      .eq('resource_pdf_path', safePath)
+      .maybeSingle();
+
+    if (lesson && lesson.is_published) {
+      if (lesson.is_free_preview) {
+        allowed = true;
+      } else {
+        const courseRel = Array.isArray(lesson.courses) ? lesson.courses[0] : lesson.courses;
+        const required = (courseRel?.required_role || ['level_1', 'level_2', 'admin']) as UserRole[];
+        allowed = hasRoleAccess(role, required);
+      }
+    }
   } else if (!allowed && bucket === 'templates-files') {
-    const { data: tpl } = await supabase
+    const { data: tpl } = await admin
       .from('templates_catalog')
-      .select('required_role')
-      .eq('storage_file_path', path)
-      .single();
-    if (tpl) {
+      .select('required_role, is_published')
+      .eq('storage_file_path', safePath)
+      .maybeSingle();
+
+    if (tpl && tpl.is_published) {
       allowed = hasRoleAccess(role, tpl.required_role as UserRole[]);
     }
   }
@@ -52,14 +78,16 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   }
 
-  const admin = createAdminClient();
   const { data, error } = await admin.storage
     .from(bucket)
-    .createSignedUrl(path, 120);
+    .createSignedUrl(safePath, 120);
 
   if (error || !data?.signedUrl) {
-    return NextResponse.json({ error: error?.message || 'Could not sign URL' }, { status: 500 });
+    return NextResponse.json({ error: 'Could not generate download link' }, { status: 500 });
   }
 
-  return NextResponse.redirect(data.signedUrl, 302);
+  return NextResponse.redirect(data.signedUrl, {
+    status: 302,
+    headers: { 'Cache-Control': 'private, no-store, max-age=0' },
+  });
 }

@@ -11,155 +11,136 @@
     "logout": "Keluar"
   },
   "landing": {
-    "heroEyebrow": "Batch Pendiri Pemula · Khusus 100 Kuota",
-    "heroTitleLead": "Bangun toko Etsy global",
-    "heroTitleAccent": "tanpa stok, tebakan, atau keahlian desain.",
-    "heroSubtitle": "Podsy Pro menghadirkan ruang kerja otomasi terpadu, panduan rutin 365 hari, dan data niche tervalidasi agar pemula bisa menjalankan bisnis Digital, Print on Demand & Dropshipping sejak hari pertama.",
-    "heroPrimaryCta": "Klaim Diskon Pendiri",
+    "heroSeatBanner": "Harga pendiri, khusus untuk 100 orang pertama saja.",
+    "heroSeatLeft": "kursi tersisa",
+    "heroSeatFilled": "terisi",
+    "heroTitleLead": "Target 100 Juta dalam 1 Tahun.",
+    "heroTitleAccent": "Mulai dari nol dengan 10 aplikasi otomatis.",
+    "heroSubtitle": "Mulai tanpa pengalaman menggunakan Aplikasi Workflow 365 Hari, 10 aplikasi pembuat produk, setup toko sekali klik, Mockups & Listing Wizard—dibatasi ketat hanya 100 anggota pendiri.",
+    "heroPrimaryCta": "Amankan Harga Pendiri",
     "heroSecondaryCta": "Masuk Anggota",
-    "heroMeta": "Akses Pemula seumur hidup · Pelatihan & sertifikat termasuk · Tanpa stok",
+    "heroMeta": "Akses Pemula seumur hidup · Potensi margin 80%+ · Sertifikat Partisipasi",
     "mockup": {
       "workspaceTitle": "Podsy Pro Studio",
       "edition": "Workspace Pemula",
-      "nav1": "Hari Ini",
-      "nav2": "Niche",
-      "nav3": "Mockup",
-      "nav4": "SEO Kit",
-      "todayLabel": "Rutinitas Terpandu 365 Hari",
+      "nav1": "App 365",
+      "nav2": "10 App",
+      "nav3": "100 Niche",
+      "nav4": "Mockups",
+      "goalLabel": "Target Tonggak 1 Tahun",
+      "goalValue": "100 Juta",
+      "goalSub": "Peta jalan eksekusi terstruktur 365 hari",
+      "todayLabel": "Aplikasi Terpandu 365 Hari",
       "dayCount": "Hari 14 dari 365",
       "progressPct": "78%",
-      "task1": "Pilih kategori tervalidasi dari 100+ niche",
-      "task2": "Buat desain 300 DPI & mockup etalase",
-      "task3": "Terbitkan listing dengan SEO Inggris sekali klik",
-      "modelLabel": "Tangga Nilai Hibrida",
-      "entryLabel": "Masuk Digital",
-      "entryPrice": "$1",
-      "upgradeLabel": "Opsi Custom & Cetak",
-      "upgradePrice": "$100",
-      "stat1Label": "Setup Toko",
-      "stat1Val": "Otomatis",
-      "stat2Label": "Inventaris",
-      "stat2Val": "Nol Stok",
-      "stat3Label": "Teks Pembeli",
-      "stat3Val": "EN Siap",
-      "badgeReady": "Toko Aktif",
-      "nicheLabel": "Tren Permintaan",
-      "nicheDelta": "+34% Permintaan"
+      "task1": "Branding & kebijakan toko sekali klik selesai",
+      "task2": "Buat produk dengan 10 Aplikasi Kreator",
+      "task3": "Terbitkan lewat Mockups + Listing Wizard",
+      "marginLabel": "Target Margin Keuntungan",
+      "marginValue": "80%+",
+      "marginSub": "Model operasional margin tinggi",
+      "stat1Label": "Pengalaman",
+      "stat1Val": "0 Syarat",
+      "stat2Label": "Setup Toko",
+      "stat2Val": "Sekali Klik",
+      "stat3Label": "Sertifikat",
+      "stat3Val": "Termasuk",
+      "badgeReady": "10 App Siap"
     },
     "metrics": [
       { "value": "100", "label": "Kuota ketat pendiri" },
-      { "value": "365", "label": "Hari aksi terpandu" },
-      { "value": "100+", "label": "Niche pasar tervalidasi" },
-      { "value": "80%+", "label": "Potensi margin hibrida" },
-      { "value": "66%", "label": "Hemat harga pendiri" }
+      { "value": "100 Juta", "label": "Target 1 tahun" },
+      { "value": "365 Hari", "label": "Aplikasi workflow terpandu" },
+      { "value": "10 App", "label": "Suite pembuat produk" },
+      { "value": "80%+", "label": "Target margin keuntungan" }
     ],
-    "benefitsKicker": "Keunggulan Terpadu",
-    "benefitsTitle": "Semua keunggulan siap pakai dalam satu ruang kerja.",
-    "benefitsSubtitle": "Tinggalkan tutorial acak dan kebingungan teknis. Podsy Pro mengganti kerumitan dengan sistem harian yang siap dijalankan.",
-    "benefits": [
-      {
-        "tag": "Paket Otomasi",
-        "title": "Setup toko berjalan dengan sistem siap pakai",
-        "desc": "Teks branding, kebijakan toko, mockup etalase, judul SEO, dan balasan pelanggan bahasa Inggris tersedia rapi agar Anda fokus meluncurkan produk.",
-        "highlight": "Tanpa keahlian desain atau Inggris"
-      },
-      {
-        "tag": "Model Hibrida",
-        "title": "Mulai digital. Raih nilai pesanan $100.",
-        "desc": "Gabungkan produk digital instan dengan opsi custom dan cetak bernilai tinggi dalam satu listing—tanpa tumpukan stok barang di rumah.",
-        "highlight": "Digital + POD + Dropshipping"
-      },
-      {
-        "tag": "Kejelasan Harian",
-        "title": "Aplikasi Workflow terpandu 365 hari",
-        "desc": "Buka dasbor setiap pagi, ikuti satu daftar kerja yang jelas, dan bangun momentum toko tanpa bingung langkah berikutnya.",
-        "highlight": "Tanpa bingung, fokus eksekusi"
-      },
-      {
-        "tag": "Permintaan Nyata",
-        "title": "100 niche terbukti berbasis data",
-        "desc": "Berhenti menebak ide secara acak. Mulai dari kategori evergreen pilihan yang didukung permintaan pembeli dan sinyal tren nyata.",
-        "highlight": "Dirancang untuk permintaan sepanjang tahun"
-      },
-      {
-        "tag": "Bimbingan Langsung",
-        "title": "Tanya jawab & bedah toko mingguan",
-        "desc": "Kuota ketat 100 peserta menjaga kualitas umpan balik tetap personal. Dapatkan arahan langsung yang tepat sasaran untuk toko Anda.",
-        "highlight": "Hanya 100 peserta per batch"
-      },
-      {
-        "tag": "Akses Seumur Hidup",
-        "title": "Lisensi sekali bayar & sertifikat resmi",
-        "desc": "Bayar sekali untuk memiliki alat Pemula dan pustaka data selamanya. Pelatihan video dan Certificate of Participation diberikan gratis.",
-        "highlight": "Diterbitkan Digital Art House LTD"
-      }
-    ],
-    "modelKicker": "Mengapa Hibrida Menang",
-    "modelTitle": "Berhenti mengejar margin $1. Tangkap nilai pesanan penuh.",
-    "modelSubtitle": "Cara tradisional memaksa kompromi buruk: file murah atau stok berisiko. Kerangka hibrida kami mengatasi keduanya.",
-    "oldTitle": "Cara Tunggal Konvensional",
-    "oldPoints": [
-      "Berminggu-minggu merangkai video acak dan aplikasi yang terpisah",
-      "Perang harga pada file digital murah bermargin tipis",
-      "Risiko modal stok barang, salah kemas, dan kendala pengiriman",
-      "Menebak kata kunci, harga, dan balasan bahasa Inggris sendirian"
-    ],
-    "newTitle": "Sistem Hibrida Podsy Pro",
-    "newPoints": [
-      "Satu workspace SaaS terpadu: kreasi, mockup, SEO, dan tugas harian",
-      "Produk masuk digital terjangkau berpadu dengan upgrade bermargin tinggi",
-      "Tanpa stok rumah, tanpa kirim manual, jangkauan pembeli USD global",
-      "Templat komunikasi bahasa Inggris siap pakai & arahan mingguan"
-    ],
+    "pillarsKicker": "10 Keunggulan Utama",
+    "pillarsTitle": "Semua dirancang membawa Anda dari nol hingga siap jualan.",
+    "pillarsSubtitle": "Tanpa basa-basi. Setiap alat dan data di batch pendiri Pemula berpusat pada 10 keunggulan nyata.",
+    "pillars": {
+      "p1Tag": "01 · Kuota Terbatas",
+      "p1Title": "Khusus 100 Kuota Pendiri",
+      "p1Desc": "Harga pendiri hanya untuk 100 orang pertama. Jumlah sisa kursi terhubung langsung ke basis data anggota kami secara nyata.",
+      "p1Live": "tersisa dari",
+      "p2Tag": "02 · Target Jelas",
+      "p2Title": "Target 100 Juta dalam 1 Tahun",
+      "p2Desc": "Berhenti berjalan tanpa angka pasti. Setiap tugas harian disusun selaras menuju tonggak pertumbuhan 100 Juta dalam 1 tahun.",
+      "p3Tag": "03 · Aplikasi Utama",
+      "p3Title": "Aplikasi Workflow 365 Hari",
+      "p3Desc": "Tidak perlu bingung harus berbuat apa esok hari. Buka dasbor setiap pagi dan ikuti daftar kerja terarah sepanjang tahun.",
+      "p4Tag": "04 · Suite Kreator",
+      "p4Title": "10 Aplikasi Pembuat Produk",
+      "p4Desc": "Hasilkan produk siap jual dengan cepat menggunakan sepuluh aplikasi pembuat produk khusus di dalam satu ruang kerja Podsy Pro.",
+      "p5Tag": "05 · Margin Tinggi",
+      "p5Title": "Potensi Margin Minimal 80%+",
+      "p5Desc": "Dirancang dengan biaya operasional ramping tanpa stok gudang untuk mengejar margin keuntungan minimal 80%.",
+      "p6Tag": "06 · Ramah Pemula",
+      "p6Title": "Mulai Dengan 0 Pengetahuan",
+      "p6Desc": "Tidak perlu pengalaman e-commerce, desain grafis, atau teknis. Sistem terpandu mengubah langkah rumit menjadi klik sederhana.",
+      "p7Tag": "07 · Peluncuran Cepat",
+      "p7Title": "Setup Toko Sekali Klik",
+      "p7Desc": "Siapkan identitas toko, teks etalase, dan kebijakan profesional dalam sekali klik tanpa menghabiskan berminggu-minggu.",
+      "p8Tag": "08 · Data Nyata",
+      "p8Title": "100 Niche Terbukti Berbasis Data",
+      "p8Desc": "Hentikan menebak-nebak. Mulai langsung dari 100 niche evergreen pilihan yang didukung data permintaan pasar nyata.",
+      "p9Tag": "09 · Pengakuan",
+      "p9Title": "Sertifikat Partisipasi",
+      "p9Desc": "Raih Certificate of Participation yang diterbitkan oleh Digital Art House LTD setelah menyelesaikan program.",
+      "p10Tag": "10 · Mesin Penjualan",
+      "p10Title": "Mockups + Listing Wizard",
+      "p10Desc": "Ubah karya menjadi galeri etalase menawan dengan Mockups siap pakai dan terbitkan listing SEO lewat Listing Wizard."
+    },
     "testimonialsKicker": "Kisah Anggota",
     "testimonialsTitle": "Pengalaman nyata para pengguna sistem ini.",
-    "testimonialsSubtitle": "Arahan jelas dan rutinitas harian menggantikan berbulan-bulan coba-coba yang melelahkan.",
+    "testimonialsSubtitle": "Arahan harian jelas dan alat siap pakai menggantikan berbulan-bulan coba-coba.",
     "testimonials": [
       {
-        "quote": "Workflow 365 hari benar-benar memberi tahu apa yang harus saya selesaikan setiap malam sepulang kerja. Toko saya tayang rapi di minggu pertama.",
+        "quote": "Aplikasi 365 hari benar-benar memberi tahu apa yang harus saya selesaikan sepulang kerja. Toko saya tayang rapi di minggu pertama.",
         "name": "Rina Pratama",
         "role": "Anggota Pemula · Jakarta",
         "result": "Tayang dalam 7 hari",
         "initials": "RP"
       },
       {
-        "quote": "Pesan pelanggan bahasa Inggris dulu membuat saya ragu jualan global. Berkat templat siap pakai dan SEO sekali klik, saya bisa membalas dengan cepat dan percaya diri.",
+        "quote": "10 aplikasi pembuat produk bersama Listing Wizard memangkas pekerjaan berjam-jam menjadi beberapa menit meski tanpa pengalaman desain.",
         "name": "Deniz Kaya",
         "role": "Anggota Pemula · Izmir",
         "result": "Tanpa latar desain",
         "initials": "DK"
       },
       {
-        "quote": "Konsep hibrida mengubah cara pandang saya terhadap produk digital. Menggabungkan harga masuk $1 dengan opsi cetak custom membuat bisnis jauh lebih sehat.",
+        "quote": "Setup toko sekali klik dan pustaka mockup siap pakai membuat toko saya terlihat profesional sejak hari pertama.",
         "name": "Budi Santoso",
         "role": "Anggota Pemula · Surabaya",
-        "result": "Model hibrida aktif",
+        "result": "Setup sekali klik",
         "initials": "BS"
       },
       {
-        "quote": "Semua alat ada di satu ruang kerja sehingga hemat banyak biaya langganan terpisah. Mockup dan daftar niche saja sudah sepadan dengan biaya batch pendiri.",
+        "quote": "Memulai dari 100 niche berbasis data menghapus semua tebakan. Saya tidak membuang waktu pada ide yang sepi pencarian.",
         "name": "Merve Aydın",
         "role": "Anggota Pemula · Istanbul",
         "result": "Hemat 20+ jam/minggu",
         "initials": "MA"
       },
       {
-        "quote": "Sesi bedah toko mingguan di grup kecil 100 orang sangat membantu. Anda tidak tenggelam di keramaian—setiap arahan jelas dan langsung bisa diterapkan.",
+        "quote": "Berada di grup pendiri kecil berisi 100 orang sangat terasa bedanya. Target 100 Juta jelas dan ritme kerja terjaga.",
         "name": "Dinda Kusuma",
         "role": "Anggota Pemula · Bandung",
-        "result": "Bedah toko mingguan",
+        "result": "Anggota pendiri",
         "initials": "DK"
       }
     ],
-    "offerKicker": "Penawaran Batch Pendiri · Waktu Terbatas",
+    "offerKicker": "Harga Pendiri · 100 Orang Pertama Saja",
     "offerTitle": "Pemula",
-    "offerBadge": "Hemat 66% · Batch Pendiri",
-    "offerSubtitle": "Semua yang dibutuhkan pemula total dan pencari penghasilan tambahan untuk meluncurkan toko global tanpa pengalaman sebelumnya.",
+    "offerBadge": "Hemat 66% · Harga Pendiri",
+    "offerSubtitle": "Harga pendiri khusus untuk 100 orang pertama. Setelah kuota penuh atau hitung mundur berakhir, biaya kembali ke Rp 3.000.000.",
     "offerOriginalPrice": "Rp 3.000.000",
     "offerPrice": "Rp 1.000.000",
     "offerBilling": "Sekali bayar · Akses Pemula seumur hidup",
-    "offerSeatsLabel": "Khusus 100 Kuota Pendiri",
-    "offerSeatsNote": "Kembali ke harga normal Rp 3.000.000 setelah hitung mundur selesai atau kuota terpenuhi.",
+    "offerSeatsRemaining": "kursi tersisa",
+    "offerSeatsOf": "dari",
+    "offerSeatsTotalLabel": "kursi pendiri tersisa",
+    "offerSeatsFull": "Kuota pendiri penuh",
     "offerCountdownLabel": "Diskon pendiri berakhir dalam",
     "countdown": {
       "days": "Hari",
@@ -168,50 +149,50 @@
       "seconds": "Detik"
     },
     "offerPoints": [
-      "Akses seumur hidup ke workspace Pemula & Workflow 365 hari",
-      "Product Creator otomatis & pustaka mockup etalase",
-      "SEO sekali klik, kebijakan toko & kit balasan bahasa Inggris",
-      "Database 100 niche terbukti dengan wawasan pasar nyata",
-      "Tanya jawab langsung & bedah toko mingguan (kuota 100)",
-      "Seluruh panduan & Sertifikat Partisipasi resmi diberikan gratis"
+      "Khusus untuk 100 anggota pendiri pertama",
+      "Aplikasi Workflow Terpandu 365 Hari",
+      "10 Aplikasi Pembuat Produk otomatis",
+      "Setup Toko Sekali Klik & Mockups siap pakai",
+      "Listing Wizard & 100 niche terbukti berbasis data",
+      "Peta jalan 100 Juta & Sertifikat Partisipasi"
     ],
-    "offerCta": "Amankan Harga Rp 1.000.000",
-    "offerSecondaryCta": "Sudah terdaftar? Masuk",
+    "offerCta": "Amankan Kursi Pendiri",
+    "offerSecondaryCta": "Masuk",
     "offerTrust": "Tanpa perpanjangan otomatis · Digital Art House LTD (UK)",
     "faqKicker": "FAQ",
     "faqTitle": "Jawaban jelas sebelum bergabung.",
     "faqs": [
       {
-        "q": "Apakah perlu pengalaman e-commerce, desain, atau bahasa Inggris?",
-        "a": "Tidak. Paket Pemula dirancang khusus untuk pemula. Pembuatan produk, mockup etalase, SEO, teks toko, dan balasan pelanggan bahasa Inggris sudah tersedia otomatis."
+        "q": "Apakah batas 100 kuota ini nyata?",
+        "a": "Ya. Harga pendiri hanya berlaku untuk 100 orang pertama. Penghitung sisa kursi terhubung langsung ke basis data kami secara nyata."
       },
       {
-        "q": "Mengapa kuota Pemula dibatasi 100 orang?",
-        "a": "Kuota ketat menjaga kualitas bimbingan, sesi bedah toko langsung, dan kecepatan dukungan. Setelah periode pendiri ditutup, harga kembali normal Rp 3.000.000."
+        "q": "Apakah perlu pengalaman e-commerce atau desain?",
+        "a": "Tidak perlu pengalaman sama sekali. Setup toko sekali klik, Aplikasi 365 Hari, 10 aplikasi pembuat produk, Mockups, dan Listing Wizard memandu Anda."
       },
       {
         "q": "Apakah ini langganan bulanan atau sekali bayar?",
-        "a": "Ini pembayaran satu kali untuk akses seumur hidup ke alat software Pemula dan data riset di Podsy Pro. Pelatihan dan Sertifikat Partisipasi diberikan gratis."
+        "a": "Pembayaran sekali Rp 1.000.000 (normal Rp 3.000.000) untuk akses Pemula seumur hidup. Panduan dan Sertifikat Partisipasi termasuk gratis."
       },
       {
-        "q": "Apakah perlu menyimpan stok atau kirim paket sendiri?",
-        "a": "Tidak. Model hibrida dimulai dari produk digital, sementara opsi cetak dan fisik hanya diproses saat pesanan masuk."
+        "q": "Apa arti Sertifikat Partisipasi yang diberikan?",
+        "a": "Digital Art House LTD (Inggris Raya) menerbitkan Certificate of Participation sebagai bukti penyelesaian program—bukan ijazah akademik."
       },
       {
-        "q": "Apakah penghasilan dijamin atau sertifikat bersifat akademik?",
-        "a": "Tidak ada jaminan penghasilan pasti—hasil bergantung pada konsistensi dan permintaan pasar. Sertifikat yang diberikan adalah Certificate of Participation non-akademik dari Digital Art House LTD."
+        "q": "Apakah target 100 Juta atau margin 80%+ dijamin?",
+        "a": "Tidak ada jaminan pendapatan pasti. Target 100 Juta dan margin 80%+ adalah fokus strategis model kami; hasil tergantung konsistensi dan permintaan pasar."
       }
     ],
-    "finalKicker": "Periode Pendiri Segera Berakhir",
-    "finalTitle": "Berhenti menunda. Mulai dengan sistem nyata hari ini.",
-    "finalSubtitle": "Bergabunglah di batch pendiri Pemula (100 kuota) seharga Rp 1.000.000 sebelum kembali ke Rp 3.000.000.",
-    "finalPrimaryCta": "Mulai Sekarang",
+    "finalKicker": "100 Orang Pertama Saja",
+    "finalTitle": "Amankan harga pendiri sebelum sisa kursi habis.",
+    "finalSubtitle": "Dapatkan Aplikasi 365 Hari, 10 Aplikasi Pembuat Produk, 100 niche terbukti, Mockups + Listing Wizard, dan Sertifikat Partisipasi seharga Rp 1.000.000.",
+    "finalPrimaryCta": "Amankan Harga Pendiri",
     "finalSecondaryCta": "Masuk"
   },
   "pricing": {
-    "kicker": "Keanggotaan & Pendaftaran",
-    "title": "Pilih paket dan aktifkan ruang kerja Anda",
-    "subtitle": "Tentukan program, pilih mata uang, dan selesaikan pendaftaran Anda.",
+    "kicker": "Keanggotaan Pendiri & Pendaftaran",
+    "title": "Amankan kursi pendiri Pemula Anda",
+    "subtitle": "Harga pendiri dibatasi hanya untuk 100 anggota pertama. Pilih mata uang dan selesaikan pendaftaran.",
     "selectPlan": "Pilih Paket",
     "oneTime": "Sekali Bayar",
     "monthly": "Bulanan",
@@ -223,13 +204,13 @@
     "submitNotice": "Kirim Konfirmasi Pembayaran",
     "loginRequired": "Silakan masuk atau daftar terlebih dahulu untuk mengirim konfirmasi pembayaran.",
     "success": "Konfirmasi pembayaran diterima! Akun Anda akan diaktifkan segera setelah verifikasi selesai.",
-    "noPlans": "Paket sedang dikonfigurasi. Silakan coba kembali nanti atau hubungi serkan@podsy.pro."
+    "noPlans": "Paket sedang dikonfigurasi. Silakan coba kembali nanti atau hubungi support@podsy.pro."
   },
   "auth": {
     "loginTitle": "Masuk ke Podsy Pro",
-    "loginSubtitle": "Akses dasbor pribadi, alat, dan ruang kerja Anda.",
+    "loginSubtitle": "Akses dasbor pribadi, aplikasi, dan ruang kerja Anda.",
     "registerTitle": "Buat akun Anda",
-    "registerSubtitle": "Daftar sekali untuk mengelola keanggotaan dan akses ruang kerja.",
+    "registerSubtitle": "Daftar sekali untuk mengelola keanggotaan dan akses aplikasi.",
     "fullName": "Nama Lengkap",
     "email": "Alamat Email",
     "password": "Kata Sandi",

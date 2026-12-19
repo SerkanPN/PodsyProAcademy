@@ -7,6 +7,7 @@ import { Layers } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { getSubdomainUrl } from '@/lib/config/domains';
+import { sanitizeRedirectUrl } from '@/lib/security/validation';
 
 function LoginForm() {
   const t = useTranslations('auth');
@@ -38,8 +39,9 @@ function LoginForm() {
         return;
       }
 
-      if (nextUrl && (nextUrl.startsWith('https://') || nextUrl.startsWith('/'))) {
-        window.location.href = nextUrl;
+      const safeNext = sanitizeRedirectUrl(nextUrl, '');
+      if (safeNext) {
+        window.location.href = safeNext;
         return;
       }
 

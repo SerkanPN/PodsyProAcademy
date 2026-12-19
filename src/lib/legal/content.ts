@@ -120,7 +120,7 @@ const EN_DOCS: Record<LegalSlug, LegalDocument> = {
       {
         heading: '5. Account Security & Suspension',
         paragraphs: [
-          'You are responsible for maintaining the confidentiality of your login credentials and all activity conducted through your account. Notify serkan@podsy.pro immediately if you suspect unauthorized access.',
+          'You are responsible for maintaining the confidentiality of your login credentials and all activity conducted through your account. Notify support@podsy.pro immediately if you suspect unauthorized access.',
           'We reserve the right to suspend or permanently close accounts that violate these Terms, our Acceptable Use & IP Policy, or initiate fraudulent chargebacks without contacting support first.',
         ],
       },
@@ -187,7 +187,7 @@ const EN_DOCS: Record<LegalSlug, LegalDocument> = {
         heading: '5. Your Privacy Rights',
         paragraphs: [
           'Depending on your jurisdiction (including the United Kingdom, EEA, Turkey, and Indonesia), you have the right to request access to, correction of, restriction of, portability of, or deletion of your personal data, subject to statutory record-keeping requirements.',
-          'To exercise any privacy right, email serkan@podsy.pro from your registered account address. We verify identity and respond within 30 calendar days.',
+          'To exercise any privacy right, email support@podsy.pro from your registered account address. We verify identity and respond within 30 calendar days.',
         ],
       },
     ],
@@ -231,14 +231,14 @@ const EN_DOCS: Record<LegalSlug, LegalDocument> = {
       {
         heading: '4. Dispute Resolution & Chargeback Policy',
         paragraphs: [
-          'Before opening a bank dispute or card chargeback, you agree to contact serkan@podsy.pro with your account email, transaction reference, and a clear description of the issue. Our team responds within 24 hours and aims to resolve billing inquiries within 7 calendar days.',
+          'Before opening a bank dispute or card chargeback, you agree to contact support@podsy.pro with your account email, transaction reference, and a clear description of the issue. Our team responds within 24 hours and aims to resolve billing inquiries within 7 calendar days.',
           'Approved refunds are issued back to the original payment method within 5–10 business days depending on bank clearing cycles. Filing an unverified chargeback for delivered access may result in immediate account suspension while the dispute is formally contested.',
         ],
       },
       {
         heading: '5. Cancellations & One-Time Plans',
         paragraphs: [
-          'One-time enrollment tiers do not auto-renew and require no cancellation. If you enroll in any recurring optional plan in the future, you may request cancellation prior to the next billing date by emailing serkan@podsy.pro; access remains active until the end of the paid period.',
+          'One-time enrollment tiers do not auto-renew and require no cancellation. If you enroll in any recurring optional plan in the future, you may request cancellation prior to the next billing date by emailing support@podsy.pro; access remains active until the end of the paid period.',
         ],
       },
     ],
@@ -319,7 +319,7 @@ const EN_DOCS: Record<LegalSlug, LegalDocument> = {
       {
         heading: '5. Missing Access Support',
         paragraphs: [
-          'If more than 24 hours have passed since submitting a valid payment receipt and your account has not been activated, please email serkan@podsy.pro with your registered email address and payment reference number.',
+          'If more than 24 hours have passed since submitting a valid payment receipt and your account has not been activated, please email support@podsy.pro with your registered email address and payment reference number.',
         ],
       },
     ],
@@ -361,7 +361,7 @@ const EN_DOCS: Record<LegalSlug, LegalDocument> = {
       {
         heading: '4. Copyright & Takedown Notices',
         paragraphs: [
-          'If you believe content hosted on our domain infringes your copyright or trademark, send a detailed written notice including proof of ownership and the exact URL to serkan@podsy.pro for prompt review.',
+          'If you believe content hosted on our domain infringes your copyright or trademark, send a detailed written notice including proof of ownership and the exact URL to support@podsy.pro for prompt review.',
         ],
       },
     ],
@@ -376,14 +376,14 @@ const EN_DOCS: Record<LegalSlug, LegalDocument> = {
       {
         heading: '1. No Guaranteed Earnings',
         paragraphs: [
-          'Podsy Pro Digital Art Academy provides structured education, workflow tools, and repeatable operating playbooks—not a guaranteed income program or investment product. Any revenue figures, order counts, profit margins, or timeline examples shown on our site (including Level 1–3 roadmap projections or $25–$100 hybrid product ranges) are strictly illustrative scenarios, not promises or typical guaranteed results.',
+          'Podsy Pro Digital Art Academy provides structured education, workflow tools, and repeatable operating playbooks—not a guaranteed income program or investment product. Any revenue figures, order counts, profit margins (such as 80%+ potential margin), or milestone goals (such as the 100 Juta 1-year target) shown on our site are strictly illustrative scenarios, not promises or typical guaranteed results.',
           'Your actual results depend entirely on your execution consistency, creative quality, niche selection, local pricing, market demand, customer service, and ongoing marketplace conditions.',
         ],
       },
       {
-        heading: '2. Etsy 90-Day Cash Flow & Fee Reality',
+        heading: '2. Marketplace Payout & Cash Flow Reality',
         paragraphs: [
-          'Prospective members must understand standard marketplace mechanics before enrolling. During the first 90 days after a new Etsy shop receives its first order, Etsy commonly holds payout funds for 14 days after each sale and deducts ongoing listing and transaction fees from the earliest available balance. For this reason, our curriculum runs digital-only and ad-free during the first 90 days before activating physical print-on-demand upsells.',
+          'Prospective members should review current Etsy Seller Payment policies prior to launching. New marketplace shops commonly experience settlement waiting periods and ongoing fee deductions from incoming balances during early operating months.',
         ],
       },
       {
@@ -479,7 +479,7 @@ const EN_DOCS: Record<LegalSlug, LegalDocument> = {
           'For account activation, payment receipt confirmation, technical access issues, refund inquiries, privacy requests, or legal notices, contact our official support desk:',
         ],
         bullets: [
-          'Email: serkan@podsy.pro',
+          'Email: support@podsy.pro',
           'Support Hours: Monday – Saturday, 09:00 – 18:00 WIB (UTC+7)',
           'Standard Response SLA: within 24 hours on business days',
         ],
@@ -498,7 +498,7 @@ const EN_DOCS: Record<LegalSlug, LegalDocument> = {
       {
         heading: '3. Legal Entity Information',
         paragraphs: [
-          'Podsy Pro Digital Art Academy is operated by Digital Art House LTD, registered in the United Kingdom. All official written notices should be directed to serkan@podsy.pro with "Legal Notice" in the subject line.',
+          'Podsy Pro Digital Art Academy is operated by Digital Art House LTD, registered in the United Kingdom. All official written notices should be directed to support@podsy.pro with "Legal Notice" in the subject line.',
         ],
       },
     ],
@@ -549,7 +549,7 @@ const TR_DOCS: Record<LegalSlug, LegalDocument> = {
         heading: '5. Sorumluluk Sınırı ve Uygulanacak Hukuk',
         paragraphs: [
           'Eğitim ve araçlar "olduğu gibi" sunulur; kesintisiz çalışma veya belirli bir kazanç garanti edilmez. Üçüncü taraf pazaryeri kurallarının ihlalinden doğan mağaza askıya almalarından Şirket sorumlu tutulamaz.',
-          'İşbu şartlar İngiltere ve Galler hukukuna tabidir; uyuşmazlıkların çözümünde öncelikle serkan@podsy.pro üzerinden dostane uzlaşma aranır.',
+          'İşbu şartlar İngiltere ve Galler hukukuna tabidir; uyuşmazlıkların çözümünde öncelikle support@podsy.pro üzerinden dostane uzlaşma aranır.',
         ],
       },
     ],
@@ -583,7 +583,7 @@ const TR_DOCS: Record<LegalSlug, LegalDocument> = {
         heading: '3. Saklama Süresi ve Kullanıcı Hakları',
         paragraphs: [
           'Aktif hesap verileri üyelik sürdüğü müddetçe; fatura ve ödeme kayıtları yasal vergi yükümlülükleri uyarınca 7 yıla kadar saklanabilir.',
-          'Verilerinize erişim, düzeltme, işleme kısıtlama veya silme taleplerinizi kayıtlı e-posta adresinizden serkan@podsy.pro adresine iletebilirsiniz. Talepler 30 takvim günü içinde yanıtlanır.',
+          'Verilerinize erişim, düzeltme, işleme kısıtlama veya silme taleplerinizi kayıtlı e-posta adresinizden support@podsy.pro adresine iletebilirsiniz. Talepler 30 takvim günü içinde yanıtlanır.',
         ],
       },
     ],
@@ -627,7 +627,7 @@ const TR_DOCS: Record<LegalSlug, LegalDocument> = {
       {
         heading: '4. İtiraz ve Ters İbraz (Chargeback) Prosedürü',
         paragraphs: [
-          'Bankanızda ters ibraz başvurusu başlatmadan önce hesap e-postanız ve işlem referansınızla serkan@podsy.pro adresine yazınız. Ekibimiz 24 saat içinde dönüş yapar ve çözüm için 7 takvim günü içinde değerlendirmeyi tamamlar.',
+          'Bankanızda ters ibraz başvurusu başlatmadan önce hesap e-postanız ve işlem referansınızla support@podsy.pro adresine yazınız. Ekibimiz 24 saat içinde dönüş yapar ve çözüm için 7 takvim günü içinde değerlendirmeyi tamamlar.',
           'Onaylanan iadeler banka süreçlerine bağlı olarak 5–10 iş günü içinde ödemenin yapıldığı yönteme aktarılır. Tek seferlik paketler otomatik yenilenmez ve iptal işlemi gerektirmez.',
         ],
       },
@@ -681,7 +681,7 @@ const TR_DOCS: Record<LegalSlug, LegalDocument> = {
       {
         heading: '3. Erişim ve Üçüncü Taraf Giderleri',
         paragraphs: [
-          'Aktivasyon tamamlandığında podsy.pro/login üzerinden giriş yaparak panelinizden tüm ödeme geçmişinizi ve eğitim erişiminizi görebilirsiniz. Etsy mağaza ücreti gibi üçüncü taraf platform ücretleri teslimat kapsamına dâhil değildir. 24 saati aşan gecikmelerde serkan@podsy.pro adresine ulaşabilirsiniz.',
+          'Aktivasyon tamamlandığında podsy.pro/login üzerinden giriş yaparak panelinizden tüm ödeme geçmişinizi ve eğitim erişiminizi görebilirsiniz. Etsy mağaza ücreti gibi üçüncü taraf platform ücretleri teslimat kapsamına dâhil değildir. 24 saati aşan gecikmelerde support@podsy.pro adresine ulaşabilirsiniz.',
         ],
       },
     ],
@@ -702,7 +702,7 @@ const TR_DOCS: Record<LegalSlug, LegalDocument> = {
       {
         heading: '2. Marka ve Telif Kırmızı Çizgileri',
         paragraphs: [
-          'Üyeler; telifli karakterler, ünlü yüzleri, tescilli logolar veya marka adları içeren ürünler üretmemeyi ve VPN ya da sahte kimlikle pazaryeri kurallarını aşmaya çalışmamayı kabul eder. Olası telif bildirimleri için serkan@podsy.pro adresine yazılı bildirim gönderilebilir.',
+          'Üyeler; telifli karakterler, ünlü yüzleri, tescilli logolar veya marka adları içeren ürünler üretmemeyi ve VPN ya da sahte kimlikle pazaryeri kurallarını aşmaya çalışmamayı kabul eder. Olası telif bildirimleri için support@podsy.pro adresine yazılı bildirim gönderilebilir.',
         ],
       },
     ],
@@ -717,7 +717,7 @@ const TR_DOCS: Record<LegalSlug, LegalDocument> = {
       {
         heading: '1. Kazanç Garantisi Yoktur',
         paragraphs: [
-          'Podsy Pro Digital Art Academy bir eğitim ve iş akışı sistemidir; garanti gelir veya yatırım vaadi değildir. Sayfalarda paylaşılan örnek rakamlar ($25–$100 hibrit ürün aralığı, seviye projeksiyonları vb.) yalnızca açıklayıcı senaryolardır. Gerçek sonuçlar uygulama disiplininize, tasarım kalitenize ve piyasa koşullarına bağlıdır.',
+          'Podsy Pro Digital Art Academy bir eğitim ve iş akışı sistemidir; garanti gelir veya yatırım vaadi değildir. Sayfalarda paylaşılan hedef ve örnek oranlar (%80+ kâr marjı potansiyeli, 100 Juta hedefi vb.) yalnızca açıklayıcı senaryolardır. Gerçek sonuçlar uygulama disiplininize, tasarım kalitenize ve piyasa koşullarına bağlıdır.',
         ],
       },
       {
@@ -790,7 +790,7 @@ const TR_DOCS: Record<LegalSlug, LegalDocument> = {
           'Hesap aktivasyonu, ödeme onayı, teknik erişim, iade talepleri ve yasal bildirimler için tek resmî adresimiz:',
         ],
         bullets: [
-          'E-posta: serkan@podsy.pro',
+          'E-posta: support@podsy.pro',
           'Çalışma Saatleri: Pazartesi – Cumartesi, 09:00 – 18:00 WIB (UTC+7)',
           'Yanıt Süresi: İş günlerinde en geç 24 saat içinde',
         ],
@@ -867,7 +867,7 @@ const ID_DOCS: Record<LegalSlug, LegalDocument> = {
         heading: '2. Penyimpanan & Hak Privasi Anda',
         paragraphs: [
           'Data disimpan dengan enkripsi saat transit (TLS) dan saat istirahat. Bukti pembayaran disimpan di ruang penyimpanan privat yang hanya dapat diakses oleh tim penagihan resmi. Kami tidak pernah menyimpan nomor kartu pembayaran atau menjual data pribadi Anda.',
-          'Anda berhak meminta akses, koreksi, atau penghapusan data dengan mengirim email dari alamat terdaftar ke serkan@podsy.pro. Permintaan diproses maksimal dalam 30 hari kalender.',
+          'Anda berhak meminta akses, koreksi, atau penghapusan data dengan mengirim email dari alamat terdaftar ke support@podsy.pro. Permintaan diproses maksimal dalam 30 hari kalender.',
         ],
       },
     ],
@@ -895,7 +895,7 @@ const ID_DOCS: Record<LegalSlug, LegalDocument> = {
       {
         heading: '3. Penyelesaian Sebelum Chargeback',
         paragraphs: [
-          'Sebelum mengajukan sengketa bank/chargeback, Anda setuju menghubungi serkan@podsy.pro beserta email akun dan nomor referensi transaksi. Kami merespons dalam 24 jam dan menargetkan penyelesaian dalam 7 hari kalender. Refund yang disetujui diproses dalam 5–10 hari kerja.',
+          'Sebelum mengajukan sengketa bank/chargeback, Anda setuju menghubungi support@podsy.pro beserta email akun dan nomor referensi transaksi. Kami merespons dalam 24 jam dan menargetkan penyelesaian dalam 7 hari kalender. Refund yang disetujui diproses dalam 5–10 hari kerja.',
         ],
       },
     ],
@@ -937,7 +937,7 @@ const ID_DOCS: Record<LegalSlug, LegalDocument> = {
       {
         heading: '2. Waktu Aktivasi',
         paragraphs: [
-          'Transfer bank manual diverifikasi selama jam operasional (Senin–Sabtu, 09:00–18:00 WIB) dengan target aktivasi dalam 24 jam. Biaya pendaftaran pihak ketiga seperti Etsy tidak termasuk dalam pengiriman ini. Jika lebih dari 24 jam belum aktif, hubungi serkan@podsy.pro.',
+          'Transfer bank manual diverifikasi selama jam operasional (Senin–Sabtu, 09:00–18:00 WIB) dengan target aktivasi dalam 24 jam. Biaya pendaftaran pihak ketiga seperti Etsy tidak termasuk dalam pengiriman ini. Jika lebih dari 24 jam belum aktif, hubungi support@podsy.pro.',
         ],
       },
     ],
@@ -958,7 +958,7 @@ const ID_DOCS: Record<LegalSlug, LegalDocument> = {
       {
         heading: '2. Kepatuhan Merek Dagang',
         paragraphs: [
-          'Anggota wajib mematuhi aturan hak cipta Etsy, Amazon, dan Shopee—dilarang membuat atau menjual desain yang mengandung karakter berhak cipta, logo terdaftar, atau menggunakan VPN untuk menghindari verifikasi platform. Laporan pelanggaran hak cipta dapat dikirim ke serkan@podsy.pro.',
+          'Anggota wajib mematuhi aturan hak cipta Etsy, Amazon, dan Shopee—dilarang membuat atau menjual desain yang mengandung karakter berhak cipta, logo terdaftar, atau menggunakan VPN untuk menghindari verifikasi platform. Laporan pelanggaran hak cipta dapat dikirim ke support@podsy.pro.',
         ],
       },
     ],
@@ -973,13 +973,13 @@ const ID_DOCS: Record<LegalSlug, LegalDocument> = {
       {
         heading: '1. Tidak Ada Jaminan Pendapatan',
         paragraphs: [
-          'Podsy Pro Digital Art Academy menyediakan pendidikan dan sistem kerja, bukan janji penghasilan tetap atau produk investasi. Angka contoh ($25–$100 rentang produk hibrida, proyeksi level, dll.) hanyalah ilustrasi, bukan jaminan hasil nyata.',
+          'Podsy Pro Digital Art Academy menyediakan pendidikan dan sistem kerja, bukan janji penghasilan tetap atau produk investasi. Target atau angka ilustrasi (seperti potensi margin 80%+ atau target 100 Juta) hanyalah contoh skenario, bukan jaminan hasil nyata.',
         ],
       },
       {
-        heading: '2. Arus Kas 90 Hari Pertama Etsy',
+        heading: '2. Kebijakan Pencairan Marketplace',
         paragraphs: [
-          'Selama 90 hari pertama sejak pesanan perdana di toko Etsy baru, pencairan dana umumnya dilakukan 14 hari setelah penjualan dan biaya iklan/listing dipotong dari saldo masuk terdekat. Oleh karena itu Level 1 fokus pada produk digital tanpa iklan selama 90 hari pertama sebelum upsell cetak fisik diaktifkan.',
+          'Calon anggota disarankan meninjau kebijakan pembayaran penjual Etsy terbaru sebelum memulai. Toko baru umumnya memiliki masa tunggu pencairan dana serta pemotongan biaya platform dari saldo masuk.',
         ],
       },
       {
@@ -1039,7 +1039,7 @@ const ID_DOCS: Record<LegalSlug, LegalDocument> = {
           'Untuk aktivasi akun, konfirmasi pembayaran, bantuan teknis, permintaan refund, atau pemberitahuan hukum:',
         ],
         bullets: [
-          'Email: serkan@podsy.pro',
+          'Email: support@podsy.pro',
           'Jam Dukungan: Senin – Sabtu, 09:00 – 18:00 WIB (UTC+7)',
           'Target Balasan: dalam 24 jam pada hari kerja',
         ],

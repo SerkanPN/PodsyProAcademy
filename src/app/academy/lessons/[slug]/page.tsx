@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { getSessionProfile, hasRoleAccess } from '@/lib/auth/guards';
 import { AppHeader } from '@/components/AppHeader';
 import { LessonPlayerClient } from '@/components/LessonPlayerClient';
@@ -23,7 +24,9 @@ export default async function LessonDetailPage({
 
   const { data: lesson } = await supabase
     .from('lessons')
-    .select('*, courses(required_role, title_i18n)')
+    .select(
+      'id, course_id, lesson_number, slug, title_i18n, summary_i18n, duration_seconds, resource_pdf_path, is_free_preview, is_published, sort_order, created_at, updated_at, courses(required_role, title_i18n)'
+    )
     .eq('slug', slug)
     .single();
 
@@ -41,6 +44,20 @@ export default async function LessonDetailPage({
     redirect(getSubdomainUrl('root', '/pricing'));
   }
 
+  // Check whether a video source exists strictly server-side without exposing video_path
+  let hasVideo = false;
+  try {
+    const admin = createAdminClient();
+    const { data: videoRow } = await admin
+      .from('lessons')
+      .select('video_path')
+      .eq('id', lesson.id)
+      .maybeSingle();
+    hasVideo = Boolean(videoRow?.video_path && videoRow.video_path.trim().length > 0);
+  } catch {
+    hasVideo = false;
+  }
+
   let isCompleted = false;
   if (session) {
     const { data: prog } = await supabase
@@ -52,7 +69,7 @@ export default async function LessonDetailPage({
     isCompleted = Boolean(prog?.is_completed);
   }
 
-  const typed = lesson as Lesson;
+  const typed = lesson as Omit<Lesson, 'video_path'>;
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
@@ -81,7 +98,7 @@ export default async function LessonDetailPage({
         <LessonPlayerClient
           lessonId={typed.id}
           userId={session?.userId || null}
-          hasVideo={Boolean(typed.video_path)}
+          hasVideo={hasVideo}
           initialCompleted={isCompleted}
         />
 

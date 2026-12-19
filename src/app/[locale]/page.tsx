@@ -5,36 +5,39 @@ import {
   Award,
   BarChart3,
   CalendarCheck2,
-  Check,
   CheckCircle2,
+  Compass,
+  Grid2x2,
+  Image as ImageIcon,
   Layers,
-  MessageSquare,
-  Package,
+  MousePointerClick,
+  Percent,
   ShieldCheck,
   Sparkles,
-  TrendingUp,
-  X,
+  Target,
+  Users,
+  Wand2,
   Zap,
 } from 'lucide-react';
+import { getFoundingSeatStats } from '@/lib/seats';
 import {
   CountdownTimer,
   FaqAccordion,
+  GrowthCurveGraphic,
+  LiveSeatCounter,
+  MarginGaugeGraphic,
+  ScrollReveal,
   TestimonialsCarousel,
   type CountdownLabels,
   type FaqItem,
   type TestimonialItem,
 } from '@/components/LandingInteractive';
 
+export const dynamic = 'force-dynamic';
+
 interface MetricItem {
   value: string;
   label: string;
-}
-
-interface BenefitItem {
-  tag: string;
-  title: string;
-  desc: string;
-  highlight: string;
 }
 
 interface MockupMessages {
@@ -44,17 +47,18 @@ interface MockupMessages {
   nav2: string;
   nav3: string;
   nav4: string;
+  goalLabel: string;
+  goalValue: string;
+  goalSub: string;
   todayLabel: string;
   dayCount: string;
   progressPct: string;
   task1: string;
   task2: string;
   task3: string;
-  modelLabel: string;
-  entryLabel: string;
-  entryPrice: string;
-  upgradeLabel: string;
-  upgradePrice: string;
+  marginLabel: string;
+  marginValue: string;
+  marginSub: string;
   stat1Label: string;
   stat1Val: string;
   stat2Label: string;
@@ -62,12 +66,46 @@ interface MockupMessages {
   stat3Label: string;
   stat3Val: string;
   badgeReady: string;
-  nicheLabel: string;
-  nicheDelta: string;
+}
+
+interface PillarsMessages {
+  p1Tag: string;
+  p1Title: string;
+  p1Desc: string;
+  p1Live: string;
+  p2Tag: string;
+  p2Title: string;
+  p2Desc: string;
+  p3Tag: string;
+  p3Title: string;
+  p3Desc: string;
+  p4Tag: string;
+  p4Title: string;
+  p4Desc: string;
+  p5Tag: string;
+  p5Title: string;
+  p5Desc: string;
+  p6Tag: string;
+  p6Title: string;
+  p6Desc: string;
+  p7Tag: string;
+  p7Title: string;
+  p7Desc: string;
+  p8Tag: string;
+  p8Title: string;
+  p8Desc: string;
+  p9Tag: string;
+  p9Title: string;
+  p9Desc: string;
+  p10Tag: string;
+  p10Title: string;
+  p10Desc: string;
 }
 
 interface LandingMessages {
-  heroEyebrow: string;
+  heroSeatBanner: string;
+  heroSeatLeft: string;
+  heroSeatFilled: string;
   heroTitleLead: string;
   heroTitleAccent: string;
   heroSubtitle: string;
@@ -76,17 +114,10 @@ interface LandingMessages {
   heroMeta: string;
   mockup: MockupMessages;
   metrics: MetricItem[];
-  benefitsKicker: string;
-  benefitsTitle: string;
-  benefitsSubtitle: string;
-  benefits: BenefitItem[];
-  modelKicker: string;
-  modelTitle: string;
-  modelSubtitle: string;
-  oldTitle: string;
-  oldPoints: string[];
-  newTitle: string;
-  newPoints: string[];
+  pillarsKicker: string;
+  pillarsTitle: string;
+  pillarsSubtitle: string;
+  pillars: PillarsMessages;
   testimonialsKicker: string;
   testimonialsTitle: string;
   testimonialsSubtitle: string;
@@ -98,8 +129,10 @@ interface LandingMessages {
   offerOriginalPrice: string;
   offerPrice: string;
   offerBilling: string;
-  offerSeatsLabel: string;
-  offerSeatsNote: string;
+  offerSeatsRemaining: string;
+  offerSeatsOf: string;
+  offerSeatsTotalLabel: string;
+  offerSeatsFull: string;
   offerCountdownLabel: string;
   countdown: CountdownLabels;
   offerPoints: string[];
@@ -116,8 +149,14 @@ interface LandingMessages {
   finalSecondaryCta: string;
 }
 
-const DEMAND_BARS = [34, 46, 42, 58, 63, 72, 68, 84, 79, 92, 88, 98];
-const STREAK_DOTS = Array.from({ length: 28 }, (_, i) => i < 19 || i === 21 || i === 22);
+const DEMAND_BARS = [32, 46, 40, 56, 62, 70, 66, 82, 78, 92, 87, 100];
+const STREAK_DOTS = Array.from(
+  { length: 28 },
+  (_, i) => i < 19 || i === 21 || i === 22
+);
+const TEN_APPS = Array.from({ length: 10 }, (_, i) =>
+  String(i + 1).padStart(2, '0')
+);
 
 export default async function HomePage({
   params,
@@ -127,12 +166,16 @@ export default async function HomePage({
   const { locale } = await params;
   setRequestLocale(locale);
 
-  const messages = await getMessages();
+  const [messages, seatStats] = await Promise.all([
+    getMessages(),
+    getFoundingSeatStats(),
+  ]);
   const c = messages.landing as unknown as LandingMessages;
+  const p = c.pillars;
 
   return (
     <div className="bg-[#F5F5F5] text-[#212121]">
-      {/* 1. Centered Flagship SaaS Hero with Staggered Fade/Slide Entrance */}
+      {/* 1. High-Impact SaaS Hero with Prominent Live 100-Seat Banner */}
       <section className="relative overflow-hidden border-b border-black/[0.06] bg-white">
         <div
           aria-hidden="true"
@@ -140,18 +183,24 @@ export default async function HomePage({
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-0 h-[460px] w-[860px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(241,100,30,0.14)_0%,rgba(241,100,30,0.03)_45%,transparent_70%)] blur-2xl"
+          className="pointer-events-none absolute left-1/2 top-0 h-[520px] w-[920px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(241,100,30,0.16)_0%,rgba(241,100,30,0.04)_45%,transparent_72%)] blur-2xl"
         />
 
-        <div className="relative mx-auto max-w-7xl px-4 pb-20 pt-14 sm:px-6 sm:pt-20 lg:px-8 lg:pb-24 lg:pt-24">
+        <div className="relative mx-auto max-w-7xl px-4 pb-20 pt-10 sm:px-6 sm:pt-14 lg:px-8 lg:pb-24 lg:pt-16">
+          {/* Unmissable Real DB-Backed 100-Seat Founder Counter */}
+          <div className="animate-hero-fade-up mb-8">
+            <LiveSeatCounter
+              initialStats={seatStats}
+              bannerText={c.heroSeatBanner}
+              leftLabel={c.heroSeatLeft}
+              filledLabel={c.heroSeatFilled}
+              variant="hero"
+            />
+          </div>
+
           {/* Centered Copy Block */}
           <div className="mx-auto max-w-4xl text-center">
-            <div className="animate-hero-fade-up inline-flex items-center gap-2 rounded-full border border-[#F1641E]/25 bg-[#FFF1EB] px-4 py-1.5 text-xs font-semibold text-[#C94B0F] shadow-[0_2px_12px_rgba(241,100,30,0.12)]">
-              <Sparkles className="h-3.5 w-3.5 text-[#F1641E]" />
-              <span>{c.heroEyebrow}</span>
-            </div>
-
-            <h1 className="animate-hero-fade-up delay-100 mt-7 font-display text-[clamp(2.5rem,5.4vw,4.35rem)] font-extrabold leading-[1.03] tracking-[-0.038em] text-balance text-[#212121]">
+            <h1 className="animate-hero-fade-up delay-100 font-display text-[clamp(2.5rem,5.4vw,4.35rem)] font-extrabold leading-[1.03] tracking-[-0.038em] text-balance text-[#212121]">
               {c.heroTitleLead}{' '}
               <span className="bg-gradient-to-r from-[#F1641E] to-[#FF8A4C] bg-clip-text text-transparent">
                 {c.heroTitleAccent}
@@ -165,7 +214,7 @@ export default async function HomePage({
             <div className="animate-hero-fade-up delay-300 mt-9 flex flex-wrap items-center justify-center gap-3.5">
               <Link
                 href="/pricing"
-                className="group inline-flex items-center gap-2 rounded-xl bg-[#F1641E] px-7 py-4 text-sm font-semibold text-white shadow-[0_12px_30px_-8px_rgba(241,100,30,0.55)] transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#D95314] hover:shadow-[0_16px_34px_-8px_rgba(241,100,30,0.65)] whitespace-nowrap shrink-0"
+                className="btn-shimmer group inline-flex items-center gap-2 rounded-xl bg-[#F1641E] px-7 py-4 text-sm font-bold text-white shadow-[0_12px_30px_-8px_rgba(241,100,30,0.55)] transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#D95314] hover:shadow-[0_16px_34px_-8px_rgba(241,100,30,0.65)] whitespace-nowrap shrink-0"
               >
                 {c.heroPrimaryCta}
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
@@ -184,7 +233,7 @@ export default async function HomePage({
             </p>
           </div>
 
-          {/* Wide Elevated SaaS Product Stage */}
+          {/* Elevated Animated SaaS Product Stage (NO Hybrid Value Ladder!) */}
           <div className="animate-hero-scale-up delay-500 relative mx-auto mt-14 max-w-5xl">
             <div className="rounded-[26px] border border-neutral-800/80 bg-[#212121] p-2 shadow-[0_40px_100px_-28px_rgba(33,33,33,0.42)] sm:p-2.5">
               <div className="overflow-hidden rounded-[18px] border border-white/10 bg-[#F5F5F5]">
@@ -194,7 +243,7 @@ export default async function HomePage({
                     <div className="flex items-center gap-1.5" aria-hidden="true">
                       <span className="h-2.5 w-2.5 rounded-full bg-neutral-200" />
                       <span className="h-2.5 w-2.5 rounded-full bg-neutral-200" />
-                      <span className="h-2.5 w-2.5 rounded-full bg-[#F1641E]/80" />
+                      <span className="h-2.5 w-2.5 rounded-full bg-[#F1641E]" />
                     </div>
                     <div className="h-4 w-px bg-neutral-200" />
                     <div className="flex items-center gap-2">
@@ -216,16 +265,16 @@ export default async function HomePage({
                   </div>
                 </div>
 
-                {/* Inner Two-Column SaaS Workspace */}
+                {/* Workspace Grid */}
                 <div className="grid gap-4 p-4 sm:p-5 lg:grid-cols-12">
                   {/* Left Mini Sidebar */}
                   <div className="hidden lg:col-span-3 lg:flex lg:flex-col lg:justify-between lg:rounded-xl lg:border lg:border-neutral-200/80 lg:bg-white lg:p-3.5">
                     <div className="space-y-1">
                       {[
                         { label: c.mockup.nav1, icon: CalendarCheck2, active: true },
-                        { label: c.mockup.nav2, icon: BarChart3, active: false },
-                        { label: c.mockup.nav3, icon: Package, active: false },
-                        { label: c.mockup.nav4, icon: Zap, active: false },
+                        { label: c.mockup.nav2, icon: Grid2x2, active: false },
+                        { label: c.mockup.nav3, icon: BarChart3, active: false },
+                        { label: c.mockup.nav4, icon: Wand2, active: false },
                       ].map((item) => {
                         const NavIcon = item.icon;
                         return (
@@ -246,26 +295,18 @@ export default async function HomePage({
 
                     <div className="mt-6 rounded-xl bg-[#212121] p-3.5 text-white">
                       <p className="text-[10px] uppercase tracking-wider text-neutral-400">
-                        {c.mockup.nicheLabel}
+                        {c.mockup.marginLabel}
                       </p>
-                      <p className="mt-1 font-display text-sm font-bold text-[#FF9B6B]">
-                        {c.mockup.nicheDelta}
+                      <p className="mt-1 font-display text-2xl font-extrabold text-[#F1641E] tabular-nums">
+                        {c.mockup.marginValue}
                       </p>
-                      <div className="mt-3 flex h-10 items-end gap-1" aria-hidden="true">
-                        {DEMAND_BARS.slice(0, 8).map((val, i) => (
-                          <span
-                            key={i}
-                            className={`flex-1 rounded-sm ${
-                              i >= 6 ? 'bg-[#F1641E]' : 'bg-white/20'
-                            }`}
-                            style={{ height: `${val}%` }}
-                          />
-                        ))}
-                      </div>
+                      <p className="mt-0.5 text-[11px] text-neutral-300">
+                        {c.mockup.marginSub}
+                      </p>
                     </div>
                   </div>
 
-                  {/* Main Routine + Hybrid Card */}
+                  {/* Main Cards: 365-Day App + Animated 100 Juta Goal Curve */}
                   <div className="grid gap-4 lg:col-span-9 sm:grid-cols-12">
                     <div className="rounded-xl border border-neutral-200/80 bg-white p-5 shadow-sm sm:col-span-7">
                       <div className="flex items-start justify-between gap-2">
@@ -313,31 +354,20 @@ export default async function HomePage({
 
                     <div className="flex flex-col justify-between gap-4 sm:col-span-5">
                       <div className="rounded-xl bg-[#212121] p-5 text-white shadow-sm">
-                        <p className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
-                          {c.mockup.modelLabel}
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
+                            {c.mockup.goalLabel}
+                          </p>
+                          <Target className="h-4 w-4 text-[#F1641E]" />
+                        </div>
+                        <p className="mt-1 font-display text-3xl font-extrabold tracking-tight text-white tabular-nums">
+                          {c.mockup.goalValue}
                         </p>
-                        <div className="mt-4 space-y-3">
-                          <div className="flex items-center justify-between rounded-lg border border-white/10 bg-white/[0.05] px-3.5 py-3">
-                            <span className="text-xs text-neutral-300">
-                              {c.mockup.entryLabel}
-                            </span>
-                            <span className="font-display text-xl font-extrabold tabular-nums">
-                              {c.mockup.entryPrice}
-                            </span>
-                          </div>
-                          <div className="flex justify-center">
-                            <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#F1641E] text-white">
-                              <TrendingUp className="h-3.5 w-3.5" />
-                            </span>
-                          </div>
-                          <div className="flex items-center justify-between rounded-lg border border-[#F1641E]/40 bg-[#F1641E]/20 px-3.5 py-3">
-                            <span className="text-xs font-medium text-[#FFD0B8]">
-                              {c.mockup.upgradeLabel}
-                            </span>
-                            <span className="font-display text-xl font-extrabold tabular-nums text-white">
-                              {c.mockup.upgradePrice}
-                            </span>
-                          </div>
+                        <p className="mt-0.5 text-[11px] text-neutral-400">
+                          {c.mockup.goalSub}
+                        </p>
+                        <div className="mt-2">
+                          <GrowthCurveGraphic dark />
                         </div>
                       </div>
 
@@ -373,8 +403,11 @@ export default async function HomePage({
       <section className="bg-[#212121] text-white">
         <div className="mx-auto grid max-w-7xl grid-cols-2 divide-x divide-y divide-white/10 sm:grid-cols-3 lg:grid-cols-5 lg:divide-y-0">
           {c.metrics.map((metric) => (
-            <div key={metric.label} className="px-5 py-7 sm:px-6 lg:py-8 text-center lg:text-left">
-              <p className="font-display text-3xl font-extrabold tracking-tight text-white tabular-nums">
+            <div
+              key={metric.label}
+              className="px-5 py-7 text-center sm:px-6 lg:py-8 lg:text-left"
+            >
+              <p className="font-display text-2xl font-extrabold tracking-tight text-white tabular-nums sm:text-3xl">
                 {metric.value}
               </p>
               <p className="mt-1 text-xs font-medium text-neutral-400">
@@ -385,130 +418,119 @@ export default async function HomePage({
         </div>
       </section>
 
-      {/* 3. Rich Visual SaaS Bento Grid (Advantages ONLY) */}
+      {/* 3. All 10 Core Marketing Pillars — Animated Visual Bento Grid */}
       <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
-        <div className="mx-auto max-w-2xl text-center">
-          <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#F1641E]">
-            {c.benefitsKicker}
-          </p>
-          <h2 className="mt-3 font-display text-3xl font-extrabold tracking-[-0.025em] text-balance text-[#212121] sm:text-4xl">
-            {c.benefitsTitle}
-          </h2>
-          <p className="mt-4 text-sm leading-relaxed text-neutral-600 sm:text-base">
-            {c.benefitsSubtitle}
-          </p>
-        </div>
+        <ScrollReveal>
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.14em] text-[#F1641E]">
+              <Sparkles className="h-3.5 w-3.5" />
+              {c.pillarsKicker}
+            </p>
+            <h2 className="mt-3 font-display text-3xl font-extrabold tracking-[-0.025em] text-balance text-[#212121] sm:text-4xl">
+              {c.pillarsTitle}
+            </h2>
+            <p className="mt-4 text-sm leading-relaxed text-neutral-600 sm:text-base">
+              {c.pillarsSubtitle}
+            </p>
+          </div>
+        </ScrollReveal>
 
         <div className="mt-14 grid gap-5 lg:grid-cols-12">
-          {/* Bento 1 — Dark Automation Suite */}
-          <div className="flex flex-col justify-between rounded-2xl border border-[#212121] bg-[#212121] p-7 text-white shadow-[0_24px_60px_-22px_rgba(33,33,33,0.45)] sm:p-8 lg:col-span-7">
-            <div>
-              <div className="flex items-center justify-between gap-4">
-                <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#F1641E] text-white">
-                  <Zap className="h-5 w-5" />
-                </span>
-                <span className="font-mono text-[11px] uppercase tracking-wider text-neutral-400">
-                  {c.benefits[0].tag}
-                </span>
+          {/* Pillar 01: Strictly 100 Founding Seats (LIVE DB COUNTER) */}
+          <ScrollReveal className="lg:col-span-6" delayMs={40}>
+            <div className="flex h-full flex-col justify-between rounded-2xl border border-[#212121] bg-[#212121] p-7 text-white shadow-[0_24px_60px_-22px_rgba(33,33,33,0.45)] sm:p-8">
+              <div>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#F1641E] text-white">
+                    <Users className="h-5 w-5" />
+                  </span>
+                  <span className="font-mono text-[11px] uppercase tracking-wider text-[#FF9B6B]">
+                    {p.p1Tag}
+                  </span>
+                </div>
+                <h3 className="mt-6 font-display text-2xl font-bold tracking-tight">
+                  {p.p1Title}
+                </h3>
+                <p className="mt-2.5 text-sm leading-relaxed text-neutral-300">
+                  {p.p1Desc}
+                </p>
               </div>
-              <h3 className="mt-6 font-display text-2xl font-bold tracking-tight">
-                {c.benefits[0].title}
-              </h3>
-              <p className="mt-3 max-w-xl text-sm leading-relaxed text-neutral-300">
-                {c.benefits[0].desc}
-              </p>
-
-              {/* Embedded Mini UI */}
-              <div className="mt-6 grid gap-2 sm:grid-cols-3">
-                {['Brand & Policies', 'Gallery Mockups', 'EN SEO Copy'].map((label) => (
-                  <div
-                    key={label}
-                    className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.05] px-3.5 py-2.5 text-xs font-medium text-neutral-200"
-                  >
-                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#F1641E]" />
-                    <span>{label}</span>
-                  </div>
-                ))}
+              <div className="mt-7">
+                <LiveSeatCounter
+                  initialStats={seatStats}
+                  bannerText={c.heroSeatBanner}
+                  leftLabel={c.heroSeatLeft}
+                  filledLabel={c.heroSeatFilled}
+                  variant="dark"
+                />
               </div>
             </div>
+          </ScrollReveal>
 
-            <div className="mt-7 flex items-center gap-2 border-t border-white/10 pt-4 text-xs font-semibold text-[#FF9B6B]">
-              <Check className="h-3.5 w-3.5" />
-              <span>{c.benefits[0].highlight}</span>
-            </div>
-          </div>
-
-          {/* Bento 2 — Hybrid Model Step Graphic */}
-          <div className="flex flex-col justify-between rounded-2xl border border-black/[0.07] bg-white p-7 shadow-[0_2px_12px_rgba(0,0,0,0.03)] sm:p-8 lg:col-span-5">
-            <div>
-              <div className="flex items-center justify-between gap-4">
-                <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#FFF1EB] text-[#F1641E]">
-                  <Package className="h-5 w-5" />
-                </span>
-                <span className="font-mono text-[11px] uppercase tracking-wider text-neutral-400">
-                  {c.benefits[1].tag}
-                </span>
+          {/* Pillar 02: 100 Juta 1-Year Target (ANIMATED CURVE) */}
+          <ScrollReveal className="lg:col-span-6" delayMs={90}>
+            <div className="flex h-full flex-col justify-between rounded-2xl border border-black/[0.07] bg-white p-7 shadow-[0_2px_12px_rgba(0,0,0,0.03)] sm:p-8">
+              <div>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#FFF1EB] text-[#F1641E]">
+                    <Target className="h-5 w-5" />
+                  </span>
+                  <span className="font-mono text-[11px] uppercase tracking-wider text-neutral-400">
+                    {p.p2Tag}
+                  </span>
+                </div>
+                <h3 className="mt-6 font-display text-2xl font-bold tracking-tight">
+                  {p.p2Title}
+                </h3>
+                <p className="mt-2.5 text-sm leading-relaxed text-neutral-600">
+                  {p.p2Desc}
+                </p>
               </div>
-              <h3 className="mt-6 font-display text-xl font-bold tracking-tight sm:text-2xl">
-                {c.benefits[1].title}
-              </h3>
-              <p className="mt-3 text-sm leading-relaxed text-neutral-600">
-                {c.benefits[1].desc}
-              </p>
-
-              {/* Embedded Mini Step Graphic */}
-              <div className="mt-6 flex items-end gap-2" aria-hidden="true">
-                {['$1', '$25', '$49', '$75', '$100'].map((price, idx) => (
-                  <div key={price} className="flex flex-1 flex-col items-center gap-1.5">
-                    <span
-                      className={`w-full rounded-t-lg ${
-                        idx === 4
-                          ? 'bg-[#F1641E]'
-                          : idx >= 2
-                            ? 'bg-[#212121]'
-                            : 'bg-neutral-200'
-                      }`}
-                      style={{ height: `${22 + idx * 14}px` }}
-                    />
-                    <span className="font-mono text-[10px] font-semibold text-neutral-500">
-                      {price}
-                    </span>
-                  </div>
-                ))}
+              <div className="mt-6 rounded-xl border border-neutral-100 bg-[#F5F5F5] p-4">
+                <div className="flex items-baseline justify-between">
+                  <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
+                    {c.mockup.goalLabel}
+                  </span>
+                  <span className="font-display text-xl font-extrabold text-[#F1641E] tabular-nums">
+                    100 Juta
+                  </span>
+                </div>
+                <div className="mt-1">
+                  <GrowthCurveGraphic />
+                </div>
               </div>
             </div>
+          </ScrollReveal>
 
-            <div className="mt-7 flex items-center gap-2 border-t border-neutral-100 pt-4 text-xs font-semibold text-[#C94B0F]">
-              <Check className="h-3.5 w-3.5" />
-              <span>{c.benefits[1].highlight}</span>
-            </div>
-          </div>
-
-          {/* Bento 3 — 365-Day Streak Dot Grid */}
-          <div className="flex flex-col justify-between rounded-2xl border border-black/[0.07] bg-white p-7 shadow-[0_2px_12px_rgba(0,0,0,0.03)] sm:p-8 lg:col-span-5">
-            <div>
-              <div className="flex items-center justify-between gap-4">
-                <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#FFF1EB] text-[#F1641E]">
-                  <CalendarCheck2 className="h-5 w-5" />
-                </span>
-                <span className="font-mono text-[11px] uppercase tracking-wider text-neutral-400">
-                  {c.benefits[2].tag}
-                </span>
+          {/* Pillar 03: 365-Day Guided Workflow App (STREAK DOT MATRIX) */}
+          <ScrollReveal className="lg:col-span-5" delayMs={120}>
+            <div className="flex h-full flex-col justify-between rounded-2xl border border-black/[0.07] bg-white p-7 shadow-[0_2px_12px_rgba(0,0,0,0.03)] sm:p-8">
+              <div>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#FFF1EB] text-[#F1641E]">
+                    <CalendarCheck2 className="h-5 w-5" />
+                  </span>
+                  <span className="font-mono text-[11px] uppercase tracking-wider text-neutral-400">
+                    {p.p3Tag}
+                  </span>
+                </div>
+                <h3 className="mt-6 font-display text-xl font-bold tracking-tight sm:text-2xl">
+                  {p.p3Title}
+                </h3>
+                <p className="mt-2.5 text-sm leading-relaxed text-neutral-600">
+                  {p.p3Desc}
+                </p>
               </div>
-              <h3 className="mt-6 font-display text-xl font-bold tracking-tight sm:text-2xl">
-                {c.benefits[2].title}
-              </h3>
-              <p className="mt-3 text-sm leading-relaxed text-neutral-600">
-                {c.benefits[2].desc}
-              </p>
-
-              {/* Embedded Mini Streak Matrix */}
-              <div className="mt-6 rounded-xl border border-neutral-100 bg-[#F5F5F5] p-3.5">
+              <div className="mt-6 rounded-xl border border-neutral-100 bg-[#F5F5F5] p-4">
+                <div className="mb-2.5 flex items-center justify-between font-mono text-[10px] font-semibold uppercase tracking-wider text-neutral-500">
+                  <span>Day 1</span>
+                  <span className="text-[#F1641E]">365-Day Streak</span>
+                </div>
                 <div className="grid grid-cols-14 gap-1.5" aria-hidden="true">
                   {STREAK_DOTS.map((active, i) => (
                     <span
                       key={i}
-                      className={`aspect-square rounded-sm ${
+                      className={`aspect-square rounded-sm transition-colors ${
                         active ? 'bg-[#F1641E]' : 'bg-neutral-200'
                       }`}
                     />
@@ -516,186 +538,259 @@ export default async function HomePage({
                 </div>
               </div>
             </div>
+          </ScrollReveal>
 
-            <div className="mt-7 flex items-center gap-2 border-t border-neutral-100 pt-4 text-xs font-semibold text-[#C94B0F]">
-              <Check className="h-3.5 w-3.5" />
-              <span>{c.benefits[2].highlight}</span>
+          {/* Pillar 04: 10 Product Generator Apps (10-APP MOSAIC) */}
+          <ScrollReveal className="lg:col-span-7" delayMs={150}>
+            <div className="flex h-full flex-col justify-between rounded-2xl border border-black/[0.07] bg-white p-7 shadow-[0_2px_12px_rgba(0,0,0,0.03)] sm:p-8">
+              <div>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#FFF1EB] text-[#F1641E]">
+                    <Grid2x2 className="h-5 w-5" />
+                  </span>
+                  <span className="font-mono text-[11px] uppercase tracking-wider text-neutral-400">
+                    {p.p4Tag}
+                  </span>
+                </div>
+                <h3 className="mt-6 font-display text-2xl font-bold tracking-tight">
+                  {p.p4Title}
+                </h3>
+                <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-neutral-600">
+                  {p.p4Desc}
+                </p>
+              </div>
+              <div className="mt-6 grid grid-cols-5 gap-2.5 sm:gap-3" aria-hidden="true">
+                {TEN_APPS.map((num, idx) => (
+                  <div
+                    key={num}
+                    className={`flex flex-col items-center justify-center rounded-xl border py-3.5 transition-transform duration-200 hover:-translate-y-0.5 ${
+                      idx === 0 || idx === 9
+                        ? 'border-[#F1641E]/40 bg-[#FFF1EB] text-[#C94B0F]'
+                        : 'border-neutral-200/80 bg-[#F5F5F5] text-[#212121]'
+                    }`}
+                  >
+                    <Zap className="h-4 w-4 text-[#F1641E]" />
+                    <span className="mt-1 font-mono text-[10px] font-bold">
+                      APP {num}
+                    </span>
+                  </div>
+                ))}
+              </div>
             </div>
-          </div>
+          </ScrollReveal>
 
-          {/* Bento 4 — 100 Proven Niches Bar Chart */}
-          <div className="flex flex-col justify-between rounded-2xl border border-black/[0.07] bg-white p-7 shadow-[0_2px_12px_rgba(0,0,0,0.03)] sm:p-8 lg:col-span-7">
-            <div>
-              <div className="flex items-center justify-between gap-4">
-                <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#FFF1EB] text-[#F1641E]">
-                  <BarChart3 className="h-5 w-5" />
+          {/* Pillar 05: 80%+ Profit Margin (RADIAL GAUGE) */}
+          <ScrollReveal className="lg:col-span-4" delayMs={160}>
+            <div className="flex h-full flex-col justify-between rounded-2xl border border-black/[0.07] bg-white p-7 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFF1EB] text-[#F1641E]">
+                    <Percent className="h-5 w-5" />
+                  </span>
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-neutral-400">
+                    {p.p5Tag}
+                  </span>
+                </div>
+                <h3 className="mt-5 font-display text-xl font-bold tracking-tight">
+                  {p.p5Title}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-neutral-600">
+                  {p.p5Desc}
+                </p>
+              </div>
+              <div className="mt-6 flex justify-center rounded-xl border border-neutral-100 bg-[#F5F5F5] py-4">
+                <MarginGaugeGraphic />
+              </div>
+            </div>
+          </ScrollReveal>
+
+          {/* Pillar 06: Zero Experience Required */}
+          <ScrollReveal className="lg:col-span-4" delayMs={190}>
+            <div className="flex h-full flex-col justify-between rounded-2xl border border-black/[0.07] bg-white p-7 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFF1EB] text-[#F1641E]">
+                    <Compass className="h-5 w-5" />
+                  </span>
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-neutral-400">
+                    {p.p6Tag}
+                  </span>
+                </div>
+                <h3 className="mt-5 font-display text-xl font-bold tracking-tight">
+                  {p.p6Title}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-neutral-600">
+                  {p.p6Desc}
+                </p>
+              </div>
+              <div className="mt-6 flex items-center justify-between rounded-xl border border-neutral-100 bg-[#F5F5F5] px-4 py-5 font-display text-xs font-bold">
+                <span className="rounded-lg bg-white px-3 py-1.5 text-neutral-500 shadow-sm">
+                  0 Skill
                 </span>
-                <span className="font-mono text-[11px] uppercase tracking-wider text-neutral-400">
-                  {c.benefits[3].tag}
+                <ArrowRight className="h-4 w-4 text-[#F1641E]" />
+                <span className="rounded-lg bg-[#212121] px-3 py-1.5 text-white">
+                  Store Live
                 </span>
               </div>
-              <h3 className="mt-6 font-display text-2xl font-bold tracking-tight">
-                {c.benefits[3].title}
-              </h3>
-              <p className="mt-3 max-w-xl text-sm leading-relaxed text-neutral-600">
-                {c.benefits[3].desc}
-              </p>
+            </div>
+          </ScrollReveal>
 
-              {/* Embedded Mini Demand Chart */}
+          {/* Pillar 07: One-Click Store Setup (DARK ACCENT) */}
+          <ScrollReveal className="lg:col-span-4" delayMs={220}>
+            <div className="flex h-full flex-col justify-between rounded-2xl border border-[#212121] bg-[#212121] p-7 text-white shadow-[0_20px_48px_-20px_rgba(33,33,33,0.4)]">
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#F1641E] text-white">
+                    <MousePointerClick className="h-5 w-5" />
+                  </span>
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-[#FF9B6B]">
+                    {p.p7Tag}
+                  </span>
+                </div>
+                <h3 className="mt-5 font-display text-xl font-bold tracking-tight">
+                  {p.p7Title}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-neutral-300">
+                  {p.p7Desc}
+                </p>
+              </div>
+              <div className="mt-6 space-y-2">
+                {['Store Identity', 'Policies & Bio', 'Launch Ready'].map((item) => (
+                  <div
+                    key={item}
+                    className="flex items-center justify-between rounded-lg border border-white/10 bg-white/[0.06] px-3 py-2 text-xs font-medium text-neutral-200"
+                  >
+                    <span>{item}</span>
+                    <CheckCircle2 className="h-3.5 w-3.5 text-[#F1641E]" />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </ScrollReveal>
+
+          {/* Pillar 08: 100 Data-Backed Winning Niches (ANIMATED BARS) */}
+          <ScrollReveal className="lg:col-span-6" delayMs={240}>
+            <div className="flex h-full flex-col justify-between rounded-2xl border border-black/[0.07] bg-white p-7 shadow-[0_2px_12px_rgba(0,0,0,0.03)] sm:p-8">
+              <div>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#FFF1EB] text-[#F1641E]">
+                    <BarChart3 className="h-5 w-5" />
+                  </span>
+                  <span className="font-mono text-[11px] uppercase tracking-wider text-neutral-400">
+                    {p.p8Tag}
+                  </span>
+                </div>
+                <h3 className="mt-6 font-display text-2xl font-bold tracking-tight">
+                  {p.p8Title}
+                </h3>
+                <p className="mt-2.5 text-sm leading-relaxed text-neutral-600">
+                  {p.p8Desc}
+                </p>
+              </div>
               <div className="mt-6 rounded-xl border border-neutral-100 bg-[#F5F5F5] p-4">
-                <div className="flex h-16 items-end gap-2" aria-hidden="true">
+                <div className="flex h-20 items-end gap-2" aria-hidden="true">
                   {DEMAND_BARS.map((height, i) => (
                     <span
                       key={i}
-                      className={`flex-1 rounded-t-md ${
-                        i >= 9 ? 'bg-[#F1641E]' : 'bg-[#212121]/80'
+                      className={`animate-bar-grow flex-1 rounded-t-md ${
+                        i >= 9 ? 'bg-[#F1641E]' : 'bg-[#212121]/85'
                       }`}
-                      style={{ height: `${height}%` }}
+                      style={{
+                        height: `${height}%`,
+                        animationDelay: `${i * 55}ms`,
+                      }}
                     />
                   ))}
                 </div>
               </div>
             </div>
+          </ScrollReveal>
 
-            <div className="mt-7 flex items-center gap-2 border-t border-neutral-100 pt-4 text-xs font-semibold text-[#C94B0F]">
-              <Check className="h-3.5 w-3.5" />
-              <span>{c.benefits[3].highlight}</span>
+          {/* Pillar 09: Participation Certificate */}
+          <ScrollReveal className="lg:col-span-3" delayMs={270}>
+            <div className="flex h-full flex-col justify-between rounded-2xl border border-black/[0.07] bg-white p-7 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFF1EB] text-[#F1641E]">
+                    <Award className="h-5 w-5" />
+                  </span>
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-neutral-400">
+                    {p.p9Tag}
+                  </span>
+                </div>
+                <h3 className="mt-5 font-display text-lg font-bold tracking-tight">
+                  {p.p9Title}
+                </h3>
+                <p className="mt-2 text-xs leading-relaxed text-neutral-600">
+                  {p.p9Desc}
+                </p>
+              </div>
+              <div className="mt-6 rounded-xl border border-dashed border-[#F1641E]/40 bg-[#FFF1EB]/60 p-4 text-center">
+                <Award className="animate-float-subtle mx-auto h-7 w-7 text-[#F1641E]" />
+                <p className="mt-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#C94B0F]">
+                  Certificate of Participation
+                </p>
+              </div>
             </div>
-          </div>
+          </ScrollReveal>
 
-          {/* Bento 5 — Live Mentorship */}
-          <div className="flex flex-col justify-between rounded-2xl border border-black/[0.07] bg-white p-7 shadow-[0_2px_12px_rgba(0,0,0,0.03)] sm:p-8 lg:col-span-6">
-            <div>
-              <div className="flex items-center justify-between gap-4">
-                <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#FFF1EB] text-[#F1641E]">
-                  <MessageSquare className="h-5 w-5" />
+          {/* Pillar 10: Mockups + Listing Wizard */}
+          <ScrollReveal className="lg:col-span-3" delayMs={300}>
+            <div className="flex h-full flex-col justify-between rounded-2xl border border-black/[0.07] bg-white p-7 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFF1EB] text-[#F1641E]">
+                    <Wand2 className="h-5 w-5" />
+                  </span>
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-neutral-400">
+                    {p.p10Tag}
+                  </span>
+                </div>
+                <h3 className="mt-5 font-display text-lg font-bold tracking-tight">
+                  {p.p10Title}
+                </h3>
+                <p className="mt-2 text-xs leading-relaxed text-neutral-600">
+                  {p.p10Desc}
+                </p>
+              </div>
+              <div className="mt-6 flex items-center justify-center gap-2 rounded-xl border border-neutral-100 bg-[#F5F5F5] p-4">
+                <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-white text-[#212121] shadow-sm">
+                  <ImageIcon className="h-4 w-4 text-[#F1641E]" />
                 </span>
-                <span className="font-mono text-[11px] uppercase tracking-wider text-neutral-400">
-                  {c.benefits[4].tag}
+                <ArrowRight className="h-3.5 w-3.5 text-neutral-400" />
+                <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#212121] text-white shadow-sm">
+                  <Wand2 className="h-4 w-4 text-[#F1641E]" />
                 </span>
               </div>
-              <h3 className="mt-6 font-display text-xl font-bold tracking-tight sm:text-2xl">
-                {c.benefits[4].title}
-              </h3>
-              <p className="mt-3 text-sm leading-relaxed text-neutral-600">
-                {c.benefits[4].desc}
-              </p>
             </div>
-            <div className="mt-7 flex items-center gap-2 border-t border-neutral-100 pt-4 text-xs font-semibold text-[#C94B0F]">
-              <Check className="h-3.5 w-3.5" />
-              <span>{c.benefits[4].highlight}</span>
-            </div>
-          </div>
-
-          {/* Bento 6 — Lifetime Ownership & Certificate */}
-          <div className="flex flex-col justify-between rounded-2xl border border-black/[0.07] bg-white p-7 shadow-[0_2px_12px_rgba(0,0,0,0.03)] sm:p-8 lg:col-span-6">
-            <div>
-              <div className="flex items-center justify-between gap-4">
-                <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#FFF1EB] text-[#F1641E]">
-                  <Award className="h-5 w-5" />
-                </span>
-                <span className="font-mono text-[11px] uppercase tracking-wider text-neutral-400">
-                  {c.benefits[5].tag}
-                </span>
-              </div>
-              <h3 className="mt-6 font-display text-xl font-bold tracking-tight sm:text-2xl">
-                {c.benefits[5].title}
-              </h3>
-              <p className="mt-3 text-sm leading-relaxed text-neutral-600">
-                {c.benefits[5].desc}
-              </p>
-            </div>
-            <div className="mt-7 flex items-center gap-2 border-t border-neutral-100 pt-4 text-xs font-semibold text-[#C94B0F]">
-              <Check className="h-3.5 w-3.5" />
-              <span>{c.benefits[5].highlight}</span>
-            </div>
-          </div>
+          </ScrollReveal>
         </div>
       </section>
 
-      {/* 4. Traditional vs Podsy Pro Hybrid Comparison */}
+      {/* 4. Customer Success Testimonials Carousel */}
       <section className="border-y border-black/[0.06] bg-white">
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
-          <div className="mx-auto max-w-2xl text-center">
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#F1641E]">
-              {c.modelKicker}
-            </p>
-            <h2 className="mt-3 font-display text-3xl font-extrabold tracking-[-0.025em] text-balance text-[#212121] sm:text-4xl">
-              {c.modelTitle}
-            </h2>
-            <p className="mt-4 text-sm leading-relaxed text-neutral-600 sm:text-base">
-              {c.modelSubtitle}
-            </p>
-          </div>
-
-          <div className="mt-14 grid gap-6 lg:grid-cols-2">
-            <div className="rounded-2xl border border-neutral-200 bg-[#F5F5F5] p-8">
-              <div className="flex items-center gap-3">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-neutral-200 text-neutral-600">
-                  <X className="h-4 w-4" />
-                </span>
-                <h3 className="font-display text-lg font-bold text-neutral-700">
-                  {c.oldTitle}
-                </h3>
-              </div>
-              <ul className="mt-6 space-y-4">
-                {c.oldPoints.map((pt) => (
-                  <li
-                    key={pt}
-                    className="flex items-start gap-3 text-sm leading-relaxed text-neutral-600"
-                  >
-                    <X className="mt-0.5 h-4 w-4 shrink-0 text-neutral-400" />
-                    <span>{pt}</span>
-                  </li>
-                ))}
-              </ul>
+          <ScrollReveal>
+            <div className="mx-auto mb-12 max-w-2xl text-center">
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#F1641E]">
+                {c.testimonialsKicker}
+              </p>
+              <h2 className="mt-3 font-display text-3xl font-extrabold tracking-[-0.025em] text-balance text-[#212121] sm:text-4xl">
+                {c.testimonialsTitle}
+              </h2>
+              <p className="mt-4 text-sm leading-relaxed text-neutral-600 sm:text-base">
+                {c.testimonialsSubtitle}
+              </p>
             </div>
+          </ScrollReveal>
 
-            <div className="rounded-2xl border border-[#212121] bg-[#212121] p-8 text-white shadow-[0_24px_60px_-24px_rgba(33,33,33,0.45)]">
-              <div className="flex items-center gap-3">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F1641E] text-white">
-                  <Check className="h-4 w-4" />
-                </span>
-                <h3 className="font-display text-lg font-bold text-white">
-                  {c.newTitle}
-                </h3>
-              </div>
-              <ul className="mt-6 space-y-4">
-                {c.newPoints.map((pt) => (
-                  <li
-                    key={pt}
-                    className="flex items-start gap-3 text-sm leading-relaxed text-neutral-200"
-                  >
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#F1641E]" />
-                    <span>{pt}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
+          <TestimonialsCarousel items={c.testimonials} />
         </div>
       </section>
 
-      {/* 5. Customer Success Testimonials Carousel */}
-      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
-        <div className="mx-auto mb-12 max-w-2xl text-center">
-          <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#F1641E]">
-            {c.testimonialsKicker}
-          </p>
-          <h2 className="mt-3 font-display text-3xl font-extrabold tracking-[-0.025em] text-balance text-[#212121] sm:text-4xl">
-            {c.testimonialsTitle}
-          </h2>
-          <p className="mt-4 text-sm leading-relaxed text-neutral-600 sm:text-base">
-            {c.testimonialsSubtitle}
-          </p>
-        </div>
-
-        <TestimonialsCarousel items={c.testimonials} />
-      </section>
-
-      {/* 6. Single Featured Starter Offer with Live Countdown Timer */}
-      <section className="border-y border-black/[0.06] bg-white">
-        <div className="mx-auto max-w-5xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
+      {/* 5. Single Featured Starter Offer with Live DB Seat Counter + Countdown */}
+      <section className="mx-auto max-w-5xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
+        <ScrollReveal>
           <div className="mb-10 text-center">
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#F1641E]">
               {c.offerKicker}
@@ -713,25 +808,31 @@ export default async function HomePage({
             />
 
             <div className="relative grid gap-10 lg:grid-cols-12 lg:items-center">
-              {/* Left: Offer Summary + Checklist */}
               <div className="lg:col-span-7">
                 <div className="flex flex-wrap items-center gap-2.5">
                   <span className="rounded-lg bg-[#F1641E] px-3 py-1 text-xs font-bold text-white">
                     {c.offerBadge}
                   </span>
-                  <span className="rounded-lg border border-white/15 bg-white/[0.06] px-3 py-1 font-mono text-xs font-medium text-neutral-200">
-                    {c.offerSeatsLabel}
-                  </span>
                 </div>
 
-                <h2 className="mt-6 font-display text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
+                <h2 className="mt-5 font-display text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
                   {c.offerTitle}
                 </h2>
                 <p className="mt-3 max-w-xl text-sm leading-relaxed text-neutral-300 sm:text-base">
                   {c.offerSubtitle}
                 </p>
 
-                <ul className="mt-8 grid gap-3 border-t border-white/10 pt-7 sm:grid-cols-2">
+                <div className="mt-6">
+                  <LiveSeatCounter
+                    initialStats={seatStats}
+                    bannerText={c.heroSeatBanner}
+                    leftLabel={c.heroSeatLeft}
+                    filledLabel={c.heroSeatFilled}
+                    variant="dark"
+                  />
+                </div>
+
+                <ul className="mt-7 grid gap-3 border-t border-white/10 pt-6 sm:grid-cols-2">
                   {c.offerPoints.map((pt) => (
                     <li
                       key={pt}
@@ -744,7 +845,6 @@ export default async function HomePage({
                 </ul>
               </div>
 
-              {/* Right: Discount Price + Live Countdown + CTA */}
               <div className="rounded-2xl border border-white/10 bg-black/30 p-6 backdrop-blur-sm sm:p-7 lg:col-span-5">
                 <div className="text-center sm:text-left">
                   <p className="font-mono text-sm font-medium text-neutral-400 line-through">
@@ -762,20 +862,17 @@ export default async function HomePage({
                   <CountdownTimer
                     label={c.offerCountdownLabel}
                     labels={c.countdown}
+                    deadlineIso={seatStats.deadlineIso}
                   />
                 </div>
 
                 <Link
                   href="/pricing"
-                  className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#F1641E] px-6 py-4 text-sm font-bold text-white shadow-[0_12px_28px_-6px_rgba(241,100,30,0.6)] transition-all hover:-translate-y-0.5 hover:bg-[#D95314]"
+                  className="btn-shimmer mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#F1641E] px-6 py-4 text-sm font-bold text-white shadow-[0_12px_28px_-6px_rgba(241,100,30,0.6)] transition-all hover:-translate-y-0.5 hover:bg-[#D95314]"
                 >
-                  {c.offerCta}
+                  {seatStats.remaining > 0 ? c.offerCta : c.offerSeatsFull}
                   <ArrowRight className="h-4 w-4" />
                 </Link>
-
-                <p className="mt-3 text-center text-[11px] leading-relaxed text-neutral-400">
-                  {c.offerSeatsNote}
-                </p>
 
                 <div className="mt-5 flex items-center justify-between border-t border-white/10 pt-4 text-[11px]">
                   <span className="text-neutral-400">{c.offerTrust}</span>
@@ -789,64 +886,70 @@ export default async function HomePage({
               </div>
             </div>
           </div>
-        </div>
+        </ScrollReveal>
       </section>
 
-      {/* 7. FAQ Accordion */}
-      <section className="mx-auto max-w-4xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
-        <div className="mb-10 text-center">
-          <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#F1641E]">
-            {c.faqKicker}
-          </p>
-          <h2 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-[#212121] sm:text-4xl">
-            {c.faqTitle}
-          </h2>
-        </div>
-
-        <FaqAccordion faqs={c.faqs} />
-      </section>
-
-      {/* 8. Final Conversion Band */}
-      <section className="px-4 pb-20 sm:px-6 lg:px-8 lg:pb-24">
-        <div className="relative mx-auto max-w-7xl overflow-hidden rounded-3xl bg-[#212121] px-6 py-16 text-white shadow-[0_30px_80px_-24px_rgba(33,33,33,0.45)] sm:px-12 lg:py-20">
-          <div
-            aria-hidden="true"
-            className="saas-dot-grid-dark pointer-events-none absolute inset-0"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-[#F1641E]/25 blur-3xl"
-          />
-
-          <div className="relative flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
-            <div className="max-w-2xl">
-              <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#FF8A4C]">
-                {c.finalKicker}
+      {/* 6. FAQ Accordion */}
+      <section className="border-t border-black/[0.06] bg-white">
+        <div className="mx-auto max-w-4xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
+          <ScrollReveal>
+            <div className="mb-10 text-center">
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#F1641E]">
+                {c.faqKicker}
               </p>
-              <h2 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-balance text-white sm:text-4xl">
-                {c.finalTitle}
+              <h2 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-[#212121] sm:text-4xl">
+                {c.faqTitle}
               </h2>
-              <p className="mt-4 text-sm leading-relaxed text-neutral-300 sm:text-base">
-                {c.finalSubtitle}
-              </p>
             </div>
-            <div className="flex flex-wrap items-center gap-3.5 shrink-0">
-              <Link
-                href="/pricing"
-                className="inline-flex items-center gap-2 rounded-xl bg-[#F1641E] px-7 py-3.5 text-sm font-semibold text-white shadow-[0_10px_28px_-6px_rgba(241,100,30,0.55)] transition hover:bg-[#D95314] whitespace-nowrap shrink-0"
-              >
-                {c.finalPrimaryCta}
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                href="/login"
-                className="inline-flex items-center rounded-xl border border-neutral-600 bg-neutral-800/60 px-6 py-3.5 text-sm font-semibold text-white transition hover:border-white whitespace-nowrap shrink-0"
-              >
-                {c.finalSecondaryCta}
-              </Link>
+          </ScrollReveal>
+
+          <FaqAccordion faqs={c.faqs} />
+        </div>
+      </section>
+
+      {/* 7. Final Conversion Band */}
+      <section className="px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
+        <ScrollReveal>
+          <div className="relative mx-auto max-w-7xl overflow-hidden rounded-3xl bg-[#212121] px-6 py-16 text-white shadow-[0_30px_80px_-24px_rgba(33,33,33,0.45)] sm:px-12 lg:py-20">
+            <div
+              aria-hidden="true"
+              className="saas-dot-grid-dark pointer-events-none absolute inset-0"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-[#F1641E]/25 blur-3xl"
+            />
+
+            <div className="relative flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
+              <div className="max-w-2xl">
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#FF8A4C]">
+                  {c.finalKicker}
+                </p>
+                <h2 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-balance text-white sm:text-4xl">
+                  {c.finalTitle}
+                </h2>
+                <p className="mt-4 text-sm leading-relaxed text-neutral-300 sm:text-base">
+                  {c.finalSubtitle}
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-3.5 shrink-0">
+                <Link
+                  href="/pricing"
+                  className="btn-shimmer inline-flex items-center gap-2 rounded-xl bg-[#F1641E] px-7 py-3.5 text-sm font-bold text-white shadow-[0_10px_28px_-6px_rgba(241,100,30,0.55)] transition hover:bg-[#D95314] whitespace-nowrap shrink-0"
+                >
+                  {c.finalPrimaryCta}
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link
+                  href="/login"
+                  className="inline-flex items-center rounded-xl border border-neutral-600 bg-neutral-800/60 px-6 py-3.5 text-sm font-semibold text-white transition hover:border-white whitespace-nowrap shrink-0"
+                >
+                  {c.finalSecondaryCta}
+                </Link>
+              </div>
             </div>
           </div>
-        </div>
+        </ScrollReveal>
       </section>
     </div>
   );

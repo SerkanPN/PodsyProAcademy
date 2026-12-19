@@ -11,155 +11,136 @@
     "logout": "Çıkış Yap"
   },
   "landing": {
-    "heroEyebrow": "Kurucu Başlangıç Grubu · Sadece 100 Kontenjan",
-    "heroTitleLead": "Küresel Etsy mağazanızı kurun;",
-    "heroTitleAccent": "stok, tahmin veya tasarım bilgisi olmadan.",
-    "heroSubtitle": "Podsy Pro; tek panelde çalışan otomasyon araçları, 365 günlük rehber rutin ve veri destekli nişlerle sıfırdan başlayanların Dijital Ürün, Print on Demand ve Dropshipping işi kurmasını sağlar.",
-    "heroPrimaryCta": "İndirimli Yerini Ayırt",
+    "heroSeatBanner": "Kurucu fiyatlandırma, yalnızca ilk 100 kişi için.",
+    "heroSeatLeft": "koltuk kaldı",
+    "heroSeatFilled": "alındı",
+    "heroTitleLead": "1 Yılda 100 Juta Hedefi.",
+    "heroTitleAccent": "Sıfır bilgiyle başlayın, 10 uygulamayla yönetin.",
+    "heroSubtitle": "365 günlük Workflow uygulaması, 10 ürün üretici uygulama, tek tıkla mağaza hazırlama, hazır Mockup ve Listing Wizard ile sıfırdan başlayın. Yalnızca ilk 100 kurucu üye için.",
+    "heroPrimaryCta": "Kurucu Koltuğunu Al",
     "heroSecondaryCta": "Üye Girişi",
-    "heroMeta": "Ömür boyu Başlangıç erişimi · Eğitim ve sertifika dâhil · Sıfır stok",
+    "heroMeta": "Ömür boyu Başlangıç erişimi · %80+ kâr marjı hedefi · Katılım Sertifikası dâhil",
     "mockup": {
       "workspaceTitle": "Podsy Pro Studio",
       "edition": "Başlangıç Paneli",
-      "nav1": "Bugün",
-      "nav2": "Nişler",
-      "nav3": "Mockup",
-      "nav4": "SEO Kiti",
-      "todayLabel": "365 Günlük Rehber Rutin",
+      "nav1": "365 App",
+      "nav2": "10 App",
+      "nav3": "100 Niş",
+      "nav4": "Mockup",
+      "goalLabel": "1 Yıllık Ana Hedef",
+      "goalValue": "100 Juta",
+      "goalSub": "365 günlük yapılandırılmış yol haritası",
+      "todayLabel": "365 Günlük Rehber App",
       "dayCount": "Gün 14 / 365",
       "progressPct": "78%",
-      "task1": "100+ doğrulanmış nişten hedef kategorini seç",
-      "task2": "300 DPI tasarım ve vitrin görsellerini oluştur",
-      "task3": "Tek tıkla İngilizce SEO metniyle yayına al",
-      "modelLabel": "Hibrit Değer Merdiveni",
-      "entryLabel": "Dijital Giriş",
-      "entryPrice": "$1",
-      "upgradeLabel": "Özel ve Baskılı Seçenekler",
-      "upgradePrice": "$100",
-      "stat1Label": "Kurulum Yükü",
-      "stat1Val": "Otomatik",
-      "stat2Label": "Envanter",
-      "stat2Val": "Sıfır Stok",
-      "stat3Label": "Alıcı Metni",
-      "stat3Val": "EN Hazır",
-      "badgeReady": "Mağaza Aktif",
-      "nicheLabel": "Öne Çıkan Talep",
-      "nicheDelta": "+%34 Talep"
+      "task1": "Tek tıkla mağaza kimliği ve politikalar hazır",
+      "task2": "10 üretici uygulamayla yeni ürün oluştur",
+      "task3": "Mockups + Listing Wizard ile yayına al",
+      "marginLabel": "Kâr Marjı Hedefi",
+      "marginValue": "%80+",
+      "marginSub": "Yüksek marjlı yalın operasyon",
+      "stat1Label": "Deneyim",
+      "stat1Val": "0 Bilgi",
+      "stat2Label": "Kurulum",
+      "stat2Val": "Tek Tık",
+      "stat3Label": "Sertifika",
+      "stat3Val": "Dahil",
+      "badgeReady": "10 Uygulama Hazır"
     },
     "metrics": [
       { "value": "100", "label": "Sıkı kurucu kontenjan" },
-      { "value": "365", "label": "Günlük rehber aksiyon" },
-      { "value": "100+", "label": "Doğrulanmış pazar nişi" },
-      { "value": "%80+", "label": "Hibrit kâr marjı potansiyeli" },
-      { "value": "%66", "label": "Kurucu lansman indirimi" }
+      { "value": "100 Juta", "label": "1 yıllık ana hedef" },
+      { "value": "365 Gün", "label": "Rehber Workflow app" },
+      { "value": "10 App", "label": "Ürün üretici seti" },
+      { "value": "%80+", "label": "Kâr marjı potansiyeli" }
     ],
-    "benefitsKicker": "Dahil Avantajlar",
-    "benefitsTitle": "İhtiyacınız olan tüm avantajlar tek panelde.",
-    "benefitsSubtitle": "Dağınık eğitimlerle ve teknik tahminlerle vakit kaybetmeyin. Podsy Pro size her gün uygulayabileceğiniz hazır bir sistem sunar.",
-    "benefits": [
-      {
-        "tag": "Otomasyon Paketi",
-        "title": "Mağaza kurulumu hazır sistemlerle ilerler",
-        "desc": "Marka metinleri, politikalar, vitrin görselleri, SEO başlıkları ve İngilizce müşteri yanıtları hazır gelir; teknik ayrıntılar yerine lansmana odaklanırsınız.",
-        "highlight": "Tasarım veya İngilizce bilgisi gerekmez"
-      },
-      {
-        "tag": "Hibrit Model",
-        "title": "Dijital başlayın, $100 sipariş değerine çıkın",
-        "desc": "Anında teslim dijital ürünlerle düşük riskle girin; evde tek kutu paketlemeden aynı ilanın içinde özel ve baskılı yüksek kârlı seçenekler sunun.",
-        "highlight": "Dijital + POD + Dropshipping"
-      },
-      {
-        "tag": "Günlük Netlik",
-        "title": "365 günlük rehber Workflow uygulaması",
-        "desc": "Her sabah panelinizi açın, net günlük listenizi takip edin ve yarın ne yapacağınızı düşünmeden istikrarlı ivme yakalayın.",
-        "highlight": "Sıfır karmaşa, net uygulama"
-      },
-      {
-        "tag": "Gerçek Talep",
-        "title": "Veriyle doğrulanmış 100 hazır niş",
-        "desc": "Rastgele fikirlerle deneme yanılma yapmayın. Gerçek alıcı talebi ve trend sinyalleriyle seçilmiş yıl boyu satan kategorilerle başlayın.",
-        "highlight": "Sürdürülebilir talep odaklı"
-      },
-      {
-        "tag": "Canlı Mentorluk",
-        "title": "Soru-cevap ve haftalık mağaza incelemeleri",
-        "desc": "100 kişilik dar grup sınırı sayesinde geri bildirimler kişisel kalır. Mağazanızı canlı oturumlarda inceletip net sonraki adımlarınızı alın.",
-        "highlight": "Dönem başına sadece 100 kişi"
-      },
-      {
-        "tag": "Ömür Boyu Erişim",
-        "title": "Tek seferlik lisans ve katılım sertifikası",
-        "desc": "Başlangıç araçları ve veri kütüphanesine tek seferde sahip olun. Eğitim videoları ve Katılım Sertifikası ekstra ücret olmadan dâhil edilir.",
-        "highlight": "Digital Art House LTD onaylı"
-      }
-    ],
-    "modelKicker": "Neden Hibrit?",
-    "modelTitle": "Küçük $1 marjlarla yarışmayın, tam değeri yakalayın.",
-    "modelSubtitle": "Geleneksel yöntemler sizi ucuz dijital dosya ya da riskli stok arasında sıkıştırır. Hibrit yapımız iki sorunu da ortadan kaldırır.",
-    "oldTitle": "Geleneksel Tek Yönlü Yöntem",
-    "oldPoints": [
-      "Dağınık videolar ve uyumsuz araçları birleştirmek için kaybedilen haftalar",
-      "Düşük marjlı, birbirine benzeyen dosyalarda ağır rekabet",
-      "Stok maliyeti, paketleme hataları ve kargo gecikmesi stresi",
-      "Anahtar kelime, fiyat ve İngilizce mesajları tek başına tahmin etme"
-    ],
-    "newTitle": "Podsy Pro Hibrit Sistemi",
-    "newPoints": [
-      "Üretim, mockup, SEO ve günlük görevler için tek bütünleşik SaaS paneli",
-      "Ulaşılabilir dijital giriş ürünleriyle birleşen yüksek kârlı seçenekler",
-      "Evde stok yok, manuel kargo yok, küresel USD alıcı erişimi",
-      "Kopyala-yapıştır İngilizce şablonlar ve haftalık canlı yönlendirme"
-    ],
+    "pillarsKicker": "10 Temel Avantaj",
+    "pillarsTitle": "Sıfırdan yayına çıkmak için ihtiyacınız olan 10 güç.",
+    "pillarsSubtitle": "Gereksiz kalabalık yok. Başlangıç kurucu grubundaki her araç ve veri doğrudan şu 10 somut avantaj için tasarlandı.",
+    "pillars": {
+      "p1Tag": "01 · Sınırlı Kontenjan",
+      "p1Title": "Sadece 100 Kurucu Kontenjan",
+      "p1Desc": "Kurucu fiyatlandırma yalnızca ilk 100 kişi için geçerlidir. Kalan kontenjan sayısı doğrudan veritabanından canlı olarak çekilir.",
+      "p1Live": "koltuk kaldı / toplam",
+      "p2Tag": "02 · Net Hedef",
+      "p2Title": "1 Yılda 100 Juta Hedefi",
+      "p2Desc": "Belirsizlikle vakit kaybetmeyin. Tüm araçlar ve günlük adımlar net 100 Juta hedefine doğru disiplinli ilerleme için kurgulandı.",
+      "p3Tag": "03 · Ana Uygulama",
+      "p3Title": "365 Günlük Rehber App",
+      "p3Desc": "Her sabah ne yapacağınızı düşünmeyin. Uygulamayı açın, günlük net listenizi uygulayın ve yıl boyu istikrarlı ivme yakalayın.",
+      "p4Tag": "04 · Üretim Seti",
+      "p4Title": "10 Adet Ürün Üretici Uygulama",
+      "p4Desc": "Tek bir Podsy Pro paneli içindeki 10 özel ürün üretici uygulamayla hızlı ve profesyonel ürünler oluşturun.",
+      "p5Tag": "05 · Yüksek Marj",
+      "p5Title": "En Az %80+ Kâr Marjı",
+      "p5Desc": "Stok maliyeti olmayan yalın yapı sayesinde en az %80 kâr marjı potansiyeliyle yüksek verimli büyüyün.",
+      "p6Tag": "06 · Sıfır Engel",
+      "p6Title": "0 Bilgiyle Başlama İmkânı",
+      "p6Desc": "E-ticaret, tasarım veya teknik geçmiş gerekmez. Hazır yönlendirmeler karmaşık süreçleri basit adımlara dönüştürür.",
+      "p7Tag": "07 · Hızlı Kurulum",
+      "p7Title": "Tek Tıkla Mağaza Hazırlama",
+      "p7Desc": "Mağaza metinleri, marka kimliği ve gerekli politikalar haftalar sürmeden tek tıkla hazır hâle getirilir.",
+      "p8Tag": "08 · Gerçek Veri",
+      "p8Title": "100 Veri Destekli Kazanan Niş",
+      "p8Desc": "Tahmin ederek zaman yakmayın. Gerçek pazar verisiyle doğrulanmış 100 kazanan niş arasından doğrudan başlayın.",
+      "p9Tag": "09 · Katılım Belgesi",
+      "p9Title": "Katılım Sertifikası",
+      "p9Desc": "Programı tamamladığınızda Digital Art House LTD tarafından düzenlenen özel Katılım Sertifikası almaya hak kazanın.",
+      "p10Tag": "10 · Satış Motoru",
+      "p10Title": "Mockups + Listing Wizard",
+      "p10Desc": "Hazır Mockup kütüphanesiyle göz alıcı vitrinler oluşturun ve Listing Wizard ile saniyeler içinde SEO uyumlu yayına alın."
+    },
     "testimonialsKicker": "Üye Deneyimleri",
     "testimonialsTitle": "Sistemi kullananların gerçek deneyimleri.",
-    "testimonialsSubtitle": "Net yönlendirme ve günlük rutin, aylarca süren dağınık deneme yanılmanın yerini alır.",
+    "testimonialsSubtitle": "Net günlük yönlendirme ve hazır araçlar, aylarca süren dağınık deneme yanılmanın yerini alır.",
     "testimonials": [
       {
-        "quote": "365 günlük görev akışı işten geldikten sonra akşamları tam olarak ne yapmam gerektiğini gösterdi. Dağınık videolarda kaybolmak yerine mağazamı ilk haftada yayına aldım.",
+        "quote": "365 günlük uygulama işten sonra akşamları tam olarak ne yapacağımı gösterdi. Dağınık tavsiyelerde kaybolmak yerine mağazamı ilk haftada yayına aldım.",
         "name": "Rina Pratama",
         "role": "Başlangıç Üyesi · Jakarta",
         "result": "7 günde yayında",
         "initials": "RP"
       },
       {
-        "quote": "İngilizce müşteri mesajları yurt dışına satış yapmaktan beni korkutuyordu. Hazır şablonlar ve tek tıkla SEO metinleri sayesinde saniyeler içinde güvenle yanıt veriyorum.",
+        "quote": "10 ürün üretici uygulama ve Listing Wizard saatler süren işleri dakikalara indirdi. Sıfır tasarım deneyimim olmasına rağmen sonuçlar harika görünüyor.",
         "name": "Deniz Kaya",
         "role": "Başlangıç Üyesi · İzmir",
-        "result": "Tasarım deneyimi yok",
+        "result": "Sıfır tasarım bilgisi",
         "initials": "DK"
       },
       {
-        "quote": "Hibrit yaklaşım dijital sanata bakışımı tamamen değiştirdi. $1 kolay girişin yanına özel baskılı seçenekler eklemek tek bir ilanı çok daha kârlı bir işe dönüştürüyor.",
+        "quote": "Tek tıkla mağaza hazırlama ve hazır mockup kütüphanesi mağazamı ilk günden profesyonel gösterdi. Her şey tek bir çalışma alanında toplanmış.",
         "name": "Budi Santoso",
         "role": "Başlangıç Üyesi · Surabaya",
-        "result": "Hibrit model aktif",
+        "result": "Tek tık kurulum tamam",
         "initials": "BS"
       },
       {
-        "quote": "Her şeyin tek panelde olması ayrı aboneliklerden ciddi tasarruf ettirdi. Sadece hazır vitrin görselleri ve niş listesi bile kurucu ücretini fazlasıyla karşıladı.",
+        "quote": "100 veri destekli nişle başlamak tüm tahmin yükünü kaldırdı. Kimsenin aramadığı rastgele fikirlerle haftalarca vakit kaybetmedim.",
         "name": "Merve Aydın",
         "role": "Başlangıç Üyesi · İstanbul",
         "result": "Haftada 20+ saat tasarruf",
         "initials": "MA"
       },
       {
-        "quote": "100 kişilik küçük grup içinde yapılan haftalık mağaza incelemeleri büyük fark yaratıyor. Kalabalıkta kaybolmadan doğrudan mağazanıza özel net geri bildirim alıyorsunuz.",
+        "quote": "100 kişilik sıkı bir kurucu grupta olmak büyük fark yaratıyor. Net 100 Juta hedefi, disiplinli tempo ve doğrudan geri bildirim bir arada.",
         "name": "Dinda Kusuma",
         "role": "Başlangıç Üyesi · Bandung",
-        "result": "Canlı inceleme desteği",
+        "result": "Kurucu grup üyesi",
         "initials": "DK"
       }
     ],
-    "offerKicker": "Kurucu Başlangıç Fırsatı · Süreli İndirim",
+    "offerKicker": "Kurucu Fiyat · Sadece İlk 100 Kişi",
     "offerTitle": "Başlangıç",
-    "offerBadge": "%66 İndirim · Kurucu Grup",
-    "offerSubtitle": "Daha önce hiç e-ticaret yapmamış olanların ve ek gelir arayanların küresel bir mağaza kurması için gereken tek paket.",
+    "offerBadge": "%66 İndirim · Kurucu Fiyat",
+    "offerSubtitle": "Kurucu fiyatlandırma yalnızca ilk 100 kişi içindir. 100 kontenjan dolduğunda veya geri sayım bittiğinde fiyat Rp 3.000.000 olur.",
     "offerOriginalPrice": "Rp 3.000.000",
     "offerPrice": "Rp 1.000.000",
     "offerBilling": "Tek seferlik ödeme · Ömür boyu Başlangıç erişimi",
-    "offerSeatsLabel": "Sadece 100 Kurucu Kontenjan",
-    "offerSeatsNote": "Geri sayım bittiğinde veya kontenjan dolduğunda fiyat Rp 3.000.000 olarak güncellenir.",
+    "offerSeatsRemaining": "koltuk kaldı",
+    "offerSeatsOf": "/",
+    "offerSeatsTotalLabel": "kurucu koltuk kaldı",
+    "offerSeatsFull": "Kurucu kontenjan doldu",
     "offerCountdownLabel": "Kurucu indiriminin bitmesine kalan",
     "countdown": {
       "days": "Gün",
@@ -168,50 +149,50 @@
       "seconds": "Sn"
     },
     "offerPoints": [
-      "Başlangıç paneline ve 365 günlük Workflow'a ömür boyu erişim",
-      "Otomatik ürün üretici ve hazır vitrin mockup kütüphanesi",
-      "Tek tıkla SEO, mağaza politikaları ve İngilizce mesaj kiti",
-      "Gerçek veriyle doğrulanmış 100 niş ve pazar içgörüleri",
-      "100 kişilik grupta canlı soru-cevap ve mağaza incelemeleri",
-      "Tüm rehber içerikler ve Katılım Sertifikası ücretsiz dâhil"
+      "Yalnızca ilk 100 kurucu üye için özel fiyat",
+      "365 Günlük Rehber Workflow Uygulaması",
+      "10 Adet Otomatik Ürün Üretici Uygulama",
+      "Tek Tıkla Mağaza Hazırlama ve hazır Mockups",
+      "Listing Wizard ve 100 veri destekli kazanan niş",
+      "100 Juta hedefi ve Katılım Sertifikası dâhil"
     ],
-    "offerCta": "Rp 1.000.000 ile Yerini Ayırt",
-    "offerSecondaryCta": "Zaten üye misiniz? Giriş Yap",
+    "offerCta": "Kurucu Koltuğunu Ayırt",
+    "offerSecondaryCta": "Giriş Yap",
     "offerTrust": "Otomatik yenileme yok · Digital Art House LTD (UK)",
     "faqKicker": "Sık Sorulan Sorular",
     "faqTitle": "Katılmadan önce net yanıtlar.",
     "faqs": [
       {
-        "q": "E-ticaret, tasarım veya İngilizce bilgisi gerekiyor mu?",
-        "a": "Hayır. Başlangıç paketi sıfırdan başlayanlar için tasarlandı. Ürün üretimi, vitrin görselleri, SEO metinleri, mağaza ayarları ve İngilizce müşteri yanıtları sistem içinde hazır gelir."
+        "q": "100 kişilik kontenjan sınırı gerçek mi?",
+        "a": "Evet. Kurucu fiyatlandırma yalnızca ilk 100 kişi içindir. Sayfadaki kalan kontenjan sayacı doğrudan veritabanımızdaki gerçek kayıt sayısından çekilir."
       },
       {
-        "q": "Başlangıç kontenjanı neden 100 kişiyle sınırlı?",
-        "a": "Grubu küçük tutmak mentorluk kalitesini, canlı mağaza incelemelerini ve hızlı desteği korur. Kurucu dönem kapandığında fiyat normal tarifesi olan Rp 3.000.000'ye döner."
+        "q": "E-ticaret veya tasarım deneyimi gerekiyor mu?",
+        "a": "0 bilgiyle başlayabilirsiniz. Tek tıkla mağaza hazırlama, 365 günlük Workflow app, 10 ürün üretici uygulama, Mockups ve Listing Wizard her adımda yanınızdadır."
       },
       {
         "q": "Aylık abonelik mi, tek seferlik ödeme mi?",
-        "a": "Podsy Pro içindeki Başlangıç yazılım araçları ve araştırma verilerine ömür boyu erişim için tek seferlik ödeme yapılır. Eğitimler ve Katılım Sertifikası ücretsiz dâhildir."
+        "a": "Ömür boyu Başlangıç erişimi için tek seferlik Rp 1.000.000 (normali Rp 3.000.000) ödeme yapılır. Rehber içerikler ve Katılım Sertifikası ücretsiz dâhildir."
       },
       {
-        "q": "Evde ürün stoğu tutmam veya kargo yapmam gerekir mi?",
-        "a": "Hayır. Hibrit model dijital ürünlerle başlar; baskılı ve fiziksel gönderimler yalnızca sipariş geldiğinde devreye girer."
+        "q": "Katılım Sertifikası neyi ifade eder?",
+        "a": "Program tamamlandığında Digital Art House LTD (Birleşik Krallık) tarafından özel bir Katılım Sertifikası verilir; akademik diploma değildir."
       },
       {
-        "q": "Kazanç garantisi var mı? Sertifika akademik midir?",
-        "a": "Gelir garantisi verilmez; sonuçlar uygulama istikrarına ve piyasa talebine bağlıdır. Verilen belge Digital Art House LTD tarafından düzenlenen özel bir Katılım Sertifikasıdır."
+        "q": "100 Juta hedefi veya %80+ kâr marjı garanti mi?",
+        "a": "Belirli bir gelir garantisi verilmez. 100 Juta ve %80+ marj hedefleri sistemimizin stratejik odak değerleridir; sonuçlar istikrarınıza ve piyasa koşullarına bağlıdır."
       }
     ],
-    "finalKicker": "Kurucu Fırsat Kapanmak Üzere",
-    "finalTitle": "Ertelemeyi bırakın, gerçek bir sistemle bugün başlayın.",
-    "finalSubtitle": "Fiyat Rp 3.000.000'ye dönmeden önce 100 kişilik Başlangıç kurucu grubunda Rp 1.000.000 avantajıyla yerinizi alın.",
-    "finalPrimaryCta": "Hemen Başla",
+    "finalKicker": "Yalnızca İlk 100 Kişi",
+    "finalTitle": "Son koltuklar dolmadan kurucu fiyatını kilitleyin.",
+    "finalSubtitle": "365 Günlük App, 10 Ürün Üretici Uygulama, 100 kazanan niş, Mockups + Listing Wizard ve Katılım Sertifikası Rp 1.000.000 avantajıyla.",
+    "finalPrimaryCta": "Kurucu Koltuğunu Al",
     "finalSecondaryCta": "Giriş Yap"
   },
   "pricing": {
-    "kicker": "Üyelik ve Kayıt",
-    "title": "Paketinizi seçin ve çalışma alanınızı açın",
-    "subtitle": "Programınızı belirleyin, para biriminizi seçin ve kaydınızı tamamlayın.",
+    "kicker": "Kurucu Üyelik ve Kayıt",
+    "title": "Başlangıç kurucu koltuğunuzu ayırtın",
+    "subtitle": "Kurucu fiyatlandırma ilk 100 kişiyle sınırlıdır. Para biriminizi seçip kaydınızı tamamlayın.",
     "selectPlan": "Paketi Seç",
     "oneTime": "Tek Seferlik",
     "monthly": "Aylık",
@@ -223,13 +204,13 @@
     "submitNotice": "Ödeme Bildirimini Gönder",
     "loginRequired": "Ödeme bildirimi göndermek için lütfen giriş yapın veya hesap oluşturun.",
     "success": "Ödeme bildiriminiz alındı. Doğrulama tamamlandığında hesabınız hemen aktif edilecektir.",
-    "noPlans": "Paketler hazırlanıyor. Lütfen kısa süre sonra tekrar deneyin veya serkan@podsy.pro ile iletişime geçin."
+    "noPlans": "Paketler hazırlanıyor. Lütfen kısa süre sonra tekrar deneyin veya support@podsy.pro ile iletişime geçin."
   },
   "auth": {
     "loginTitle": "Podsy Pro'ya Giriş Yap",
-    "loginSubtitle": "Kişisel panelinize, araçlarınıza ve çalışma alanınıza erişin.",
+    "loginSubtitle": "Kişisel panelinize, uygulamalarınıza ve çalışma alanınıza erişin.",
     "registerTitle": "Hesap Oluştur",
-    "registerSubtitle": "Üyeliğinizi ve araç erişiminizi yönetmek için tek seferde kaydolun.",
+    "registerSubtitle": "Üyeliğinizi ve uygulama erişiminizi yönetmek için tek seferde kaydolun.",
     "fullName": "Ad Soyad",
     "email": "E-posta Adresi",
     "password": "Şifre",

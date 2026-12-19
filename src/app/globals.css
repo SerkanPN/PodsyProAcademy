@@ -68,6 +68,45 @@ body {
   }
 }
 
+@keyframes saasFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+@keyframes saasDrawLine {
+  0% {
+    stroke-dashoffset: 420;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes saasBarGrow {
+  0% {
+    transform: scaleY(0.15);
+    opacity: 0.4;
+  }
+  100% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes saasShimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
 .animate-hero-fade-up {
   opacity: 0;
   animation: saasFadeUp 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
@@ -81,6 +120,42 @@ body {
 .animate-hero-fade {
   opacity: 0;
   animation: saasFadeIn 0.7s ease-out forwards;
+}
+
+.animate-float-subtle {
+  animation: saasFloat 5s ease-in-out infinite;
+}
+
+.animate-draw-curve {
+  stroke-dasharray: 420;
+  stroke-dashoffset: 420;
+  animation: saasDrawLine 1.5s cubic-bezier(0.22, 1, 0.36, 1) 0.35s forwards;
+}
+
+.animate-bar-grow {
+  transform-origin: bottom;
+  animation: saasBarGrow 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.btn-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.28),
+    transparent
+  );
+  transform: translateX(-100%);
+  animation: saasShimmer 3.8s ease-in-out infinite;
+  pointer-events: none;
 }
 
 .delay-100 {
@@ -109,9 +184,14 @@ body {
   }
   .animate-hero-fade-up,
   .animate-hero-scale-up,
-  .animate-hero-fade {
+  .animate-hero-fade,
+  .animate-float-subtle,
+  .animate-draw-curve,
+  .animate-bar-grow,
+  .btn-shimmer::after {
     opacity: 1 !important;
     transform: none !important;
+    stroke-dashoffset: 0 !important;
     animation: none !important;
   }
 }

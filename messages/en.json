@@ -11,156 +11,137 @@
     "logout": "Sign Out"
   },
   "landing": {
-    "heroEyebrow": "Founding Starter Batch · 100 Seats Only",
-    "heroTitleLead": "Launch a global Etsy store",
-    "heroTitleAccent": "without stock, guesswork, or design skills.",
-    "heroSubtitle": "Podsy Pro gives beginners an all-in-one automation workspace, a 365-day daily routine, and data-backed market niches to build a Digital, Print on Demand & Dropshipping business from day one.",
-    "heroPrimaryCta": "Claim Founding Discount",
+    "heroSeatBanner": "Founder pricing, for the first 100 people only.",
+    "heroSeatLeft": "seats left",
+    "heroSeatFilled": "claimed",
+    "heroTitleLead": "Target 100 Juta in 1 Year.",
+    "heroTitleAccent": "Built for beginners, powered by 10 apps.",
+    "heroSubtitle": "Start with zero experience using our 365-Day Workflow App, 10 product generator apps, one-click store setup, ready Mockups, and Listing Wizard—exclusively capped at 100 founding members.",
+    "heroPrimaryCta": "Claim Founder Seat",
     "heroSecondaryCta": "Member Sign In",
-    "heroMeta": "Lifetime Starter access · Training & Certificate included · Zero inventory",
+    "heroMeta": "Lifetime Starter access · 80%+ margin potential · Certificate of Participation",
     "mockup": {
       "workspaceTitle": "Podsy Pro Studio",
-      "edition": "Starter Workspace",
-      "nav1": "Today",
-      "nav2": "Niches",
-      "nav3": "Mockups",
-      "nav4": "SEO Kit",
-      "todayLabel": "365-Day Guided Routine",
+      "edition": "Starter Edition",
+      "nav1": "365 App",
+      "nav2": "10 Apps",
+      "nav3": "100 Niches",
+      "nav4": "Mockups",
+      "goalLabel": "1-Year Milestone Goal",
+      "goalValue": "100 Juta",
+      "goalSub": "Structured 365-day execution roadmap",
+      "todayLabel": "365-Day Guided App",
       "dayCount": "Day 14 of 365",
       "progressPct": "78%",
-      "task1": "Select validated category from 100+ niches",
-      "task2": "Generate 300 DPI artwork & gallery mockups",
-      "task3": "Publish listing with one-click English SEO",
-      "modelLabel": "Hybrid Value Ladder",
-      "entryLabel": "Digital Entry",
-      "entryPrice": "$1",
-      "upgradeLabel": "Custom & Print Upgrades",
-      "upgradePrice": "$100",
-      "stat1Label": "Setup Time",
-      "stat1Val": "Automated",
-      "stat2Label": "Inventory",
-      "stat2Val": "Zero Stock",
-      "stat3Label": "Buyer Copy",
-      "stat3Val": "EN Ready",
-      "badgeReady": "Storefront Active",
-      "nicheLabel": "Top Demand Trend",
-      "nicheDelta": "+34% Demand"
+      "task1": "One-click store branding & policy setup complete",
+      "task2": "Generate product with 10 Creator Apps",
+      "task3": "Publish via Mockups + Listing Wizard",
+      "marginLabel": "Profit Margin Target",
+      "marginValue": "80%+",
+      "marginSub": "High-margin digital-first model",
+      "stat1Label": "Experience",
+      "stat1Val": "0 Required",
+      "stat2Label": "Store Setup",
+      "stat2Val": "One-Click",
+      "stat3Label": "Certificate",
+      "stat3Val": "Included",
+      "badgeReady": "10 Apps Ready"
     },
     "metrics": [
-      { "value": "100", "label": "Strict founding seats" },
-      { "value": "365", "label": "Days of guided actions" },
-      { "value": "100+", "label": "Verified market niches" },
-      { "value": "80%+", "label": "Hybrid margin potential" },
-      { "value": "66%", "label": "Founding launch savings" }
+      { "value": "100", "label": "Strict founding seat limit" },
+      { "value": "100 Juta", "label": "1-year milestone target" },
+      { "value": "365 Days", "label": "Guided workflow app" },
+      { "value": "10 Apps", "label": "Product generator suite" },
+      { "value": "80%+", "label": "Profit margin target" }
     ],
-    "benefitsKicker": "Built-In Advantages",
-    "benefitsTitle": "Every unfair advantage packed into one workspace.",
-    "benefitsSubtitle": "Skip scattered tutorials and manual guesswork. Podsy Pro replaces technical overwhelm with ready-made systems you can run daily.",
-    "benefits": [
-      {
-        "tag": "Automation Suite",
-        "title": "Storefront setup runs on ready-made systems",
-        "desc": "Branding text, policies, showcase mockups, SEO titles, and English customer replies are generated cleanly so you spend energy launching instead of troubleshooting.",
-        "highlight": "No design or English fluency needed"
-      },
-      {
-        "tag": "Hybrid Model",
-        "title": "Start digital. Unlock $100 upgrades.",
-        "desc": "Combine instant digital entry products with optional custom and print-on-demand upgrades inside the same listing—with zero boxes stacked in your living room.",
-        "highlight": "Digital + POD + Dropshipping"
-      },
-      {
-        "tag": "Daily Clarity",
-        "title": "365-day guided workflow app",
-        "desc": "Open your dashboard each morning, follow one clear checklist, and build consistent store momentum without ever wondering what comes next.",
-        "highlight": "Zero overwhelm, pure execution"
-      },
-      {
-        "tag": "Real Demand",
-        "title": "100 data-backed winning niches",
-        "desc": "Stop gambling on random ideas. Launch directly into evergreen categories chosen from real buyer demand and marketplace trend signals.",
-        "highlight": "Curated for year-round sales"
-      },
-      {
-        "tag": "Live Mentorship",
-        "title": "Focused Q&A & live store reviews",
-        "desc": "Strict 100-seat batch sizing keeps feedback personal. Bring your store to weekly reviews and get clear, practical adjustments fast.",
-        "highlight": "Only 100 members per cohort"
-      },
-      {
-        "tag": "Lifetime Access",
-        "title": "One-time license & official certificate",
-        "desc": "Pay once to keep your Starter software tools and research data for life. All video guidance and your Participation Certificate come included free.",
-        "highlight": "Issued by Digital Art House LTD"
-      }
-    ],
-    "modelKicker": "Why Hybrid Wins",
-    "modelTitle": "Stop fighting over $1 margins. Capture full order value.",
-    "modelSubtitle": "Traditional shops force a bad trade-off: cheap downloads or risky stock. Our hybrid framework removes both bottlenecks.",
-    "oldTitle": "Traditional Single-Model Approach",
-    "oldPoints": [
-      "Weeks wasted stitching together random videos and disconnected apps",
-      "Racing to the bottom on low-margin, copycat digital files",
-      "Heavy stress over upfront inventory, packing errors, and shipping delays",
-      "Guessing keywords, pricing, and English messages alone"
-    ],
-    "newTitle": "The Podsy Pro Hybrid System",
-    "newPoints": [
-      "One cohesive SaaS workspace for creation, mockups, SEO, and daily tasks",
-      "Accessible digital entry paired with optional high-margin upgrades",
-      "Zero home inventory, zero manual shipping, global USD reach",
-      "Ready-to-paste English templates and live weekly direction"
-    ],
+    "pillarsKicker": "10 Core Advantages",
+    "pillarsTitle": "Everything engineered to take you from zero to launched.",
+    "pillarsSubtitle": "No filler. Every single tool, dataset, and guarantee inside the Starter founding cohort is built around 10 clear advantages.",
+    "pillars": {
+      "p1Tag": "01 · Limited Quota",
+      "p1Title": "Strictly 100 Founding Seats",
+      "p1Desc": "Founder pricing, for the first 100 people only. Real live seat tracking pulls directly from our member database so every remaining slot is genuine.",
+      "p1Live": "remaining out of",
+      "p2Tag": "02 · Clear Milestone",
+      "p2Title": "The 100 Juta 1-Year Target",
+      "p2Desc": "Stop wandering without a number. Every tool and daily task is aligned around building toward a structured 100 Juta 1-year growth milestone.",
+      "p3Tag": "03 · Flagship App",
+      "p3Title": "365-Day Guided Workflow App",
+      "p3Desc": "Never wake up wondering what to do next. Open your dashboard each day and follow one clear checklist designed to keep your store moving all year.",
+      "p4Tag": "04 · Creator Suite",
+      "p4Title": "10 Product Generator Apps",
+      "p4Desc": "Create polished, market-ready products fast with ten dedicated generator apps inside one connected Podsy Pro workspace.",
+      "p5Tag": "05 · High Margin",
+      "p5Title": "80%+ Profit Margin Potential",
+      "p5Desc": "Built to protect your upside with lean overhead, zero warehouse stock, and an operating structure engineered for 80%+ margins.",
+      "p6Tag": "06 · Beginner First",
+      "p6Title": "Start With Zero Experience",
+      "p6Desc": "No prior e-commerce, graphic design, or technical background needed. Guided systems turn complex tasks into simple step-by-step clicks.",
+      "p7Tag": "07 · Instant Launch",
+      "p7Title": "One-Click Store Setup",
+      "p7Desc": "Generate store branding, setup copy, and professional storefront policies in one click instead of spending weeks writing them from scratch.",
+      "p8Tag": "08 · Real Data",
+      "p8Title": "100 Data-Backed Winning Niches",
+      "p8Desc": "Skip endless guessing. Launch straight into 100 curated evergreen niches validated with real market demand insights.",
+      "p9Tag": "09 · Recognition",
+      "p9Title": "Certificate of Participation",
+      "p9Desc": "Complete your founding journey and earn a Certificate of Participation issued by Digital Art House LTD.",
+      "p10Tag": "10 · Sales Engine",
+      "p10Title": "Mockups + Listing Wizard",
+      "p10Desc": "Turn creations into high-converting storefront galleries with ready Mockups and publish complete SEO-ready listings in seconds."
+    },
     "testimonialsKicker": "Member Stories",
     "testimonialsTitle": "What early builders say about the system.",
-    "testimonialsSubtitle": "Real clarity and consistent daily execution replace months of scattered trial and error.",
+    "testimonialsSubtitle": "Clear daily direction and ready-made tools replace months of scattered trial and error.",
     "testimonials": [
       {
-        "quote": "Having the 365-day workflow told me exactly what to finish each evening after work. Instead of drowning in YouTube advice, my storefront went live cleanly in week one.",
+        "quote": "Having the 365-day app told me exactly what to finish each evening after work. Instead of drowning in scattered advice, my store launched cleanly in week one.",
         "name": "Rina Pratama",
         "role": "Starter Member · Jakarta",
         "result": "Launched in 7 days",
         "initials": "RP"
       },
       {
-        "quote": "English customer messages used to scare me away from selling globally. With the ready-made templates and one-click SEO copy, I reply in seconds and feel completely confident.",
+        "quote": "The 10 product generator apps paired with the Listing Wizard cut hours of repetitive work down to minutes—even with zero design experience.",
         "name": "Deniz Kaya",
         "role": "Starter Member · Izmir",
         "result": "Zero design background",
         "initials": "DK"
       },
       {
-        "quote": "The hybrid idea completely changed how I look at digital art. Pairing an easy $1 entry with optional custom printed upgrades turns one listing into a much healthier business.",
+        "quote": "One-click store setup and the ready mockup library gave my shop a polished look on day one. Everything just sits neatly inside one workspace.",
         "name": "Budi Santoso",
         "role": "Starter Member · Surabaya",
-        "result": "Hybrid model active",
+        "result": "One-click setup done",
         "initials": "BS"
       },
       {
-        "quote": "Everything inside one workspace saved me so much money on separate subscriptions. The mockups and niche list alone paid back the founding seat value immediately.",
+        "quote": "Starting from the 100 data-backed niches removed all the guesswork. I didn't waste weeks testing random ideas that nobody searches for.",
         "name": "Merve Aydın",
         "role": "Starter Member · Istanbul",
         "result": "Saved 20+ hrs/week",
         "initials": "MA"
       },
       {
-        "quote": "Weekly store reviews inside a small 100-person group make a huge difference. You don't get lost in a crowd—you get straight feedback and know your exact next step.",
+        "quote": "Being inside a tight 100-person founding group made all the difference. Clear milestones, real focus toward the 100 Juta goal, and fast feedback.",
         "name": "Dinda Kusuma",
         "role": "Starter Member · Bandung",
-        "result": "Weekly live reviews",
+        "result": "Founding cohort member",
         "initials": "DK"
       }
     ],
-    "offerKicker": "Founding Starter Offer · Limited Time",
+    "offerKicker": "Founder Pricing · First 100 People Only",
     "offerTitle": "Starter",
-    "offerBadge": "Save 66% · Founding Batch",
-    "offerSubtitle": "Everything a complete beginner or side-income builder needs to launch a global store with zero prior e-commerce experience.",
+    "offerBadge": "Save 66% · Founder Rate",
+    "offerSubtitle": "Founder pricing, for the first 100 people only. Once all 100 seats are claimed or the countdown ends, tuition returns to Rp 3.000.000.",
     "offerOriginalPrice": "Rp 3.000.000",
     "offerPrice": "Rp 1.000.000",
     "offerBilling": "One-time payment · Lifetime Starter access",
-    "offerSeatsLabel": "100 Founding Seats Only",
-    "offerSeatsNote": "Returns to Rp 3.000.000 once the founding countdown ends or seats fill.",
-    "offerCountdownLabel": "Founding discount ends in",
+    "offerSeatsRemaining": "seats remaining",
+    "offerSeatsOf": "of",
+    "offerSeatsTotalLabel": "founding seats left",
+    "offerSeatsFull": "Founding batch is full",
+    "offerCountdownLabel": "Founder discount ends in",
     "countdown": {
       "days": "Days",
       "hours": "Hours",
@@ -168,50 +149,50 @@
       "seconds": "Sec"
     },
     "offerPoints": [
-      "Lifetime access to Starter workspace & 365-Day Workflow",
-      "Automated Product Creator & Showcase Mockup Library",
-      "One-click Listing SEO, Store Policies & English Reply Kit",
-      "100 data-backed proven niches with market insights",
-      "Focused live Q&A & weekly store reviews (100-seat cap)",
-      "Complete guidance & Official Participation Certificate included"
+      "Strictly limited to first 100 founding members",
+      "365-Day Guided Workflow App (lifetime access)",
+      "10 automated Product Generator Apps",
+      "One-Click Store Setup & ready Mockups",
+      "Listing Wizard & 100 data-backed winning niches",
+      "Target 100 Juta roadmap & Participation Certificate"
     ],
-    "offerCta": "Lock In Rp 1.000.000 Seat",
-    "offerSecondaryCta": "Already enrolled? Sign In",
+    "offerCta": "Reserve Founding Seat",
+    "offerSecondaryCta": "Sign In",
     "offerTrust": "No auto-renewal · Digital Art House LTD (UK)",
     "faqKicker": "FAQ",
     "faqTitle": "Clear answers before you join.",
     "faqs": [
       {
-        "q": "Do I need prior e-commerce, design, or English skills?",
-        "a": "No. Starter is built specifically for beginners. Podsy Pro streamlines product creation, showcase mockups, SEO copy, store setup text, and ready-to-paste English customer replies."
+        "q": "Is the 100-seat limit real?",
+        "a": "Yes. Founder pricing is strictly for the first 100 people only. The remaining seat counter on this page connects directly to our live database."
       },
       {
-        "q": "Why is Starter limited to 100 founding seats?",
-        "a": "Keeping the cohort tight protects mentorship quality, live store reviews, and responsive support. After the founding window closes, Starter returns to its standard Rp 3.000.000 rate."
+        "q": "Do I need prior e-commerce or design experience?",
+        "a": "Zero experience is required. One-click store setup, the 365-Day Workflow App, 10 product generator apps, Mockups, and the Listing Wizard guide you every step of the way."
       },
       {
-        "q": "Is this a monthly subscription or a one-time fee?",
-        "a": "It is a single one-time payment for lifetime access to your Starter software tools and research database inside Podsy Pro. Training videos and your Certificate of Participation are included free."
+        "q": "Is this a monthly subscription or a one-time payment?",
+        "a": "It is a single one-time founding payment of Rp 1.000.000 (standard Rp 3.000.000) for lifetime Starter workspace access. Training guidance and your Participation Certificate are included free."
       },
       {
-        "q": "Do I need to keep physical stock or ship orders myself?",
-        "a": "No. The hybrid model starts with digital products and connects print-on-demand or dropshipping fulfillment only when an order arrives, keeping overhead minimal."
+        "q": "What does the Participation Certificate represent?",
+        "a": "Upon completion, Digital Art House LTD (United Kingdom) issues a Certificate of Participation recognizing your program completion. It is a private certificate, not an academic diploma."
       },
       {
-        "q": "Are earnings guaranteed or is the certificate an academic degree?",
-        "a": "No specific income is guaranteed—results depend on your consistency and market demand. Certificates are private Certificates of Participation issued by Digital Art House LTD, not academic degrees."
+        "q": "Are the 100 Juta target or 80%+ margin guaranteed?",
+        "a": "No specific income is guaranteed. The 100 Juta goal and 80%+ margin figures represent our strategic model targets; actual results depend on your consistency and market demand."
       }
     ],
-    "finalKicker": "Founding Window Closing Soon",
-    "finalTitle": "Stop postponing your launch. Build with a real system today.",
-    "finalSubtitle": "Join the 100-seat Starter founding cohort at Rp 1.000.000 before the rate returns to Rp 3.000.000.",
-    "finalPrimaryCta": "Get Started Now",
+    "finalKicker": "First 100 People Only",
+    "finalTitle": "Lock in founder pricing before the final seats are gone.",
+    "finalSubtitle": "Get the 365-Day App, 10 Product Generator Apps, 100 winning niches, Mockups + Listing Wizard, and your Participation Certificate at Rp 1.000.000.",
+    "finalPrimaryCta": "Claim Founder Seat",
     "finalSecondaryCta": "Sign In"
   },
   "pricing": {
-    "kicker": "Membership & Enrollment",
-    "title": "Choose your plan and unlock your workspace",
-    "subtitle": "Select your program, choose your preferred currency, and complete your enrollment.",
+    "kicker": "Founder Membership & Enrollment",
+    "title": "Claim your Starter founding seat",
+    "subtitle": "Founder pricing is limited to the first 100 members. Select your currency and complete enrollment.",
     "selectPlan": "Select Plan",
     "oneTime": "One-time",
     "monthly": "Monthly",
@@ -223,11 +204,11 @@
     "submitNotice": "Submit Payment Notification",
     "loginRequired": "Please sign in or create an account to submit your payment confirmation.",
     "success": "Payment notification received! Your account will be activated as soon as verification completes.",
-    "noPlans": "Plans are being configured. Please check back shortly or contact serkan@podsy.pro."
+    "noPlans": "Plans are being configured. Please check back shortly or contact support@podsy.pro."
   },
   "auth": {
     "loginTitle": "Sign in to Podsy Pro",
-    "loginSubtitle": "Access your personal dashboard, tools, and learning workspace.",
+    "loginSubtitle": "Access your personal dashboard, apps, and workspace.",
     "registerTitle": "Create your account",
     "registerSubtitle": "Register once to manage your membership and workspace access.",
     "fullName": "Full Name",

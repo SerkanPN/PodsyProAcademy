@@ -33,14 +33,7 @@ export default async function ToolsHubPage() {
 
         {!tools || tools.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-900">
-            No tools registered yet. Connect your GitHub tools from{' '}
-            <a
-              href={getSubdomainUrl('admin', '/tools')}
-              className="font-semibold text-indigo-600 hover:underline"
-            >
-              admin.podsy.pro/tools
-            </a>
-            .
+            No tools are available for your account yet. Please check back soon.
           </div>
         ) : (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

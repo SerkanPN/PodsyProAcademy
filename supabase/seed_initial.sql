@@ -48,6 +48,14 @@ values
     '{
       "instructions_text": "Configure your bank / Payoneer / 2Checkout payment link from admin.podsy.pro/settings"
     }'::jsonb
+  ),
+  (
+    'founding_cohort',
+    '{
+      "total": 100,
+      "filled_offset": 0,
+      "deadline_iso": ""
+    }'::jsonb
   )
 on conflict (key) do nothing;
 

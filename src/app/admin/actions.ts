@@ -2,7 +2,9 @@
 
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { requireRole } from '@/lib/auth/guards';
+import { isSafeExternalUrl } from '@/lib/security/validation';
 import type { UserRole } from '@/lib/types';
 
 export async function approvePaymentAction(formData: FormData) {
@@ -46,8 +48,9 @@ export async function updateUserRoleAction(formData: FormData) {
   const allowed: UserRole[] = ['free', 'level_1', 'level_2', 'tools_only', 'admin'];
   if (!userId || !allowed.includes(role)) return;
 
-  const supabase = await createClient();
-  const { error } = await supabase
+  // Uses server-only admin client because column-level UPDATE on profiles.role is revoked from authenticated
+  const admin = createAdminClient();
+  const { error } = await admin
     .from('profiles')
     .update({ role })
     .eq('id', userId);
@@ -64,8 +67,12 @@ export async function updateLessonVideoAction(formData: FormData) {
   const isPublished = formData.get('is_published') === 'on';
   if (!lessonId) return;
 
-  const supabase = await createClient();
-  const { error } = await supabase
+  if (/^https?:\/\//i.test(videoPath) && !isSafeExternalUrl(videoPath, true)) {
+    throw new Error('Video URL must be a valid public HTTPS URL');
+  }
+
+  const admin = createAdminClient();
+  const { error } = await admin
     .from('lessons')
     .update({
       video_path: videoPath,
@@ -87,9 +94,12 @@ export async function createToolAction(formData: FormData) {
   const githubRepo = String(formData.get('github_repo') || '').trim() || null;
 
   if (!slug || !nameEn || !url) return;
+  if (!isSafeExternalUrl(url, true)) {
+    throw new Error('Tool URL must be a valid public HTTPS URL');
+  }
 
-  const supabase = await createClient();
-  const { error } = await supabase.from('tools_registry').insert({
+  const admin = createAdminClient();
+  const { error } = await admin.from('tools_registry').insert({
     slug,
     name_i18n: { en: nameEn, tr: nameEn, id: nameEn },
     description_i18n: { en: descEn, tr: descEn, id: descEn },
@@ -108,8 +118,8 @@ export async function deleteToolAction(formData: FormData) {
   const id = String(formData.get('id') || '');
   if (!id) return;
 
-  const supabase = await createClient();
-  await supabase.from('tools_registry').delete().eq('id', id);
+  const admin = createAdminClient();
+  await admin.from('tools_registry').delete().eq('id', id);
   revalidatePath('/admin/tools');
 }
 
@@ -121,18 +131,22 @@ export async function updateSiteSettingsAction(formData: FormData) {
   const instId = String(formData.get('inst_id') || '').trim();
   const channelsText = String(formData.get('channels_text') || '').trim();
 
-  const supabase = await createClient();
+  if (videoBaseUrl && !isSafeExternalUrl(videoBaseUrl, true)) {
+    throw new Error('Video base URL must be a valid public HTTPS URL');
+  }
+
+  const admin = createAdminClient();
   await Promise.all([
-    supabase
+    admin
       .from('site_settings')
       .upsert({ key: 'video_base_url', value: { url: videoBaseUrl } }),
-    supabase
+    admin
       .from('site_settings')
       .upsert({
         key: 'manual_payment_instructions',
         value: { en: instEn, tr: instTr, id: instId },
       }),
-    supabase
+    admin
       .from('site_settings')
       .upsert({
         key: 'payment_channels',
