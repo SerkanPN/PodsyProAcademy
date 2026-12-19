@@ -3,6 +3,7 @@
 import { useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations, useLocale } from 'next-intl';
+import { Layers } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { getSubdomainUrl } from '@/lib/config/domains';
@@ -69,15 +70,21 @@ function LoginForm() {
   }
 
   return (
-    <div className="mx-auto max-w-md px-4 py-20 sm:py-28">
-      <div className="border border-stone-200 bg-white p-8 sm:p-10">
-        <p className="text-xs font-medium tracking-[0.12em] text-stone-500">
-          Podsy Pro
-        </p>
-        <h1 className="mt-2 font-display text-2xl font-bold tracking-tight text-stone-900">
+    <div className="bg-[#F5F5F5] px-4 py-20 sm:py-28">
+      <div className="mx-auto max-w-md rounded-2xl border border-neutral-200 bg-white p-8 shadow-[0_20px_50px_-24px_rgba(33,33,33,0.16)] sm:p-10">
+        <div className="inline-flex items-center gap-2">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#F1641E] text-white">
+            <Layers className="h-4 w-4" />
+          </span>
+          <span className="font-display text-sm font-bold text-[#212121]">
+            Podsy <span className="text-[#F1641E]">Pro</span>
+          </span>
+        </div>
+
+        <h1 className="mt-5 font-display text-2xl font-extrabold tracking-tight text-[#212121]">
           {t('loginTitle')}
         </h1>
-        <p className="mt-2 text-sm leading-relaxed text-stone-600">
+        <p className="mt-2 text-sm leading-relaxed text-neutral-600">
           {t('loginSubtitle')}
         </p>
 
@@ -85,7 +92,7 @@ function LoginForm() {
           <div>
             <label
               htmlFor="login-email"
-              className="mb-1.5 block text-xs font-semibold text-stone-800"
+              className="mb-1.5 block text-xs font-semibold text-[#212121]"
             >
               {t('email')}
             </label>
@@ -96,14 +103,14 @@ function LoginForm() {
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full border border-stone-300 bg-stone-50 px-3.5 py-2.5 text-sm text-stone-900 outline-none transition focus:border-stone-900 focus:bg-white"
+              className="w-full rounded-xl border border-neutral-300 bg-[#F5F5F5] px-4 py-3 text-sm text-[#212121] outline-none transition focus:border-[#F1641E] focus:bg-white"
             />
           </div>
 
           <div>
             <label
               htmlFor="login-password"
-              className="mb-1.5 block text-xs font-semibold text-stone-800"
+              className="mb-1.5 block text-xs font-semibold text-[#212121]"
             >
               {t('password')}
             </label>
@@ -114,12 +121,12 @@ function LoginForm() {
               autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full border border-stone-300 bg-stone-50 px-3.5 py-2.5 text-sm text-stone-900 outline-none transition focus:border-stone-900 focus:bg-white"
+              className="w-full rounded-xl border border-neutral-300 bg-[#F5F5F5] px-4 py-3 text-sm text-[#212121] outline-none transition focus:border-[#F1641E] focus:bg-white"
             />
           </div>
 
           {error && (
-            <div className="border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-800">
+            <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-800">
               {error}
             </div>
           )}
@@ -127,15 +134,18 @@ function LoginForm() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-stone-950 py-3 text-sm font-semibold text-stone-50 transition hover:bg-stone-800 disabled:opacity-50"
+            className="w-full rounded-xl bg-[#212121] py-3.5 text-sm font-semibold text-white transition hover:bg-[#F1641E] disabled:opacity-50"
           >
             {loading ? '...' : t('signInBtn')}
           </button>
         </form>
 
-        <p className="mt-6 text-center text-xs text-stone-600">
+        <p className="mt-6 text-center text-xs text-neutral-600">
           {t('noAccount')}{' '}
-          <Link href="/register" className="font-semibold text-stone-950 underline underline-offset-4 hover:text-amber-700">
+          <Link
+            href="/register"
+            className="font-semibold text-[#F1641E] underline-offset-4 hover:underline"
+          >
             {t('signUpBtn')}
           </Link>
         </p>

@@ -55,27 +55,29 @@ export default async function PricingPage({
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-24">
-      <div className="mx-auto mb-14 max-w-2xl text-center">
-        <p className="text-xs font-medium tracking-[0.14em] text-amber-700 dark:text-amber-400">
-          {t('kicker')}
-        </p>
-        <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-stone-900 sm:text-5xl">
-          {t('title')}
-        </h1>
-        <p className="mt-4 text-base leading-relaxed text-stone-600">
-          {t('subtitle')}
-        </p>
-      </div>
+    <div className="bg-[#F5F5F5] text-[#212121]">
+      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+        <div className="mx-auto mb-14 max-w-2xl text-center">
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#F1641E]">
+            {t('kicker')}
+          </p>
+          <h1 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-balance text-[#212121] sm:text-5xl">
+            {t('title')}
+          </h1>
+          <p className="mt-4 text-base leading-relaxed text-neutral-600">
+            {t('subtitle')}
+          </p>
+        </div>
 
-      <PricingClient
-        plans={plans}
-        locale={locale}
-        isLoggedIn={Boolean(session)}
-        userId={session?.userId || null}
-        instructions={instructions}
-        channelsText={channelsText}
-      />
+        <PricingClient
+          plans={plans}
+          locale={locale}
+          isLoggedIn={Boolean(session)}
+          userId={session?.userId || null}
+          instructions={instructions}
+          channelsText={channelsText}
+        />
+      </div>
     </div>
   );
 }

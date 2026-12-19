@@ -1,5 +1,6 @@
 import { Link } from '@/i18n/navigation';
 import { getTranslations } from 'next-intl/server';
+import { Layers } from 'lucide-react';
 import { getSessionProfile } from '@/lib/auth/guards';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { SignOutButton } from '@/components/SignOutButton';
@@ -9,22 +10,27 @@ export async function MarketingHeader() {
   const session = await getSessionProfile();
 
   return (
-    <header className="sticky top-0 z-30 border-b border-stone-200/90 bg-[#F7F6F2]/95 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-4 sm:px-6">
+    <header className="sticky top-0 z-40 border-b border-neutral-200/80 bg-white/85 backdrop-blur-xl">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
-          className="font-display text-lg font-bold tracking-tight text-stone-950 whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-2.5 whitespace-nowrap shrink-0 group"
         >
-          Podsy Pro
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#F1641E] text-white shadow-[0_2px_10px_rgba(241,100,30,0.35)] transition-transform duration-150 group-hover:scale-105">
+            <Layers className="h-4 w-4" strokeWidth={2.25} />
+          </span>
+          <span className="font-display text-[17px] font-bold tracking-tight text-[#212121]">
+            Podsy <span className="text-[#F1641E]">Pro</span>
+          </span>
         </Link>
 
-        <div className="flex items-center gap-3 sm:gap-5 shrink-0">
+        <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
           <LanguageSwitcher />
           {session ? (
             <>
               <Link
                 href="/account"
-                className="bg-stone-950 px-4 py-2 text-xs font-semibold text-stone-50 transition-colors duration-150 hover:bg-stone-800 whitespace-nowrap shrink-0"
+                className="rounded-lg bg-[#212121] px-4 py-2 text-xs font-semibold text-white transition hover:bg-neutral-800 whitespace-nowrap shrink-0"
               >
                 {t('account')}
               </Link>
@@ -34,13 +40,13 @@ export async function MarketingHeader() {
             <>
               <Link
                 href="/login"
-                className="text-xs font-semibold text-stone-700 underline-offset-4 transition-colors duration-150 hover:text-stone-950 hover:underline whitespace-nowrap shrink-0"
+                className="rounded-lg px-3.5 py-2 text-xs font-semibold text-[#212121] transition hover:bg-[#F5F5F5] whitespace-nowrap shrink-0"
               >
                 {t('login')}
               </Link>
               <Link
                 href="/pricing"
-                className="bg-stone-950 px-4 py-2 text-xs font-semibold text-stone-50 transition-colors duration-150 hover:bg-amber-700 whitespace-nowrap shrink-0"
+                className="rounded-lg bg-[#F1641E] px-4 py-2 text-xs font-semibold text-white shadow-[0_2px_10px_rgba(241,100,30,0.28)] transition hover:bg-[#D95314] whitespace-nowrap shrink-0"
               >
                 {t('pricing')}
               </Link>

@@ -21,9 +21,9 @@ const monoFont = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Podsy Pro Digital Art Academy — Etsy Hybrid Model & Automation Suite',
+  title: 'Podsy Pro Digital Art Academy — Automated Etsy SaaS & Education',
   description:
-    'Turnkey digital art and print-on-demand commerce academy with 20 structured Level 1 lessons, a 365-day daily workflow, and automated 300 DPI creation tools.',
+    'Build a global Digital, Print on Demand & Dropshipping store with Podsy Pro automation tools, 365-day guided routines, and verified market niches.',
 };
 
 export default function RootLayout({
@@ -36,7 +36,7 @@ export default function RootLayout({
       lang="en"
       className={`scroll-smooth ${displayFont.variable} ${bodyFont.variable} ${monoFont.variable}`}
     >
-      <body className="min-h-screen bg-[#F7F6F2] font-sans text-stone-900 antialiased">
+      <body className="min-h-screen bg-[#F5F5F5] font-sans text-[#212121] antialiased selection:bg-[#F1641E]/20 selection:text-[#212121]">
         {children}
       </body>
     </html>

@@ -1,247 +1,252 @@
 {
   "brand": {
-    "name": "Podsy Pro Digital Art Academy",
-    "short": "Podsy Pro",
-    "division": "A Division of Digital Art House LTD — United Kingdom",
-    "tagline": "Structured Etsy Hybrid Model, Automation Suite & Digital Commerce Academy"
+    "name": "Podsy Pro",
+    "division": "Digital Art Academy · By Digital Art House LTD"
   },
   "nav": {
+    "pricing": "Get Started",
     "login": "Sign In",
-    "pricing": "Enroll Now",
+    "register": "Create Account",
     "account": "Dashboard",
     "logout": "Sign Out"
   },
   "landing": {
-    "heroKicker": "Digital Art Academy · Level 1 Founder Cohort",
-    "heroTitle": "Turn One Digital Listing Into a Global Print-and-Digital Storefront.",
-    "heroSubtitle": "A turnkey system combining 20 step-by-step video lessons, a 365-day daily workflow, automated 300 DPI product & mockup creation, and ready-to-use English buyer templates — built for beginners starting from zero.",
-    "heroPrimaryCta": "View Pricing & Enroll",
+    "heroEyebrow": "Founding Starter Batch · 100 Seats Only",
+    "heroTitleLead": "Launch a global Etsy store",
+    "heroTitleAccent": "without stock, guesswork, or design skills.",
+    "heroSubtitle": "Podsy Pro gives beginners an all-in-one automation workspace, a 365-day daily routine, and data-backed market niches to build a Digital, Print on Demand & Dropshipping business from day one.",
+    "heroPrimaryCta": "Claim Founding Discount",
     "heroSecondaryCta": "Member Sign In",
-    "heroNote": "Limited to 100 seats per Level 1 cohort · Direct member dashboard access upon activation",
+    "heroMeta": "Lifetime Starter access · Training & Certificate included · Zero inventory",
+    "mockup": {
+      "workspaceTitle": "Podsy Pro Studio",
+      "edition": "Starter Workspace",
+      "nav1": "Today",
+      "nav2": "Niches",
+      "nav3": "Mockups",
+      "nav4": "SEO Kit",
+      "todayLabel": "365-Day Guided Routine",
+      "dayCount": "Day 14 of 365",
+      "progressPct": "78%",
+      "task1": "Select validated category from 100+ niches",
+      "task2": "Generate 300 DPI artwork & gallery mockups",
+      "task3": "Publish listing with one-click English SEO",
+      "modelLabel": "Hybrid Value Ladder",
+      "entryLabel": "Digital Entry",
+      "entryPrice": "$1",
+      "upgradeLabel": "Custom & Print Upgrades",
+      "upgradePrice": "$100",
+      "stat1Label": "Setup Time",
+      "stat1Val": "Automated",
+      "stat2Label": "Inventory",
+      "stat2Val": "Zero Stock",
+      "stat3Label": "Buyer Copy",
+      "stat3Val": "EN Ready",
+      "badgeReady": "Storefront Active",
+      "nicheLabel": "Top Demand Trend",
+      "nicheDelta": "+34% Demand"
+    },
     "metrics": [
-      { "value": "100", "label": "Seats per Level 1 cohort" },
-      { "value": "20", "label": "Step-by-step video lessons" },
-      { "value": "365", "label": "Guided daily workflow tasks" },
-      { "value": "$1 → $100", "label": "Digital entry to custom upsell" },
-      { "value": "40", "label": "Free listing credits via guide" }
+      { "value": "100", "label": "Strict founding seats" },
+      { "value": "365", "label": "Days of guided actions" },
+      { "value": "100+", "label": "Verified market niches" },
+      { "value": "80%+", "label": "Hybrid margin potential" },
+      { "value": "66%", "label": "Founding launch savings" }
     ],
-    "shiftKicker": "The Hybrid Shift",
-    "shiftTitle": "Why Standard Online Stores Stall — and How the Hybrid Model Protects Your Capital",
-    "shiftIntro": "Most new sellers fail in their first 60 days for two predictable reasons: they lock capital into physical inventory, or they burn ad spend on cold-start $40 print-on-demand listings with zero reviews. Our architecture separates traffic acquisition from physical fulfillment.",
-    "oldWayTitle": "Conventional Approach",
-    "oldWayItems": [
-      "Upfront inventory, packaging, or heavy paid-ad testing from day one",
-      "Guessing product ideas without structured market data",
-      "Paying separate monthly subscriptions for design, mockup, and SEO software",
-      "Writing English store policies, tags, and buyer replies manually",
-      "Struggling with cash flow during Etsy's 90-day settlement window"
-    ],
-    "newWayTitle": "Podsy Pro Hybrid System",
-    "newWayItems": [
-      "Start with $1 zero-cost digital products — no stock, no shipping, no ad spend in days 1–90",
-      "Choose from 100 researched evergreen niches aligned with real buyer intent",
-      "Generate 300 DPI multi-ratio files, mockups, titles, and 13 tags from one suite",
-      "Copy-paste English store policies and customer reply templates in seconds",
-      "Unlock $25–$100 printed & framed upsells via Custom options once next-day payouts open"
-    ],
-    "shiftFootnote": "Income targets referenced inside the curriculum illustrate workflow math and exchange-rate context, not guaranteed earnings. Individual results depend on execution, niche selection, and market demand.",
-    "systemKicker": "What You Receive",
-    "systemTitle": "Built as a Complete Operating System, Not Another Theory Course",
-    "systemSubtitle": "Every asset inside your private member dashboard is engineered to remove technical friction so your daily routine stays focused on publishing and execution.",
-    "pillars": [
+    "benefitsKicker": "Built-In Advantages",
+    "benefitsTitle": "Every unfair advantage packed into one workspace.",
+    "benefitsSubtitle": "Skip scattered tutorials and manual guesswork. Podsy Pro replaces technical overwhelm with ready-made systems you can run daily.",
+    "benefits": [
       {
-        "num": "01",
-        "title": "Store & Direct Payout Foundation",
-        "desc": "Step-by-step account setup without VPN risk, direct local payout configuration (Bank Jago or Jenius), optional US LLC & Payoneer overview, 40 free listing credits via official referral guide, and IP/copyright safety rules."
+        "tag": "Automation Suite",
+        "title": "Storefront setup runs on ready-made systems",
+        "desc": "Branding text, policies, showcase mockups, SEO titles, and English customer replies are generated cleanly so you spend energy launching instead of troubleshooting.",
+        "highlight": "No design or English fluency needed"
       },
       {
-        "num": "02",
-        "title": "365-Day Workflow & Niche Database",
-        "desc": "Eliminate daily guesswork. Open one concrete task each day inside the 365-Day Workflow App, backed by a curated database of 100 evergreen, copyright-safe niches across kitchen, minimalist art, family gifts, nursery, and planners."
+        "tag": "Hybrid Model",
+        "title": "Start digital. Unlock $100 upgrades.",
+        "desc": "Combine instant digital entry products with optional custom and print-on-demand upgrades inside the same listing—with zero boxes stacked in your living room.",
+        "highlight": "Digital + POD + Dropshipping"
       },
       {
-        "num": "03",
-        "title": "Creator, Mockup & SEO Automation",
-        "desc": "Produce print-ready 300 DPI files in US and ISO frame ratios (2:3, 3:4, 4:5, A4–A2), dress them in living-room gallery mockups, and generate 140-character titles, 13 long-tail tags, descriptions, and alt text without design or SEO software."
+        "tag": "Daily Clarity",
+        "title": "365-day guided workflow app",
+        "desc": "Open your dashboard each morning, follow one clear checklist, and build consistent store momentum without ever wondering what comes next.",
+        "highlight": "Zero overwhelm, pure execution"
       },
       {
-        "num": "04",
-        "title": "Delivery, Templates & Phase-Two Scaling",
-        "desc": "Handle automated digital fulfillment including Etsy's 80 MB / 5-file limit with Google Drive PDF cards, reply to international buyers using copy-paste English scripts, and transition to Printify-fulfilled upsells after day 90."
+        "tag": "Real Demand",
+        "title": "100 data-backed winning niches",
+        "desc": "Stop gambling on random ideas. Launch directly into evergreen categories chosen from real buyer demand and marketplace trend signals.",
+        "highlight": "Curated for year-round sales"
+      },
+      {
+        "tag": "Live Mentorship",
+        "title": "Focused Q&A & live store reviews",
+        "desc": "Strict 100-seat batch sizing keeps feedback personal. Bring your store to weekly reviews and get clear, practical adjustments fast.",
+        "highlight": "Only 100 members per cohort"
+      },
+      {
+        "tag": "Lifetime Access",
+        "title": "One-time license & official certificate",
+        "desc": "Pay once to keep your Starter software tools and research data for life. All video guidance and your Participation Certificate come included free.",
+        "highlight": "Issued by Digital Art House LTD"
       }
     ],
-    "showcaseLabelA": "Gallery-grade mockups built for high click-through rates across US and European buyers.",
-    "showcaseLabelB": "300 DPI print files across US & ISO ratios paired with black, oak, and white frame options.",
-    "tiersKicker": "3-Stage Academy Roadmap",
-    "tiersTitle": "Designed to Grow From Your First Digital Listing to an Omnichannel Brand",
-    "tiersSubtitle": "Level 1 opens first with a strict 100-seat cap so every cohort receives focused onboarding and live store reviews. Higher levels unlock as your business matures.",
-    "tiers": [
+    "modelKicker": "Why Hybrid Wins",
+    "modelTitle": "Stop fighting over $1 margins. Capture full order value.",
+    "modelSubtitle": "Traditional shops force a bad trade-off: cheap downloads or risky stock. Our hybrid framework removes both bottlenecks.",
+    "oldTitle": "Traditional Single-Model Approach",
+    "oldPoints": [
+      "Weeks wasted stitching together random videos and disconnected apps",
+      "Racing to the bottom on low-margin, copycat digital files",
+      "Heavy stress over upfront inventory, packing errors, and shipping delays",
+      "Guessing keywords, pricing, and English messages alone"
+    ],
+    "newTitle": "The Podsy Pro Hybrid System",
+    "newPoints": [
+      "One cohesive SaaS workspace for creation, mockups, SEO, and daily tasks",
+      "Accessible digital entry paired with optional high-margin upgrades",
+      "Zero home inventory, zero manual shipping, global USD reach",
+      "Ready-to-paste English templates and live weekly direction"
+    ],
+    "testimonialsKicker": "Member Stories",
+    "testimonialsTitle": "What early builders say about the system.",
+    "testimonialsSubtitle": "Real clarity and consistent daily execution replace months of scattered trial and error.",
+    "testimonials": [
       {
-        "level": "Level 1 · Foundation & Automation",
-        "badge": "Open Now · 100 Seats",
-        "price": "Rp 1.000.000",
-        "compare": "Standard tuition: Rp 3.000.000",
-        "desc": "For complete beginners building their first Etsy hybrid storefront with zero inventory risk.",
-        "points": [
-          "20 structured Level 1 video lessons (5–10 min each)",
-          "Podsy Pro Core Suite: 365 Workflow, Creator, Mockups & SEO",
-          "100 evergreen niche database & English buyer message kit",
-          "Weekly private live Q&A and shop review sessions",
-          "Certificate of Participation (Non-Academic Program)"
-        ],
-        "active": true
+        "quote": "Having the 365-day workflow told me exactly what to finish each evening after work. Instead of drowning in YouTube advice, my storefront went live cleanly in week one.",
+        "name": "Rina Pratama",
+        "role": "Starter Member · Jakarta",
+        "result": "Launched in 7 days",
+        "initials": "RP"
       },
       {
-        "level": "Level 2 · Data, Ads & Multi-Marketplace",
-        "badge": "Next Cycle · 300 Seats",
-        "price": "Rp 4.000.000",
-        "compare": "Level 1 alumni: 50% off (Rp 2.000.000)",
-        "desc": "For active sellers scaling with real search data, paid ads, Amazon, and Shopee expansion.",
-        "points": [
-          "3 additional Podsy Pro bulk & analytics tools unlocked",
-          "Real keyword data vs. estimate traps & A/B testing",
-          "Etsy Ads budgeting, ROAS control & seasonal Q4 planning",
-          "Amazon POD/KDP & Shopee marketplace mechanics",
-          "Account risk diversification & 90-day growth blueprint"
-        ],
-        "active": false
+        "quote": "English customer messages used to scare me away from selling globally. With the ready-made templates and one-click SEO copy, I reply in seconds and feel completely confident.",
+        "name": "Deniz Kaya",
+        "role": "Starter Member · Izmir",
+        "result": "Zero design background",
+        "initials": "DK"
       },
       {
-        "level": "Level 3 · Omnichannel & Brand Mastermind",
-        "badge": "Mastermind · 500 Seats",
-        "price": "Rp 6.000.000",
-        "compare": "Alumni discount: 25% single / 50% both levels",
-        "desc": "For founders building independent D2C websites, sales funnels, teams, and brand equity.",
-        "points": [
-          "Full Podsy Pro software suite unlocked",
-          "Consumer psychology, pricing strategy & brand storytelling",
-          "D2C web storefront, email lists & owned audience funnels",
-          "Unit economics, SOPs, delegation & leadership frameworks",
-          "Top 5 revenue graduates eligible for Accredited Partner track"
-        ],
-        "active": false
+        "quote": "The hybrid idea completely changed how I look at digital art. Pairing an easy $1 entry with optional custom printed upgrades turns one listing into a much healthier business.",
+        "name": "Budi Santoso",
+        "role": "Starter Member · Surabaya",
+        "result": "Hybrid model active",
+        "initials": "BS"
+      },
+      {
+        "quote": "Everything inside one workspace saved me so much money on separate subscriptions. The mockups and niche list alone paid back the founding seat value immediately.",
+        "name": "Merve Aydın",
+        "role": "Starter Member · Istanbul",
+        "result": "Saved 20+ hrs/week",
+        "initials": "MA"
+      },
+      {
+        "quote": "Weekly store reviews inside a small 100-person group make a huge difference. You don't get lost in a crowd—you get straight feedback and know your exact next step.",
+        "name": "Dinda Kusuma",
+        "role": "Starter Member · Bandung",
+        "result": "Weekly live reviews",
+        "initials": "DK"
       }
     ],
-    "tiersCta": "Reserve Your Level 1 Seat",
-    "curriculumKicker": "Level 1 Syllabus",
-    "curriculumTitle": "All 20 Focused Lessons Inside Level 1",
-    "curriculumSubtitle": "No bloated 50-hour theory marathons. Each lesson isolates one concrete step so you can open your store, connect your system, and publish consistently.",
-    "lessons": [
-      { "num": "01", "title": "Hybrid Sales Machine Logic", "summary": "Why inventory-heavy stores and cold-start dropshipping stall, and how $1 digital entry paired with $25–$100 printed/custom upsells achieves strong net margins after day 90." },
-      { "num": "02", "title": "Local Bank & Card Setup", "summary": "Opening Bank Jago or Jenius for clean digital payouts, enabling international online Visa debit transactions, and matching legal identity details." },
-      { "num": "03", "title": "US LLC & Payoneer Setup", "summary": "Optional entity pathway for founders seeking a US New Mexico LLC, EIN registration, and commercial USD payout infrastructure via Payoneer." },
-      { "num": "04", "title": "Opening Your Etsy Shop", "summary": "Creating a clean seller account without VPN triggers, setting USD storefront currency, and applying the official referral guide for 40 free listing credits." },
-      { "num": "05", "title": "Payouts, Tax & 2FA Security", "summary": "Linking Bank Jago or Jenius payout accounts, entering NPWP or NIK tax numbers accurately, verifying identity, and securing the account with two-factor authentication." },
-      { "num": "06", "title": "Suspend Shield & Red Lines", "summary": "Non-negotiable IP, trademark, and prohibited-product boundaries, originality rules, and network/device consistency habits that protect your shop long term." },
-      { "num": "07", "title": "Podsy Pro Account & Shop Sync", "summary": "Activating your member dashboard, connecting your storefront workflow, and organizing automated store identity, announcements, and policies." },
-      { "num": "08", "title": "365-Day Workflow App Setup", "summary": "Launching your daily 45-minute execution routine with 365 structured tasks so you always know exactly what to build and publish next." },
-      { "num": "09", "title": "100 Proven Niche Selection", "summary": "Choosing one core category and four focused sub-niches from our evergreen US/EU database so the search algorithm indexes your store clearly." },
-      { "num": "10", "title": "300 DPI Product Creation", "summary": "Generating print-ready original digital artwork without Photoshop across all major US and ISO frame ratios (2:3, 3:4, 4:5, A4/A3/A2)." },
-      { "num": "11", "title": "High-Converting Mockup Sets", "summary": "Placing designs into living-room gallery scenes, frame color variants, close-up texture views, size charts, and digital-vs-print info cards." },
-      { "num": "12", "title": "Listing Wizard & Full SEO", "summary": "Producing 140-character titles, 13 long-tail 20-character tags, conversion-focused descriptions, and image alt text with a quick 30-second copyright check." },
-      { "num": "13", "title": "First-Week Activation & 30-Day Plan", "summary": "Triggering your first legitimate digital order to start the 90-day settlement clock early and completing your first 40 free listings within 30 days." },
-      { "num": "14", "title": "Delivery & 80 MB File Handling", "summary": "Automating instant digital downloads and handling packages that exceed Etsy's 5-file / 80 MB limit using Google Drive viewer folders and branded PDF cards." },
-      { "num": "15", "title": "Automated Coupons & Offers", "summary": "Configuring Etsy's built-in abandoned cart, recently favorited, and post-purchase thank-you offers to recover traffic without ad spend." },
-      { "num": "16", "title": "First 90-Day Cash Flow Strategy", "summary": "Understanding Etsy's 14-day settlement window where fees deduct from the earliest payout — keeping days 1–90 ad-free and digital-only while expanding winning listings." },
-      { "num": "17", "title": "Copy-Paste English Messaging", "summary": "Installing Etsy Snippets from our English buyer communication kit to answer downloads, custom sizes, and inquiries within 24 hours without fluent English." },
-      { "num": "18", "title": "5-Star Reviews & Issue Resolution", "summary": "Encouraging compliant organic reviews, preventing negative public ratings, and applying zero-cost digital refund protocols when issues arise." },
-      { "num": "19", "title": "POD Supplier Setup (Printify)", "summary": "Preparing your Printify account, US print providers, and billing card ahead of day 90 so physical fulfillment requires zero upfront inventory." },
-      { "num": "20", "title": "Phase Two: Physical Upsell Scaling", "summary": "Once next-day payouts unlock after day 90, activating 5 paid add-on printed and framed options (+$24 to +$99) inside Personalization/Custom on winning listings." }
+    "offerKicker": "Founding Starter Offer · Limited Time",
+    "offerTitle": "Starter",
+    "offerBadge": "Save 66% · Founding Batch",
+    "offerSubtitle": "Everything a complete beginner or side-income builder needs to launch a global store with zero prior e-commerce experience.",
+    "offerOriginalPrice": "Rp 3.000.000",
+    "offerPrice": "Rp 1.000.000",
+    "offerBilling": "One-time payment · Lifetime Starter access",
+    "offerSeatsLabel": "100 Founding Seats Only",
+    "offerSeatsNote": "Returns to Rp 3.000.000 once the founding countdown ends or seats fill.",
+    "offerCountdownLabel": "Founding discount ends in",
+    "countdown": {
+      "days": "Days",
+      "hours": "Hours",
+      "minutes": "Min",
+      "seconds": "Sec"
+    },
+    "offerPoints": [
+      "Lifetime access to Starter workspace & 365-Day Workflow",
+      "Automated Product Creator & Showcase Mockup Library",
+      "One-click Listing SEO, Store Policies & English Reply Kit",
+      "100 data-backed proven niches with market insights",
+      "Focused live Q&A & weekly store reviews (100-seat cap)",
+      "Complete guidance & Official Participation Certificate included"
     ],
-    "realityKicker": "Full Transparency Before You Join",
-    "realityTitle": "Clear Expectations, Real Costs, and Zero Hidden Conditions",
-    "realityItems": [
-      {
-        "title": "First 90 Days Are Digital-Only & Ad-Free",
-        "desc": "For new Etsy shops, sales settle 14 days after each transaction during the first 90 days from the first order, and ongoing listing fees deduct from the soonest incoming balance. Our curriculum intentionally runs zero-cost digital listings without ads during this window so you never lock personal cash."
-      },
-      {
-        "title": "Direct Etsy Setup Fee (Paid to Etsy)",
-        "desc": "Etsy charges new seller accounts a one-time onboarding/verification fee (typically Rp 350.000–400.000 depending on region and exchange rate). This fee is paid directly to Etsy — not to us. Our referral guide offsets nearly half of that cost with 40 free listing credits."
-      },
-      {
-        "title": "AI-Assisted Tooling Disclosure",
-        "desc": "Selected product creation, mockup, and SEO workflows inside the Podsy Pro suite utilize AI-assisted generation tools. All templates are provided with originality and trademark compliance checklists for responsible commercial use."
-      },
-      {
-        "title": "Non-Academic Certificate Notice",
-        "desc": "Graduates receive a Digital Art Academy Certificate of Participation issued by Digital Art House LTD (United Kingdom). It is a non-academic private training completion certificate and does not represent a government-accredited degree or diploma."
-      }
-    ],
-    "faqKicker": "Frequently Asked Questions",
-    "faqTitle": "Everything You Should Know Before Enrolling",
+    "offerCta": "Lock In Rp 1.000.000 Seat",
+    "offerSecondaryCta": "Already enrolled? Sign In",
+    "offerTrust": "No auto-renewal · Digital Art House LTD (UK)",
+    "faqKicker": "FAQ",
+    "faqTitle": "Clear answers before you join.",
     "faqs": [
       {
-        "q": "Do I need prior e-commerce, graphic design, or English experience?",
-        "a": "No. Level 1 is designed specifically for first-time sellers. Product creation, mockup framing, SEO text generation, store policies, and English buyer reply templates are all provided inside the system."
+        "q": "Do I need prior e-commerce, design, or English skills?",
+        "a": "No. Starter is built specifically for beginners. Podsy Pro streamlines product creation, showcase mockups, SEO copy, store setup text, and ready-to-paste English customer replies."
       },
       {
-        "q": "Can I complete the program using only a smartphone?",
-        "a": "You can watch lessons, check daily tasks, and reply to buyer messages from a phone. However, a laptop or desktop computer is strongly recommended for clean Etsy shop setup and managing high-resolution 300 DPI files."
+        "q": "Why is Starter limited to 100 founding seats?",
+        "a": "Keeping the cohort tight protects mentorship quality, live store reviews, and responsive support. After the founding window closes, Starter returns to its standard Rp 3.000.000 rate."
       },
       {
-        "q": "How does access activate after I pay?",
-        "a": "After selecting your plan and submitting payment confirmation on the checkout page, your enrollment is verified and activated directly inside your private member dashboard — no physical shipping delays."
+        "q": "Is this a monthly subscription or a one-time fee?",
+        "a": "It is a single one-time payment for lifetime access to your Starter software tools and research database inside Podsy Pro. Training videos and your Certificate of Participation are included free."
       },
       {
-        "q": "What happens when the 100 seats in Level 1 fill up?",
-        "a": "Enrollment closes automatically for that cohort so every active member receives focused onboarding and weekly live shop reviews. The next cohort opens in the following quarterly cycle at standard tuition."
+        "q": "Do I need to keep physical stock or ship orders myself?",
+        "a": "No. The hybrid model starts with digital products and connects print-on-demand or dropshipping fulfillment only when an order arrives, keeping overhead minimal."
       },
       {
-        "q": "Are earnings or first-week sales guaranteed?",
-        "a": "No. We provide a structured curriculum, software workflow, and proven pricing methodology, not guaranteed profits. Actual store results depend on your consistency, product selection, compliance with marketplace rules, and market demand."
-      },
-      {
-        "q": "What is your refund and cancellation policy?",
-        "a": "Because digital training content and software tools are provisioned electronically upon verification, refunds are governed by our Refund & Cancellation Policy. Duplicate charges or verified technical access errors are resolved promptly via serkan@podsy.pro."
+        "q": "Are earnings guaranteed or is the certificate an academic degree?",
+        "a": "No specific income is guaranteed—results depend on your consistency and market demand. Certificates are private Certificates of Participation issued by Digital Art House LTD, not academic degrees."
       }
     ],
-    "finalKicker": "Level 1 · Batch 1",
-    "finalTitle": "Reserve One of the 100 Founding Seats Today.",
-    "finalSubtitle": "Start with a clear 20-lesson roadmap, a 365-day daily workflow, and one unified dashboard — without inventory, ad-spend gambling, or technical overwhelm.",
-    "finalPrimaryCta": "Go to Pricing & Checkout",
-    "finalSecondaryCta": "Existing Member Sign In"
+    "finalKicker": "Founding Window Closing Soon",
+    "finalTitle": "Stop postponing your launch. Build with a real system today.",
+    "finalSubtitle": "Join the 100-seat Starter founding cohort at Rp 1.000.000 before the rate returns to Rp 3.000.000.",
+    "finalPrimaryCta": "Get Started Now",
+    "finalSecondaryCta": "Sign In"
   },
   "pricing": {
-    "kicker": "Enrollment & Checkout",
-    "title": "Select Your Access Package",
-    "subtitle": "Choose your currency and package, follow the official payment instructions, and submit your confirmation for prompt account activation.",
+    "kicker": "Membership & Enrollment",
+    "title": "Choose your plan and unlock your workspace",
+    "subtitle": "Select your program, choose your preferred currency, and complete your enrollment.",
+    "selectPlan": "Select Plan",
     "oneTime": "One-time",
     "monthly": "Monthly",
     "yearly": "Yearly",
-    "selectPlan": "Select Plan",
-    "submitNotice": "I Have Paid — Submit Confirmation",
     "instructionsTitle": "Payment Instructions",
-    "referenceLabel": "Transaction ID / Reference Note",
-    "referencePlaceholder": "Enter sender name, bank/Payoneer/2Checkout reference...",
-    "receiptLabel": "Receipt / Screenshot (Optional)",
-    "loginRequired": "Sign in or create an account to submit your payment confirmation.",
-    "success": "Payment confirmation submitted. Your member dashboard will update right after verification.",
-    "pendingTitle": "Pending Verification",
-    "noPlans": "Enrollment packages are currently being updated. Please check back shortly or contact serkan@podsy.pro."
+    "referenceLabel": "Payment Reference / Sender Name",
+    "referencePlaceholder": "Enter transfer reference ID, bank name, or transaction details...",
+    "receiptLabel": "Upload Receipt (optional)",
+    "submitNotice": "Submit Payment Notification",
+    "loginRequired": "Please sign in or create an account to submit your payment confirmation.",
+    "success": "Payment notification received! Your account will be activated as soon as verification completes.",
+    "noPlans": "Plans are being configured. Please check back shortly or contact serkan@podsy.pro."
   },
   "auth": {
-    "loginTitle": "Member Sign In",
-    "loginSubtitle": "Access your private dashboard, learning materials, and workspace.",
-    "registerTitle": "Create Your Account",
-    "registerSubtitle": "Register once to enroll and track your membership activation.",
+    "loginTitle": "Sign in to Podsy Pro",
+    "loginSubtitle": "Access your personal dashboard, tools, and learning workspace.",
+    "registerTitle": "Create your account",
+    "registerSubtitle": "Register once to manage your membership and workspace access.",
     "fullName": "Full Name",
     "email": "Email Address",
     "password": "Password",
-    "referralCode": "Referral Code (Optional)",
+    "referralCode": "Referral Code (optional)",
     "signInBtn": "Sign In",
     "signUpBtn": "Create Account",
     "noAccount": "Don't have an account?",
     "hasAccount": "Already have an account?"
   },
   "account": {
-    "title": "My Dashboard",
-    "role": "Membership Tier",
+    "title": "My Account",
+    "role": "Active Plan",
     "referralLink": "Your Referral Link",
-    "paymentsTitle": "Payment Confirmations",
-    "noPayments": "No payment requests submitted yet.",
+    "paymentsTitle": "Payment Requests",
+    "noPayments": "You have not submitted any payment requests yet.",
     "status": {
-      "pending": "Pending",
+      "pending": "Pending Verification",
       "approved": "Approved",
       "rejected": "Rejected",
       "refunded": "Refunded"
@@ -252,24 +257,24 @@
     "terms": "Terms of Service",
     "refund": "Refund & Cancellation Policy",
     "cookies": "Cookie Policy",
-    "acceptableUse": "Acceptable Use & IP Policy",
-    "disclaimer": "Earnings Disclaimer",
-    "aiDisclosure": "AI & Automation Disclosure",
     "delivery": "Digital Delivery Policy",
+    "acceptableUse": "Acceptable Use & IP Policy",
+    "disclaimer": "Earnings & Income Disclaimer",
+    "aiDisclosure": "AI & Automation Disclosure",
     "affiliate": "Affiliate Disclosure",
     "contact": "Contact & Support"
   },
   "footer": {
-    "description": "Digital Art Academy & Podsy Pro provide structured e-commerce education, workflow automation tools, and non-academic training certificates for independent digital creators worldwide.",
+    "description": "Global digital commerce education and SaaS automation workspace operated by Digital Art House LTD.",
     "colProgram": "Access",
-    "colLegal": "Policies & Legal",
-    "colCompliance": "Disclosures & Support",
-    "supportLabel": "Support Email",
-    "hoursLabel": "Support Hours",
-    "hoursValue": "Mon–Sat · 09:00–18:00 WIB (24h email response SLA)",
-    "entityNotice": "Operated by Digital Art House LTD (United Kingdom). Podsy Pro Digital Art Academy is an independent private education and software platform and is not affiliated with, endorsed by, or sponsored by Etsy, Amazon, Shopee, Printify, Bank Jago, Jenius, or Payoneer.",
-    "certificateNotice": "Certificates issued upon completion are non-academic Certificates of Participation and do not confer formal academic credit or government-accredited qualifications.",
-    "rights": "© 2026 Digital Art House LTD · Podsy Pro Digital Art Academy. All rights reserved.",
-    "accepted": "Verification Channels: Visa / Mastercard · Bank Transfer · QRIS & Virtual Account"
+    "colLegal": "Policies",
+    "colCompliance": "Disclosures",
+    "supportLabel": "Support",
+    "hoursLabel": "Hours",
+    "hoursValue": "Mon–Sat · 09:00–18:00 WIB (24h response)",
+    "entityNotice": "Operated by Digital Art House LTD (United Kingdom). Podsy Pro is an independent education and software provider and is not affiliated with or endorsed by Etsy, Amazon, Shopee, or any third-party marketplace or payment institution.",
+    "certificateNotice": "Certificates issued are non-academic Certificates of Participation, not government-accredited diplomas or university degrees. Individual results depend on execution and market demand; no specific earnings are guaranteed.",
+    "rights": "© 2026 Digital Art House LTD — Podsy Pro Digital Art Academy. All rights reserved.",
+    "accepted": "Secure Checkout · USD · TRY · IDR"
   }
 }

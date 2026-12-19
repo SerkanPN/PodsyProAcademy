@@ -34,48 +34,48 @@ export default async function LegalPage({
   const allLinks = getAllLegalLinks(locale);
 
   return (
-    <div className="bg-[#F7F6F2] text-stone-900">
+    <div className="bg-[#F5F5F5] text-[#212121]">
       {/* Header Band */}
-      <section className="border-b border-stone-200 bg-white">
-        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
+      <section className="border-b border-neutral-200 bg-white">
+        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-xs font-medium text-stone-500 transition-colors hover:text-stone-900"
+            className="inline-flex items-center gap-2 rounded-lg border border-neutral-200 bg-[#F5F5F5] px-3 py-1.5 text-xs font-semibold text-[#212121] transition hover:border-[#212121]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             {ui.backToHome}
           </Link>
 
-          <h1 className="mt-6 font-display text-3xl font-bold tracking-tight text-stone-950 sm:text-4xl">
+          <h1 className="mt-6 font-display text-3xl font-extrabold tracking-tight text-[#212121] sm:text-4xl">
             {doc.title}
           </h1>
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-stone-600 sm:text-base">
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-neutral-600 sm:text-base">
             {doc.subtitle}
           </p>
 
-          <dl className="mt-8 grid gap-4 border-t border-stone-200 pt-6 text-xs sm:grid-cols-3">
+          <dl className="mt-8 grid gap-4 border-t border-neutral-200 pt-6 text-xs sm:grid-cols-3">
             <div>
-              <dt className="font-mono text-[11px] uppercase tracking-wider text-stone-400">
+              <dt className="font-mono text-[11px] uppercase tracking-wider text-neutral-400">
                 {ui.effectiveLabel}
               </dt>
-              <dd className="mt-1 font-mono font-medium text-stone-900 tabular-nums">
+              <dd className="mt-1 font-mono font-semibold text-[#212121] tabular-nums">
                 {doc.effectiveDate}
               </dd>
             </div>
             <div>
-              <dt className="font-mono text-[11px] uppercase tracking-wider text-stone-400">
+              <dt className="font-mono text-[11px] uppercase tracking-wider text-neutral-400">
                 {ui.entityLabel}
               </dt>
-              <dd className="mt-1 font-medium text-stone-900">{ui.entityValue}</dd>
+              <dd className="mt-1 font-semibold text-[#212121]">{ui.entityValue}</dd>
             </div>
             <div>
-              <dt className="font-mono text-[11px] uppercase tracking-wider text-stone-400">
+              <dt className="font-mono text-[11px] uppercase tracking-wider text-neutral-400">
                 {ui.contactLabel}
               </dt>
               <dd className="mt-1">
                 <a
                   href="mailto:serkan@podsy.pro"
-                  className="font-medium text-amber-800 underline underline-offset-4 transition-colors hover:text-stone-950"
+                  className="font-semibold text-[#F1641E] underline underline-offset-4 transition-colors hover:text-[#212121]"
                 >
                   serkan@podsy.pro
                 </a>
@@ -86,31 +86,31 @@ export default async function LegalPage({
       </section>
 
       {/* Main Content + Policy Sidebar */}
-      <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
-        <div className="grid gap-12 lg:grid-cols-12">
-          <article className="space-y-8 lg:col-span-8">
-            <div className="border border-stone-200 bg-white p-6 sm:p-10">
-              <div className="divide-y divide-stone-200">
+      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+        <div className="grid gap-8 lg:grid-cols-12">
+          <article className="lg:col-span-8">
+            <div className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm sm:p-10">
+              <div className="divide-y divide-neutral-200">
                 {doc.sections.map((section) => (
                   <section
                     key={section.heading}
                     className="py-7 first:pt-0 last:pb-0"
                   >
-                    <h2 className="font-display text-lg font-semibold tracking-tight text-stone-950">
+                    <h2 className="font-display text-lg font-bold tracking-tight text-[#212121]">
                       {section.heading}
                     </h2>
-                    <div className="mt-3 space-y-3 text-sm leading-relaxed text-stone-700">
+                    <div className="mt-3 space-y-3 text-sm leading-relaxed text-neutral-700">
                       {section.paragraphs.map((paragraph, index) => (
                         <p key={index}>{paragraph}</p>
                       ))}
                     </div>
                     {section.bullets && section.bullets.length > 0 && (
-                      <ul className="mt-4 space-y-2 border-t border-stone-100 pt-4 text-sm leading-relaxed text-stone-700">
+                      <ul className="mt-4 space-y-2.5 pt-2 text-sm leading-relaxed text-neutral-700">
                         {section.bullets.map((bullet, index) => (
                           <li key={index} className="flex items-start gap-3">
                             <span
                               aria-hidden="true"
-                              className="mt-2 h-1.5 w-1.5 shrink-0 bg-amber-700"
+                              className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#F1641E]"
                             />
                             <span>{bullet}</span>
                           </li>
@@ -126,22 +126,22 @@ export default async function LegalPage({
           <aside className="lg:col-span-4">
             <nav
               aria-label={ui.otherPolicies}
-              className="border border-stone-200 bg-white p-6 lg:sticky lg:top-24"
+              className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm lg:sticky lg:top-24"
             >
-              <h2 className="font-mono text-[11px] uppercase tracking-wider text-stone-500">
+              <h2 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
                 {ui.otherPolicies}
               </h2>
-              <ul className="mt-4 divide-y divide-stone-100">
+              <ul className="mt-4 space-y-1">
                 {allLinks.map((item) => {
                   const isActive = item.slug === slug;
                   return (
                     <li key={item.slug}>
                       <Link
                         href={`/legal/${item.slug}`}
-                        className={`block py-2.5 text-sm transition-colors ${
+                        className={`block rounded-xl px-3.5 py-2.5 text-sm transition-colors ${
                           isActive
-                            ? 'font-semibold text-amber-800'
-                            : 'text-stone-600 hover:text-stone-950'
+                            ? 'bg-[#FFF1EB] font-semibold text-[#C94B0F]'
+                            : 'text-neutral-600 hover:bg-[#F5F5F5] hover:text-[#212121]'
                         }`}
                       >
                         {item.title}
