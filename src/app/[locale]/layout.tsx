@@ -7,10 +7,29 @@ import { routing } from '@/i18n/routing';
 import { Link } from '@/i18n/navigation';
 import { MarketingHeader } from '@/components/MarketingHeader';
 import { ROOT_DOMAIN } from '@/lib/config/domains';
+import { buildPublicMetadata, getCanonicalBaseUrl } from '@/lib/seo';
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
+
+const LOCALE_META: Record<string, { title: string; description: string }> = {
+  en: {
+    title: 'Podsy Pro – Automated Etsy Store System & 365-Day App',
+    description:
+      'Start from zero with the 365-Day Guided App, 10 product generators, 100 winning niches, and Listing Wizard. Founder pricing for 100 seats only.',
+  },
+  tr: {
+    title: 'Podsy Pro – 365 Günlük Uygulama ve Dijital Mağaza Sistemi',
+    description:
+      'Sıfır bilgiyle 365 günlük rehber uygulama, 10 ürün üretici uygulama, 100 kazanan niş ve Listing Wizard ile başlayın. İlk 100 kurucu kontenjan.',
+  },
+  id: {
+    title: 'Podsy Pro – Aplikasi 365 Hari & Sistem Toko Digital',
+    description:
+      'Mulai dari nol dengan Aplikasi 365 Hari, 10 aplikasi pembuat produk, 100 niche terbukti, dan Listing Wizard. Khusus 100 kursi pendiri.',
+  },
+};
 
 export async function generateMetadata({
   params,
@@ -18,20 +37,14 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  return {
-    title: 'Podsy Pro Digital Art Academy',
-    alternates: {
-      canonical:
-        locale === 'en'
-          ? `https://${ROOT_DOMAIN}/`
-          : `https://${ROOT_DOMAIN}/${locale}`,
-      languages: {
-        en: `https://${ROOT_DOMAIN}/`,
-        tr: `https://${ROOT_DOMAIN}/tr`,
-        id: `https://${ROOT_DOMAIN}/id`,
-      },
-    },
-  };
+  const copy = LOCALE_META[locale] || LOCALE_META.en;
+  return buildPublicMetadata({
+    locale,
+    subPath: '',
+    title: copy.title,
+    description: copy.description,
+    type: 'website',
+  });
 }
 
 export default async function LocaleLayout({
@@ -52,9 +65,24 @@ export default async function LocaleLayout({
   const tFooter = await getTranslations('footer');
   const tNav = await getTranslations('nav');
   const tBrand = await getTranslations('brand');
+  const baseUrl = getCanonicalBaseUrl();
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: 'Podsy Pro Digital Art Academy',
+    legalName: 'Digital Art House LTD',
+    url: baseUrl,
+    email: 'support@podsy.pro',
+    sameAs: [`https://${ROOT_DOMAIN}`],
+  };
 
   return (
     <NextIntlClientProvider messages={messages}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <div className="flex min-h-screen flex-col">
         <MarketingHeader />
         <main className="flex-1">{children}</main>

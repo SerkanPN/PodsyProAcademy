@@ -90,6 +90,7 @@ create policy "lesson_videos_admin_all" on storage.objects
 --    video_base_url is now server-side / admin only.
 -- =========================================================
 drop policy if exists "site_settings_select_all" on public.site_settings;
+drop policy if exists "site_settings_select_public_keys" on public.site_settings;
 create policy "site_settings_select_public_keys" on public.site_settings
   for select using (
     key in ('manual_payment_instructions', 'payment_channels', 'founding_cohort')
@@ -101,6 +102,7 @@ create policy "site_settings_select_public_keys" on public.site_settings
 --    Anonymous and unauthorized users can no longer list tool URLs via anon key.
 -- =========================================================
 drop policy if exists "tools_select_active" on public.tools_registry;
+drop policy if exists "tools_select_active_authorized" on public.tools_registry;
 create policy "tools_select_active_authorized" on public.tools_registry
   for select using (
     public.is_admin()

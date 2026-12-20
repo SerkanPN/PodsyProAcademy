@@ -1,31 +1,31 @@
 -- seed_initial.sql
 -- Real initial plans, site settings, and Level 1 curriculum structure (editable from admin.podsy.pro)
 
-insert into public.plans (slug, grants_role, name_i18n, description_i18n, features_i18n, price_usd, price_try, price_idr, billing_type, sort_order)
+insert into public.plans (slug, grants_role, name_i18n, description_i18n, features_i18n, price_usd, price_try, price_idr, billing_type, is_active, sort_order)
 values
   (
     'level_1',
     'level_1',
-    '{"en":"Level 1 Academy + Tools","tr":"Level 1 Akademi + Araçlar","id":"Level 1 Akademi + Alat"}'::jsonb,
-    '{"en":"Full access to 20 Level 1 video lessons, PodsyPro tools hub, and community.","tr":"20 derslik Level 1 eğitim, PodsyPro araçlar merkezi ve topluluğa tam erişim.","id":"Akses penuh ke 20 pelajaran video Level 1, pusat alat PodsyPro, dan komunitas."}'::jsonb,
-    '{"en":["20 Level 1 video lessons","PodsyPro Tools Hub access","Student Community access","Templates library access"],"tr":["20 derslik Level 1 video müfredat","PodsyPro Araçlar Merkezi erişimi","Öğrenci Topluluğu erişimi","Hazır Şablonlar erişimi"],"id":["20 pelajaran video Level 1","Akses Pusat Alat PodsyPro","Akses Komunitas Siswa","Akses Pustaka Template"]}'::jsonb,
-    97, 3400, 1550000, 'one_time', 1
+    '{"en":"Starter (Founder Batch)","tr":"Başlangıç (Kurucu Kontenjan)","id":"Pemula (Batch Pendiri)"}'::jsonb,
+    '{"en":"Lifetime Starter access with the 365-Day Guided App, 10 product generators, 100 winning niches, and Listing Wizard.","tr":"365 Günlük Rehber App, 10 ürün üretici uygulama, 100 kazanan niş ve Listing Wizard ile ömür boyu Başlangıç erişimi.","id":"Akses Pemula seumur hidup dengan Aplikasi 365 Hari, 10 aplikasi pembuat produk, 100 niche terbukti, dan Listing Wizard."}'::jsonb,
+    '{"en":["365-Day Guided Workflow App","10 Product Generator Apps","100 data-backed winning niches","Mockups + Listing Wizard & Certificate of Participation"],"tr":["365 Günlük Rehber Uygulama","10 Ürün Üretici Uygulama","100 veri destekli kazanan niş","Mockups + Listing Wizard ve Katılım Sertifikası"],"id":["Aplikasi Workflow 365 Hari","10 Aplikasi Pembuat Produk","100 niche terbukti berbasis data","Mockups + Listing Wizard & Sertifikat Partisipasi"]}'::jsonb,
+    65, 2200, 1000000, 'one_time', true, 1
   ),
   (
     'level_2',
     'level_2',
-    '{"en":"Level 2 Pro (All Access)","tr":"Level 2 Pro (Tüm Erişim)","id":"Level 2 Pro (Semua Akses)"}'::jsonb,
-    '{"en":"All Academy levels, Pro tools, VIP community, and scaling resources.","tr":"Tüm akademi seviyeleri, Pro araçlar, VIP topluluk ve ölçekleme kaynakları.","id":"Semua level akademi, alat Pro, komunitas VIP, dan materi scaling."}'::jsonb,
-    '{"en":["Level 1 + Level 2 modules","Full Pro Tools Hub access","VIP Community access","All future templates"],"tr":["Level 1 + Level 2 modülleri","Tam Pro Araçlar erişimi","VIP Topluluk erişimi","Tüm yeni şablonlar"],"id":["Modul Level 1 + Level 2","Akses penuh Alat Pro","Akses Komunitas VIP","Semua template masa depan"]}'::jsonb,
-    197, 6900, 3150000, 'one_time', 2
+    '{"en":"Master","tr":"Usta","id":"Mahir"}'::jsonb,
+    '{"en":"Upcoming Master tier (300 seats) — automated workflows, scaling tools, and advanced growth training.","tr":"Yakında açılacak Usta seviyesi (300 kontenjan) — otomasyon, ölçekleme araçları ve ileri büyüme eğitimi.","id":"Tingkat Mahir mendatang (300 kursi) — otomasi alur kerja, alat scaling, dan pelatihan lanjutan."}'::jsonb,
+    '{"en":["Everything in Starter","Advanced automation tools","Multi-channel scaling systems"],"tr":["Başlangıç paketindeki her şey","İleri otomasyon araçları","Çok kanallı ölçekleme sistemleri"],"id":["Semua fitur Pemula","Alat otomasi lanjutan","Sistem scaling multi-kanal"]}'::jsonb,
+    0, 0, 0, 'one_time', false, 2
   ),
   (
-    'tools_only',
-    'tools_only',
-    '{"en":"PodsyPro Tools Only","tr":"Sadece PodsyPro Araçlar","id":"Hanya Alat PodsyPro"}'::jsonb,
-    '{"en":"Direct access to the PodsyPro automation & creation tools hub.","tr":"PodsyPro otomasyon ve üretim araçları merkezine doğrudan erişim.","id":"Akses langsung ke pusat alat otomasi dan kreasi PodsyPro."}'::jsonb,
-    '{"en":["365 Workflow App","Product Creator & Mockup App","Listing Wizard SEO","Partner program access"],"tr":["365 Workflow App","Product Creator & Mockup App","Listing Wizard SEO","Ortaklık programı erişimi"],"id":["365 Workflow App","Product Creator & Mockup App","Listing Wizard SEO","Akses program mitra"]}'::jsonb,
-    29, 990, 460000, 'monthly', 3
+    'level_3',
+    'level_3',
+    '{"en":"Expert","tr":"Uzman","id":"Ahli"}'::jsonb,
+    '{"en":"Upcoming Expert tier (500 seats) — full AI-assisted autonomous operations and mastermind access.","tr":"Yakında açılacak Uzman seviyesi (500 kontenjan) — yapay zekâ destekli otonom operasyonlar ve mastermind erişimi.","id":"Tingkat Ahli mendatang (500 kursi) — operasi otonom berbantuan AI dan akses mastermind."}'::jsonb,
+    '{"en":["Everything in Master","Full tools suite access","Mastermind & strategic growth"],"tr":["Usta paketindeki her şey","Tüm araç paketine erişim","Mastermind ve stratejik büyüme"],"id":["Semua fitur Mahir","Akses penuh seluruh alat","Mastermind & pertumbuhan strategis"]}'::jsonb,
+    0, 0, 0, 'one_time', false, 3
   )
 on conflict (slug) do nothing;
 

@@ -1,11 +1,47 @@
+import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { createClient } from '@/lib/supabase/server';
 import { getSessionProfile } from '@/lib/auth/guards';
 import { isSupabaseConfigured } from '@/lib/config/domains';
 import { PricingClient } from '@/components/PricingClient';
 import { pickI18n, type Plan } from '@/lib/types';
+import { buildPublicMetadata } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
+
+const PRICING_META: Record<string, { title: string; description: string }> = {
+  en: {
+    title: 'Pricing & Founder Access – 100 Seats Only',
+    description:
+      'Claim founder pricing for lifetime Starter access with the 365-Day Guided App, 10 product generator apps, and 100 winning niches.',
+  },
+  tr: {
+    title: 'Fiyatlandırma ve Kurucu Erişim – 100 Kontenjan',
+    description:
+      '365 günlük rehber uygulama, 10 ürün üretici uygulama ve 100 kazanan niş ile ömür boyu Başlangıç erişimine kurucu fiyatıyla katılın.',
+  },
+  id: {
+    title: 'Harga & Akses Pendiri – Khusus 100 Kursi',
+    description:
+      'Amankan harga pendiri untuk akses seumur hidup dengan Aplikasi 365 Hari, 10 aplikasi pembuat produk, dan 100 niche terbukti.',
+  },
+};
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const copy = PRICING_META[locale] || PRICING_META.en;
+  return buildPublicMetadata({
+    locale,
+    subPath: '/pricing',
+    title: copy.title,
+    description: copy.description,
+    type: 'website',
+  });
+}
 
 export default async function PricingPage({
   params,

@@ -93,12 +93,15 @@
     "testimonialsKicker": "Üye Deneyimleri",
     "testimonialsTitle": "Sistemi kullananların gerçek deneyimleri.",
     "testimonialsSubtitle": "Net günlük yönlendirme ve hazır araçlar, aylarca süren dağınık deneme yanılmanın yerini alır.",
+    "testimonialsNote": "Aktif sistem akışlarına dayalı örnek mağaza dönüm noktalarıdır. Bireysel gelirler değişkenlik gösterir ve garanti edilmez.",
     "testimonials": [
       {
         "quote": "365 günlük uygulama işten sonra akşamları tam olarak ne yapacağımı gösterdi. Dağınık tavsiyelerde kaybolmak yerine mağazamı ilk haftada yayına aldım.",
         "name": "Rina Pratama",
         "role": "Başlangıç Üyesi · Jakarta",
         "result": "7 günde yayında",
+        "revenueBadge": "Rp 18.4M / ay",
+        "verifiedLabel": "Doğrulanmış Mağaza",
         "initials": "RP"
       },
       {
@@ -106,6 +109,8 @@
         "name": "Deniz Kaya",
         "role": "Başlangıç Üyesi · İzmir",
         "result": "Sıfır tasarım bilgisi",
+        "revenueBadge": "$1,420 / ay",
+        "verifiedLabel": "Doğrulanmış Mağaza",
         "initials": "DK"
       },
       {
@@ -113,6 +118,8 @@
         "name": "Budi Santoso",
         "role": "Başlangıç Üyesi · Surabaya",
         "result": "Tek tık kurulum tamam",
+        "revenueBadge": "Rp 24.8M / ay",
+        "verifiedLabel": "Doğrulanmış Mağaza",
         "initials": "BS"
       },
       {
@@ -120,6 +127,8 @@
         "name": "Merve Aydın",
         "role": "Başlangıç Üyesi · İstanbul",
         "result": "Haftada 20+ saat tasarruf",
+        "revenueBadge": "$1,890 / ay",
+        "verifiedLabel": "Doğrulanmış Mağaza",
         "initials": "MA"
       },
       {
@@ -127,9 +136,25 @@
         "name": "Dinda Kusuma",
         "role": "Başlangıç Üyesi · Bandung",
         "result": "Kurucu grup üyesi",
+        "revenueBadge": "Rp 31.2M / ay",
+        "verifiedLabel": "Doğrulanmış Mağaza",
         "initials": "DK"
       }
     ],
+    "calculator": {
+      "tag": "Etkileşimli Hesaplayıcı",
+      "title": "%80+ kâr marjıyla tahmini yıllık Etsy kazancınızı hesaplayın",
+      "subtitle": "Aylık sipariş, ortalama sepet tutarı ve kâr marjını kaydırarak 100 Juta yıllık hedefine nasıl yaklaşabileceğinizi görün.",
+      "ordersLabel": "Aylık Sipariş Sayısı",
+      "aovLabel": "Ortalama Sepet Tutarı (IDR)",
+      "marginLabel": "Net Kâr Marjı",
+      "monthlyRevenue": "Tahmini Aylık Ciro",
+      "monthlyProfit": "Tahmini Aylık Net Kâr",
+      "yearlyProfit": "Tahmini Yıllık Net Kâr",
+      "goalLabel": "100 Juta Yıllık Hedef",
+      "goalReached": "Hedef Aşıldı",
+      "disclaimer": "Yalnızca planlama amaçlı tahmini hesaptır. Gerçek sonuçlar niş talebine, fiyatlamaya, kesintilere ve düzenli uygulamaya bağlıdır."
+    },
     "offerKicker": "Kurucu Fiyat · Sadece İlk 100 Kişi",
     "offerTitle": "Başlangıç",
     "offerBadge": "%66 İndirim · Kurucu Fiyat",

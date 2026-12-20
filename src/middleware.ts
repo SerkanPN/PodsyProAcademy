@@ -27,11 +27,13 @@ export async function middleware(request: NextRequest) {
   const subdomain = parseSubdomain(host);
   const cookieDomain = getCookieDomain();
 
-  // Always let Next internals and static assets pass
+  // Always let Next internals, metadata images, and static assets pass
   if (
     pathname.startsWith('/_next') ||
     pathname.startsWith('/favicon') ||
     pathname.startsWith('/images/') ||
+    pathname.startsWith('/opengraph-image') ||
+    pathname.startsWith('/twitter-image') ||
     /\.(svg|png|jpg|jpeg|gif|webp|ico|css|js|map|txt|xml)$/i.test(pathname)
   ) {
     return NextResponse.next();

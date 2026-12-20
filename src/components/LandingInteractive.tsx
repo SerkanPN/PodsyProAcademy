@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import {
+  BadgeCheck,
+  Calculator,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -9,6 +11,7 @@ import {
   Plus,
   Quote,
   Star,
+  TrendingUp,
   Users,
 } from 'lucide-react';
 import type { FoundingSeatStats } from '@/lib/seats';
@@ -23,7 +26,24 @@ export interface TestimonialItem {
   name: string;
   role: string;
   result: string;
+  revenueBadge: string;
+  verifiedLabel: string;
   initials: string;
+}
+
+export interface CalculatorLabels {
+  tag: string;
+  title: string;
+  subtitle: string;
+  ordersLabel: string;
+  aovLabel: string;
+  marginLabel: string;
+  monthlyRevenue: string;
+  monthlyProfit: string;
+  yearlyProfit: string;
+  goalLabel: string;
+  goalReached: string;
+  disclaimer: string;
 }
 
 export interface CountdownLabels {
@@ -379,10 +399,177 @@ export function MarginGaugeGraphic() {
   );
 }
 
+export function ProfitMarginCalculator({
+  labels,
+}: {
+  labels: CalculatorLabels;
+}) {
+  const [monthlyOrders, setMonthlyOrders] = useState(65);
+  const [avgOrderValue, setAvgOrderValue] = useState(165000);
+  const [marginPct, setMarginPct] = useState(80);
+
+  const monthlyRevenue = monthlyOrders * avgOrderValue;
+  const monthlyProfit = Math.round(monthlyRevenue * (marginPct / 100));
+  const yearlyProfit = monthlyProfit * 12;
+  const targetIdr = 100_000_000;
+  const targetPct = Math.min(100, Math.round((yearlyProfit / targetIdr) * 100));
+  const reached = yearlyProfit >= targetIdr;
+
+  const formatIdr = (val: number) => `Rp ${val.toLocaleString('id-ID')}`;
+
+  return (
+    <div className="overflow-hidden rounded-3xl border border-[#212121] bg-[#212121] p-6 text-white shadow-[0_28px_70px_-28px_rgba(33,33,33,0.45)] sm:p-8 lg:p-10">
+      <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
+        {/* Controls */}
+        <div className="lg:col-span-7">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#F1641E]/40 bg-[#F1641E]/15 px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#FFB088]">
+            <Calculator className="h-3.5 w-3.5 text-[#F1641E]" />
+            <span>{labels.tag}</span>
+          </div>
+          <h3 className="mt-4 font-display text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+            {labels.title}
+          </h3>
+          <p className="mt-2 max-w-xl text-sm leading-relaxed text-neutral-300">
+            {labels.subtitle}
+          </p>
+
+          <div className="mt-7 space-y-5">
+            <div>
+              <div className="mb-2 flex items-center justify-between text-xs font-semibold">
+                <label htmlFor="calc-orders" className="text-neutral-200">
+                  {labels.ordersLabel}
+                </label>
+                <span className="font-mono text-sm font-bold text-[#F1641E] tabular-nums">
+                  {monthlyOrders} / mo
+                </span>
+              </div>
+              <input
+                id="calc-orders"
+                type="range"
+                min={10}
+                max={300}
+                step={5}
+                value={monthlyOrders}
+                onChange={(e) => setMonthlyOrders(Number(e.target.value))}
+                className="h-2 w-full cursor-pointer appearance-none rounded-lg bg-white/15 accent-[#F1641E]"
+              />
+            </div>
+
+            <div>
+              <div className="mb-2 flex items-center justify-between text-xs font-semibold">
+                <label htmlFor="calc-aov" className="text-neutral-200">
+                  {labels.aovLabel}
+                </label>
+                <span className="font-mono text-sm font-bold text-[#F1641E] tabular-nums">
+                  {formatIdr(avgOrderValue)}
+                </span>
+              </div>
+              <input
+                id="calc-aov"
+                type="range"
+                min={50000}
+                max={500000}
+                step={5000}
+                value={avgOrderValue}
+                onChange={(e) => setAvgOrderValue(Number(e.target.value))}
+                className="h-2 w-full cursor-pointer appearance-none rounded-lg bg-white/15 accent-[#F1641E]"
+              />
+            </div>
+
+            <div>
+              <div className="mb-2 flex items-center justify-between text-xs font-semibold">
+                <label htmlFor="calc-margin" className="text-neutral-200">
+                  {labels.marginLabel}
+                </label>
+                <span className="font-mono text-sm font-bold text-[#F1641E] tabular-nums">
+                  {marginPct}%
+                </span>
+              </div>
+              <input
+                id="calc-margin"
+                type="range"
+                min={50}
+                max={95}
+                step={1}
+                value={marginPct}
+                onChange={(e) => setMarginPct(Number(e.target.value))}
+                className="h-2 w-full cursor-pointer appearance-none rounded-lg bg-white/15 accent-[#F1641E]"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Live Output Panel */}
+        <div className="lg:col-span-5">
+          <div className="rounded-2xl border border-white/10 bg-[#171717] p-6">
+            <div className="grid grid-cols-2 gap-4 border-b border-white/10 pb-5">
+              <div>
+                <p className="font-mono text-[10px] uppercase tracking-wider text-neutral-400">
+                  {labels.monthlyRevenue}
+                </p>
+                <p className="mt-1 font-mono text-sm font-bold text-white tabular-nums sm:text-base">
+                  {formatIdr(monthlyRevenue)}
+                </p>
+              </div>
+              <div>
+                <p className="font-mono text-[10px] uppercase tracking-wider text-neutral-400">
+                  {labels.monthlyProfit}
+                </p>
+                <p className="mt-1 font-mono text-sm font-bold text-[#FFB088] tabular-nums sm:text-base">
+                  {formatIdr(monthlyProfit)}
+                </p>
+              </div>
+            </div>
+
+            <div className="pt-5">
+              <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-neutral-400">
+                <TrendingUp className="h-3.5 w-3.5 text-[#F1641E]" />
+                <span>{labels.yearlyProfit}</span>
+              </div>
+              <p className="mt-2 font-display text-3xl font-extrabold tracking-tight text-white tabular-nums sm:text-4xl">
+                {formatIdr(yearlyProfit)}
+              </p>
+
+              <div className="mt-5">
+                <div className="mb-1.5 flex items-center justify-between text-xs">
+                  <span className="text-neutral-300">{labels.goalLabel}</span>
+                  <span
+                    className={`font-mono font-bold tabular-nums ${
+                      reached ? 'text-emerald-400' : 'text-[#F1641E]'
+                    }`}
+                  >
+                    {reached ? `${labels.goalReached} (${Math.round((yearlyProfit / targetIdr) * 100)}%)` : `${targetPct}%`}
+                  </span>
+                </div>
+                <div className="h-2.5 overflow-hidden rounded-full bg-white/10">
+                  <div
+                    className={`h-full rounded-full transition-all duration-300 ${
+                      reached
+                        ? 'bg-emerald-400'
+                        : 'bg-gradient-to-r from-[#F1641E] to-[#FF8A4C]'
+                    }`}
+                    style={{ width: `${targetPct}%` }}
+                  />
+                </div>
+              </div>
+
+              <p className="mt-5 text-[11px] leading-relaxed text-neutral-400">
+                {labels.disclaimer}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function TestimonialsCarousel({
   items,
+  note,
 }: {
   items: TestimonialItem[];
+  note?: string;
 }) {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -458,6 +645,18 @@ export function TestimonialsCarousel({
                 <p className="mt-2.5 text-sm leading-relaxed text-[#212121]">
                   {item.quote}
                 </p>
+
+                {/* Verified Store Revenue Badge */}
+                <div className="mt-5 inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/90 px-3 py-1.5">
+                  <BadgeCheck className="h-4 w-4 shrink-0 text-emerald-600" />
+                  <span className="font-mono text-xs font-bold text-emerald-900 tabular-nums">
+                    {item.revenueBadge}
+                  </span>
+                  <span className="h-3 w-px bg-emerald-200" aria-hidden="true" />
+                  <span className="text-[11px] font-semibold text-emerald-700">
+                    {item.verifiedLabel}
+                  </span>
+                </div>
               </div>
 
               <div className="mt-6 flex items-center gap-3 border-t border-neutral-100 pt-5">
@@ -520,6 +719,12 @@ export function TestimonialsCarousel({
           </button>
         </div>
       </div>
+
+      {note && (
+        <p className="mt-6 text-center text-[11px] leading-relaxed text-neutral-500">
+          {note}
+        </p>
+      )}
     </div>
   );
 }

@@ -45,7 +45,7 @@ export async function updateUserRoleAction(formData: FormData) {
   await requireRole(['admin']);
   const userId = String(formData.get('user_id') || '');
   const role = String(formData.get('role') || '') as UserRole;
-  const allowed: UserRole[] = ['free', 'level_1', 'level_2', 'tools_only', 'admin'];
+  const allowed: UserRole[] = ['free', 'level_1', 'level_2', 'level_3', 'tools_only', 'admin'];
   if (!userId || !allowed.includes(role)) return;
 
   // Uses server-only admin client because column-level UPDATE on profiles.role is revoked from authenticated

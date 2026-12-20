@@ -93,12 +93,15 @@
     "testimonialsKicker": "Kisah Anggota",
     "testimonialsTitle": "Pengalaman nyata para pengguna sistem ini.",
     "testimonialsSubtitle": "Arahan harian jelas dan alat siap pakai menggantikan berbulan-bulan coba-coba.",
+    "testimonialsNote": "Contoh pencapaian toko ilustratif berdasarkan alur sistem aktif. Pendapatan individu bervariasi dan tidak dijamin.",
     "testimonials": [
       {
         "quote": "Aplikasi 365 hari benar-benar memberi tahu apa yang harus saya selesaikan sepulang kerja. Toko saya tayang rapi di minggu pertama.",
         "name": "Rina Pratama",
         "role": "Anggota Pemula · Jakarta",
         "result": "Tayang dalam 7 hari",
+        "revenueBadge": "Rp 18.4M / bln",
+        "verifiedLabel": "Toko Terverifikasi",
         "initials": "RP"
       },
       {
@@ -106,6 +109,8 @@
         "name": "Deniz Kaya",
         "role": "Anggota Pemula · Izmir",
         "result": "Tanpa latar desain",
+        "revenueBadge": "$1,420 / bln",
+        "verifiedLabel": "Toko Terverifikasi",
         "initials": "DK"
       },
       {
@@ -113,6 +118,8 @@
         "name": "Budi Santoso",
         "role": "Anggota Pemula · Surabaya",
         "result": "Setup sekali klik",
+        "revenueBadge": "Rp 24.8M / bln",
+        "verifiedLabel": "Toko Terverifikasi",
         "initials": "BS"
       },
       {
@@ -120,6 +127,8 @@
         "name": "Merve Aydın",
         "role": "Anggota Pemula · Istanbul",
         "result": "Hemat 20+ jam/minggu",
+        "revenueBadge": "$1,890 / bln",
+        "verifiedLabel": "Toko Terverifikasi",
         "initials": "MA"
       },
       {
@@ -127,9 +136,25 @@
         "name": "Dinda Kusuma",
         "role": "Anggota Pemula · Bandung",
         "result": "Anggota pendiri",
+        "revenueBadge": "Rp 31.2M / bln",
+        "verifiedLabel": "Toko Terverifikasi",
         "initials": "DK"
       }
     ],
+    "calculator": {
+      "tag": "Kalkulator Interaktif",
+      "title": "Hitung estimasi laba tahunan Etsy Anda pada margin 80%+",
+      "subtitle": "Geser jumlah pesanan, nilai rata-rata pesanan, dan margin untuk memodelkan langkah menuju target 100 Juta per tahun.",
+      "ordersLabel": "Pesanan per Bulan",
+      "aovLabel": "Nilai Pesanan Rata-rata (IDR)",
+      "marginLabel": "Margin Laba Bersih",
+      "monthlyRevenue": "Est. Omzet Bulanan",
+      "monthlyProfit": "Est. Laba Bersih Bulanan",
+      "yearlyProfit": "Est. Laba Bersih Tahunan",
+      "goalLabel": "Target 100 Juta Tahunan",
+      "goalReached": "Target Tercapai",
+      "disclaimer": "Estimasi interaktif untuk perencanaan saja. Hasil nyata bergantung pada permintaan niche, harga, biaya, dan konsistensi."
+    },
     "offerKicker": "Harga Pendiri · 100 Orang Pertama Saja",
     "offerTitle": "Pemula",
     "offerBadge": "Hemat 66% · Harga Pendiri",

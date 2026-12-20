@@ -1,4 +1,4 @@
-export type UserRole = 'free' | 'level_1' | 'level_2' | 'tools_only' | 'admin';
+export type UserRole = 'free' | 'level_1' | 'level_2' | 'level_3' | 'tools_only' | 'admin';
 export type PaymentProvider = 'manual' | '2checkout' | 'payoneer' | 'stripe' | 'paypal';
 export type PaymentStatus = 'pending' | 'approved' | 'rejected' | 'refunded';
 export type AppLocale = 'en' | 'tr' | 'id';

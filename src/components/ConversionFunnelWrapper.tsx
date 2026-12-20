@@ -1,0 +1,189 @@
+'use client';
+
+import { useState } from 'react';
+import { BarChart3, CheckCircle2, Clock, TrendingUp, Users } from 'lucide-react';
+
+export interface FunnelMetrics {
+  seatsTotal: number;
+  seatsFilled: number;
+  seatsRemaining: number;
+  totalUsers: number;
+  totalRequests: number;
+  pendingPayments: number;
+  approvedPayments: number;
+  rejectedPayments: number;
+  paidMembers: number;
+}
+
+interface ConversionFunnelWrapperProps {
+  metrics: FunnelMetrics;
+  children?: React.ReactNode;
+}
+
+function pct(numerator: number, denominator: number): number {
+  if (!denominator || denominator <= 0) return 0;
+  return Math.min(100, Math.round((numerator / denominator) * 1000) / 10);
+}
+
+export function ConversionFunnelWrapper({
+  metrics,
+  children,
+}: ConversionFunnelWrapperProps) {
+  const [viewMode, setViewMode] = useState<'funnel' | 'rates'>('funnel');
+
+  const requestRate = pct(metrics.totalRequests, metrics.totalUsers);
+  const approvalRate = pct(metrics.approvedPayments, metrics.totalRequests);
+  const overallConversion = pct(metrics.paidMembers, metrics.totalUsers);
+  const seatFillRate = pct(metrics.seatsFilled, metrics.seatsTotal);
+
+  const stages = [
+    {
+      label: 'Registered Accounts',
+      count: metrics.totalUsers,
+      width: metrics.totalUsers > 0 ? 100 : 0,
+      note: 'Total Supabase profiles',
+      barClass: 'bg-[#212121] dark:bg-slate-200',
+    },
+    {
+      label: 'Payment Requests Submitted',
+      count: metrics.totalRequests,
+      width: metrics.totalUsers > 0 ? Math.max(metrics.totalRequests > 0 ? 12 : 0, requestRate) : 0,
+      note: `${requestRate}% of registered accounts`,
+      barClass: 'bg-[#F1641E]/80',
+    },
+    {
+      label: 'Approved Paid Members',
+      count: metrics.paidMembers,
+      width: metrics.totalUsers > 0 ? Math.max(metrics.paidMembers > 0 ? 10 : 0, overallConversion) : 0,
+      note: `${overallConversion}% overall · ${approvalRate}% request approval`,
+      barClass: 'bg-[#F1641E]',
+    },
+  ];
+
+  return (
+    <div className="space-y-6">
+      {children}
+
+      <section
+        aria-label="Conversion Funnel Metrics"
+        className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+      >
+        <div className="flex flex-col justify-between gap-4 border-b border-slate-100 pb-4 dark:border-slate-800 sm:flex-row sm:items-center">
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FFF1EB] text-[#F1641E]">
+                <TrendingUp className="h-4 w-4" />
+              </span>
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+                Conversion Funnel &amp; Seat Utilization
+              </h2>
+            </div>
+            <p className="mt-1 text-xs text-slate-500">
+              Live stage breakdown calculated from your database records.
+            </p>
+          </div>
+
+          <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1 text-xs font-semibold dark:border-slate-700 dark:bg-slate-950">
+            <button
+              type="button"
+              onClick={() => setViewMode('funnel')}
+              className={`rounded-md px-3 py-1.5 transition ${
+                viewMode === 'funnel'
+                  ? 'bg-[#212121] text-white dark:bg-[#F1641E]'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-300'
+              }`}
+            >
+              Funnel
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('rates')}
+              className={`rounded-md px-3 py-1.5 transition ${
+                viewMode === 'rates'
+                  ? 'bg-[#212121] text-white dark:bg-[#F1641E]'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-300'
+              }`}
+            >
+              Rates
+            </button>
+          </div>
+        </div>
+
+        {viewMode === 'funnel' ? (
+          <div className="mt-6 space-y-5">
+            {stages.map((stage) => (
+              <div key={stage.label} className="space-y-1.5">
+                <div className="flex items-baseline justify-between gap-4">
+                  <span className="text-sm font-semibold text-slate-800 dark:text-slate-100">
+                    {stage.label}
+                  </span>
+                  <div className="flex items-baseline gap-2">
+                    <span className="text-xs text-slate-500">{stage.note}</span>
+                    <span className="font-mono text-sm font-bold tabular-nums text-slate-900 dark:text-white">
+                      {stage.count}
+                    </span>
+                  </div>
+                </div>
+                <div className="h-3 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                  <div
+                    className={`h-full rounded-full transition-all duration-500 ${stage.barClass}`}
+                    style={{ width: `${stage.width}%` }}
+                  />
+                </div>
+              </div>
+            ))}
+
+            {/* Founding 100-Seat Cohort Bar */}
+            <div className="mt-6 rounded-xl border border-[#F1641E]/25 bg-[#FFF1EB]/60 p-4 dark:border-[#F1641E]/30 dark:bg-[#F1641E]/10">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
+                <span className="text-[#212121] dark:text-white">
+                  Founding Cohort Capacity ({metrics.seatsFilled} / {metrics.seatsTotal})
+                </span>
+                <span className="font-mono text-[#C94B0F] dark:text-[#FDB996] tabular-nums">
+                  {metrics.seatsRemaining} seats left · {seatFillRate}% filled
+                </span>
+              </div>
+              <div className="mt-2 h-2 overflow-hidden rounded-full bg-white dark:bg-slate-900">
+                <div
+                  className="h-full rounded-full bg-[#F1641E] transition-all duration-500"
+                  style={{ width: `${seatFillRate}%` }}
+                />
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
+              <Users className="h-4 w-4 text-slate-500" />
+              <p className="mt-2 text-xs text-slate-500">Signup → Payment</p>
+              <p className="mt-1 font-mono text-2xl font-extrabold tabular-nums text-slate-900 dark:text-white">
+                {requestRate}%
+              </p>
+            </div>
+            <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
+              <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+              <p className="mt-2 text-xs text-slate-500">Approval Rate</p>
+              <p className="mt-1 font-mono text-2xl font-extrabold tabular-nums text-emerald-600">
+                {approvalRate}%
+              </p>
+            </div>
+            <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
+              <BarChart3 className="h-4 w-4 text-[#F1641E]" />
+              <p className="mt-2 text-xs text-slate-500">Overall Paid Rate</p>
+              <p className="mt-1 font-mono text-2xl font-extrabold tabular-nums text-[#F1641E]">
+                {overallConversion}%
+              </p>
+            </div>
+            <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
+              <Clock className="h-4 w-4 text-amber-600" />
+              <p className="mt-2 text-xs text-slate-500">Pending / Rejected</p>
+              <p className="mt-1 font-mono text-2xl font-extrabold tabular-nums text-slate-900 dark:text-white">
+                {metrics.pendingPayments} / {metrics.rejectedPayments}
+              </p>
+            </div>
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}

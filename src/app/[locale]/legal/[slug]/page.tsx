@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { setRequestLocale } from 'next-intl/server';
 import { ArrowLeft } from 'lucide-react';
@@ -10,11 +11,35 @@ import {
   LEGAL_SLUGS,
 } from '@/lib/legal/content';
 import { routing } from '@/i18n/routing';
+import { buildPublicMetadata } from '@/lib/seo';
 
 export function generateStaticParams() {
   return routing.locales.flatMap((locale) =>
     LEGAL_SLUGS.map((slug) => ({ locale, slug }))
   );
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string; slug: string }>;
+}): Promise<Metadata> {
+  const { locale, slug } = await params;
+  if (!isLegalSlug(slug)) {
+    return {};
+  }
+  const doc = getLegalDocument(locale, slug);
+  const description = doc.subtitle.length > 158
+    ? `${doc.subtitle.slice(0, 155).trimEnd()}...`
+    : doc.subtitle;
+
+  return buildPublicMetadata({
+    locale,
+    subPath: `/legal/${slug}`,
+    title: doc.title,
+    description,
+    type: 'article',
+  });
 }
 
 export default async function LegalPage({

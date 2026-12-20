@@ -148,7 +148,25 @@ export function PricingClient({
                       : 'bg-[#FFF1EB] text-[#C94B0F]'
                   }`}
                 >
-                  {plan.grants_role.replace('_', ' ')}
+                  {plan.grants_role === 'level_1'
+                    ? locale === 'tr'
+                      ? 'Başlangıç'
+                      : locale === 'id'
+                        ? 'Pemula'
+                        : 'Starter'
+                    : plan.grants_role === 'level_2'
+                      ? locale === 'tr'
+                        ? 'Usta'
+                        : locale === 'id'
+                          ? 'Mahir'
+                          : 'Master'
+                      : plan.grants_role === 'level_3'
+                        ? locale === 'tr'
+                          ? 'Uzman'
+                          : locale === 'id'
+                            ? 'Ahli'
+                            : 'Expert'
+                        : plan.grants_role.replace('_', ' ')}
                 </span>
                 <span
                   className={`text-xs ${

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Plus_Jakarta_Sans, DM_Sans, IBM_Plex_Mono } from 'next/font/google';
+import { getCanonicalBaseUrl, SITE_NAME } from '@/lib/seo';
 import './globals.css';
 
 const displayFont = Plus_Jakarta_Sans({
@@ -20,10 +21,31 @@ const monoFont = IBM_Plex_Mono({
   variable: '--font-mono',
 });
 
+const baseUrl = getCanonicalBaseUrl();
+
 export const metadata: Metadata = {
-  title: 'Podsy Pro Digital Art Academy — Automated Etsy SaaS & Education',
+  metadataBase: new URL(baseUrl),
+  title: {
+    default: 'Podsy Pro – Automated Etsy Store System & 365-Day App',
+    template: '%s | Podsy Pro',
+  },
   description:
-    'Build a global Digital, Print on Demand & Dropshipping store with Podsy Pro automation tools, 365-day guided routines, and verified market niches.',
+    'Start from zero with the 365-Day Guided App, 10 product generator apps, 100 winning niches, and Listing Wizard. Strictly 100 founding seats.',
+  openGraph: {
+    type: 'website',
+    siteName: SITE_NAME,
+    title: 'Podsy Pro – Automated Etsy Store System & 365-Day App',
+    description:
+      'Start from zero with the 365-Day Guided App, 10 product generator apps, 100 winning niches, and Listing Wizard. Strictly 100 founding seats.',
+    url: baseUrl,
+    locale: 'en_US',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Podsy Pro – Automated Etsy Store System & 365-Day App',
+    description:
+      'Start from zero with the 365-Day Guided App, 10 product generator apps, 100 winning niches, and Listing Wizard. Strictly 100 founding seats.',
+  },
 };
 
 export default function RootLayout({

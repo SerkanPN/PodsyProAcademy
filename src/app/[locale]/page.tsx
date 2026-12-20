@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { getMessages, setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import {
@@ -20,20 +21,57 @@ import {
   Zap,
 } from 'lucide-react';
 import { getFoundingSeatStats } from '@/lib/seats';
+import { buildPublicMetadata } from '@/lib/seo';
 import {
   CountdownTimer,
   FaqAccordion,
   GrowthCurveGraphic,
   LiveSeatCounter,
   MarginGaugeGraphic,
+  ProfitMarginCalculator,
   ScrollReveal,
   TestimonialsCarousel,
+  type CalculatorLabels,
   type CountdownLabels,
   type FaqItem,
   type TestimonialItem,
 } from '@/components/LandingInteractive';
 
 export const dynamic = 'force-dynamic';
+
+const LANDING_META: Record<string, { title: string; description: string }> = {
+  en: {
+    title: 'Podsy Pro – Automated Etsy Store System & 365-Day App',
+    description:
+      'Start from zero with the 365-Day Guided App, 10 product generator apps, 100 winning niches, and Listing Wizard. Strictly 100 founding seats.',
+  },
+  tr: {
+    title: 'Podsy Pro – 365 Günlük Uygulama ve Dijital Mağaza Sistemi',
+    description:
+      'Sıfır bilgiyle 365 günlük rehber uygulama, 10 ürün üretici uygulama, 100 kazanan niş ve Listing Wizard ile başlayın. İlk 100 kurucu kontenjan.',
+  },
+  id: {
+    title: 'Podsy Pro – Aplikasi 365 Hari & Sistem Toko Digital',
+    description:
+      'Mulai dari nol dengan Aplikasi 365 Hari, 10 aplikasi pembuat produk, 100 niche terbukti, dan Listing Wizard. Khusus 100 kursi pendiri.',
+  },
+};
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const copy = LANDING_META[locale] || LANDING_META.en;
+  return buildPublicMetadata({
+    locale,
+    subPath: '',
+    title: copy.title,
+    description: copy.description,
+    type: 'website',
+  });
+}
 
 interface MetricItem {
   value: string;
@@ -121,7 +159,9 @@ interface LandingMessages {
   testimonialsKicker: string;
   testimonialsTitle: string;
   testimonialsSubtitle: string;
+  testimonialsNote: string;
   testimonials: TestimonialItem[];
+  calculator: CalculatorLabels;
   offerKicker: string;
   offerTitle: string;
   offerBadge: string;
@@ -764,6 +804,10 @@ export default async function HomePage({
               </div>
             </div>
           </ScrollReveal>
+          {/* Interactive 80%+ Profit Margin Calculator */}
+          <ScrollReveal className="lg:col-span-12" delayMs={180}>
+            <ProfitMarginCalculator labels={c.calculator} />
+          </ScrollReveal>
         </div>
       </section>
 
@@ -784,7 +828,7 @@ export default async function HomePage({
             </div>
           </ScrollReveal>
 
-          <TestimonialsCarousel items={c.testimonials} />
+          <TestimonialsCarousel items={c.testimonials} note={c.testimonialsNote} />
         </div>
       </section>
 
