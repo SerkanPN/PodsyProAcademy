@@ -9,9 +9,9 @@ export default async function AdminPaymentsPage() {
   await requireRole(['admin']);
   const admin = createAdminClient();
 
-  const { data: requests, error } = await admin
+  const { data: rawRequests, error } = await admin
     .from('payment_requests')
-    .select('*, plans(slug, grants_role, name_i18n), profiles(*)')
+    .select('*, plans(slug, grants_role, name_i18n)')
     .order('created_at', { ascending: false });
 
   if (error) {
@@ -22,5 +22,25 @@ export default async function AdminPaymentsPage() {
     );
   }
 
-  return <AdminPaymentsClient initialRequests={(requests || []) as PaymentRequest[]} />;
+  const rows = (rawRequests || []) as PaymentRequest[];
+  const userIds = Array.from(new Set(rows.map((r) => r.user_id).filter(Boolean)));
+
+  const profilesById: Record<string, PaymentRequest['profiles']> = {};
+  if (userIds.length > 0) {
+    const { data: profileRows } = await admin
+      .from('profiles')
+      .select('*')
+      .in('id', userIds);
+
+    for (const p of profileRows || []) {
+      profilesById[p.id] = p as NonNullable<PaymentRequest['profiles']>;
+    }
+  }
+
+  const enriched: PaymentRequest[] = rows.map((row) => ({
+    ...row,
+    profiles: profilesById[row.user_id] || null,
+  }));
+
+  return <AdminPaymentsClient initialRequests={enriched} />;
 }

@@ -27,12 +27,18 @@ export async function approvePaymentAction(formData: FormData) {
     const admin = createAdminClient();
     const { data: reqRow } = await admin
       .from('payment_requests')
-      .select('profiles(email, full_name), plans(slug, name_i18n)')
+      .select('user_id, plans(slug, name_i18n)')
       .eq('id', requestId)
       .maybeSingle();
 
-    const profRel = Array.isArray(reqRow?.profiles) ? reqRow?.profiles[0] : reqRow?.profiles;
     const planRel = Array.isArray(reqRow?.plans) ? reqRow?.plans[0] : reqRow?.plans;
+    const { data: profRel } = reqRow?.user_id
+      ? await admin
+          .from('profiles')
+          .select('email, full_name')
+          .eq('id', reqRow.user_id)
+          .maybeSingle()
+      : { data: null };
 
     if (profRel?.email) {
       await sendStudentApprovalEmail({
@@ -104,12 +110,18 @@ export async function reviewPaymentAction(input: {
       const admin = createAdminClient();
       const { data: reqRow } = await admin
         .from('payment_requests')
-        .select('profiles(email, full_name), plans(slug, name_i18n)')
+        .select('user_id, plans(slug, name_i18n)')
         .eq('id', requestId)
         .maybeSingle();
 
-      const profRel = Array.isArray(reqRow?.profiles) ? reqRow?.profiles[0] : reqRow?.profiles;
       const planRel = Array.isArray(reqRow?.plans) ? reqRow?.plans[0] : reqRow?.plans;
+      const { data: profRel } = reqRow?.user_id
+        ? await admin
+            .from('profiles')
+            .select('email, full_name')
+            .eq('id', reqRow.user_id)
+            .maybeSingle()
+        : { data: null };
 
       if (profRel?.email) {
         await sendStudentApprovalEmail({

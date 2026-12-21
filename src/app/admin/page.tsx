@@ -45,7 +45,7 @@ export default async function AdminOverviewPage() {
     admin.from('user_stores').select('id', { count: 'exact', head: true }),
     admin
       .from('payment_requests')
-      .select('*, plans(slug, grants_role, name_i18n), profiles(*)')
+      .select('*, plans(slug, grants_role, name_i18n)')
       .eq('status', 'pending')
       .order('created_at', { ascending: false })
       .limit(5),
@@ -58,7 +58,24 @@ export default async function AdminOverviewPage() {
   const totalUsers = usersRes.count || 0;
   const paidMembers = paidMembersRes.count || 0;
   const totalStores = storesRes.error ? 0 : storesRes.count || 0;
-  const latestPending = (latestPendingRes.data || []) as PaymentRequest[];
+  const rawLatestPending = (latestPendingRes.data || []) as PaymentRequest[];
+
+  const latestUserIds = Array.from(new Set(rawLatestPending.map((r) => r.user_id).filter(Boolean)));
+  const latestProfilesById: Record<string, PaymentRequest['profiles']> = {};
+  if (latestUserIds.length > 0) {
+    const { data: profileRows } = await admin
+      .from('profiles')
+      .select('*')
+      .in('id', latestUserIds);
+    for (const p of profileRows || []) {
+      latestProfilesById[p.id] = p as NonNullable<PaymentRequest['profiles']>;
+    }
+  }
+
+  const latestPending: PaymentRequest[] = rawLatestPending.map((row) => ({
+    ...row,
+    profiles: latestProfilesById[row.user_id] || null,
+  }));
 
   const kpis = [
     { label: 'Bekleyen Ödemeler', value: pendingPayments, href: '/payments', accent: 'text-amber-600' },
