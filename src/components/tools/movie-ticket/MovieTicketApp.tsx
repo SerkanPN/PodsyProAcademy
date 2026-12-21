@@ -1,27 +1,22 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Download, Check } from 'lucide-react';
+import { Bookmark, Check } from 'lucide-react';
 import { EditorSidebar } from './EditorSidebar';
-import { MultiPosterStudio } from './MultiPosterStudio';
 import { SavedGalleryView } from './SavedGalleryView';
 import { TemplateGalleryView } from './TemplateGalleryView';
 import { TemplateStrip } from './TemplateStrip';
 import { TicketPreviewCanvas } from './TicketPreviewCanvas';
-import { CURATED_MULTI_POSTERS } from '@/lib/tools/movie-ticket/data/multiPosterPresets';
 import {
   CATEGORY_PRESETS,
   DEFAULT_POSTER_SETTINGS,
   TICKET_TEMPLATES,
   getTemplateById,
 } from '@/lib/tools/movie-ticket/data/templates';
-import { renderMultiPosterToCanvas } from '@/lib/tools/movie-ticket/engine/multiPosterRenderer';
-import { renderPosterToCanvas } from '@/lib/tools/movie-ticket/engine/ticketRenderer';
 import {
   EventCategory,
-  MultiPosterDocument,
-  PosterSettings,
   SavedDesign,
+  TemplateGroup,
   TicketDocument,
   TicketFields,
   TicketFilterId,
@@ -30,10 +25,20 @@ import {
   TicketTemplateId,
 } from '@/lib/tools/movie-ticket/types';
 
-type ActiveView = 'studio' | 'multi-poster' | 'templates' | 'saved';
+type ActiveView = 'studio' | 'templates' | 'saved';
 
-const STORAGE_KEY = 'podsypro_saved_designs_v1';
-const LEGACY_STORAGE_KEY = 'stubpress_saved_designs_v1';
+const LEGACY_SHARED_STORAGE_KEY = 'podsypro_saved_designs_v1';
+
+interface MovieTicketAppProps {
+  lockedGroup?: TemplateGroup;
+  toolTitle?: string;
+}
+
+function getDefaultTemplateForGroup(group?: TemplateGroup): TicketTemplateId {
+  if (!group) return TICKET_TEMPLATES[0].id;
+  const match = TICKET_TEMPLATES.find((t) => t.group === group);
+  return match ? match.id : TICKET_TEMPLATES[0].id;
+}
 
 function createInitialDocument(templateId: TicketTemplateId): TicketDocument {
   const tpl = getTemplateById(templateId);
@@ -54,45 +59,66 @@ function createInitialDocument(templateId: TicketTemplateId): TicketDocument {
       showTape: Boolean(tpl.defaultShowTape),
       showShadow: true,
     },
-    poster: { ...DEFAULT_POSTER_SETTINGS },
+    // Pure asset mode: strip poster backdrop/mat/frame mockup
+    poster: {
+      ...DEFAULT_POSTER_SETTINGS,
+      aspectRatio: 'ticket-only',
+      showFrameBorder: false,
+      showCaption: false,
+    },
   };
 }
 
-export default function App() {
+export default function MovieTicketApp({
+  lockedGroup,
+  toolTitle,
+}: MovieTicketAppProps = {}) {
+  const storageKey = lockedGroup
+    ? `podsypro_saved_${lockedGroup}_v1`
+    : LEGACY_SHARED_STORAGE_KEY;
+
   const [view, setView] = useState<ActiveView>('studio');
   const [doc, setDoc] = useState<TicketDocument>(() =>
-    createInitialDocument(TICKET_TEMPLATES[0].id)
-  );
-  const [multiDoc, setMultiDoc] = useState<MultiPosterDocument>(() =>
-    JSON.parse(JSON.stringify(CURATED_MULTI_POSTERS[0]))
+    createInitialDocument(getDefaultTemplateForGroup(lockedGroup))
   );
   const [hasCustomEdits, setHasCustomEdits] = useState(false);
   const [savedItems, setSavedItems] = useState<SavedDesign[]>([]);
   const storageHydratedRef = useRef(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
-  const [isExporting, setIsExporting] = useState(false);
 
   useEffect(() => {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
+      const raw =
+        localStorage.getItem(storageKey) ||
+        (lockedGroup ? localStorage.getItem(LEGACY_SHARED_STORAGE_KEY) : null);
       if (raw) {
-        setSavedItems(JSON.parse(raw) as SavedDesign[]);
+        const parsed = JSON.parse(raw) as SavedDesign[];
+        const filtered = Array.isArray(parsed)
+          ? parsed.filter((item) => {
+              if (!item || item.type === 'multi' || !item.document?.templateId) {
+                return false;
+              }
+              if (!lockedGroup) return true;
+              return getTemplateById(item.document.templateId).group === lockedGroup;
+            })
+          : [];
+        setSavedItems(filtered);
       }
     } catch {
       // Ignore storage errors
     } finally {
       storageHydratedRef.current = true;
     }
-  }, []);
+  }, [lockedGroup, storageKey]);
 
   useEffect(() => {
     if (!storageHydratedRef.current) return;
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(savedItems));
+      localStorage.setItem(storageKey, JSON.stringify(savedItems));
     } catch {
       // Ignore storage quota errors
     }
-  }, [savedItems]);
+  }, [savedItems, storageKey]);
 
   const showToast = useCallback((msg: string) => {
     setToastMsg(msg);
@@ -106,6 +132,8 @@ export default function App() {
 
   const handleSelectTemplate = (id: TicketTemplateId) => {
     const tpl = getTemplateById(id);
+    if (lockedGroup && tpl.group !== lockedGroup) return;
+
     const currentGroup = getTemplateById(doc.templateId).group;
     const switchedGroup = tpl.group !== currentGroup;
 
@@ -129,7 +157,12 @@ export default function App() {
         showTape: Boolean(tpl.defaultShowTape),
         showShadow: prev.style.showShadow,
       },
-      poster: { ...prev.poster },
+      poster: {
+        ...prev.poster,
+        aspectRatio: 'ticket-only',
+        showFrameBorder: false,
+        showCaption: false,
+      },
     }));
     if (switchedGroup) {
       setHasCustomEdits(false);
@@ -164,13 +197,6 @@ export default function App() {
     }));
   };
 
-  const handleUpdatePoster = (patch: Partial<PosterSettings>) => {
-    setDoc((prev) => ({
-      ...prev,
-      poster: { ...prev.poster, ...patch },
-    }));
-  };
-
   const handleChangeOrientation = (orientation: TicketOrientation) => {
     setDoc((prev) => ({
       ...prev,
@@ -179,14 +205,17 @@ export default function App() {
   };
 
   const handleApplyPreset = (category: EventCategory) => {
-    const preset = CATEGORY_PRESETS[category];
+    const targetCategory: EventCategory = lockedGroup || category;
+    const preset = CATEGORY_PRESETS[targetCategory];
     setHasCustomEdits(true);
 
     const targetGroup =
-      category === 'theater' || category === 'festival' ? 'concert' : category;
+      targetCategory === 'theater' || targetCategory === 'festival'
+        ? 'concert'
+        : targetCategory;
     const currentTpl = getTemplateById(doc.templateId);
 
-    if (currentTpl.group !== targetGroup) {
+    if (!lockedGroup && currentTpl.group !== targetGroup) {
       const firstMatch = TICKET_TEMPLATES.find((t) => t.group === targetGroup);
       if (firstMatch) {
         setDoc((prev) => ({
@@ -194,8 +223,8 @@ export default function App() {
           orientation: firstMatch.orientation,
           fields: {
             ...firstMatch.defaultFields,
-            ...(category !== targetGroup ? preset : {}),
-            category,
+            ...(targetCategory !== targetGroup ? preset : {}),
+            category: targetCategory,
           },
           style: {
             ...prev.style,
@@ -205,7 +234,12 @@ export default function App() {
             bandColor: firstMatch.defaultPalette.band,
             showTape: Boolean(firstMatch.defaultShowTape),
           },
-          poster: { ...prev.poster },
+          poster: {
+            ...prev.poster,
+            aspectRatio: 'ticket-only',
+            showFrameBorder: false,
+            showCaption: false,
+          },
         }));
         return;
       }
@@ -216,7 +250,7 @@ export default function App() {
       fields: {
         ...prev.fields,
         ...preset,
-        category,
+        category: targetCategory,
       },
     }));
   };
@@ -226,115 +260,11 @@ export default function App() {
     setDoc(createInitialDocument(doc.templateId));
   };
 
-  const exportDocumentAsPng = async (targetDoc: TicketDocument) => {
-    setIsExporting(true);
-    try {
-      await document.fonts.ready;
-      const offscreen = document.createElement('canvas');
-      renderPosterToCanvas(offscreen, targetDoc, 2.5);
-
-      const blob = await new Promise<Blob | null>((resolve) =>
-        offscreen.toBlob(resolve, 'image/png')
-      );
-      if (!blob) return;
-
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      const safeTitle = (targetDoc.fields.title || 'ticket-poster')
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/gi, '-')
-        .replace(/^-|-$/g, '');
-      a.href = url;
-      a.download = `podsypro-${safeTitle || 'poster'}.png`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    } finally {
-      setIsExporting(false);
-    }
-  };
-
-  const exportMultiPosterAsPng = async (targetDoc: MultiPosterDocument) => {
-    setIsExporting(true);
-    try {
-      await document.fonts.ready;
-      const offscreen = document.createElement('canvas');
-      renderMultiPosterToCanvas(offscreen, targetDoc, 2.5);
-
-      const blob = await new Promise<Blob | null>((resolve) =>
-        offscreen.toBlob(resolve, 'image/png')
-      );
-      if (!blob) return;
-
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      const safeTitle = (
-        targetDoc.settings.headerTitle ||
-        targetDoc.title ||
-        'multi-poster'
-      )
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/gi, '-')
-        .replace(/^-|-$/g, '');
-      a.href = url;
-      a.download = `podsypro-${safeTitle || 'sheet'}.png`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    } finally {
-      setIsExporting(false);
-    }
-  };
-
-  const handleCopyImage = async () => {
-    try {
-      await document.fonts.ready;
-      const offscreen = document.createElement('canvas');
-      renderPosterToCanvas(offscreen, doc, 2);
-      const blob = await new Promise<Blob | null>((resolve) =>
-        offscreen.toBlob(resolve, 'image/png')
-      );
-      if (!blob || !navigator.clipboard?.write) {
-        await exportDocumentAsPng(doc);
-        return;
-      }
-      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-      showToast('Copied single poster to clipboard');
-    } catch {
-      await exportDocumentAsPng(doc);
-    }
-  };
-
-  const handleCopyMultiImage = async () => {
-    try {
-      await document.fonts.ready;
-      const offscreen = document.createElement('canvas');
-      renderMultiPosterToCanvas(offscreen, multiDoc, 2);
-      const blob = await new Promise<Blob | null>((resolve) =>
-        offscreen.toBlob(resolve, 'image/png')
-      );
-      if (!blob || !navigator.clipboard?.write) {
-        await exportMultiPosterAsPng(multiDoc);
-        return;
-      }
-      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-      showToast('Copied multi-poster to clipboard');
-    } catch {
-      await exportMultiPosterAsPng(multiDoc);
-    }
-  };
-
-  const handlePrint = () => {
-    window.print();
-  };
-
   const handleSaveToArchive = () => {
     const newItem: SavedDesign = {
       id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       createdAt: Date.now(),
-      name: doc.fields.title.trim() || 'Untitled Poster',
+      name: doc.fields.title.trim() || 'Untitled Design',
       type: 'single',
       document: JSON.parse(JSON.stringify(doc)) as TicketDocument,
     };
@@ -342,35 +272,20 @@ export default function App() {
     showToast('Saved to collection');
   };
 
-  const handleSaveMultiToArchive = () => {
-    const newItem: SavedDesign = {
-      id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-      createdAt: Date.now(),
-      name:
-        multiDoc.settings.headerTitle ||
-        multiDoc.title ||
-        `Multi-Poster (${multiDoc.slots.length} items)`,
-      type: 'multi',
-      document: JSON.parse(JSON.stringify(doc)) as TicketDocument,
-      multiDocument: JSON.parse(JSON.stringify(multiDoc)) as MultiPosterDocument,
-    };
-    setSavedItems((prev) => [newItem, ...prev]);
-    showToast('Saved multi-poster to collection');
-  };
-
   const handleLoadSaved = (design: SavedDesign) => {
-    if (design.type === 'multi' && design.multiDocument) {
-      setMultiDoc(JSON.parse(JSON.stringify(design.multiDocument)) as MultiPosterDocument);
-      setView('multi-poster');
-      showToast('Loaded multi-poster sheet');
-      return;
-    }
+    if (design.type === 'multi') return;
 
     setHasCustomEdits(true);
     const loaded = JSON.parse(JSON.stringify(design.document)) as TicketDocument;
     loaded.style.filter = loaded.style.filter ?? 'none';
     loaded.style.filterIntensity = loaded.style.filterIntensity ?? 75;
     loaded.style.softness = loaded.style.softness ?? 18;
+    loaded.poster = {
+      ...(loaded.poster || DEFAULT_POSTER_SETTINGS),
+      aspectRatio: 'ticket-only',
+      showFrameBorder: false,
+      showCaption: false,
+    };
     setDoc(loaded);
     setView('studio');
   };
@@ -379,18 +294,20 @@ export default function App() {
     setSavedItems((prev) => prev.filter((item) => item.id !== id));
   };
 
+  const displayTitle = toolTitle || 'PodsyPro Creator Studio';
+
   return (
     <div className="min-h-screen flex flex-col bg-[#0D0D0F] text-zinc-100">
       {/* 3-Zone Top Bar Contract */}
       <header className="sticky top-0 z-30 bg-[#131316]/95 backdrop-blur-xs border-b border-zinc-800/90 print:hidden">
         <div className="max-w-[1440px] mx-auto px-6 h-14 flex items-center justify-between gap-8">
-          {/* Zone 1: Brand wordmark */}
+          {/* Zone 1: Tool wordmark */}
           <button
             type="button"
             onClick={() => setView('studio')}
             className="font-display text-lg sm:text-xl font-bold tracking-tight text-zinc-100 whitespace-nowrap shrink-0 cursor-pointer"
           >
-            PodsyPro Ticket Creator
+            {displayTitle}
           </button>
 
           {/* Zone 2: Navigation Links */}
@@ -405,21 +322,6 @@ export default function App() {
               }`}
             >
               Studio
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setView('multi-poster')}
-              className={`py-1 border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer flex items-center gap-1.5 ${
-                view === 'multi-poster'
-                  ? 'border-amber-400 text-amber-300'
-                  : 'border-transparent text-zinc-400 hover:text-zinc-100'
-              }`}
-            >
-              <span>Multi-Poster</span>
-              <span className="font-mono text-[9px] px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 font-semibold uppercase">
-                Sheet
-              </span>
             </button>
 
             <button
@@ -447,28 +349,15 @@ export default function App() {
             </button>
           </nav>
 
-          {/* Zone 3: 1 Primary CTA */}
+          {/* Zone 3: Save to Collection CTA */}
           <div className="shrink-0">
             <button
               type="button"
-              onClick={() => {
-                if (view === 'multi-poster') {
-                  exportMultiPosterAsPng(multiDoc);
-                } else {
-                  exportDocumentAsPng(doc);
-                }
-              }}
-              disabled={isExporting}
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-zinc-950 bg-zinc-100 hover:bg-white disabled:opacity-60 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              onClick={handleSaveToArchive}
+              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-zinc-950 bg-zinc-100 hover:bg-white rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <Download className="w-3.5 h-3.5" />
-              <span>
-                {isExporting
-                  ? 'Exporting...'
-                  : view === 'multi-poster'
-                  ? 'Export Poster Sheet'
-                  : 'Export PNG'}
-              </span>
+              <Bookmark className="w-3.5 h-3.5" />
+              <span>Save to Collection</span>
             </button>
           </div>
         </div>
@@ -487,13 +376,12 @@ export default function App() {
                     onChangeOrientation={handleChangeOrientation}
                     onSelectFilter={handleSelectFilter}
                     onSave={handleSaveToArchive}
-                    onCopy={handleCopyImage}
-                    onPrint={handlePrint}
                   />
                 </div>
                 <div className="shrink-0 print:hidden">
                   <TemplateStrip
                     activeTemplateId={doc.templateId}
+                    lockedGroup={lockedGroup}
                     onSelectTemplate={handleSelectTemplate}
                   />
                 </div>
@@ -503,34 +391,23 @@ export default function App() {
               <div className="lg:col-span-4 h-full min-h-[540px] print:hidden">
                 <EditorSidebar
                   doc={doc}
+                  lockedGroup={lockedGroup}
                   onUpdateFields={handleUpdateFields}
                   onUpdateStyle={handleUpdateStyle}
                   onChangeOrientation={handleChangeOrientation}
                   onSelectFilter={handleSelectFilter}
-                  onUpdatePoster={handleUpdatePoster}
                   onApplyPreset={handleApplyPreset}
                   onReset={handleReset}
-                  onOpenMultiPoster={() => setView('multi-poster')}
                 />
               </div>
             </div>
           </div>
         )}
 
-        {view === 'multi-poster' && (
-          <MultiPosterStudio
-            doc={multiDoc}
-            savedItems={savedItems}
-            onUpdateDoc={setMultiDoc}
-            onSave={handleSaveMultiToArchive}
-            onCopy={handleCopyMultiImage}
-            onPrint={handlePrint}
-          />
-        )}
-
         {view === 'templates' && (
           <TemplateGalleryView
             activeTemplateId={doc.templateId}
+            lockedGroup={lockedGroup}
             onSelectTemplate={handleSelectTemplate}
           />
         )}
@@ -540,13 +417,6 @@ export default function App() {
             items={savedItems}
             onLoad={handleLoadSaved}
             onDelete={handleDeleteSaved}
-            onDownload={(design) => {
-              if (design.type === 'multi' && design.multiDocument) {
-                exportMultiPosterAsPng(design.multiDocument);
-              } else {
-                exportDocumentAsPng(design.document);
-              }
-            }}
             onBackToStudio={() => setView('studio')}
           />
         )}
@@ -556,9 +426,9 @@ export default function App() {
       <footer className="border-t border-zinc-800/80 bg-[#111114] py-2.5 px-6 print:hidden">
         <div className="max-w-[1440px] mx-auto flex items-center justify-between text-xs text-zinc-500">
           <span>
-            PodsyPro Ticket Creator · 100 archival ticket, flight &amp; celebration templates · Single &amp; Multi-Poster Studio
+            {displayTitle} · {lockedGroup ? '20 curated templates' : '100 archival templates'}
           </span>
-          <span>Print-ready PNG export</span>
+          <span>Pure design studio</span>
         </div>
       </footer>
 

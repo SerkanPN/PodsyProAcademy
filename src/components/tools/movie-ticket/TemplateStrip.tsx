@@ -8,6 +8,7 @@ import { TemplateThumb } from './TemplateThumb';
 
 interface TemplateStripProps {
   activeTemplateId: TicketTemplateId;
+  lockedGroup?: TemplateGroup;
   onSelectTemplate: (id: TicketTemplateId) => void;
 }
 
@@ -20,8 +21,17 @@ const GROUP_TABS: { id: 'all' | TemplateGroup; label: string }[] = [
   { id: 'special', label: 'Special Events' },
 ];
 
+const GROUP_SECTION_LABEL: Record<TemplateGroup, string> = {
+  movie: 'Movie Ticket Templates',
+  concert: 'Concert Pass Templates',
+  flight: 'Boarding Pass Templates',
+  travel: 'Luggage Tag Templates',
+  special: 'Special Event Templates',
+};
+
 export function TemplateStrip({
   activeTemplateId,
+  lockedGroup,
   onSelectTemplate,
 }: TemplateStripProps) {
   const [groupFilter, setGroupFilter] = useState<'all' | TemplateGroup>('all');
@@ -30,7 +40,11 @@ export function TemplateStrip({
   const items = useMemo(() => {
     const q = query.trim().toLowerCase();
     return TICKET_TEMPLATES.filter((t) => {
-      const matchGroup = groupFilter === 'all' ? true : t.group === groupFilter;
+      const matchGroup = lockedGroup
+        ? t.group === lockedGroup
+        : groupFilter === 'all'
+        ? true
+        : t.group === groupFilter;
       if (!matchGroup) return false;
       if (!q) return true;
       return (
@@ -41,30 +55,36 @@ export function TemplateStrip({
         t.era.toLowerCase().includes(q)
       );
     });
-  }, [groupFilter, query]);
+  }, [groupFilter, lockedGroup, query]);
 
   return (
     <div className="bg-[#151519] rounded-xl border border-zinc-800/90 p-3">
       <div className="flex flex-wrap items-center justify-between gap-2.5 px-1 pb-2.5">
-        <div className="flex items-center gap-1 p-0.5 bg-[#0D0D0F] border border-zinc-800 rounded-lg overflow-x-auto">
-          {GROUP_TABS.map((tab) => {
-            const active = groupFilter === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setGroupFilter(tab.id)}
-                className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  active
-                    ? 'bg-zinc-100 text-zinc-950'
-                    : 'text-zinc-400 hover:text-zinc-100'
-                }`}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
-        </div>
+        {lockedGroup ? (
+          <span className="text-xs font-semibold text-zinc-300">
+            {GROUP_SECTION_LABEL[lockedGroup]}
+          </span>
+        ) : (
+          <div className="flex items-center gap-1 p-0.5 bg-[#0D0D0F] border border-zinc-800 rounded-lg overflow-x-auto">
+            {GROUP_TABS.map((tab) => {
+              const active = groupFilter === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setGroupFilter(tab.id)}
+                  className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    active
+                      ? 'bg-zinc-100 text-zinc-950'
+                      : 'text-zinc-400 hover:text-zinc-100'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         <div className="flex items-center gap-3 shrink-0">
           <div className="relative">
@@ -73,7 +93,7 @@ export function TemplateStrip({
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search 100 templates..."
+              placeholder={lockedGroup ? 'Search 20 templates...' : 'Search 100 templates...'}
               className="w-44 bg-[#0D0D0F] border border-zinc-800 rounded-md pl-8 pr-7 py-1 text-xs text-zinc-200 placeholder:text-zinc-500 focus:outline-none focus:border-zinc-500"
             />
             {query && (

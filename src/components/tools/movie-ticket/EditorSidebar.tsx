@@ -2,12 +2,11 @@
 
 import { useState } from 'react';
 import { RotateCcw, Sparkles } from 'lucide-react';
-import { ARCHIVAL_PALETTES, FILTER_PRESETS, POSTER_BACKDROPS, getTemplateById } from '@/lib/tools/movie-ticket/data/templates';
+import { ARCHIVAL_PALETTES, FILTER_PRESETS, getTemplateById } from '@/lib/tools/movie-ticket/data/templates';
 import { isTravelTemplate } from '@/lib/tools/movie-ticket/engine/travelTagRenderer';
 import {
   EventCategory,
-  PosterAspectRatio,
-  PosterSettings,
+  TemplateGroup,
   TicketDocument,
   TicketFields,
   TicketFilterId,
@@ -18,28 +17,34 @@ import {
 
 interface EditorSidebarProps {
   doc: TicketDocument;
+  lockedGroup?: TemplateGroup;
   onUpdateFields: (patch: Partial<TicketFields>) => void;
   onUpdateStyle: (patch: Partial<TicketStyle>) => void;
   onChangeOrientation: (orientation: TicketOrientation) => void;
   onSelectFilter: (filterId: TicketFilterId, defaultSoftness: number) => void;
-  onUpdatePoster: (patch: Partial<PosterSettings>) => void;
   onApplyPreset: (category: EventCategory) => void;
   onReset: () => void;
-  onOpenMultiPoster?: () => void;
 }
 
-type InspectorTab = 'content' | 'date-seat' | 'style' | 'poster';
+type InspectorTab = 'content' | 'date-seat' | 'style';
+
+const GROUP_BADGE_LABEL: Record<TemplateGroup, string> = {
+  movie: 'Movie Ticket',
+  concert: 'Concert Pass',
+  flight: 'Boarding Pass',
+  travel: 'Luggage Tag',
+  special: 'Special Event',
+};
 
 export function EditorSidebar({
   doc,
+  lockedGroup,
   onUpdateFields,
   onUpdateStyle,
   onChangeOrientation,
   onSelectFilter,
-  onUpdatePoster,
   onApplyPreset,
   onReset,
-  onOpenMultiPoster,
 }: EditorSidebarProps) {
   const [activeTab, setActiveTab] = useState<InspectorTab>('content');
   const tpl = getTemplateById(doc.templateId);
@@ -61,7 +66,6 @@ export function EditorSidebar({
     { id: 'content', label: 'Content' },
     { id: 'date-seat', label: isTravel || isFlight ? 'Flight & Date' : 'Date & Seat' },
     { id: 'style', label: 'Style & Filter' },
-    { id: 'poster', label: 'Poster' },
   ];
 
   const applyPalette = (p: TicketPalette) => {
@@ -75,10 +79,12 @@ export function EditorSidebar({
 
   return (
     <aside className="flex flex-col h-full bg-[#151519] rounded-xl border border-zinc-800/90 overflow-hidden">
-      {/* Category Preset Strip */}
+      {/* Header Controls Strip */}
       <div className="p-4 border-b border-zinc-800/90 space-y-2.5">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold text-zinc-300">Category</span>
+          <span className="text-xs font-semibold text-zinc-300">
+            {lockedGroup ? GROUP_BADGE_LABEL[lockedGroup] : 'Category'}
+          </span>
           <button
             type="button"
             onClick={onReset}
@@ -89,25 +95,27 @@ export function EditorSidebar({
           </button>
         </div>
 
-        <div className="grid grid-cols-5 gap-1 p-1 bg-[#0D0D0F] rounded-lg border border-zinc-800/80">
-          {categories.map((cat) => {
-            const active = doc.fields.category === cat.id;
-            return (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => onApplyPreset(cat.id)}
-                className={`px-1.5 py-1.5 text-[11px] font-medium rounded-md transition-colors whitespace-nowrap truncate cursor-pointer ${
-                  active
-                    ? 'bg-zinc-100 text-zinc-950 shadow-xs'
-                    : 'text-zinc-400 hover:text-zinc-100'
-                }`}
-              >
-                {cat.label}
-              </button>
-            );
-          })}
-        </div>
+        {!lockedGroup && (
+          <div className="grid grid-cols-5 gap-1 p-1 bg-[#0D0D0F] rounded-lg border border-zinc-800/80">
+            {categories.map((cat) => {
+              const active = doc.fields.category === cat.id;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => onApplyPreset(cat.id)}
+                  className={`px-1.5 py-1.5 text-[11px] font-medium rounded-md transition-colors whitespace-nowrap truncate cursor-pointer ${
+                    active
+                      ? 'bg-zinc-100 text-zinc-950 shadow-xs'
+                      : 'text-zinc-400 hover:text-zinc-100'
+                  }`}
+                >
+                  {cat.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         {/* Design Orientation Switcher */}
         <div className="flex items-center justify-between gap-3 pt-1">
@@ -135,7 +143,7 @@ export function EditorSidebar({
       </div>
 
       {/* Inspector Section Tabs */}
-      <div className="grid grid-cols-4 border-b border-zinc-800/90 bg-[#111114]">
+      <div className="grid grid-cols-3 border-b border-zinc-800/90 bg-[#111114]">
         {tabs.map((tab) => {
           const active = activeTab === tab.id;
           return (
@@ -469,144 +477,6 @@ export function EditorSidebar({
                 onChange={(v) => onUpdateStyle({ showShadow: v })}
               />
             </div>
-          </div>
-        )}
-
-        {activeTab === 'poster' && (
-          <div className="space-y-5">
-            {onOpenMultiPoster && (
-              <div className="p-3 bg-amber-400/10 border border-amber-400/40 rounded-xl space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold text-amber-300 uppercase tracking-wider">
-                    Multi-Poster Studio
-                  </span>
-                  <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300">
-                    NEW
-                  </span>
-                </div>
-                <p className="text-xs text-zinc-300">
-                  Want to arrange 2, 3, 4, or 6 tickets &amp; luggage tags onto one framed poster?
-                </p>
-                <button
-                  type="button"
-                  onClick={onOpenMultiPoster}
-                  className="w-full py-1.5 px-3 text-xs font-semibold text-zinc-950 bg-amber-400 hover:bg-amber-300 rounded-md transition-colors cursor-pointer text-center"
-                >
-                  Open Multi-Poster Studio →
-                </button>
-              </div>
-            )}
-
-            <div>
-              <span className="block text-xs font-semibold text-zinc-300 mb-2">
-                Single Ticket Aspect Ratio
-              </span>
-              <div className="grid grid-cols-1 gap-1.5">
-                {(
-                  [
-                    { id: '3:4', label: '3:4 Vertical Poster' },
-                    { id: '4:5', label: '4:5 Portrait Poster' },
-                    { id: '1:1', label: '1:1 Square Poster' },
-                    { id: '16:10', label: '16:10 Landscape' },
-                    { id: 'ticket-only', label: 'Cutout Only (Transparent PNG)' },
-                  ] as { id: PosterAspectRatio; label: string }[]
-                ).map((item) => {
-                  const active = doc.poster.aspectRatio === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => onUpdatePoster({ aspectRatio: item.id })}
-                      className={`w-full text-left px-3 py-2 text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
-                        active
-                          ? 'bg-zinc-100 text-zinc-950 border-zinc-100'
-                          : 'bg-[#1C1C21] text-zinc-300 border-zinc-800 hover:border-zinc-600'
-                      }`}
-                    >
-                      {item.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {doc.poster.aspectRatio !== 'ticket-only' && (
-              <>
-                <div className="pt-2 border-t border-zinc-800/90">
-                  <span className="block text-xs font-semibold text-zinc-300 mb-2">
-                    Mat Paper Backdrop
-                  </span>
-                  <div className="flex items-center gap-2">
-                    {POSTER_BACKDROPS.map((bg) => {
-                      const active =
-                        bg.color.toLowerCase() === doc.poster.backdropColor.toLowerCase();
-                      return (
-                        <button
-                          key={bg.id}
-                          type="button"
-                          onClick={() => onUpdatePoster({ backdropColor: bg.color })}
-                          title={bg.name}
-                          className={`w-9 h-9 rounded-lg border transition-transform cursor-pointer ${
-                            active
-                              ? 'border-zinc-100 ring-2 ring-white/25 scale-105'
-                              : 'border-zinc-700 hover:border-zinc-500'
-                          }`}
-                          style={{ backgroundColor: bg.color }}
-                        />
-                      );
-                    })}
-                    <input
-                      type="color"
-                      value={doc.poster.backdropColor}
-                      onChange={(e) => onUpdatePoster({ backdropColor: e.target.value })}
-                      aria-label="Mat Paper Backdrop"
-                      className="w-9 h-9 rounded-lg border border-zinc-700 p-0.5 cursor-pointer bg-[#1C1C21]"
-                    />
-                  </div>
-                </div>
-
-                <div className="pt-2 border-t border-zinc-800/90">
-                  <SliderField
-                    label="Scale on Mat"
-                    value={doc.poster.ticketScale}
-                    min={60}
-                    max={100}
-                    suffix="%"
-                    onChange={(v) => onUpdatePoster({ ticketScale: v })}
-                  />
-                </div>
-
-                <div className="space-y-3 pt-2 border-t border-zinc-800/90">
-                  <ToggleRow
-                    label="Hairline Frame Border"
-                    checked={doc.poster.showFrameBorder}
-                    onChange={(v) => onUpdatePoster({ showFrameBorder: v })}
-                  />
-                  <ToggleRow
-                    label="Exhibition Caption"
-                    checked={doc.poster.showCaption}
-                    onChange={(v) => onUpdatePoster({ showCaption: v })}
-                  />
-                </div>
-
-                {doc.poster.showCaption && (
-                  <div className="space-y-3 pt-1">
-                    <FieldInput
-                      label="Caption Title"
-                      value={doc.poster.captionTitle}
-                      onChange={(v) => onUpdatePoster({ captionTitle: v })}
-                      placeholder={doc.fields.title.toUpperCase()}
-                    />
-                    <FieldInput
-                      label="Caption Metadata"
-                      value={doc.poster.captionMeta}
-                      onChange={(v) => onUpdatePoster({ captionMeta: v })}
-                      placeholder="ORIGINAL ARCHIVE EDITION"
-                    />
-                  </div>
-                )}
-              </>
-            )}
           </div>
         )}
       </div>

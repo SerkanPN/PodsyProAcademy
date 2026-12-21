@@ -8,6 +8,7 @@ import { TemplateThumb } from './TemplateThumb';
 
 interface TemplateGalleryViewProps {
   activeTemplateId: TicketTemplateId;
+  lockedGroup?: TemplateGroup;
   onSelectTemplate: (id: TicketTemplateId) => void;
 }
 
@@ -28,8 +29,37 @@ const GROUP_LABEL: Record<TemplateGroup, string> = {
   special: 'Special Event',
 };
 
+const GROUP_COPY: Record<TemplateGroup, { title: string; subtitle: string; placeholder: string }> = {
+  movie: {
+    title: 'Movie Ticket Library',
+    subtitle: 'Browse 20 archival cinema stubs, marquis passes, and vintage matinee tickets in Horizontal and Vertical orientations.',
+    placeholder: 'Search noir, IMAX, matinee, drive-in...',
+  },
+  concert: {
+    title: 'Concert & Festival Pass Library',
+    subtitle: 'Browse 20 die-cut arena stubs, vinyl passes, and backstage laminates ready for customization.',
+    placeholder: 'Search jazz, rock, opera, backstage...',
+  },
+  flight: {
+    title: 'Flight & Boarding Pass Library',
+    subtitle: 'Browse 20 retro airline boarding passes, airmail stubs, and transatlantic manifests.',
+    placeholder: 'Search Pan Am, Concorde, first class...',
+  },
+  travel: {
+    title: 'Travel Luggage Tag Library',
+    subtitle: 'Browse 20 international destination luggage tags with die-cut eyelets and archival routing stamps.',
+    placeholder: 'Search Tokyo, Lisbon, Paris, London...',
+  },
+  special: {
+    title: 'Special Events & Celebration Library',
+    subtitle: 'Browse 20 keepsake tickets for baby showers, bridal teas, weddings, birthdays, and milestone celebrations.',
+    placeholder: 'Search baby shower, bridal, wedding, birthday...',
+  },
+};
+
 export function TemplateGalleryView({
   activeTemplateId,
+  lockedGroup,
   onSelectTemplate,
 }: TemplateGalleryViewProps) {
   const [groupFilter, setGroupFilter] = useState<'all' | TemplateGroup>('all');
@@ -39,7 +69,11 @@ export function TemplateGalleryView({
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return TICKET_TEMPLATES.filter((t) => {
-      const matchGroup = groupFilter === 'all' ? true : t.group === groupFilter;
+      const matchGroup = lockedGroup
+        ? t.group === lockedGroup
+        : groupFilter === 'all'
+        ? true
+        : t.group === groupFilter;
       const matchOrient =
         orientationFilter === 'all' ? true : t.orientation === orientationFilter;
       if (!matchGroup || !matchOrient) return false;
@@ -52,17 +86,26 @@ export function TemplateGalleryView({
         t.era.toLowerCase().includes(q)
       );
     });
-  }, [groupFilter, orientationFilter, query]);
+  }, [groupFilter, lockedGroup, orientationFilter, query]);
+
+  const headerCopy = lockedGroup
+    ? GROUP_COPY[lockedGroup]
+    : {
+        title: 'Ticket, Boarding Pass & Celebration Library',
+        subtitle:
+          'Browse 100 die-cut concert stubs, cinema tickets, airline boarding passes, luggage tags, and baby/bridal shower keepsakes.',
+        placeholder: 'Search baby shower, bridal, jazz, flight...',
+      };
 
   return (
     <section className="max-w-[1280px] mx-auto px-6 py-8 space-y-6">
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div className="space-y-1.5 max-w-2xl">
           <h1 className="font-display text-3xl font-semibold tracking-tight text-zinc-100">
-            Ticket, Boarding Pass &amp; Celebration Library
+            {headerCopy.title}
           </h1>
           <p className="text-sm text-zinc-400 leading-relaxed">
-            Browse 100 die-cut concert stubs, cinema tickets, airline boarding passes, luggage tags, and baby/bridal shower keepsakes. Every design renders cleanly in both Horizontal and Vertical orientations.
+            {headerCopy.subtitle}
           </p>
         </div>
 
@@ -72,7 +115,7 @@ export function TemplateGalleryView({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search baby shower, bridal, jazz, flight..."
+            placeholder={headerCopy.placeholder}
             className="w-full bg-[#16161A] border border-zinc-800 rounded-lg pl-9 pr-8 py-2 text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-zinc-500"
           />
           {query && (
@@ -89,25 +132,31 @@ export function TemplateGalleryView({
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-1 p-1 bg-[#16161A] border border-zinc-800 rounded-lg">
-          {GROUP_OPTIONS.map((item) => {
-            const active = groupFilter === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setGroupFilter(item.id)}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  active
-                    ? 'bg-zinc-100 text-zinc-950 shadow-xs'
-                    : 'text-zinc-400 hover:text-zinc-100'
-                }`}
-              >
-                {item.label}
-              </button>
-            );
-          })}
-        </div>
+        {!lockedGroup ? (
+          <div className="flex flex-wrap items-center gap-1 p-1 bg-[#16161A] border border-zinc-800 rounded-lg">
+            {GROUP_OPTIONS.map((item) => {
+              const active = groupFilter === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setGroupFilter(item.id)}
+                  className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    active
+                      ? 'bg-zinc-100 text-zinc-950 shadow-xs'
+                      : 'text-zinc-400 hover:text-zinc-100'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          <span className="text-xs font-mono-tabular text-zinc-400">
+            Showing {filtered.length} templates
+          </span>
+        )}
 
         <div className="flex items-center gap-1 p-1 bg-[#16161A] border border-zinc-800 rounded-lg">
           {(

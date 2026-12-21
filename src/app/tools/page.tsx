@@ -1,5 +1,16 @@
 import Link from 'next/link';
-import { ExternalLink, Lock, Play, Sparkles, Ticket, Wrench } from 'lucide-react';
+import {
+  ExternalLink,
+  Film,
+  Lock,
+  Music,
+  Plane,
+  Play,
+  Sparkles,
+  Tag,
+  Ticket,
+  Wrench,
+} from 'lucide-react';
 import { AppHeader } from '@/components/AppHeader';
 import { hasRoleAccess, requireAuth } from '@/lib/auth/guards';
 import { getSubdomainUrl } from '@/lib/config/domains';
@@ -62,7 +73,23 @@ const HUB_COPY: Record<
 };
 
 function renderToolIcon(tool: ToolItem) {
-  if (tool.icon === 'ticket' || tool.slug === 'movie-ticket') {
+  const key = (tool.icon || tool.slug || '').toLowerCase();
+  if (key === 'film' || tool.slug === 'movie-ticket') {
+    return <Film className="h-5 w-5" />;
+  }
+  if (key === 'music' || tool.slug === 'concert-ticket') {
+    return <Music className="h-5 w-5" />;
+  }
+  if (key === 'plane' || tool.slug === 'flight-ticket') {
+    return <Plane className="h-5 w-5" />;
+  }
+  if (key === 'tag' || tool.slug === 'travel-tag') {
+    return <Tag className="h-5 w-5" />;
+  }
+  if (key === 'sparkles' || tool.slug === 'special-ticket') {
+    return <Sparkles className="h-5 w-5" />;
+  }
+  if (key === 'ticket') {
     return <Ticket className="h-5 w-5" />;
   }
   if (hasNativeTool(tool.slug)) {

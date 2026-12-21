@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { ZoomIn, ZoomOut, Maximize2, Copy, Printer, Bookmark } from 'lucide-react';
+import { ZoomIn, ZoomOut, Maximize2, Bookmark } from 'lucide-react';
 import { getPosterDimensions, renderPosterToCanvas } from '@/lib/tools/movie-ticket/engine/ticketRenderer';
 import { FILTER_PRESETS, getTemplateById } from '@/lib/tools/movie-ticket/data/templates';
 import { TicketDocument, TicketFilterId, TicketOrientation } from '@/lib/tools/movie-ticket/types';
@@ -11,8 +11,6 @@ interface TicketPreviewCanvasProps {
   onChangeOrientation: (orientation: TicketOrientation) => void;
   onSelectFilter: (filterId: TicketFilterId, defaultSoftness: number) => void;
   onSave: () => void;
-  onCopy: () => void;
-  onPrint: () => void;
 }
 
 export function TicketPreviewCanvas({
@@ -20,8 +18,6 @@ export function TicketPreviewCanvas({
   onChangeOrientation,
   onSelectFilter,
   onSave,
-  onCopy,
-  onPrint,
 }: TicketPreviewCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [fontsReady, setFontsReady] = useState(false);
@@ -45,8 +41,6 @@ export function TicketPreviewCanvas({
     if (!canvas) return;
     renderPosterToCanvas(canvas, doc, 1.5);
   }, [doc, fontsReady]);
-
-  const isTransparent = doc.poster.aspectRatio === 'ticket-only';
 
   return (
     <div className="flex flex-col h-full bg-[#111114] rounded-xl border border-zinc-800/90 overflow-hidden">
@@ -112,24 +106,6 @@ export function TicketPreviewCanvas({
 
           <button
             type="button"
-            onClick={onCopy}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-zinc-200 bg-zinc-800/90 hover:bg-zinc-700/80 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            <Copy className="w-3.5 h-3.5" />
-            <span>Copy</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onPrint}
-            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-zinc-200 bg-zinc-800/90 hover:bg-zinc-700/80 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            <Printer className="w-3.5 h-3.5" />
-            <span>Print</span>
-          </button>
-
-          <button
-            type="button"
             onClick={onSave}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-zinc-100 bg-zinc-900 border border-zinc-700 hover:bg-zinc-800 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
@@ -139,12 +115,8 @@ export function TicketPreviewCanvas({
         </div>
       </div>
 
-      {/* Centered Poster / Ticket Stage */}
-      <div
-        className={`flex-1 flex items-center justify-center p-6 sm:p-8 overflow-auto ${
-          isTransparent ? 'bg-checkerboard' : 'bg-[#0B0B0D]'
-        }`}
-      >
+      {/* Centered Pure Ticket Stage */}
+      <div className="flex-1 flex items-center justify-center p-6 sm:p-8 overflow-auto bg-[#0B0B0D] bg-[radial-gradient(#232329_1px,transparent_1px)] [background-size:20px_20px]">
         <div
           className="transition-transform duration-150 ease-out flex items-center justify-center"
           style={{
@@ -154,11 +126,7 @@ export function TicketPreviewCanvas({
         >
           <canvas
             ref={canvasRef}
-            className={`max-w-full max-h-[60vh] w-auto h-auto object-contain ${
-              isTransparent
-                ? ''
-                : 'shadow-[0_24px_60px_rgba(0,0,0,0.65)] rounded-[2px]'
-            }`}
+            className="max-w-full max-h-[60vh] w-auto h-auto object-contain"
           />
         </div>
       </div>
