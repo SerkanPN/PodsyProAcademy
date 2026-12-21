@@ -35,7 +35,7 @@ create or replace function public.handle_new_user()
 returns trigger
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 declare
   v_ref_code text;
@@ -44,9 +44,9 @@ declare
   v_initial_role public.user_role := 'free';
   v_locale public.app_locale := 'en';
 begin
-  -- Generate unique 8-char referral code
+  -- Generate unique 8-char referral code (zero pgcrypto schema dependency)
   loop
-    v_ref_code := upper(substr(encode(gen_random_bytes(6), 'hex'), 1, 8));
+    v_ref_code := upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 8));
     exit when not exists (select 1 from public.profiles where referral_code = v_ref_code);
   end loop;
 
