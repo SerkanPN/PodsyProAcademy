@@ -429,7 +429,7 @@ export function MultiPosterSidebar({
                                 {tpl.name}
                               </div>
                               <div className="text-[10px] text-zinc-400 truncate">
-                                {GROUP_LABEL[tpl.group]} · {tpl.era}
+                                {GROUP_LABEL[tpl.group as keyof typeof GROUP_LABEL]} · {tpl.era}
                               </div>
                             </div>
                           </div>
