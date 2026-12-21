@@ -45,16 +45,29 @@ function LoginForm() {
         return;
       }
 
-      // Route each user silently to their own workspace based on role
+      // Route each user silently to their own workspace based on role & status
       if (authData.user) {
         const { data: profile } = await supabase
           .from('profiles')
-          .select('role')
+          .select('*')
           .eq('id', authData.user.id)
           .single();
 
         if (profile?.role === 'admin') {
           window.location.href = getSubdomainUrl('admin', '/');
+          return;
+        }
+
+        if (profile?.account_status === 'suspended') {
+          await supabase.auth.signOut();
+          setError(
+            locale === 'tr'
+              ? 'Hesabınız askıya alınmıştır. Lütfen support@podsy.pro ile iletişime geçin.'
+              : locale === 'id'
+                ? 'Akun Anda sedang ditangguhkan. Hubungi support@podsy.pro.'
+                : 'Your account is suspended. Please contact support@podsy.pro.'
+          );
+          setLoading(false);
           return;
         }
       }

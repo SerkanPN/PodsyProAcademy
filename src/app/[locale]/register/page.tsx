@@ -1,190 +1,201 @@
-'use client';
+import { setRequestLocale } from 'next-intl/server';
+import { createClient } from '@/lib/supabase/server';
+import { isSupabaseConfigured } from '@/lib/config/domains';
+import { getVisitorGeoPricing } from '@/lib/currency.server';
+import { pickI18n, type Plan } from '@/lib/types';
+import {
+  RegisterEnrollmentClient,
+  type EnrollCopy,
+} from '@/components/RegisterEnrollmentClient';
 
-import { useState, Suspense } from 'react';
-import { useSearchParams } from 'next/navigation';
-import { useTranslations, useLocale } from 'next-intl';
-import { Layers } from 'lucide-react';
-import { Link } from '@/i18n/navigation';
-import { createClient } from '@/lib/supabase/client';
-import { getSubdomainUrl } from '@/lib/config/domains';
+export const dynamic = 'force-dynamic';
 
-function RegisterForm() {
-  const t = useTranslations('auth');
-  const locale = useLocale();
-  const params = useSearchParams();
-  const initialRef = params.get('ref') || '';
+const ENROLL_COPY: Record<string, EnrollCopy> = {
+  en: {
+    kicker: 'Student Enrollment Only',
+    title: 'Enroll with a paid plan',
+    subtitle:
+      'There are no free accounts or trials. Select your plan, complete payment details, accept the required legal documents, and submit for verification.',
+    paidOnlyNotice: 'Access is granted only after payment approval.',
+    stepPlan: '1. Select Membership Plan',
+    stepDetails: '2. Student Information',
+    stepPayment: '3. Payment Notification',
+    stepConsents: '4. Mandatory Agreements & Legal Consents',
+    fullName: 'Full Name',
+    email: 'Email Address',
+    phone: 'Phone / WhatsApp Number',
+    phonePlaceholder: '+1 555 000 0000',
+    password: 'Password (min 8 characters)',
+    referralCode: 'Referral Code (optional)',
+    referenceLabel: 'Payment Reference / Sender Name',
+    referencePlaceholder: 'Enter transfer ID, bank/channel name, and sender full name...',
+    instructionsLabel: 'Complete your payment and enter your transfer reference below.',
+    consentTermsPre: 'I have read and accept the',
+    consentTermsLink: 'Terms of Service & Distance Sales Agreement',
+    consentTermsPost: 'governing digital academy enrollment.',
+    consentPrivacyPre: 'I acknowledge and accept the',
+    consentPrivacyLink: 'Privacy Policy',
+    consentCookiesLink: 'Cookie Policy',
+    consentRefundPre: 'I have read and accept the',
+    consentRefundLink: 'Refund & Cancellation Policy',
+    consentDeliveryLink: 'Digital Delivery Policy',
+    consentRulesPre: 'I agree to comply with the',
+    consentRulesLink: 'Academy Rules & Acceptable Use Policy',
+    consentDisclaimerLink: 'Earnings Disclaimer',
+    submitBtn: 'Submit Paid Enrollment & Payment Notice',
+    submittingBtn: 'Submitting...',
+    noPlans: 'No active plans are currently available. Please contact support@podsy.pro.',
+    hasAccount: 'Already an approved student?',
+    signInBtn: 'Sign In',
+    successTitle: 'Enrollment received — awaiting payment verification',
+    successBody:
+      'Your details, legal consents, and payment notice have been recorded. Your account remains locked until our team verifies your payment and activates your student tier.',
+    backHome: 'Return to Home',
+    mustAcceptAll: 'Please confirm all required legal agreements before submitting.',
+  },
+  tr: {
+    kicker: 'Yalnızca Kayıtlı Öğrencilere Açık',
+    title: 'Ücretli paket seçerek kayıt olun',
+    subtitle:
+      'Sistemde ücretsiz üyelik veya deneme hesabı yoktur. Paketinizi seçin, ödeme bilgilerinizi girin, zorunlu yasal sözleşmeleri onaylayın ve doğrulama için gönderin.',
+    paidOnlyNotice: 'Erişim yalnızca ödeme onayından sonra açılır.',
+    stepPlan: '1. Üyelik Paketini Seçin',
+    stepDetails: '2. Öğrenci Bilgileri',
+    stepPayment: '3. Ödeme Bildirimi',
+    stepConsents: '4. Zorunlu Sözleşmeler ve Yasal Onaylar',
+    fullName: 'Ad Soyad',
+    email: 'E-posta Adresi',
+    phone: 'Telefon / WhatsApp Numarası',
+    phonePlaceholder: '+90 5xx xxx xx xx',
+    password: 'Şifre (en az 8 karakter)',
+    referralCode: 'Referans Kodu (isteğe bağlı)',
+    referenceLabel: 'Ödeme Referansı / Gönderen Adı',
+    referencePlaceholder: 'Havale referans no, banka/kanal adı ve gönderen ad soyad...',
+    instructionsLabel: 'Ödemenizi tamamlayıp dekont/referans bilginizi aşağıya yazın.',
+    consentTermsPre: 'Okudum ve kabul ediyorum:',
+    consentTermsLink: 'Hizmet Şartları ve Uzaktan Satış Sözleşmesi',
+    consentTermsPost: 'koşullarını onaylıyorum.',
+    consentPrivacyPre: 'Okudum ve onaylıyorum:',
+    consentPrivacyLink: 'Gizlilik Politikası',
+    consentCookiesLink: 'Çerez Politikası',
+    consentRefundPre: 'Okudum ve kabul ediyorum:',
+    consentRefundLink: 'İade ve İptal Politikası',
+    consentDeliveryLink: 'Dijital Teslimat Politikası',
+    consentRulesPre: 'Uymayı kabul ediyorum:',
+    consentRulesLink: 'Akademi Kuralları ve Kullanım Politikası',
+    consentDisclaimerLink: 'Kazanç Sorumluluk Reddi',
+    submitBtn: 'Ücretli Kayıt ve Ödeme Bildirimini Gönder',
+    submittingBtn: 'Gönderiliyor...',
+    noPlans: 'Şu an aktif paket bulunmuyor. Lütfen support@podsy.pro ile iletişime geçin.',
+    hasAccount: 'Zaten onaylı öğrenci misiniz?',
+    signInBtn: 'Giriş Yap',
+    successTitle: 'Kaydınız alındı — ödeme doğrulaması bekleniyor',
+    successBody:
+      'Bilgileriniz, yasal onaylarınız ve ödeme bildiriminiz kaydedildi. Ödemeniz ekibimizce onaylanıp paketiniz aktif edilene kadar hesabınız kilitli kalır.',
+    backHome: 'Ana Sayfaya Dön',
+    mustAcceptAll: 'Devam etmek için tüm zorunlu yasal sözleşmeleri onaylamanız gerekir.',
+  },
+  id: {
+    kicker: 'Khusus Siswa Terdaftar',
+    title: 'Daftar dengan paket berbayar',
+    subtitle:
+      'Tidak ada akun gratis atau uji coba. Pilih paket Anda, lengkapi detail pembayaran, setujui dokumen hukum wajib, lalu kirim untuk verifikasi.',
+    paidOnlyNotice: 'Akses hanya dibuka setelah pembayaran disetujui.',
+    stepPlan: '1. Pilih Paket Keanggotaan',
+    stepDetails: '2. Data Siswa',
+    stepPayment: '3. Konfirmasi Pembayaran',
+    stepConsents: '4. Persetujuan Hukum & Aturan Wajib',
+    fullName: 'Nama Lengkap',
+    email: 'Alamat Email',
+    phone: 'Nomor Telepon / WhatsApp',
+    phonePlaceholder: '+62 8xx xxxx xxxx',
+    password: 'Kata Sandi (min 8 karakter)',
+    referralCode: 'Kode Referensi (opsional)',
+    referenceLabel: 'Referensi Pembayaran / Nama Pengirim',
+    referencePlaceholder: 'Masukkan ID transfer, nama bank, dan nama pengirim...',
+    instructionsLabel: 'Selesaikan pembayaran dan masukkan referensi transfer di bawah ini.',
+    consentTermsPre: 'Saya telah membaca dan menyetujui',
+    consentTermsLink: 'Syarat Layanan & Perjanjian Penjualan Jarak Jauh',
+    consentTermsPost: 'untuk pendaftaran akademi digital.',
+    consentPrivacyPre: 'Saya memahami dan menyetujui',
+    consentPrivacyLink: 'Kebijakan Privasi',
+    consentCookiesLink: 'Kebijakan Cookie',
+    consentRefundPre: 'Saya telah membaca dan menyetujui',
+    consentRefundLink: 'Kebijakan Pengembalian & Pembatalan',
+    consentDeliveryLink: 'Kebijakan Pengiriman Digital',
+    consentRulesPre: 'Saya setuju mematuhi',
+    consentRulesLink: 'Aturan Akademi & Penggunaan',
+    consentDisclaimerLink: 'Sanggahan Pendapatan',
+    submitBtn: 'Kirim Pendaftaran & Konfirmasi Pembayaran',
+    submittingBtn: 'Mengirim...',
+    noPlans: 'Belum ada paket aktif. Silakan hubungi support@podsy.pro.',
+    hasAccount: 'Sudah menjadi siswa aktif?',
+    signInBtn: 'Masuk',
+    successTitle: 'Pendaftaran diterima — menunggu verifikasi pembayaran',
+    successBody:
+      'Data, persetujuan hukum, dan bukti pembayaran Anda telah tercatat. Akun tetap terkunci hingga tim kami memverifikasi pembayaran dan mengaktifkan akses siswa Anda.',
+    backHome: 'Kembali ke Beranda',
+    mustAcceptAll: 'Harap centang semua persetujuan hukum wajib sebelum mengirim.',
+  },
+};
 
-  const [fullName, setFullName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [referralCode, setReferralCode] = useState(initialRef);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [info, setInfo] = useState<string | null>(null);
+export default async function RegisterPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ plan?: string; ref?: string }>;
+}) {
+  const { locale } = await params;
+  const sp = await searchParams;
+  setRequestLocale(locale);
 
-  async function onSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setLoading(true);
-    setError(null);
-    setInfo(null);
+  let plans: Plan[] = [];
+  let instructions = '';
+  let channelsText = '';
 
+  const geoPricing = await getVisitorGeoPricing(locale);
+
+  if (isSupabaseConfigured()) {
     try {
-      const supabase = createClient();
+      const supabase = await createClient();
+      const [{ data: planRows }, { data: settings }] = await Promise.all([
+        supabase
+          .from('plans')
+          .select('*')
+          .eq('is_active', true)
+          .order('sort_order', { ascending: true }),
+        supabase
+          .from('site_settings')
+          .select('key, value')
+          .in('key', ['manual_payment_instructions', 'payment_channels']),
+      ]);
 
-      const { data, error: err } = await supabase.auth.signUp({
-        email: email.trim(),
-        password,
-        options: {
-          data: {
-            full_name: fullName.trim(),
-            preferred_locale: locale,
-            referral_code: referralCode.trim().toUpperCase(),
-          },
-          emailRedirectTo: getSubdomainUrl('root', '/api/auth/callback'),
-        },
-      });
-
-      if (err) {
-        setError(err.message);
-        setLoading(false);
-        return;
-      }
-
-      if (data.session) {
-        const prefix = locale === 'en' ? '' : `/${locale}`;
-        window.location.href = getSubdomainUrl('root', `${prefix}/account`);
-        return;
-      }
-
-      setInfo('Account created. Please check your email to verify your address before signing in.');
-      setLoading(false);
-    } catch (caught) {
-      setError(
-        caught instanceof Error
-          ? caught.message
-          : 'Unable to create account right now. Please try again.'
+      plans = (planRows || []) as Plan[];
+      const instRow = settings?.find((s) => s.key === 'manual_payment_instructions');
+      const chRow = settings?.find((s) => s.key === 'payment_channels');
+      instructions = pickI18n(
+        instRow?.value as Record<string, string> | undefined,
+        locale,
+        ''
       );
-      setLoading(false);
+      channelsText =
+        ((chRow?.value as Record<string, string> | undefined)?.instructions_text) || '';
+    } catch {
+      // render cleanly if temporarily unreachable
     }
   }
 
   return (
-    <div className="bg-[#F5F5F5] px-4 py-20 sm:py-24 dark:bg-[#0E0E10]">
-      <div className="mx-auto max-w-md rounded-2xl border border-neutral-200 bg-white p-8 shadow-[0_20px_50px_-24px_rgba(33,33,33,0.16)] sm:p-10 dark:border-white/10 dark:bg-[#151518] dark:shadow-none">
-        <div className="inline-flex items-center gap-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#F1641E] text-white">
-            <Layers className="h-4 w-4" />
-          </span>
-          <span className="font-display text-sm font-bold text-[#212121] dark:text-white">
-            Podsy <span className="text-[#F1641E]">Pro</span>
-          </span>
-        </div>
-
-        <h1 className="mt-5 font-display text-2xl font-extrabold tracking-tight text-[#212121] dark:text-white">
-          {t('registerTitle')}
-        </h1>
-        <p className="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
-          {t('registerSubtitle')}
-        </p>
-
-        <form onSubmit={onSubmit} className="mt-8 space-y-4">
-          <div>
-            <label htmlFor="reg-name" className="mb-1.5 block text-xs font-semibold text-[#212121] dark:text-neutral-200">
-              {t('fullName')}
-            </label>
-            <input
-              id="reg-name"
-              type="text"
-              required
-              autoComplete="name"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              className="w-full rounded-xl border border-neutral-300 bg-[#F5F5F5] px-4 py-3 text-sm text-[#212121] outline-none transition focus:border-[#F1641E] focus:bg-white dark:border-white/15 dark:bg-[#0E0E10] dark:text-white dark:focus:border-[#F1641E] dark:focus:bg-[#121215]"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="reg-email" className="mb-1.5 block text-xs font-semibold text-[#212121] dark:text-neutral-200">
-              {t('email')}
-            </label>
-            <input
-              id="reg-email"
-              type="email"
-              required
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded-xl border border-neutral-300 bg-[#F5F5F5] px-4 py-3 text-sm text-[#212121] outline-none transition focus:border-[#F1641E] focus:bg-white dark:border-white/15 dark:bg-[#0E0E10] dark:text-white dark:focus:border-[#F1641E] dark:focus:bg-[#121215]"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="reg-password" className="mb-1.5 block text-xs font-semibold text-[#212121] dark:text-neutral-200">
-              {t('password')}
-            </label>
-            <input
-              id="reg-password"
-              type="password"
-              minLength={6}
-              required
-              autoComplete="new-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded-xl border border-neutral-300 bg-[#F5F5F5] px-4 py-3 text-sm text-[#212121] outline-none transition focus:border-[#F1641E] focus:bg-white dark:border-white/15 dark:bg-[#0E0E10] dark:text-white dark:focus:border-[#F1641E] dark:focus:bg-[#121215]"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="reg-ref" className="mb-1.5 block text-xs font-semibold text-[#212121] dark:text-neutral-200">
-              {t('referralCode')}
-            </label>
-            <input
-              id="reg-ref"
-              type="text"
-              value={referralCode}
-              onChange={(e) => setReferralCode(e.target.value)}
-              className="w-full rounded-xl border border-neutral-300 bg-[#F5F5F5] px-4 py-3 text-sm uppercase text-[#212121] outline-none transition focus:border-[#F1641E] focus:bg-white dark:border-white/15 dark:bg-[#0E0E10] dark:text-white dark:focus:border-[#F1641E] dark:focus:bg-[#121215]"
-            />
-          </div>
-
-          {error && (
-            <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200">
-              {error}
-            </div>
-          )}
-          {info && (
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200">
-              {info}
-            </div>
-          )}
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full rounded-xl bg-[#F1641E] py-3.5 text-sm font-semibold text-white shadow-[0_8px_20px_-6px_rgba(241,100,30,0.45)] transition hover:bg-[#D95314] disabled:opacity-50"
-          >
-            {loading ? '...' : t('signUpBtn')}
-          </button>
-        </form>
-
-        <p className="mt-6 text-center text-xs text-neutral-600 dark:text-neutral-400">
-          {t('hasAccount')}{' '}
-          <Link
-            href="/login"
-            className="font-semibold text-[#F1641E] underline-offset-4 hover:underline"
-          >
-            {t('signInBtn')}
-          </Link>
-        </p>
-      </div>
-    </div>
-  );
-}
-
-export default function RegisterPage() {
-  return (
-    <Suspense>
-      <RegisterForm />
-    </Suspense>
+    <RegisterEnrollmentClient
+      plans={plans}
+      locale={locale}
+      geoPricing={geoPricing}
+      initialPlanSlug={sp.plan}
+      initialRef={sp.ref || ''}
+      instructions={instructions}
+      channelsText={channelsText}
+      copy={ENROLL_COPY[locale] || ENROLL_COPY.en}
+    />
   );
 }

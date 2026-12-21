@@ -5,14 +5,25 @@ export type AppLocale = 'en' | 'tr' | 'id';
 export type I18nText = { en?: string; tr?: string; id?: string; [key: string]: string | undefined };
 export type I18nList = { en?: string[]; tr?: string[]; id?: string[]; [key: string]: string[] | undefined };
 
+export type AccountStatus = 'pending_payment' | 'active' | 'suspended';
+
 export interface Profile {
   id: string;
   email: string;
   full_name: string;
+  phone?: string;
   role: UserRole;
+  account_status?: AccountStatus;
+  admin_notes?: string | null;
   preferred_locale: AppLocale;
   referral_code: string;
   referred_by: string | null;
+  terms_accepted_at?: string | null;
+  privacy_accepted_at?: string | null;
+  distance_sales_accepted_at?: string | null;
+  rules_accepted_at?: string | null;
+  consent_version?: string | null;
+  consent_ip?: string | null;
   created_at: string;
   updated_at: string;
 }

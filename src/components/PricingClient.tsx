@@ -250,12 +250,20 @@ export function PricingClient({
           {!isLoggedIn ? (
             <div className="mt-8 rounded-xl border border-[#F1641E]/25 bg-[#FFF1EB] p-6 text-center text-sm text-[#212121] dark:border-[#F1641E]/35 dark:bg-[#F1641E]/10 dark:text-white">
               <p className="mb-4 font-medium">{t('loginRequired')}</p>
-              <Link
-                href="/login"
-                className="inline-block rounded-xl bg-[#F1641E] px-6 py-2.5 text-xs font-semibold text-white transition hover:bg-[#D95314]"
-              >
-                {tNav('login')}
-              </Link>
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                <Link
+                  href={`/register?plan=${selectedPlan.slug}`}
+                  className="inline-block rounded-xl bg-[#F1641E] px-6 py-2.5 text-xs font-semibold text-white transition hover:bg-[#D95314]"
+                >
+                  {t('selectPlan')}
+                </Link>
+                <Link
+                  href="/login"
+                  className="inline-block rounded-xl border border-neutral-300 px-6 py-2.5 text-xs font-semibold text-[#212121] transition hover:border-[#212121] dark:border-white/20 dark:text-white dark:hover:border-white/40"
+                >
+                  {tNav('login')}
+                </Link>
+              </div>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="mt-8 space-y-5 border-t border-neutral-200 pt-6 dark:border-white/10">
