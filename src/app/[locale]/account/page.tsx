@@ -4,9 +4,11 @@ import { Link } from '@/i18n/navigation';
 import { SignOutButton } from '@/components/SignOutButton';
 import { requireAuth } from '@/lib/auth/guards';
 import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { getSubdomainUrl } from '@/lib/config/domains';
-import type { PaymentRequest, UserStore } from '@/lib/types';
+import type { CertificateRecord, PaymentRequest, UserStore } from '@/lib/types';
 import { AccountDashboardClient, type AccountCopy } from '@/components/AccountDashboardClient';
+import { RetryPaymentProofForm } from '@/components/RetryPaymentProofForm';
 import { getVisitorGeoPricing } from '@/lib/currency.server';
 import { replaceTemplateTokens } from '@/lib/geo';
 import type { AdvancedProfileCopy } from '@/components/AdvancedProfileSection';
@@ -182,28 +184,75 @@ export default async function AccountPage({
     (profile.role === 'free' || profile.account_status === 'pending_payment');
 
   if (isSuspended || isUnpaid) {
+    let latestRejected: {
+      plan_id: string;
+      currency: 'USD' | 'TRY' | 'IDR';
+      admin_note: string | null;
+    } | null = null;
+
+    if (!isSuspended) {
+      const admin = createAdminClient();
+      const { data: latestReq } = await admin
+        .from('payment_requests')
+        .select('plan_id, currency, status, admin_note')
+        .eq('user_id', profile.id)
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (latestReq && latestReq.status === 'rejected' && latestReq.plan_id) {
+        const cur =
+          latestReq.currency === 'TRY' || latestReq.currency === 'IDR'
+            ? latestReq.currency
+            : 'USD';
+        latestRejected = {
+          plan_id: latestReq.plan_id,
+          currency: cur,
+          admin_note: latestReq.admin_note,
+        };
+      }
+    }
+
     const copyByLocale = {
       tr: {
-        title: isSuspended ? 'Hesabınız askıya alındı' : 'Ödeme doğrulaması bekleniyor',
+        title: isSuspended
+          ? 'Hesabınız askıya alındı'
+          : latestRejected
+            ? 'Ödeme kanıtınız doğrulanamadı'
+            : 'Ödeme doğrulaması bekleniyor',
         body: isSuspended
           ? 'Hesabınız geçici olarak durduruldu. Detaylar için support@podsy.pro adresinden bizimle iletişime geçin.'
-          : 'Bu sistemde ücretsiz üyelik yoktur. Öğrenci paneli, mağaza yönetimi ve uygulamalar yalnızca ödemesi onaylanan kayıtlı öğrencilere açılır.',
+          : latestRejected
+            ? 'Gönderdiğiniz ödeme kanıtı onaylanamadı. Aşağıdaki formdan yeni ve net bir dekont yükleyerek incelemeyi tekrar başlatabilirsiniz.'
+            : 'Bu sistemde ücretsiz üyelik yoktur. Öğrenci paneli, mağaza yönetimi ve uygulamalar yalnızca ödemesi onaylanan kayıtlı öğrencilere açılır.',
         cta: 'Ödeme ve Paketler',
         logout: 'Çıkış Yap',
       },
       id: {
-        title: isSuspended ? 'Akun Anda ditangguhkan' : 'Menunggu verifikasi pembayaran',
+        title: isSuspended
+          ? 'Akun Anda ditangguhkan'
+          : latestRejected
+            ? 'Bukti pembayaran ditolak'
+            : 'Menunggu verifikasi pembayaran',
         body: isSuspended
           ? 'Akun Anda dinonaktifkan sementara. Hubungi support@podsy.pro untuk bantuan.'
-          : 'Tidak ada keanggotaan gratis di sistem ini. Dasbor siswa, manajemen toko, dan aplikasi hanya terbuka setelah pembayaran disetujui.',
+          : latestRejected
+            ? 'Bukti pembayaran Anda belum dapat diverifikasi. Unggah bukti baru di bawah ini untuk ditinjau ulang.'
+            : 'Tidak ada keanggotaan gratis di sistem ini. Dasbor siswa, manajemen toko, dan aplikasi hanya terbuka setelah pembayaran disetujui.',
         cta: 'Lihat Paket & Pembayaran',
         logout: 'Keluar',
       },
       en: {
-        title: isSuspended ? 'Account suspended' : 'Payment verification pending',
+        title: isSuspended
+          ? 'Account suspended'
+          : latestRejected
+            ? 'Payment proof rejected'
+            : 'Payment verification pending',
         body: isSuspended
           ? 'Your account has been suspended. Please contact support@podsy.pro for assistance.'
-          : 'There are no free memberships on Podsy Pro. The student dashboard, store management, and workspace apps unlock only after your payment is approved.',
+          : latestRejected
+            ? 'We could not verify your submitted payment proof. Please upload a clearer receipt below to resubmit for review.'
+            : 'There are no free memberships on Podsy Pro. The student dashboard, store management, and workspace apps unlock only after your payment is approved.',
         cta: 'View Plans & Payment',
         logout: 'Sign Out',
       },
@@ -211,7 +260,7 @@ export default async function AccountPage({
     const msg = copyByLocale[locale === 'tr' ? 'tr' : locale === 'id' ? 'id' : 'en'];
 
     return (
-      <div className="bg-[#F5F5F5] px-4 py-24 dark:bg-[#0E0E10]">
+      <div className="bg-[#F5F5F5] px-4 py-20 dark:bg-[#0E0E10]">
         <div className="mx-auto max-w-lg rounded-2xl border border-neutral-200 bg-white p-8 text-center sm:p-10 dark:border-white/10 dark:bg-[#151518]">
           <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#FFF1EB] text-[#F1641E] dark:bg-[#F1641E]/15">
             <Lock className="h-6 w-6" />
@@ -222,6 +271,16 @@ export default async function AccountPage({
           <p className="mt-3 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
             {msg.body}
           </p>
+
+          {latestRejected && (
+            <RetryPaymentProofForm
+              planId={latestRejected.plan_id}
+              currency={latestRejected.currency}
+              locale={locale}
+              rejectionReason={latestRejected.admin_note}
+            />
+          )}
+
           <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
             {!isSuspended && (
               <Link
@@ -240,7 +299,15 @@ export default async function AccountPage({
 
   const supabase = await createClient();
 
-  const [{ data: requests }, storesRes, geoPricing] = await Promise.all([
+  const admin = createAdminClient();
+  const [
+    { data: requests },
+    storesRes,
+    geoPricing,
+    { count: totalLessons },
+    { count: completedLessons },
+    certRes,
+  ] = await Promise.all([
     supabase
       .from('payment_requests')
       .select('*, plans(slug, grants_role, name_i18n)')
@@ -252,11 +319,27 @@ export default async function AccountPage({
       .eq('user_id', profile.id)
       .order('created_at', { ascending: false }),
     getVisitorGeoPricing(locale),
+    admin.from('lessons').select('id', { count: 'exact', head: true }).eq('is_published', true),
+    admin
+      .from('lesson_progress')
+      .select('lesson_id', { count: 'exact', head: true })
+      .eq('user_id', profile.id)
+      .eq('is_completed', true),
+    admin
+      .from('certificates')
+      .select('*')
+      .eq('user_id', profile.id)
+      .order('issued_at', { ascending: false })
+      .limit(1)
+      .maybeSingle(),
   ]);
 
   const missingStoresTable =
     storesRes.error?.code === '42P01' || storesRes.error?.code === 'PGRST205';
+  const missingCertTable =
+    certRes.error?.code === '42P01' || certRes.error?.code === 'PGRST205';
   const initialStores = (missingStoresTable ? [] : storesRes.data || []) as UserStore[];
+  const initialCert = (missingCertTable ? null : certRes.data || null) as CertificateRecord | null;
   const refLink = getSubdomainUrl('root', `/register?ref=${profile.referral_code}`);
 
   const copy: AccountCopy = {
@@ -341,6 +424,14 @@ export default async function AccountPage({
       refLink={refLink}
       locale={locale}
       geoPricing={geoPricing}
+      certificateData={{
+        initialCertificate: initialCert,
+        completedLessons: completedLessons ?? 0,
+        totalLessons: totalLessons ?? 0,
+        verifyBaseUrl: getSubdomainUrl('root', ''),
+        canSelfIssue: profile.role === 'admin',
+        certificatesReady: !missingCertTable,
+      }}
       workspaceLinks={{
         academy: getSubdomainUrl('academy'),
         tools: getSubdomainUrl('tools'),

@@ -14,13 +14,21 @@ import {
   User,
   X,
 } from 'lucide-react';
-import type { PaymentRequest, Profile, StorePlatform, StoreStatus, UserStore } from '@/lib/types';
+import type {
+  CertificateRecord,
+  PaymentRequest,
+  Profile,
+  StorePlatform,
+  StoreStatus,
+  UserStore,
+} from '@/lib/types';
 import { pickI18n } from '@/lib/types';
 import { convertFromUsd, formatMoneyFromUsd, type GeoPricing } from '@/lib/geo';
 import {
   AdvancedProfileSection,
   type AdvancedProfileCopy,
 } from '@/components/AdvancedProfileSection';
+import { CertificateCardClient } from '@/components/CertificateCardClient';
 
 export interface AccountCopy {
   title: string;
@@ -98,6 +106,14 @@ interface AccountDashboardClientProps {
   refLink: string;
   locale: string;
   geoPricing: GeoPricing;
+  certificateData: {
+    initialCertificate: CertificateRecord | null;
+    completedLessons: number;
+    totalLessons: number;
+    verifyBaseUrl: string;
+    canSelfIssue: boolean;
+    certificatesReady: boolean;
+  };
   workspaceLinks: WorkspaceLinks;
   copy: AccountCopy;
 }
@@ -161,6 +177,7 @@ export function AccountDashboardClient({
   refLink,
   locale,
   geoPricing,
+  certificateData,
   workspaceLinks,
   copy,
 }: AccountDashboardClientProps) {
@@ -523,6 +540,16 @@ export function AccountDashboardClient({
                 </div>
               </div>
             </div>
+
+            <CertificateCardClient
+              initialCertificate={certificateData.initialCertificate}
+              completedLessons={certificateData.completedLessons}
+              totalLessons={certificateData.totalLessons}
+              locale={locale}
+              verifyBaseUrl={certificateData.verifyBaseUrl}
+              canSelfIssue={certificateData.canSelfIssue}
+              certificatesReady={certificateData.certificatesReady}
+            />
           </div>
         )}
 

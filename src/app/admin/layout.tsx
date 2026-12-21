@@ -7,10 +7,13 @@ export const dynamic = 'force-dynamic';
 
 const adminLinks = [
   { href: '/', label: 'Genel Bakış' },
-  { href: '/payments', label: 'Ödemeler & Kanıtlar' },
-  { href: '/users', label: 'Öğrenciler & Yetkiler' },
-  { href: '/academy', label: 'Akademi & Videolar' },
+  { href: '/payments', label: 'Ödemeler' },
+  { href: '/users', label: 'Öğrenciler' },
+  { href: '/progress', label: 'İlerleme & Sertifika' },
+  { href: '/academy', label: 'Akademi' },
+  { href: '/content', label: 'Şablon & Partner' },
   { href: '/tools', label: 'Araçlar' },
+  { href: '/plans', label: 'Paket & Fiyat' },
   { href: '/affiliate', label: 'Affiliate' },
   { href: '/settings', label: 'Ayarlar' },
 ];

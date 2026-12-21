@@ -184,3 +184,123 @@ export async function sendStudentApprovalEmail(input: {
     text: `Hello ${input.studentName || 'Student'},\n\nYour payment has been verified and your ${input.planName} account is now active.\nSign in here: ${safeUrl}\n\nSupport: support@podsy.pro`,
   });
 }
+
+export async function sendStudentRejectionEmail(input: {
+  studentEmail: string;
+  studentName: string;
+  planName: string;
+  reason?: string | null;
+  retryUrl: string;
+}) {
+  const safeName = escapeHtml(input.studentName || 'Student');
+  const safePlan = escapeHtml(input.planName);
+  const safeReason = escapeHtml(
+    input.reason?.trim() || 'The uploaded payment proof could not be verified. Please double check the amount and transaction reference.'
+  );
+  const safeUrl = /^https?:\/\//i.test(input.retryUrl) ? input.retryUrl : 'https://podsy.pro/account';
+
+  return sendEmail({
+    to: [input.studentEmail],
+    subject: `Action required: Payment proof could not be verified (${input.planName})`,
+    html: `
+      <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #18181b; max-width: 560px; margin: 0 auto; border: 1px solid #e4e4e7; border-radius: 12px; overflow: hidden;">
+        <div style="background: #18181b; color: #ffffff; padding: 20px 24px;">
+          <p style="margin: 0; font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: #fb923c; font-weight: 700;">Podsy Pro Digital Art Academy</p>
+          <h2 style="margin: 6px 0 0; font-size: 20px;">Payment Verification Update</h2>
+        </div>
+        <div style="padding: 24px; background: #ffffff; font-size: 14px; line-height: 1.6;">
+          <p>Hello ${safeName},</p>
+          <p>We reviewed your payment submission for <strong>${safePlan}</strong>, and we were unable to verify it with the following note:</p>
+          <div style="margin: 16px 0; padding: 12px 14px; border-left: 4px solid #e11d48; background: #fff1f2; border-radius: 6px; font-size: 13px; color: #881337;">
+            ${safeReason}
+          </div>
+          <p>Please upload a clear screenshot or PDF receipt with your transaction reference to complete verification:</p>
+          <div style="margin: 22px 0;">
+            <a href="${escapeHtml(safeUrl)}" style="display: inline-block; background: #F1641E; color: #ffffff; text-decoration: none; font-weight: 700; font-size: 13px; padding: 12px 22px; border-radius: 8px;">Upload New Payment Proof →</a>
+          </div>
+          <p style="font-size: 12px; color: #71717a;">If you believe this is a mistake, reply or email support@podsy.pro.</p>
+        </div>
+      </div>
+    `.trim(),
+    text: `Hello ${input.studentName || 'Student'},\n\nWe could not verify your payment for ${input.planName}.\nNote: ${input.reason || 'Please re-upload a clear receipt.'}\n\nRetry here: ${safeUrl}\n\nSupport: support@podsy.pro`,
+  });
+}
+
+export async function sendBulkAnnouncementEmail(input: {
+  recipients: string[];
+  subject: string;
+  body: string;
+  ctaLabel?: string;
+  ctaUrl?: string;
+}): Promise<{ ok: boolean; sent: number; failed: number; skipped?: boolean; error?: string }> {
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  if (!apiKey) {
+    return {
+      ok: false,
+      sent: 0,
+      failed: input.recipients.length,
+      skipped: true,
+      error: 'RESEND_API_KEY ortam değişkeni tanımlı değil.',
+    };
+  }
+
+  const validEmails = Array.from(
+    new Set(
+      input.recipients
+        .map((e) => e.trim().toLowerCase())
+        .filter((e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e))
+    )
+  );
+  if (validEmails.length === 0) {
+    return { ok: false, sent: 0, failed: 0, error: 'Geçerli alıcı e-posta adresi bulunamadı.' };
+  }
+
+  const safeSubject = escapeHtml(input.subject.trim());
+  const safeBodyHtml = escapeHtml(input.body.trim()).replace(/\n/g, '<br />');
+  const safeCtaUrl =
+    input.ctaUrl && /^https?:\/\//i.test(input.ctaUrl.trim()) ? input.ctaUrl.trim() : '';
+  const safeCtaLabel = escapeHtml(input.ctaLabel?.trim() || 'Podsy Pro');
+
+  const html = `
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #18181b; max-width: 600px; margin: 0 auto; border: 1px solid #e4e4e7; border-radius: 12px; overflow: hidden;">
+      <div style="background: #18181b; color: #ffffff; padding: 20px 24px;">
+        <p style="margin: 0; font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: #fb923c; font-weight: 700;">Podsy Pro Digital Art Academy</p>
+        <h2 style="margin: 6px 0 0; font-size: 19px;">${safeSubject}</h2>
+      </div>
+      <div style="padding: 24px; background: #ffffff; font-size: 14px; line-height: 1.65;">
+        <div>${safeBodyHtml}</div>
+        ${
+          safeCtaUrl
+            ? `<div style="margin-top: 24px;"><a href="${escapeHtml(safeCtaUrl)}" style="display: inline-block; background: #F1641E; color: #ffffff; text-decoration: none; font-weight: 700; font-size: 13px; padding: 12px 22px; border-radius: 8px;">${safeCtaLabel} →</a></div>`
+            : ''
+        }
+        <p style="margin-top: 24px; font-size: 12px; color: #71717a;">Podsy Pro · Digital Art House LTD · support@podsy.pro</p>
+      </div>
+    </div>
+  `.trim();
+
+  let sent = 0;
+  let failed = 0;
+
+  // Send individually in small parallel chunks so recipient emails are never exposed to each other
+  const chunkSize = 5;
+  for (let i = 0; i < validEmails.length; i += chunkSize) {
+    const chunk = validEmails.slice(i, i + chunkSize);
+    const results = await Promise.all(
+      chunk.map((addr) =>
+        sendEmail({
+          to: [addr],
+          subject: input.subject.trim(),
+          html,
+          text: `${input.body.trim()}${safeCtaUrl ? `\n\n${safeCtaUrl}` : ''}\n\nPodsy Pro · support@podsy.pro`,
+        })
+      )
+    );
+    for (const r of results) {
+      if (r.ok) sent += 1;
+      else failed += 1;
+    }
+  }
+
+  return { ok: sent > 0, sent, failed };
+}

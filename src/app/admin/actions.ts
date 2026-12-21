@@ -6,8 +6,18 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { requireRole } from '@/lib/auth/guards';
 import { isSafeExternalUrl } from '@/lib/security/validation';
 import { getSubdomainUrl } from '@/lib/config/domains';
-import { sendStudentApprovalEmail } from '@/lib/notifications/email';
-import { pickI18n, type PayoutMethod, type ReferralEventStatus, type UserRole } from '@/lib/types';
+import {
+  sendBulkAnnouncementEmail,
+  sendStudentApprovalEmail,
+  sendStudentRejectionEmail,
+} from '@/lib/notifications/email';
+import {
+  pickI18n,
+  type AnnouncementBanner,
+  type PayoutMethod,
+  type ReferralEventStatus,
+  type UserRole,
+} from '@/lib/types';
 
 export async function approvePaymentAction(formData: FormData) {
   await requireRole(['admin']);
@@ -74,6 +84,44 @@ export async function rejectPaymentAction(formData: FormData) {
   });
   if (error) throw new Error(error.message);
 
+  try {
+    const admin = createAdminClient();
+    const { data: reqRow } = await admin
+      .from('payment_requests')
+      .select('user_id, plans(slug, name_i18n)')
+      .eq('id', requestId)
+      .maybeSingle();
+
+    const planRel = Array.isArray(reqRow?.plans) ? reqRow?.plans[0] : reqRow?.plans;
+    const { data: profRel } = reqRow?.user_id
+      ? await admin
+          .from('profiles')
+          .select('email, full_name, preferred_locale')
+          .eq('id', reqRow.user_id)
+          .maybeSingle()
+      : { data: null };
+
+    if (profRel?.email) {
+      const loc = profRel.preferred_locale === 'tr' || profRel.preferred_locale === 'id'
+        ? profRel.preferred_locale
+        : 'en';
+      const prefix = loc === 'en' ? '' : `/${loc}`;
+      await sendStudentRejectionEmail({
+        studentEmail: profRel.email,
+        studentName: profRel.full_name || 'Student',
+        planName: pickI18n(
+          planRel?.name_i18n as Record<string, string> | undefined,
+          loc,
+          planRel?.slug || 'Podsy Pro'
+        ),
+        reason: adminNote,
+        retryUrl: getSubdomainUrl('root', `${prefix}/account`),
+      });
+    }
+  } catch (err) {
+    console.warn('[rejectPaymentAction] Rejection email failed:', err instanceof Error ? err.message : 'unknown');
+  }
+
   revalidatePath('/admin/payments');
   revalidatePath('/admin/users');
   revalidatePath('/admin');
@@ -105,42 +153,57 @@ export async function reviewPaymentAction(input: {
     return { ok: false, error: error.message || 'İşlem sırasında bir hata oluştu.' };
   }
 
-  if (input.decision === 'approved') {
-    try {
-      const admin = createAdminClient();
-      const { data: reqRow } = await admin
-        .from('payment_requests')
-        .select('user_id, plans(slug, name_i18n)')
-        .eq('id', requestId)
-        .maybeSingle();
+  try {
+    const admin = createAdminClient();
+    const { data: reqRow } = await admin
+      .from('payment_requests')
+      .select('user_id, plans(slug, name_i18n)')
+      .eq('id', requestId)
+      .maybeSingle();
 
-      const planRel = Array.isArray(reqRow?.plans) ? reqRow?.plans[0] : reqRow?.plans;
-      const { data: profRel } = reqRow?.user_id
-        ? await admin
-            .from('profiles')
-            .select('email, full_name')
-            .eq('id', reqRow.user_id)
-            .maybeSingle()
-        : { data: null };
+    const planRel = Array.isArray(reqRow?.plans) ? reqRow?.plans[0] : reqRow?.plans;
+    const { data: profRel } = reqRow?.user_id
+      ? await admin
+          .from('profiles')
+          .select('email, full_name, preferred_locale')
+          .eq('id', reqRow.user_id)
+          .maybeSingle()
+      : { data: null };
 
-      if (profRel?.email) {
+    if (profRel?.email) {
+      const loc =
+        profRel.preferred_locale === 'tr' || profRel.preferred_locale === 'id'
+          ? profRel.preferred_locale
+          : 'en';
+      const prefix = loc === 'en' ? '' : `/${loc}`;
+      const planName = pickI18n(
+        planRel?.name_i18n as Record<string, string> | undefined,
+        loc,
+        planRel?.slug || 'Podsy Pro'
+      );
+
+      if (input.decision === 'approved') {
         await sendStudentApprovalEmail({
           studentEmail: profRel.email,
           studentName: profRel.full_name || 'Öğrenci',
-          planName: pickI18n(
-            planRel?.name_i18n as Record<string, string> | undefined,
-            'tr',
-            planRel?.slug || 'Podsy Pro'
-          ),
-          loginUrl: getSubdomainUrl('root', '/login'),
+          planName,
+          loginUrl: getSubdomainUrl('root', `${prefix}/login`),
+        });
+      } else {
+        await sendStudentRejectionEmail({
+          studentEmail: profRel.email,
+          studentName: profRel.full_name || 'Öğrenci',
+          planName,
+          reason: adminNote,
+          retryUrl: getSubdomainUrl('root', `${prefix}/account`),
         });
       }
-    } catch (err) {
-      console.warn(
-        '[reviewPaymentAction] Approval email failed:',
-        err instanceof Error ? err.message : 'unknown'
-      );
     }
+  } catch (err) {
+    console.warn(
+      '[reviewPaymentAction] Notification email failed:',
+      err instanceof Error ? err.message : 'unknown'
+    );
   }
 
   revalidatePath('/admin/payments');
@@ -544,3 +607,617 @@ export async function markReferrerEventsPaidAction(input: {
   revalidatePath('/admin/affiliate');
   return { ok: true, count: input.eventIds.length, paidAt };
 }
+
+// ======================================================
+// CERTIFICATES (Admin Issuance & Revocation)
+// ======================================================
+function generateCertCode(): string {
+  const year = new Date().getFullYear();
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const bytes = new Uint8Array(6);
+  crypto.getRandomValues(bytes);
+  let suffix = '';
+  for (let i = 0; i < bytes.length; i += 1) {
+    suffix += alphabet[bytes[i] % alphabet.length];
+  }
+  return `PODSY-${year}-${suffix}`;
+}
+
+export async function issueCertificateAction(input: {
+  userId: string;
+  recipientName: string;
+  programTitle?: string;
+  notes?: string;
+}): Promise<{ ok: boolean; error?: string; certificateCode?: string }> {
+  const { userId: adminId } = await requireRole(['admin']);
+  if (!input.userId || !input.recipientName.trim()) {
+    return { ok: false, error: 'Öğrenci ve alıcı adı zorunludur.' };
+  }
+
+  const admin = createAdminClient();
+  const programTitle =
+    (input.programTitle || '').trim() || 'Podsy Pro 365-Day Digital Store Program';
+
+  const { data: existing, error: existErr } = await admin
+    .from('certificates')
+    .select('id, certificate_code')
+    .eq('user_id', input.userId)
+    .order('issued_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (existErr && (existErr.code === '42P01' || existErr.code === 'PGRST205')) {
+    return {
+      ok: false,
+      error:
+        'certificates tablosu henüz oluşturulmamış. Supabase SQL Editor üzerinden 0012_certificates_and_announcements.sql dosyasını çalıştırın.',
+    };
+  }
+
+  if (existing?.id) {
+    const { error } = await admin
+      .from('certificates')
+      .update({
+        recipient_name: input.recipientName.trim().slice(0, 160),
+        program_title: programTitle.slice(0, 200),
+        status: 'valid',
+        notes: (input.notes || '').trim() || null,
+        issued_by: adminId,
+      })
+      .eq('id', existing.id);
+    if (error) return { ok: false, error: error.message };
+    revalidatePath('/admin/progress');
+    revalidatePath(`/verify/${existing.certificate_code}`);
+    return { ok: true, certificateCode: existing.certificate_code };
+  }
+
+  const code = generateCertCode();
+  const { error } = await admin.from('certificates').insert({
+    user_id: input.userId,
+    certificate_code: code,
+    recipient_name: input.recipientName.trim().slice(0, 160),
+    program_title: programTitle.slice(0, 200),
+    status: 'valid',
+    issued_by: adminId,
+    issued_at: new Date().toISOString(),
+    notes: (input.notes || '').trim() || null,
+  });
+
+  if (error) return { ok: false, error: error.message };
+  revalidatePath('/admin/progress');
+  revalidatePath(`/verify/${code}`);
+  return { ok: true, certificateCode: code };
+}
+
+export async function revokeCertificateAction(input: {
+  certificateId: string;
+  status: 'valid' | 'revoked';
+}): Promise<{ ok: boolean; error?: string }> {
+  await requireRole(['admin']);
+  if (!input.certificateId) return { ok: false, error: 'Geçersiz sertifika ID.' };
+
+  const admin = createAdminClient();
+  const { data, error } = await admin
+    .from('certificates')
+    .update({ status: input.status })
+    .eq('id', input.certificateId)
+    .select('certificate_code')
+    .maybeSingle();
+
+  if (error) return { ok: false, error: error.message };
+  revalidatePath('/admin/progress');
+  if (data?.certificate_code) revalidatePath(`/verify/${data.certificate_code}`);
+  return { ok: true };
+}
+
+// ======================================================
+// ACADEMY LESSONS FULL CRUD
+// ======================================================
+export interface LessonInput {
+  id?: string;
+  course_id: string;
+  lesson_number: number;
+  slug: string;
+  title_tr: string;
+  title_en: string;
+  title_id: string;
+  summary_tr: string;
+  summary_en: string;
+  summary_id: string;
+  video_path: string;
+  duration_seconds: number | null;
+  resource_pdf_path: string | null;
+  is_free_preview: boolean;
+  is_published: boolean;
+  sort_order: number;
+}
+
+export async function createLessonAction(
+  input: Omit<LessonInput, 'id'>
+): Promise<{ ok: boolean; error?: string; id?: string }> {
+  await requireRole(['admin']);
+  const slug = input.slug.trim().toLowerCase().replace(/[^a-z0-9-_]/g, '-');
+  if (!input.course_id || !slug || !(input.title_tr.trim() || input.title_en.trim())) {
+    return { ok: false, error: 'Kurs, slug ve en az bir dilde ders başlığı zorunludur.' };
+  }
+
+  const videoPath = input.video_path.trim();
+  if (/^https?:\/\//i.test(videoPath) && !isSafeExternalUrl(videoPath, true)) {
+    return { ok: false, error: 'Video URL geçerli bir HTTPS adresi olmalıdır.' };
+  }
+  const pdfPath = (input.resource_pdf_path || '').trim() || null;
+  if (pdfPath && /^https?:\/\//i.test(pdfPath) && !isSafeExternalUrl(pdfPath, true)) {
+    return { ok: false, error: 'PDF URL geçerli bir HTTPS adresi olmalıdır.' };
+  }
+
+  const titleFallback = input.title_en.trim() || input.title_tr.trim() || slug;
+  const admin = createAdminClient();
+  const { data, error } = await admin
+    .from('lessons')
+    .insert({
+      course_id: input.course_id,
+      lesson_number: Number.isFinite(input.lesson_number) ? input.lesson_number : 1,
+      slug,
+      title_i18n: {
+        tr: input.title_tr.trim() || titleFallback,
+        en: input.title_en.trim() || titleFallback,
+        id: input.title_id.trim() || titleFallback,
+      },
+      summary_i18n: {
+        tr: input.summary_tr.trim(),
+        en: input.summary_en.trim(),
+        id: input.summary_id.trim(),
+      },
+      video_path: videoPath,
+      duration_seconds:
+        input.duration_seconds !== null && Number.isFinite(input.duration_seconds)
+          ? Math.max(0, Math.round(input.duration_seconds))
+          : null,
+      resource_pdf_path: pdfPath,
+      is_free_preview: Boolean(input.is_free_preview),
+      is_published: Boolean(input.is_published),
+      sort_order: Number.isFinite(input.sort_order) ? input.sort_order : 0,
+    })
+    .select('id')
+    .single();
+
+  if (error || !data) {
+    return { ok: false, error: error?.message || 'Ders eklenemedi.' };
+  }
+
+  revalidatePath('/admin/academy');
+  revalidatePath('/admin/progress');
+  return { ok: true, id: data.id };
+}
+
+export async function updateLessonFullAction(
+  input: LessonInput
+): Promise<{ ok: boolean; error?: string }> {
+  await requireRole(['admin']);
+  if (!input.id) return { ok: false, error: 'Geçersiz ders ID.' };
+  const slug = input.slug.trim().toLowerCase().replace(/[^a-z0-9-_]/g, '-');
+  if (!input.course_id || !slug) {
+    return { ok: false, error: 'Kurs ve slug zorunludur.' };
+  }
+
+  const videoPath = input.video_path.trim();
+  if (/^https?:\/\//i.test(videoPath) && !isSafeExternalUrl(videoPath, true)) {
+    return { ok: false, error: 'Video URL geçerli bir HTTPS adresi olmalıdır.' };
+  }
+  const pdfPath = (input.resource_pdf_path || '').trim() || null;
+  if (pdfPath && /^https?:\/\//i.test(pdfPath) && !isSafeExternalUrl(pdfPath, true)) {
+    return { ok: false, error: 'PDF URL geçerli bir HTTPS adresi olmalıdır.' };
+  }
+
+  const titleFallback = input.title_en.trim() || input.title_tr.trim() || slug;
+  const admin = createAdminClient();
+  const { error } = await admin
+    .from('lessons')
+    .update({
+      course_id: input.course_id,
+      lesson_number: Number.isFinite(input.lesson_number) ? input.lesson_number : 1,
+      slug,
+      title_i18n: {
+        tr: input.title_tr.trim() || titleFallback,
+        en: input.title_en.trim() || titleFallback,
+        id: input.title_id.trim() || titleFallback,
+      },
+      summary_i18n: {
+        tr: input.summary_tr.trim(),
+        en: input.summary_en.trim(),
+        id: input.summary_id.trim(),
+      },
+      video_path: videoPath,
+      duration_seconds:
+        input.duration_seconds !== null && Number.isFinite(input.duration_seconds)
+          ? Math.max(0, Math.round(input.duration_seconds))
+          : null,
+      resource_pdf_path: pdfPath,
+      is_free_preview: Boolean(input.is_free_preview),
+      is_published: Boolean(input.is_published),
+      sort_order: Number.isFinite(input.sort_order) ? input.sort_order : 0,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', input.id);
+
+  if (error) return { ok: false, error: error.message };
+  revalidatePath('/admin/academy');
+  revalidatePath('/admin/progress');
+  return { ok: true };
+}
+
+export async function deleteLessonAction(
+  lessonId: string
+): Promise<{ ok: boolean; error?: string }> {
+  await requireRole(['admin']);
+  if (!lessonId) return { ok: false, error: 'Geçersiz ders ID.' };
+  const admin = createAdminClient();
+  const { error } = await admin.from('lessons').delete().eq('id', lessonId);
+  if (error) return { ok: false, error: error.message };
+  revalidatePath('/admin/academy');
+  revalidatePath('/admin/progress');
+  return { ok: true };
+}
+
+// ======================================================
+// TEMPLATES CATALOG CRUD
+// ======================================================
+export interface TemplateInput {
+  id?: string;
+  slug: string;
+  title_tr: string;
+  title_en: string;
+  title_id: string;
+  desc_tr: string;
+  desc_en: string;
+  desc_id: string;
+  preview_image_path: string;
+  storage_file_path: string;
+  category: string;
+  sort_order: number;
+  is_published: boolean;
+  required_role: UserRole[];
+}
+
+export async function saveTemplateAction(
+  input: TemplateInput
+): Promise<{ ok: boolean; error?: string; id?: string }> {
+  await requireRole(['admin']);
+  const slug = input.slug.trim().toLowerCase().replace(/[^a-z0-9-_]/g, '-');
+  if (!slug || !input.storage_file_path.trim()) {
+    return { ok: false, error: 'Slug ve dosya yolu zorunludur.' };
+  }
+  const preview = input.preview_image_path.trim() || null;
+  if (preview && /^https?:\/\//i.test(preview) && !isSafeExternalUrl(preview, true)) {
+    return { ok: false, error: 'Önizleme görsel URL geçerli bir HTTPS adresi olmalıdır.' };
+  }
+
+  const fallbackTitle = input.title_en.trim() || input.title_tr.trim() || slug;
+  const roles: UserRole[] =
+    input.required_role.length > 0 ? input.required_role : ['level_1', 'level_2', 'admin'];
+
+  const payload = {
+    slug,
+    title_i18n: {
+      tr: input.title_tr.trim() || fallbackTitle,
+      en: input.title_en.trim() || fallbackTitle,
+      id: input.title_id.trim() || fallbackTitle,
+    },
+    description_i18n: {
+      tr: input.desc_tr.trim(),
+      en: input.desc_en.trim(),
+      id: input.desc_id.trim(),
+    },
+    preview_image_path: preview,
+    storage_file_path: input.storage_file_path.trim(),
+    category: input.category.trim() || 'general',
+    sort_order: Number.isFinite(input.sort_order) ? input.sort_order : 0,
+    is_published: Boolean(input.is_published),
+    required_role: roles,
+    updated_at: new Date().toISOString(),
+  };
+
+  const admin = createAdminClient();
+  if (input.id) {
+    const { error } = await admin.from('templates_catalog').update(payload).eq('id', input.id);
+    if (error) return { ok: false, error: error.message };
+    revalidatePath('/admin/content');
+    return { ok: true, id: input.id };
+  }
+
+  const { data, error } = await admin
+    .from('templates_catalog')
+    .insert(payload)
+    .select('id')
+    .single();
+  if (error || !data) return { ok: false, error: error?.message || 'Şablon eklenemedi.' };
+  revalidatePath('/admin/content');
+  return { ok: true, id: data.id };
+}
+
+export async function deleteTemplateAction(
+  id: string
+): Promise<{ ok: boolean; error?: string }> {
+  await requireRole(['admin']);
+  if (!id) return { ok: false, error: 'Geçersiz şablon ID.' };
+  const admin = createAdminClient();
+  const { error } = await admin.from('templates_catalog').delete().eq('id', id);
+  if (error) return { ok: false, error: error.message };
+  revalidatePath('/admin/content');
+  return { ok: true };
+}
+
+// ======================================================
+// AFFILIATE / PARTNER LINKS CRUD
+// ======================================================
+export interface AffiliateLinkInput {
+  id?: string;
+  slug: string;
+  title: string;
+  desc_tr: string;
+  desc_en: string;
+  desc_id: string;
+  target_url: string;
+  category: string;
+  sort_order: number;
+  is_active: boolean;
+}
+
+export async function saveAffiliateLinkAction(
+  input: AffiliateLinkInput
+): Promise<{ ok: boolean; error?: string; id?: string }> {
+  await requireRole(['admin']);
+  const slug = input.slug.trim().toLowerCase().replace(/[^a-z0-9-_]/g, '-');
+  const targetUrl = input.target_url.trim();
+  if (!slug || !input.title.trim() || !targetUrl) {
+    return { ok: false, error: 'Slug, başlık ve hedef URL zorunludur.' };
+  }
+  if (!isSafeExternalUrl(targetUrl, true)) {
+    return { ok: false, error: 'Partner bağlantısı geçerli bir HTTPS URL olmalıdır.' };
+  }
+
+  const payload = {
+    slug,
+    title: input.title.trim(),
+    description_i18n: {
+      tr: input.desc_tr.trim(),
+      en: input.desc_en.trim(),
+      id: input.desc_id.trim(),
+    },
+    target_url: targetUrl,
+    category: input.category.trim() || 'partner',
+    sort_order: Number.isFinite(input.sort_order) ? input.sort_order : 0,
+    is_active: Boolean(input.is_active),
+    updated_at: new Date().toISOString(),
+  };
+
+  const admin = createAdminClient();
+  if (input.id) {
+    const { error } = await admin.from('affiliate_links').update(payload).eq('id', input.id);
+    if (error) return { ok: false, error: error.message };
+    revalidatePath('/admin/content');
+    return { ok: true, id: input.id };
+  }
+
+  const { data, error } = await admin
+    .from('affiliate_links')
+    .insert(payload)
+    .select('id')
+    .single();
+  if (error || !data) return { ok: false, error: error?.message || 'Bağlantı eklenemedi.' };
+  revalidatePath('/admin/content');
+  return { ok: true, id: data.id };
+}
+
+export async function deleteAffiliateLinkAction(
+  id: string
+): Promise<{ ok: boolean; error?: string }> {
+  await requireRole(['admin']);
+  if (!id) return { ok: false, error: 'Geçersiz bağlantı ID.' };
+  const admin = createAdminClient();
+  const { error } = await admin.from('affiliate_links').delete().eq('id', id);
+  if (error) return { ok: false, error: error.message };
+  revalidatePath('/admin/content');
+  return { ok: true };
+}
+
+// ======================================================
+// PLANS & PRICING MANAGEMENT
+// ======================================================
+export interface PlanUpdateInput {
+  id: string;
+  price_usd: number;
+  price_try: number;
+  price_idr: number;
+  normal_price_usd: number | null;
+  normal_price_idr: number | null;
+  seat_limit: number | null;
+  is_active: boolean;
+  name_tr: string;
+  name_en: string;
+  name_id: string;
+  desc_tr: string;
+  desc_en: string;
+  desc_id: string;
+  features_tr: string[];
+  features_en: string[];
+  features_id: string[];
+}
+
+export async function savePlanAction(
+  input: PlanUpdateInput
+): Promise<{ ok: boolean; error?: string }> {
+  await requireRole(['admin']);
+  if (!input.id) return { ok: false, error: 'Geçersiz paket ID.' };
+  if (
+    !Number.isFinite(input.price_usd) ||
+    !Number.isFinite(input.price_try) ||
+    !Number.isFinite(input.price_idr) ||
+    input.price_usd < 0 ||
+    input.price_try < 0 ||
+    input.price_idr < 0
+  ) {
+    return { ok: false, error: 'Fiyatlar 0 veya daha büyük olmalıdır.' };
+  }
+
+  const admin = createAdminClient();
+  const basePatch: Record<string, unknown> = {
+    price_usd: input.price_usd,
+    price_try: input.price_try,
+    price_idr: Math.round(input.price_idr),
+    is_active: Boolean(input.is_active),
+    name_i18n: {
+      tr: input.name_tr.trim(),
+      en: input.name_en.trim(),
+      id: input.name_id.trim(),
+    },
+    description_i18n: {
+      tr: input.desc_tr.trim(),
+      en: input.desc_en.trim(),
+      id: input.desc_id.trim(),
+    },
+    features_i18n: {
+      tr: input.features_tr.map((s) => s.trim()).filter(Boolean),
+      en: input.features_en.map((s) => s.trim()).filter(Boolean),
+      id: input.features_id.map((s) => s.trim()).filter(Boolean),
+    },
+    updated_at: new Date().toISOString(),
+  };
+
+  const fullPatch = {
+    ...basePatch,
+    normal_price_usd: input.normal_price_usd,
+    normal_price_idr:
+      input.normal_price_idr !== null ? Math.round(input.normal_price_idr) : null,
+    seat_limit: input.seat_limit !== null ? Math.max(0, Math.round(input.seat_limit)) : null,
+  };
+
+  let { error } = await admin.from('plans').update(fullPatch).eq('id', input.id);
+  if (error && (error.code === '42703' || error.code === 'PGRST204')) {
+    const retry = await admin.from('plans').update(basePatch).eq('id', input.id);
+    error = retry.error;
+  }
+
+  if (error) return { ok: false, error: error.message };
+
+  revalidatePath('/admin/plans');
+  revalidatePath('/en/pricing');
+  revalidatePath('/tr/pricing');
+  revalidatePath('/id/pricing');
+  revalidatePath('/en');
+  revalidatePath('/tr');
+  revalidatePath('/id');
+  return { ok: true };
+}
+
+// ======================================================
+// ANNOUNCEMENT BANNER
+// ======================================================
+export async function saveAnnouncementBannerAction(
+  banner: AnnouncementBanner
+): Promise<{ ok: boolean; error?: string }> {
+  await requireRole(['admin']);
+  const linkUrl = (banner.link_url || '').trim();
+  if (linkUrl && !linkUrl.startsWith('/') && !isSafeExternalUrl(linkUrl, true)) {
+    return { ok: false, error: 'Duyuru bağlantısı "/" ile başlamalı veya geçerli bir HTTPS URL olmalıdır.' };
+  }
+
+  const allowedTones: AnnouncementBanner['tone'][] = ['orange', 'info', 'emerald', 'dark'];
+  const clean: AnnouncementBanner = {
+    enabled: Boolean(banner.enabled),
+    text_tr: (banner.text_tr || '').trim().slice(0, 300),
+    text_en: (banner.text_en || '').trim().slice(0, 300),
+    text_id: (banner.text_id || '').trim().slice(0, 300),
+    link_url: linkUrl,
+    tone: allowedTones.includes(banner.tone) ? banner.tone : 'orange',
+  };
+
+  const admin = createAdminClient();
+  const { error } = await admin.from('site_settings').upsert({
+    key: 'announcement_banner',
+    value: clean,
+    updated_at: new Date().toISOString(),
+  });
+  if (error) return { ok: false, error: error.message };
+
+  revalidatePath('/', 'layout');
+  revalidatePath('/admin/settings');
+  return { ok: true };
+}
+
+// ======================================================
+// BULK EMAIL SENDER
+// ======================================================
+export type BulkEmailAudience = 'active_students' | 'pending_payment' | 'all_users' | 'referrers';
+
+export async function sendBulkEmailAction(input: {
+  audience: BulkEmailAudience;
+  subject: string;
+  body: string;
+  ctaLabel?: string;
+  ctaUrl?: string;
+}): Promise<{
+  ok: boolean;
+  sent?: number;
+  failed?: number;
+  total?: number;
+  error?: string;
+}> {
+  await requireRole(['admin']);
+  const subject = (input.subject || '').trim();
+  const body = (input.body || '').trim();
+  if (subject.length < 2 || body.length < 5) {
+    return { ok: false, error: 'Konu ve mesaj içeriği zorunludur.' };
+  }
+  const ctaUrl = (input.ctaUrl || '').trim();
+  if (ctaUrl && !isSafeExternalUrl(ctaUrl, true)) {
+    return { ok: false, error: 'Buton bağlantısı geçerli bir HTTPS adresi olmalıdır.' };
+  }
+
+  const admin = createAdminClient();
+  const { data: profiles, error } = await admin
+    .from('profiles')
+    .select('id, email, role, account_status, referred_by');
+
+  if (error) return { ok: false, error: error.message };
+
+  const all = profiles || [];
+  let targetEmails: string[] = [];
+
+  if (input.audience === 'active_students') {
+    targetEmails = all
+      .filter((p) => p.role !== 'free' && p.account_status !== 'suspended')
+      .map((p) => p.email);
+  } else if (input.audience === 'pending_payment') {
+    targetEmails = all
+      .filter((p) => p.role === 'free' || p.account_status === 'pending_payment')
+      .map((p) => p.email);
+  } else if (input.audience === 'referrers') {
+    const refIds = new Set(all.map((p) => p.referred_by).filter(Boolean) as string[]);
+    targetEmails = all.filter((p) => refIds.has(p.id)).map((p) => p.email);
+  } else {
+    targetEmails = all.map((p) => p.email);
+  }
+
+  const uniqueEmails = Array.from(new Set(targetEmails.filter(Boolean)));
+  if (uniqueEmails.length === 0) {
+    return { ok: false, error: 'Seçilen kitlede e-posta adresi bulunamadı.', total: 0 };
+  }
+
+  const result = await sendBulkAnnouncementEmail({
+    recipients: uniqueEmails,
+    subject,
+    body,
+    ctaLabel: input.ctaLabel,
+    ctaUrl: ctaUrl || undefined,
+  });
+
+  return {
+    ok: result.ok,
+    sent: result.sent,
+    failed: result.failed,
+    total: uniqueEmails.length,
+    error: result.error,
+  };
+}
+

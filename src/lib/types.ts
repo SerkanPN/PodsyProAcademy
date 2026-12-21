@@ -68,6 +68,28 @@ export interface ReferralEvent {
   created_at: string;
 }
 
+export interface CertificateRecord {
+  id: string;
+  user_id: string;
+  certificate_code: string;
+  recipient_name: string;
+  program_title: string;
+  status: 'valid' | 'revoked';
+  issued_by: string | null;
+  issued_at: string;
+  notes?: string | null;
+  created_at: string;
+}
+
+export interface AnnouncementBanner {
+  enabled: boolean;
+  text_tr: string;
+  text_en: string;
+  text_id: string;
+  link_url: string;
+  tone: 'orange' | 'info' | 'emerald' | 'dark';
+}
+
 export interface StructuredPaymentChannels {
   usdt_network: string;
   usdt_address: string;

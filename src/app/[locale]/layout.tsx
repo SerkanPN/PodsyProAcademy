@@ -6,6 +6,7 @@ import { Layers } from 'lucide-react';
 import { routing } from '@/i18n/routing';
 import { Link } from '@/i18n/navigation';
 import { MarketingHeader } from '@/components/MarketingHeader';
+import { SiteAnnouncementBanner } from '@/components/SiteAnnouncementBanner';
 import { ROOT_DOMAIN } from '@/lib/config/domains';
 import { buildPublicMetadata, getCanonicalBaseUrl } from '@/lib/seo';
 
@@ -84,6 +85,7 @@ export default async function LocaleLayout({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <div className="flex min-h-screen flex-col">
+        <SiteAnnouncementBanner locale={locale} />
         <MarketingHeader />
         <main className="flex-1">{children}</main>
 

@@ -1,0 +1,488 @@
+'use client';
+
+import { useState } from 'react';
+import { Pencil, Plus, Trash2, X } from 'lucide-react';
+import {
+  createLessonAction,
+  deleteLessonAction,
+  updateLessonFullAction,
+} from '@/app/admin/actions';
+import { pickI18n, type Course, type Lesson } from '@/lib/types';
+
+interface LessonFormState {
+  id?: string;
+  course_id: string;
+  lesson_number: string;
+  slug: string;
+  title_tr: string;
+  title_en: string;
+  title_id: string;
+  summary_tr: string;
+  summary_en: string;
+  summary_id: string;
+  video_path: string;
+  duration_seconds: string;
+  resource_pdf_path: string;
+  sort_order: string;
+  is_free_preview: boolean;
+  is_published: boolean;
+}
+
+function makeEmptyForm(defaultCourseId: string): LessonFormState {
+  return {
+    course_id: defaultCourseId,
+    lesson_number: '1',
+    slug: '',
+    title_tr: '',
+    title_en: '',
+    title_id: '',
+    summary_tr: '',
+    summary_en: '',
+    summary_id: '',
+    video_path: '',
+    duration_seconds: '',
+    resource_pdf_path: '',
+    sort_order: '0',
+    is_free_preview: false,
+    is_published: true,
+  };
+}
+
+export function AdminAcademyClient({
+  initialCourses,
+  initialLessons,
+}: {
+  initialCourses: Course[];
+  initialLessons: Lesson[];
+}) {
+  const [lessons, setLessons] = useState<Lesson[]>(initialLessons);
+  const [editing, setEditing] = useState<LessonFormState | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+
+  const courseName = (courseId: string) => {
+    const c = initialCourses.find((item) => item.id === courseId);
+    return c ? pickI18n(c.title_i18n, 'tr', c.slug) : '—';
+  };
+
+  function openNew() {
+    setFeedback(null);
+    setEditing(makeEmptyForm(initialCourses[0]?.id || ''));
+  }
+
+  function openEdit(lesson: Lesson) {
+    setFeedback(null);
+    setEditing({
+      id: lesson.id,
+      course_id: lesson.course_id,
+      lesson_number: String(lesson.lesson_number ?? 1),
+      slug: lesson.slug,
+      title_tr: lesson.title_i18n?.tr || '',
+      title_en: lesson.title_i18n?.en || '',
+      title_id: lesson.title_i18n?.id || '',
+      summary_tr: lesson.summary_i18n?.tr || '',
+      summary_en: lesson.summary_i18n?.en || '',
+      summary_id: lesson.summary_i18n?.id || '',
+      video_path: lesson.video_path || '',
+      duration_seconds: lesson.duration_seconds ? String(lesson.duration_seconds) : '',
+      resource_pdf_path: lesson.resource_pdf_path || '',
+      sort_order: String(lesson.sort_order ?? 0),
+      is_free_preview: Boolean(lesson.is_free_preview),
+      is_published: Boolean(lesson.is_published),
+    });
+  }
+
+  async function handleSave(e: React.FormEvent) {
+    e.preventDefault();
+    if (!editing) return;
+    setBusy(true);
+    setFeedback(null);
+
+    const payload = {
+      course_id: editing.course_id,
+      lesson_number: Number(editing.lesson_number) || 1,
+      slug: editing.slug,
+      title_tr: editing.title_tr,
+      title_en: editing.title_en,
+      title_id: editing.title_id,
+      summary_tr: editing.summary_tr,
+      summary_en: editing.summary_en,
+      summary_id: editing.summary_id,
+      video_path: editing.video_path,
+      duration_seconds:
+        editing.duration_seconds.trim() === '' ? null : Number(editing.duration_seconds),
+      resource_pdf_path: editing.resource_pdf_path.trim() || null,
+      sort_order: Number(editing.sort_order) || 0,
+      is_free_preview: editing.is_free_preview,
+      is_published: editing.is_published,
+    };
+
+    const res = editing.id
+      ? await updateLessonFullAction({ ...payload, id: editing.id })
+      : await createLessonAction(payload);
+    setBusy(false);
+
+    if (!res.ok) {
+      setFeedback({ type: 'err', text: res.error || 'İşlem başarısız.' });
+      return;
+    }
+
+    const updatedItem: Lesson = {
+      id: editing.id || (res as { id?: string }).id || `new-${Date.now()}`,
+      course_id: payload.course_id,
+      lesson_number: payload.lesson_number,
+      slug: payload.slug.trim().toLowerCase(),
+      title_i18n: {
+        tr: payload.title_tr || payload.title_en,
+        en: payload.title_en || payload.title_tr,
+        id: payload.title_id || payload.title_en,
+      },
+      summary_i18n: {
+        tr: payload.summary_tr,
+        en: payload.summary_en,
+        id: payload.summary_id,
+      },
+      video_path: payload.video_path,
+      duration_seconds: payload.duration_seconds,
+      resource_pdf_path: payload.resource_pdf_path,
+      is_free_preview: payload.is_free_preview,
+      is_published: payload.is_published,
+      sort_order: payload.sort_order,
+    };
+
+    setLessons((prev) => {
+      const next = editing.id
+        ? prev.map((l) => (l.id === editing.id ? updatedItem : l))
+        : [...prev, updatedItem];
+      return next.sort((a, b) => a.sort_order - b.sort_order);
+    });
+    setEditing(null);
+    setFeedback({ type: 'ok', text: editing.id ? 'Ders güncellendi.' : 'Yeni ders eklendi.' });
+  }
+
+  async function handleDelete(lessonId: string) {
+    setBusy(true);
+    setFeedback(null);
+    const res = await deleteLessonAction(lessonId);
+    setBusy(false);
+    if (!res.ok) {
+      setFeedback({ type: 'err', text: res.error || 'Ders silinemedi.' });
+      return;
+    }
+    setLessons((prev) => prev.filter((l) => l.id !== lessonId));
+    setConfirmDeleteId(null);
+    setFeedback({ type: 'ok', text: 'Ders silindi.' });
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white">
+            Akademi Dersleri ve Videolar
+          </h1>
+          <p className="mt-1 text-sm text-slate-500">
+            Yeni ders ekleyin, çok dilli başlık/özetleri, video/PDF bağlantılarını ve yayın durumlarını yönetin.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={openNew}
+          disabled={initialCourses.length === 0}
+          className="inline-flex items-center gap-1.5 rounded-xl bg-[#F1641E] px-4 py-2 text-xs font-semibold text-white hover:bg-[#D95314] disabled:opacity-40 whitespace-nowrap shrink-0"
+        >
+          <Plus className="h-4 w-4" />
+          Yeni Ders Ekle
+        </button>
+      </div>
+
+      {feedback && (
+        <div
+          className={`rounded-xl border px-4 py-3 text-xs font-medium ${
+            feedback.type === 'ok'
+              ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200'
+              : 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200'
+          }`}
+        >
+          {feedback.text}
+        </div>
+      )}
+
+      {editing && (
+        <form
+          onSubmit={handleSave}
+          className="space-y-4 rounded-2xl border border-[#F1641E]/40 bg-white p-6 shadow-sm dark:border-[#F1641E]/30 dark:bg-slate-900"
+        >
+          <div className="flex items-center justify-between border-b border-slate-200 pb-3 dark:border-slate-800">
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">
+              {editing.id ? 'Dersi Düzenle' : 'Yeni Ders Oluştur'}
+            </h2>
+            <button
+              type="button"
+              onClick={() => setEditing(null)}
+              className="rounded-lg p-1 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div>
+              <label className="mb-1 block text-xs font-semibold">Kurs *</label>
+              <select
+                required
+                value={editing.course_id}
+                onChange={(e) => setEditing({ ...editing, course_id: e.target.value })}
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-950"
+              >
+                {initialCourses.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {pickI18n(c.title_i18n, 'tr', c.slug)}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold">Slug (benzersiz) *</label>
+              <input
+                required
+                value={editing.slug}
+                onChange={(e) => setEditing({ ...editing, slug: e.target.value })}
+                placeholder="lesson-01-intro"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs dark:border-slate-700 dark:bg-slate-950"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold">Ders No</label>
+              <input
+                type="number"
+                value={editing.lesson_number}
+                onChange={(e) => setEditing({ ...editing, lesson_number: e.target.value })}
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs dark:border-slate-700 dark:bg-slate-950"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold">Sıralama</label>
+              <input
+                type="number"
+                value={editing.sort_order}
+                onChange={(e) => setEditing({ ...editing, sort_order: e.target.value })}
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs dark:border-slate-700 dark:bg-slate-950"
+              />
+            </div>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-3">
+            <div>
+              <label className="mb-1 block text-xs font-semibold">Başlık (TR) *</label>
+              <input
+                required
+                value={editing.title_tr}
+                onChange={(e) => setEditing({ ...editing, title_tr: e.target.value })}
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-950"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold">Başlık (EN)</label>
+              <input
+                value={editing.title_en}
+                onChange={(e) => setEditing({ ...editing, title_en: e.target.value })}
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-950"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold">Başlık (ID)</label>
+              <input
+                value={editing.title_id}
+                onChange={(e) => setEditing({ ...editing, title_id: e.target.value })}
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-950"
+              />
+            </div>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-3">
+            <div>
+              <label className="mb-1 block text-xs font-semibold">Özet (TR)</label>
+              <textarea
+                rows={2}
+                value={editing.summary_tr}
+                onChange={(e) => setEditing({ ...editing, summary_tr: e.target.value })}
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-950"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold">Özet (EN)</label>
+              <textarea
+                rows={2}
+                value={editing.summary_en}
+                onChange={(e) => setEditing({ ...editing, summary_en: e.target.value })}
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-950"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold">Özet (ID)</label>
+              <textarea
+                rows={2}
+                value={editing.summary_id}
+                onChange={(e) => setEditing({ ...editing, summary_id: e.target.value })}
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-950"
+              />
+            </div>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-3">
+            <div>
+              <label className="mb-1 block text-xs font-semibold">Video Yolu / HTTPS URL</label>
+              <input
+                value={editing.video_path}
+                onChange={(e) => setEditing({ ...editing, video_path: e.target.value })}
+                placeholder="/level1/lesson-01.mp4 veya https://..."
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs dark:border-slate-700 dark:bg-slate-950"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold">PDF Kaynak Yolu / HTTPS URL</label>
+              <input
+                value={editing.resource_pdf_path}
+                onChange={(e) => setEditing({ ...editing, resource_pdf_path: e.target.value })}
+                placeholder="/pdfs/lesson-01.pdf veya https://..."
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs dark:border-slate-700 dark:bg-slate-950"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold">Süre (saniye)</label>
+              <input
+                type="number"
+                min={0}
+                value={editing.duration_seconds}
+                onChange={(e) => setEditing({ ...editing, duration_seconds: e.target.value })}
+                placeholder="420"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs dark:border-slate-700 dark:bg-slate-950"
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-6 pt-1">
+            <label className="flex items-center gap-2 text-xs font-medium">
+              <input
+                type="checkbox"
+                checked={editing.is_published}
+                onChange={(e) => setEditing({ ...editing, is_published: e.target.checked })}
+              />
+              Yayında
+            </label>
+            <label className="flex items-center gap-2 text-xs font-medium">
+              <input
+                type="checkbox"
+                checked={editing.is_free_preview}
+                onChange={(e) => setEditing({ ...editing, is_free_preview: e.target.checked })}
+              />
+              Önizleme Dersi
+            </label>
+          </div>
+
+          <div className="flex items-center gap-3 pt-2">
+            <button
+              type="submit"
+              disabled={busy}
+              className="rounded-lg bg-[#F1641E] px-5 py-2 text-xs font-semibold text-white hover:bg-[#D95314] disabled:opacity-50"
+            >
+              {busy ? 'Kaydediliyor...' : 'Kaydet'}
+            </button>
+            <button
+              type="button"
+              onClick={() => setEditing(null)}
+              className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:text-slate-300"
+            >
+              Vazgeç
+            </button>
+          </div>
+        </form>
+      )}
+
+      <div className="space-y-2.5">
+        {lessons.map((lesson) => (
+          <div
+            key={lesson.id}
+            className="flex flex-col justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center dark:border-slate-800 dark:bg-slate-900"
+          >
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-mono text-[11px] font-bold text-[#F1641E]">
+                  #{String(lesson.lesson_number).padStart(2, '0')}
+                </span>
+                <span className="rounded bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                  {courseName(lesson.course_id)}
+                </span>
+                {lesson.is_published ? (
+                  <span className="rounded bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300">
+                    Yayında
+                  </span>
+                ) : (
+                  <span className="rounded bg-slate-200 px-2 py-0.5 text-[10px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-400">
+                    Taslak
+                  </span>
+                )}
+                {lesson.is_free_preview && (
+                  <span className="rounded bg-indigo-100 px-2 py-0.5 text-[10px] font-bold text-indigo-800 dark:bg-indigo-500/15 dark:text-indigo-300">
+                    Önizleme
+                  </span>
+                )}
+              </div>
+              <p className="mt-1 text-sm font-semibold text-slate-900 dark:text-white">
+                {pickI18n(lesson.title_i18n, 'tr', lesson.slug)}
+              </p>
+              <p className="truncate font-mono text-[11px] text-slate-500">
+                {lesson.video_path || 'Video tanımlı değil'}
+              </p>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => openEdit(lesson)}
+                className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-[#F1641E] dark:border-slate-700 dark:text-slate-200"
+              >
+                <Pencil className="h-3.5 w-3.5" />
+                Düzenle
+              </button>
+              {confirmDeleteId === lesson.id ? (
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => handleDelete(lesson.id)}
+                    className="rounded-lg bg-rose-600 px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-rose-700"
+                  >
+                    Sil
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmDeleteId(null)}
+                    className="text-[11px] text-slate-500 hover:text-slate-900"
+                  >
+                    İptal
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setConfirmDeleteId(lesson.id)}
+                  className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/10"
+                  aria-label="Dersi sil"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              )}
+            </div>
+          </div>
+        ))}
+        {lessons.length === 0 && (
+          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-900">
+            Henüz kayıtlı ders bulunmuyor.
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

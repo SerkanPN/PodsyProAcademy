@@ -1,15 +1,18 @@
 import { createAdminClient } from '@/lib/supabase/admin';
 import { requireRole } from '@/lib/auth/guards';
 import { updateSiteSettingsAction } from '@/app/admin/actions';
+import { AdminCommsClient } from '@/components/AdminCommsClient';
+import type { AnnouncementBanner } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
 
 export default async function AdminSettingsPage() {
   await requireRole(['admin']);
   const admin = createAdminClient();
-  const { data: settings } = await admin
-    .from('site_settings')
-    .select('key, value');
+  const [{ data: settings }, { data: profiles }] = await Promise.all([
+    admin.from('site_settings').select('key, value'),
+    admin.from('profiles').select('id, role, account_status, referred_by'),
+  ]);
 
   const getVal = (key: string) =>
     (settings?.find((s) => s.key === key)?.value as Record<string, string>) || {};
@@ -18,6 +21,36 @@ export default async function AdminSettingsPage() {
   const inst = getVal('manual_payment_instructions');
   const channels = getVal('payment_channels');
   const structured = getVal('payment_channels_structured');
+  const rawBanner = (settings?.find((s) => s.key === 'announcement_banner')?.value ||
+    {}) as Partial<AnnouncementBanner>;
+
+  const initialBanner: AnnouncementBanner = {
+    enabled: Boolean(rawBanner.enabled),
+    text_tr: typeof rawBanner.text_tr === 'string' ? rawBanner.text_tr : '',
+    text_en: typeof rawBanner.text_en === 'string' ? rawBanner.text_en : '',
+    text_id: typeof rawBanner.text_id === 'string' ? rawBanner.text_id : '',
+    link_url: typeof rawBanner.link_url === 'string' ? rawBanner.link_url : '',
+    tone:
+      rawBanner.tone === 'info' ||
+      rawBanner.tone === 'emerald' ||
+      rawBanner.tone === 'dark' ||
+      rawBanner.tone === 'orange'
+        ? rawBanner.tone
+        : 'orange',
+  };
+
+  const allProfiles = profiles || [];
+  const referrerIds = new Set(allProfiles.map((p) => p.referred_by).filter(Boolean) as string[]);
+  const audienceCounts = {
+    active_students: allProfiles.filter(
+      (p) => p.role !== 'free' && p.account_status !== 'suspended'
+    ).length,
+    pending_payment: allProfiles.filter(
+      (p) => p.role === 'free' || p.account_status === 'pending_payment'
+    ).length,
+    referrers: allProfiles.filter((p) => referrerIds.has(p.id)).length,
+    all_users: allProfiles.length,
+  };
 
   return (
     <div className="max-w-3xl space-y-6">
@@ -206,6 +239,8 @@ export default async function AdminSettingsPage() {
           Ayarları Kaydet
         </button>
       </form>
+
+      <AdminCommsClient initialBanner={initialBanner} audienceCounts={audienceCounts} />
     </div>
   );
 }
