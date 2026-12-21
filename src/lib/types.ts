@@ -27,6 +27,9 @@ export interface Plan {
   price_usd: number;
   price_try: number;
   price_idr: number;
+  normal_price_usd?: number | null;
+  normal_price_idr?: number | null;
+  seat_limit?: number | null;
   billing_type: 'one_time' | 'monthly' | 'yearly';
   duration_days: number | null;
   is_active: boolean;
@@ -113,6 +116,24 @@ export interface AffiliateLink {
   category: string;
   sort_order: number;
   is_active: boolean;
+}
+
+export type StorePlatform = 'etsy' | 'shopify' | 'amazon' | 'shopee' | 'tiktok_shop' | 'other';
+export type StoreStatus = 'pending_setup' | 'active' | 'paused' | 'disconnected';
+
+export interface UserStore {
+  id: string;
+  user_id: string;
+  platform: StorePlatform;
+  store_name: string;
+  store_url: string | null;
+  store_handle: string | null;
+  niche: string | null;
+  monthly_target_idr: number | null;
+  status: StoreStatus;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
 }
 
 export function pickI18n(obj: I18nText | null | undefined, locale: string, fallback = ''): string {

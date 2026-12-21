@@ -376,7 +376,7 @@ export function MarginGaugeGraphic() {
           cy="50"
           r={radius}
           fill="none"
-          stroke="rgba(33,33,33,0.08)"
+          className="stroke-black/[0.08] dark:stroke-white/10"
           strokeWidth="10"
         />
         <circle
@@ -392,7 +392,7 @@ export function MarginGaugeGraphic() {
           className="transition-all duration-1000"
         />
       </svg>
-      <span className="absolute font-display text-xl font-extrabold tracking-tight text-[#212121] tabular-nums">
+      <span className="absolute font-display text-xl font-extrabold tracking-tight text-[#212121] tabular-nums dark:text-white">
         80%+
       </span>
     </div>
@@ -622,8 +622,8 @@ export function TestimonialsCarousel({
               key={`${item.name}-${position}`}
               className={`${visibilityClass} flex-col justify-between rounded-2xl border p-7 transform-gpu transition-all duration-300 ease-out hover:-translate-y-1.5 hover:scale-[1.02] motion-reduce:hover:transform-none ${
                 isPrimary
-                  ? 'border-[#F1641E]/35 bg-white shadow-[0_18px_45px_-22px_rgba(241,100,30,0.28)] hover:border-[#F1641E]/65 hover:shadow-[0_26px_60px_-20px_rgba(241,100,30,0.38)]'
-                  : 'border-black/[0.07] bg-white shadow-[0_2px_10px_rgba(0,0,0,0.03)] hover:border-[#F1641E]/40 hover:shadow-[0_22px_50px_-22px_rgba(33,33,33,0.18)]'
+                  ? 'border-[#F1641E]/35 bg-white shadow-[0_18px_45px_-22px_rgba(241,100,30,0.28)] hover:border-[#F1641E]/65 hover:shadow-[0_26px_60px_-20px_rgba(241,100,30,0.38)] dark:border-[#F1641E]/45 dark:bg-[#17171B] dark:shadow-[0_18px_45px_-22px_rgba(241,100,30,0.24)]'
+                  : 'border-black/[0.07] bg-white shadow-[0_2px_10px_rgba(0,0,0,0.03)] hover:border-[#F1641E]/40 hover:shadow-[0_22px_50px_-22px_rgba(33,33,33,0.18)] dark:border-white/10 dark:bg-[#151518] dark:shadow-none dark:hover:border-[#F1641E]/50 dark:hover:shadow-[0_22px_50px_-22px_rgba(0,0,0,0.75)]'
               }`}
             >
               <div>
@@ -636,44 +636,44 @@ export function TestimonialsCarousel({
                       />
                     ))}
                   </div>
-                  <span className="rounded-md bg-[#FFF1EB] px-2.5 py-1 text-[11px] font-semibold text-[#C94B0F]">
+                  <span className="rounded-md bg-[#FFF1EB] px-2.5 py-1 text-[11px] font-semibold text-[#C94B0F] dark:bg-[#F1641E]/15 dark:text-[#FFA273]">
                     {item.result}
                   </span>
                 </div>
 
-                <Quote className="mt-5 h-5 w-5 text-neutral-300" />
-                <p className="mt-2.5 text-sm leading-relaxed text-[#212121]">
+                <Quote className="mt-5 h-5 w-5 text-neutral-300 dark:text-neutral-600" />
+                <p className="mt-2.5 text-sm leading-relaxed text-[#212121] dark:text-neutral-200">
                   {item.quote}
                 </p>
 
                 {/* Verified Store Revenue Badge */}
-                <div className="mt-5 inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/90 px-3 py-1.5">
-                  <BadgeCheck className="h-4 w-4 shrink-0 text-emerald-600" />
-                  <span className="font-mono text-xs font-bold text-emerald-900 tabular-nums">
+                <div className="mt-5 inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/90 px-3 py-1.5 dark:border-emerald-500/30 dark:bg-emerald-500/10">
+                  <BadgeCheck className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                  <span className="font-mono text-xs font-bold text-emerald-900 tabular-nums dark:text-emerald-200">
                     {item.revenueBadge}
                   </span>
-                  <span className="h-3 w-px bg-emerald-200" aria-hidden="true" />
-                  <span className="text-[11px] font-semibold text-emerald-700">
+                  <span className="h-3 w-px bg-emerald-200 dark:bg-emerald-500/30" aria-hidden="true" />
+                  <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
                     {item.verifiedLabel}
                   </span>
                 </div>
               </div>
 
-              <div className="mt-6 flex items-center gap-3 border-t border-neutral-100 pt-5">
+              <div className="mt-6 flex items-center gap-3 border-t border-neutral-100 pt-5 dark:border-white/10">
                 <span
                   className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-display text-xs font-bold ${
                     isPrimary
                       ? 'bg-[#F1641E] text-white'
-                      : 'bg-[#212121] text-white'
+                      : 'bg-[#212121] text-white dark:bg-white/15 dark:text-white'
                   }`}
                 >
                   {item.initials}
                 </span>
                 <div>
-                  <p className="font-display text-sm font-bold text-[#212121]">
+                  <p className="font-display text-sm font-bold text-[#212121] dark:text-white">
                     {item.name}
                   </p>
-                  <p className="text-xs text-neutral-500">{item.role}</p>
+                  <p className="text-xs text-neutral-500 dark:text-neutral-400">{item.role}</p>
                 </div>
               </div>
             </article>
@@ -694,7 +694,7 @@ export function TestimonialsCarousel({
               className={`h-2 rounded-full transition-all duration-200 ${
                 idx === active
                   ? 'w-7 bg-[#F1641E]'
-                  : 'w-2 bg-neutral-300 hover:bg-neutral-400'
+                  : 'w-2 bg-neutral-300 hover:bg-neutral-400 dark:bg-white/20 dark:hover:bg-white/40'
               }`}
             />
           ))}
@@ -705,7 +705,7 @@ export function TestimonialsCarousel({
             type="button"
             onClick={prev}
             aria-label="Previous testimonial"
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-200 bg-white text-[#212121] shadow-sm transition hover:border-[#212121] hover:bg-[#F5F5F5]"
+            className="flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-200 bg-white text-[#212121] shadow-sm transition hover:border-[#212121] hover:bg-[#F5F5F5] dark:border-white/10 dark:bg-[#151518] dark:text-white dark:hover:border-white/30 dark:hover:bg-white/10"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
@@ -713,7 +713,7 @@ export function TestimonialsCarousel({
             type="button"
             onClick={next}
             aria-label="Next testimonial"
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-200 bg-white text-[#212121] shadow-sm transition hover:border-[#212121] hover:bg-[#F5F5F5]"
+            className="flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-200 bg-white text-[#212121] shadow-sm transition hover:border-[#212121] hover:bg-[#F5F5F5] dark:border-white/10 dark:bg-[#151518] dark:text-white dark:hover:border-white/30 dark:hover:bg-white/10"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
@@ -721,7 +721,7 @@ export function TestimonialsCarousel({
       </div>
 
       {note && (
-        <p className="mt-6 text-center text-[11px] leading-relaxed text-neutral-500">
+        <p className="mt-6 text-center text-[11px] leading-relaxed text-neutral-500 dark:text-neutral-400">
           {note}
         </p>
       )}
@@ -741,8 +741,8 @@ export function FaqAccordion({ faqs }: { faqs: FaqItem[] }) {
             key={faq.q}
             className={`overflow-hidden rounded-2xl border transition-all duration-150 ${
               isOpen
-                ? 'border-[#F1641E]/35 bg-white shadow-[0_8px_28px_-14px_rgba(241,100,30,0.2)]'
-                : 'border-black/[0.07] bg-white hover:border-neutral-300'
+                ? 'border-[#F1641E]/35 bg-white shadow-[0_8px_28px_-14px_rgba(241,100,30,0.2)] dark:border-[#F1641E]/45 dark:bg-[#17171B] dark:shadow-none'
+                : 'border-black/[0.07] bg-white hover:border-neutral-300 dark:border-white/10 dark:bg-[#151518] dark:hover:border-white/25'
             }`}
           >
             <button
@@ -751,14 +751,14 @@ export function FaqAccordion({ faqs }: { faqs: FaqItem[] }) {
               aria-expanded={isOpen}
               className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left"
             >
-              <span className="font-display text-[15px] font-semibold text-[#212121] sm:text-base">
+              <span className="font-display text-[15px] font-semibold text-[#212121] sm:text-base dark:text-white">
                 {faq.q}
               </span>
               <span
                 className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors ${
                   isOpen
                     ? 'bg-[#F1641E] text-white'
-                    : 'bg-[#F5F5F5] text-neutral-600'
+                    : 'bg-[#F5F5F5] text-neutral-600 dark:bg-white/10 dark:text-neutral-300'
                 }`}
               >
                 {isOpen ? (
@@ -769,7 +769,7 @@ export function FaqAccordion({ faqs }: { faqs: FaqItem[] }) {
               </span>
             </button>
             {isOpen && (
-              <div className="px-6 pb-5 pt-0 text-sm leading-relaxed text-neutral-600">
+              <div className="px-6 pb-5 pt-0 text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
                 {faq.a}
               </div>
             )}

@@ -48,6 +48,8 @@ export const metadata: Metadata = {
   },
 };
 
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('podsy-theme');if(t==='light'){document.documentElement.classList.remove('dark');}else{document.documentElement.classList.add('dark');}}catch(e){document.documentElement.classList.add('dark');}})();`;
+
 export default function RootLayout({
   children,
 }: {
@@ -56,9 +58,13 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`scroll-smooth ${displayFont.variable} ${bodyFont.variable} ${monoFont.variable}`}
+      suppressHydrationWarning
+      className={`dark scroll-smooth ${displayFont.variable} ${bodyFont.variable} ${monoFont.variable}`}
     >
-      <body className="min-h-screen bg-[#F5F5F5] font-sans text-[#212121] antialiased selection:bg-[#F1641E]/20 selection:text-[#212121]">
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
+      <body className="min-h-screen bg-[#F5F5F5] font-sans text-[#212121] antialiased selection:bg-[#F1641E]/25 selection:text-[#212121] dark:bg-[#0E0E10] dark:text-[#F5F5F5] dark:selection:text-white">
         {children}
       </body>
     </html>

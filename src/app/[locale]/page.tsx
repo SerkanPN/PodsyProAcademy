@@ -214,16 +214,16 @@ export default async function HomePage({
   const p = c.pillars;
 
   return (
-    <div className="bg-[#F5F5F5] text-[#212121]">
+    <div className="bg-[#F5F5F5] text-[#212121] dark:bg-[#0E0E10] dark:text-[#F5F5F5]">
       {/* 1. High-Impact SaaS Hero with Prominent Live 100-Seat Banner */}
-      <section className="relative overflow-hidden border-b border-black/[0.06] bg-white">
+      <section className="relative overflow-hidden border-b border-black/[0.06] bg-white dark:border-white/10 dark:bg-[#111114]">
         <div
           aria-hidden="true"
           className="saas-grid-lines pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_75%_65%_at_50%_20%,#000_50%,transparent_100%)]"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-0 h-[520px] w-[920px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(241,100,30,0.16)_0%,rgba(241,100,30,0.04)_45%,transparent_72%)] blur-2xl"
+          className="pointer-events-none absolute left-1/2 top-0 h-[520px] w-[920px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(241,100,30,0.16)_0%,rgba(241,100,30,0.04)_45%,transparent_72%)] blur-2xl dark:bg-[radial-gradient(circle,rgba(241,100,30,0.22)_0%,rgba(241,100,30,0.05)_45%,transparent_72%)]"
         />
 
         <div className="relative mx-auto max-w-7xl px-4 pb-20 pt-10 sm:px-6 sm:pt-14 lg:px-8 lg:pb-24 lg:pt-16">
@@ -240,14 +240,14 @@ export default async function HomePage({
 
           {/* Centered Copy Block */}
           <div className="mx-auto max-w-4xl text-center">
-            <h1 className="animate-hero-fade-up delay-100 font-display text-[clamp(2.5rem,5.4vw,4.35rem)] font-extrabold leading-[1.03] tracking-[-0.038em] text-balance text-[#212121]">
+            <h1 className="animate-hero-fade-up delay-100 font-display text-[clamp(2.5rem,5.4vw,4.35rem)] font-extrabold leading-[1.03] tracking-[-0.038em] text-balance text-[#212121] dark:text-white">
               {c.heroTitleLead}{' '}
               <span className="bg-gradient-to-r from-[#F1641E] to-[#FF8A4C] bg-clip-text text-transparent">
                 {c.heroTitleAccent}
               </span>
             </h1>
 
-            <p className="animate-hero-fade-up delay-200 mx-auto mt-6 max-w-2xl text-base leading-relaxed text-neutral-600 sm:text-lg">
+            <p className="animate-hero-fade-up delay-200 mx-auto mt-6 max-w-2xl text-base leading-relaxed text-neutral-600 sm:text-lg dark:text-neutral-300">
               {c.heroSubtitle}
             </p>
 
@@ -261,13 +261,13 @@ export default async function HomePage({
               </Link>
               <Link
                 href="/login"
-                className="inline-flex items-center rounded-xl border border-neutral-300 bg-white px-7 py-4 text-sm font-semibold text-[#212121] shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:border-[#212121] whitespace-nowrap shrink-0"
+                className="inline-flex items-center rounded-xl border border-neutral-300 bg-white px-7 py-4 text-sm font-semibold text-[#212121] shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:border-[#212121] dark:border-white/15 dark:bg-white/[0.06] dark:text-white dark:hover:border-white/35 dark:hover:bg-white/10 whitespace-nowrap shrink-0"
               >
                 {c.heroSecondaryCta}
               </Link>
             </div>
 
-            <p className="animate-hero-fade delay-400 mt-6 inline-flex items-center justify-center gap-2 text-xs font-medium text-neutral-500">
+            <p className="animate-hero-fade delay-400 mt-6 inline-flex items-center justify-center gap-2 text-xs font-medium text-neutral-500 dark:text-neutral-400">
               <ShieldCheck className="h-4 w-4 shrink-0 text-[#F1641E]" />
               <span>{c.heroMeta}</span>
             </p>
@@ -275,31 +275,31 @@ export default async function HomePage({
 
           {/* Elevated Animated SaaS Product Stage (NO Hybrid Value Ladder!) */}
           <div className="animate-hero-scale-up delay-500 relative mx-auto mt-14 max-w-5xl">
-            <div className="rounded-[26px] border border-neutral-800/80 bg-[#212121] p-2 shadow-[0_40px_100px_-28px_rgba(33,33,33,0.42)] sm:p-2.5">
-              <div className="overflow-hidden rounded-[18px] border border-white/10 bg-[#F5F5F5]">
+            <div className="rounded-[26px] border border-neutral-800/80 bg-[#212121] p-2 shadow-[0_40px_100px_-28px_rgba(33,33,33,0.42)] sm:p-2.5 dark:border-white/15 dark:bg-[#19191D] dark:shadow-[0_40px_100px_-28px_rgba(0,0,0,0.85)]">
+              <div className="overflow-hidden rounded-[18px] border border-white/10 bg-[#F5F5F5] dark:bg-[#111114]">
                 {/* App Chrome Bar */}
-                <div className="flex items-center justify-between border-b border-neutral-200 bg-white px-4 py-3 sm:px-5">
+                <div className="flex items-center justify-between border-b border-neutral-200 bg-white px-4 py-3 sm:px-5 dark:border-white/10 dark:bg-[#17171B]">
                   <div className="flex items-center gap-3">
                     <div className="flex items-center gap-1.5" aria-hidden="true">
-                      <span className="h-2.5 w-2.5 rounded-full bg-neutral-200" />
-                      <span className="h-2.5 w-2.5 rounded-full bg-neutral-200" />
+                      <span className="h-2.5 w-2.5 rounded-full bg-neutral-200 dark:bg-white/20" />
+                      <span className="h-2.5 w-2.5 rounded-full bg-neutral-200 dark:bg-white/20" />
                       <span className="h-2.5 w-2.5 rounded-full bg-[#F1641E]" />
                     </div>
-                    <div className="h-4 w-px bg-neutral-200" />
+                    <div className="h-4 w-px bg-neutral-200 dark:bg-white/10" />
                     <div className="flex items-center gap-2">
                       <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[#F1641E] text-white">
                         <Layers className="h-3.5 w-3.5" />
                       </span>
-                      <span className="font-display text-xs font-bold text-[#212121]">
+                      <span className="font-display text-xs font-bold text-[#212121] dark:text-white">
                         {c.mockup.workspaceTitle}
                       </span>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="hidden rounded-md bg-[#FFF1EB] px-2.5 py-1 text-[10px] font-semibold text-[#C94B0F] sm:inline-block">
+                    <span className="hidden rounded-md bg-[#FFF1EB] px-2.5 py-1 text-[10px] font-semibold text-[#C94B0F] sm:inline-block dark:bg-[#F1641E]/15 dark:text-[#FFA273]">
                       {c.mockup.badgeReady}
                     </span>
-                    <span className="rounded-md bg-[#212121] px-2.5 py-1 font-mono text-[10px] font-medium text-white">
+                    <span className="rounded-md bg-[#212121] px-2.5 py-1 font-mono text-[10px] font-medium text-white dark:bg-white/10">
                       {c.mockup.edition}
                     </span>
                   </div>
@@ -308,7 +308,7 @@ export default async function HomePage({
                 {/* Workspace Grid */}
                 <div className="grid gap-4 p-4 sm:p-5 lg:grid-cols-12">
                   {/* Left Mini Sidebar */}
-                  <div className="hidden lg:col-span-3 lg:flex lg:flex-col lg:justify-between lg:rounded-xl lg:border lg:border-neutral-200/80 lg:bg-white lg:p-3.5">
+                  <div className="hidden lg:col-span-3 lg:flex lg:flex-col lg:justify-between lg:rounded-xl lg:border lg:border-neutral-200/80 lg:bg-white lg:p-3.5 dark:lg:border-white/10 dark:lg:bg-[#17171B]">
                     <div className="space-y-1">
                       {[
                         { label: c.mockup.nav1, icon: CalendarCheck2, active: true },
@@ -322,8 +322,8 @@ export default async function HomePage({
                             key={item.label}
                             className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-semibold ${
                               item.active
-                                ? 'bg-[#FFF1EB] text-[#C94B0F]'
-                                : 'text-neutral-500'
+                                ? 'bg-[#FFF1EB] text-[#C94B0F] dark:bg-[#F1641E]/15 dark:text-[#FFA273]'
+                                : 'text-neutral-500 dark:text-neutral-400'
                             }`}
                           >
                             <NavIcon className="h-3.5 w-3.5" />
@@ -333,7 +333,7 @@ export default async function HomePage({
                       })}
                     </div>
 
-                    <div className="mt-6 rounded-xl bg-[#212121] p-3.5 text-white">
+                    <div className="mt-6 rounded-xl bg-[#212121] p-3.5 text-white dark:bg-[#0E0E10]">
                       <p className="text-[10px] uppercase tracking-wider text-neutral-400">
                         {c.mockup.marginLabel}
                       </p>
@@ -348,22 +348,22 @@ export default async function HomePage({
 
                   {/* Main Cards: 365-Day App + Animated 100 Juta Goal Curve */}
                   <div className="grid gap-4 lg:col-span-9 sm:grid-cols-12">
-                    <div className="rounded-xl border border-neutral-200/80 bg-white p-5 shadow-sm sm:col-span-7">
+                    <div className="rounded-xl border border-neutral-200/80 bg-white p-5 shadow-sm sm:col-span-7 dark:border-white/10 dark:bg-[#17171B] dark:shadow-none">
                       <div className="flex items-start justify-between gap-2">
                         <div>
                           <p className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
                             {c.mockup.todayLabel}
                           </p>
-                          <p className="mt-1 font-display text-lg font-extrabold text-[#212121] tabular-nums">
+                          <p className="mt-1 font-display text-lg font-extrabold text-[#212121] tabular-nums dark:text-white">
                             {c.mockup.dayCount}
                           </p>
                         </div>
-                        <span className="rounded-lg bg-[#FFF1EB] px-2.5 py-1 font-mono text-xs font-bold text-[#F1641E] tabular-nums">
+                        <span className="rounded-lg bg-[#FFF1EB] px-2.5 py-1 font-mono text-xs font-bold text-[#F1641E] tabular-nums dark:bg-[#F1641E]/15">
                           {c.mockup.progressPct}
                         </span>
                       </div>
 
-                      <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-neutral-100">
+                      <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-neutral-100 dark:bg-white/10">
                         <div className="h-full w-[78%] rounded-full bg-gradient-to-r from-[#F1641E] to-[#FF8A4C]" />
                       </div>
 
@@ -372,16 +372,16 @@ export default async function HomePage({
                           (task, idx) => (
                             <li
                               key={task}
-                              className="flex items-center gap-3 rounded-xl border border-neutral-100 bg-[#F5F5F5] px-3.5 py-2.5 text-xs font-medium text-[#212121]"
+                              className="flex items-center gap-3 rounded-xl border border-neutral-100 bg-[#F5F5F5] px-3.5 py-2.5 text-xs font-medium text-[#212121] dark:border-white/5 dark:bg-[#0E0E10] dark:text-neutral-200"
                             >
                               <CheckCircle2
                                 className={`h-4 w-4 shrink-0 ${
-                                  idx < 2 ? 'text-[#F1641E]' : 'text-neutral-400'
+                                  idx < 2 ? 'text-[#F1641E]' : 'text-neutral-400 dark:text-neutral-500'
                                 }`}
                               />
                               <span
                                 className={
-                                  idx < 2 ? 'text-[#212121]' : 'text-neutral-600'
+                                  idx < 2 ? 'text-[#212121] dark:text-white' : 'text-neutral-600 dark:text-neutral-400'
                                 }
                               >
                                 {task}
@@ -393,7 +393,7 @@ export default async function HomePage({
                     </div>
 
                     <div className="flex flex-col justify-between gap-4 sm:col-span-5">
-                      <div className="rounded-xl bg-[#212121] p-5 text-white shadow-sm">
+                      <div className="rounded-xl bg-[#212121] p-5 text-white shadow-sm dark:border dark:border-white/10 dark:bg-[#17171B]">
                         <div className="flex items-center justify-between gap-2">
                           <p className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
                             {c.mockup.goalLabel}
@@ -419,12 +419,12 @@ export default async function HomePage({
                         ].map((s) => (
                           <div
                             key={s.label}
-                            className="rounded-xl border border-neutral-200/80 bg-white px-2.5 py-3 text-center"
+                            className="rounded-xl border border-neutral-200/80 bg-white px-2.5 py-3 text-center dark:border-white/10 dark:bg-[#17171B]"
                           >
-                            <p className="text-[10px] font-medium text-neutral-500">
+                            <p className="text-[10px] font-medium text-neutral-500 dark:text-neutral-400">
                               {s.label}
                             </p>
-                            <p className="mt-0.5 font-display text-[11px] font-bold text-[#212121]">
+                            <p className="mt-0.5 font-display text-[11px] font-bold text-[#212121] dark:text-white">
                               {s.val}
                             </p>
                           </div>
@@ -440,7 +440,7 @@ export default async function HomePage({
       </section>
 
       {/* 2. Dark Charcoal Metrics Strip */}
-      <section className="bg-[#212121] text-white">
+      <section className="border-y border-white/5 bg-[#212121] text-white dark:bg-[#141418]">
         <div className="mx-auto grid max-w-7xl grid-cols-2 divide-x divide-y divide-white/10 sm:grid-cols-3 lg:grid-cols-5 lg:divide-y-0">
           {c.metrics.map((metric) => (
             <div
@@ -466,10 +466,10 @@ export default async function HomePage({
               <Sparkles className="h-3.5 w-3.5" />
               {c.pillarsKicker}
             </p>
-            <h2 className="mt-3 font-display text-3xl font-extrabold tracking-[-0.025em] text-balance text-[#212121] sm:text-4xl">
+            <h2 className="mt-3 font-display text-3xl font-extrabold tracking-[-0.025em] text-balance text-[#212121] sm:text-4xl dark:text-white">
               {c.pillarsTitle}
             </h2>
-            <p className="mt-4 text-sm leading-relaxed text-neutral-600 sm:text-base">
+            <p className="mt-4 text-sm leading-relaxed text-neutral-600 sm:text-base dark:text-neutral-400">
               {c.pillarsSubtitle}
             </p>
           </div>
@@ -509,26 +509,26 @@ export default async function HomePage({
 
           {/* Pillar 02: 100 Juta 1-Year Target (ANIMATED CURVE) */}
           <ScrollReveal className="lg:col-span-6" delayMs={90}>
-            <div className="flex h-full flex-col justify-between rounded-2xl border border-black/[0.07] bg-white p-7 shadow-[0_2px_12px_rgba(0,0,0,0.03)] sm:p-8">
+            <div className="flex h-full flex-col justify-between rounded-2xl border border-black/[0.07] bg-white p-7 shadow-[0_2px_12px_rgba(0,0,0,0.03)] sm:p-8 dark:border-white/10 dark:bg-[#151518] dark:shadow-none">
               <div>
                 <div className="flex items-center justify-between gap-3">
-                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#FFF1EB] text-[#F1641E]">
+                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#FFF1EB] text-[#F1641E] dark:bg-[#F1641E]/15">
                     <Target className="h-5 w-5" />
                   </span>
                   <span className="font-mono text-[11px] uppercase tracking-wider text-neutral-400">
                     {p.p2Tag}
                   </span>
                 </div>
-                <h3 className="mt-6 font-display text-2xl font-bold tracking-tight">
+                <h3 className="mt-6 font-display text-2xl font-bold tracking-tight dark:text-white">
                   {p.p2Title}
                 </h3>
-                <p className="mt-2.5 text-sm leading-relaxed text-neutral-600">
+                <p className="mt-2.5 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
                   {p.p2Desc}
                 </p>
               </div>
-              <div className="mt-6 rounded-xl border border-neutral-100 bg-[#F5F5F5] p-4">
+              <div className="mt-6 rounded-xl border border-neutral-100 bg-[#F5F5F5] p-4 dark:border-white/10 dark:bg-[#0E0E10]">
                 <div className="flex items-baseline justify-between">
-                  <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
+                  <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
                     {c.mockup.goalLabel}
                   </span>
                   <span className="font-display text-xl font-extrabold text-[#F1641E] tabular-nums">
@@ -544,25 +544,25 @@ export default async function HomePage({
 
           {/* Pillar 03: 365-Day Guided Workflow App (STREAK DOT MATRIX) */}
           <ScrollReveal className="lg:col-span-5" delayMs={120}>
-            <div className="flex h-full flex-col justify-between rounded-2xl border border-black/[0.07] bg-white p-7 shadow-[0_2px_12px_rgba(0,0,0,0.03)] sm:p-8">
+            <div className="flex h-full flex-col justify-between rounded-2xl border border-black/[0.07] bg-white p-7 shadow-[0_2px_12px_rgba(0,0,0,0.03)] sm:p-8 dark:border-white/10 dark:bg-[#151518] dark:shadow-none">
               <div>
                 <div className="flex items-center justify-between gap-3">
-                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#FFF1EB] text-[#F1641E]">
+                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#FFF1EB] text-[#F1641E] dark:bg-[#F1641E]/15">
                     <CalendarCheck2 className="h-5 w-5" />
                   </span>
                   <span className="font-mono text-[11px] uppercase tracking-wider text-neutral-400">
                     {p.p3Tag}
                   </span>
                 </div>
-                <h3 className="mt-6 font-display text-xl font-bold tracking-tight sm:text-2xl">
+                <h3 className="mt-6 font-display text-xl font-bold tracking-tight sm:text-2xl dark:text-white">
                   {p.p3Title}
                 </h3>
-                <p className="mt-2.5 text-sm leading-relaxed text-neutral-600">
+                <p className="mt-2.5 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
                   {p.p3Desc}
                 </p>
               </div>
-              <div className="mt-6 rounded-xl border border-neutral-100 bg-[#F5F5F5] p-4">
-                <div className="mb-2.5 flex items-center justify-between font-mono text-[10px] font-semibold uppercase tracking-wider text-neutral-500">
+              <div className="mt-6 rounded-xl border border-neutral-100 bg-[#F5F5F5] p-4 dark:border-white/10 dark:bg-[#0E0E10]">
+                <div className="mb-2.5 flex items-center justify-between font-mono text-[10px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
                   <span>Day 1</span>
                   <span className="text-[#F1641E]">365-Day Streak</span>
                 </div>
@@ -571,7 +571,7 @@ export default async function HomePage({
                     <span
                       key={i}
                       className={`aspect-square rounded-sm transition-colors ${
-                        active ? 'bg-[#F1641E]' : 'bg-neutral-200'
+                        active ? 'bg-[#F1641E]' : 'bg-neutral-200 dark:bg-white/10'
                       }`}
                     />
                   ))}
@@ -582,20 +582,20 @@ export default async function HomePage({
 
           {/* Pillar 04: 10 Product Generator Apps (10-APP MOSAIC) */}
           <ScrollReveal className="lg:col-span-7" delayMs={150}>
-            <div className="flex h-full flex-col justify-between rounded-2xl border border-black/[0.07] bg-white p-7 shadow-[0_2px_12px_rgba(0,0,0,0.03)] sm:p-8">
+            <div className="flex h-full flex-col justify-between rounded-2xl border border-black/[0.07] bg-white p-7 shadow-[0_2px_12px_rgba(0,0,0,0.03)] sm:p-8 dark:border-white/10 dark:bg-[#151518] dark:shadow-none">
               <div>
                 <div className="flex items-center justify-between gap-3">
-                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#FFF1EB] text-[#F1641E]">
+                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#FFF1EB] text-[#F1641E] dark:bg-[#F1641E]/15">
                     <Grid2x2 className="h-5 w-5" />
                   </span>
                   <span className="font-mono text-[11px] uppercase tracking-wider text-neutral-400">
                     {p.p4Tag}
                   </span>
                 </div>
-                <h3 className="mt-6 font-display text-2xl font-bold tracking-tight">
+                <h3 className="mt-6 font-display text-2xl font-bold tracking-tight dark:text-white">
                   {p.p4Title}
                 </h3>
-                <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-neutral-600">
+                <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
                   {p.p4Desc}
                 </p>
               </div>
@@ -605,8 +605,8 @@ export default async function HomePage({
                     key={num}
                     className={`flex flex-col items-center justify-center rounded-xl border py-3.5 transition-transform duration-200 hover:-translate-y-0.5 ${
                       idx === 0 || idx === 9
-                        ? 'border-[#F1641E]/40 bg-[#FFF1EB] text-[#C94B0F]'
-                        : 'border-neutral-200/80 bg-[#F5F5F5] text-[#212121]'
+                        ? 'border-[#F1641E]/40 bg-[#FFF1EB] text-[#C94B0F] dark:border-[#F1641E]/50 dark:bg-[#F1641E]/15 dark:text-[#FFA273]'
+                        : 'border-neutral-200/80 bg-[#F5F5F5] text-[#212121] dark:border-white/10 dark:bg-[#0E0E10] dark:text-neutral-200'
                     }`}
                   >
                     <Zap className="h-4 w-4 text-[#F1641E]" />
@@ -621,24 +621,24 @@ export default async function HomePage({
 
           {/* Pillar 05: 80%+ Profit Margin (RADIAL GAUGE) */}
           <ScrollReveal className="lg:col-span-4" delayMs={160}>
-            <div className="flex h-full flex-col justify-between rounded-2xl border border-black/[0.07] bg-white p-7 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
+            <div className="flex h-full flex-col justify-between rounded-2xl border border-black/[0.07] bg-white p-7 shadow-[0_2px_12px_rgba(0,0,0,0.03)] dark:border-white/10 dark:bg-[#151518] dark:shadow-none">
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFF1EB] text-[#F1641E]">
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFF1EB] text-[#F1641E] dark:bg-[#F1641E]/15">
                     <Percent className="h-5 w-5" />
                   </span>
                   <span className="font-mono text-[10px] uppercase tracking-wider text-neutral-400">
                     {p.p5Tag}
                   </span>
                 </div>
-                <h3 className="mt-5 font-display text-xl font-bold tracking-tight">
+                <h3 className="mt-5 font-display text-xl font-bold tracking-tight dark:text-white">
                   {p.p5Title}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-neutral-600">
+                <p className="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
                   {p.p5Desc}
                 </p>
               </div>
-              <div className="mt-6 flex justify-center rounded-xl border border-neutral-100 bg-[#F5F5F5] py-4">
+              <div className="mt-6 flex justify-center rounded-xl border border-neutral-100 bg-[#F5F5F5] py-4 dark:border-white/10 dark:bg-[#0E0E10]">
                 <MarginGaugeGraphic />
               </div>
             </div>
@@ -646,29 +646,29 @@ export default async function HomePage({
 
           {/* Pillar 06: Zero Experience Required */}
           <ScrollReveal className="lg:col-span-4" delayMs={190}>
-            <div className="flex h-full flex-col justify-between rounded-2xl border border-black/[0.07] bg-white p-7 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
+            <div className="flex h-full flex-col justify-between rounded-2xl border border-black/[0.07] bg-white p-7 shadow-[0_2px_12px_rgba(0,0,0,0.03)] dark:border-white/10 dark:bg-[#151518] dark:shadow-none">
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFF1EB] text-[#F1641E]">
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFF1EB] text-[#F1641E] dark:bg-[#F1641E]/15">
                     <Compass className="h-5 w-5" />
                   </span>
                   <span className="font-mono text-[10px] uppercase tracking-wider text-neutral-400">
                     {p.p6Tag}
                   </span>
                 </div>
-                <h3 className="mt-5 font-display text-xl font-bold tracking-tight">
+                <h3 className="mt-5 font-display text-xl font-bold tracking-tight dark:text-white">
                   {p.p6Title}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-neutral-600">
+                <p className="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
                   {p.p6Desc}
                 </p>
               </div>
-              <div className="mt-6 flex items-center justify-between rounded-xl border border-neutral-100 bg-[#F5F5F5] px-4 py-5 font-display text-xs font-bold">
-                <span className="rounded-lg bg-white px-3 py-1.5 text-neutral-500 shadow-sm">
+              <div className="mt-6 flex items-center justify-between rounded-xl border border-neutral-100 bg-[#F5F5F5] px-4 py-5 font-display text-xs font-bold dark:border-white/10 dark:bg-[#0E0E10]">
+                <span className="rounded-lg bg-white px-3 py-1.5 text-neutral-500 shadow-sm dark:bg-white/10 dark:text-neutral-200">
                   0 Skill
                 </span>
                 <ArrowRight className="h-4 w-4 text-[#F1641E]" />
-                <span className="rounded-lg bg-[#212121] px-3 py-1.5 text-white">
+                <span className="rounded-lg bg-[#212121] px-3 py-1.5 text-white dark:bg-[#F1641E]">
                   Store Live
                 </span>
               </div>
@@ -677,7 +677,7 @@ export default async function HomePage({
 
           {/* Pillar 07: One-Click Store Setup (DARK ACCENT) */}
           <ScrollReveal className="lg:col-span-4" delayMs={220}>
-            <div className="flex h-full flex-col justify-between rounded-2xl border border-[#212121] bg-[#212121] p-7 text-white shadow-[0_20px_48px_-20px_rgba(33,33,33,0.4)]">
+            <div className="flex h-full flex-col justify-between rounded-2xl border border-[#212121] bg-[#212121] p-7 text-white shadow-[0_20px_48px_-20px_rgba(33,33,33,0.4)] dark:border-white/15 dark:bg-[#19191D]">
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#F1641E] text-white">
@@ -710,30 +710,30 @@ export default async function HomePage({
 
           {/* Pillar 08: 100 Data-Backed Winning Niches (ANIMATED BARS) */}
           <ScrollReveal className="lg:col-span-6" delayMs={240}>
-            <div className="flex h-full flex-col justify-between rounded-2xl border border-black/[0.07] bg-white p-7 shadow-[0_2px_12px_rgba(0,0,0,0.03)] sm:p-8">
+            <div className="flex h-full flex-col justify-between rounded-2xl border border-black/[0.07] bg-white p-7 shadow-[0_2px_12px_rgba(0,0,0,0.03)] sm:p-8 dark:border-white/10 dark:bg-[#151518] dark:shadow-none">
               <div>
                 <div className="flex items-center justify-between gap-3">
-                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#FFF1EB] text-[#F1641E]">
+                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#FFF1EB] text-[#F1641E] dark:bg-[#F1641E]/15">
                     <BarChart3 className="h-5 w-5" />
                   </span>
                   <span className="font-mono text-[11px] uppercase tracking-wider text-neutral-400">
                     {p.p8Tag}
                   </span>
                 </div>
-                <h3 className="mt-6 font-display text-2xl font-bold tracking-tight">
+                <h3 className="mt-6 font-display text-2xl font-bold tracking-tight dark:text-white">
                   {p.p8Title}
                 </h3>
-                <p className="mt-2.5 text-sm leading-relaxed text-neutral-600">
+                <p className="mt-2.5 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
                   {p.p8Desc}
                 </p>
               </div>
-              <div className="mt-6 rounded-xl border border-neutral-100 bg-[#F5F5F5] p-4">
+              <div className="mt-6 rounded-xl border border-neutral-100 bg-[#F5F5F5] p-4 dark:border-white/10 dark:bg-[#0E0E10]">
                 <div className="flex h-20 items-end gap-2" aria-hidden="true">
                   {DEMAND_BARS.map((height, i) => (
                     <span
                       key={i}
                       className={`animate-bar-grow flex-1 rounded-t-md ${
-                        i >= 9 ? 'bg-[#F1641E]' : 'bg-[#212121]/85'
+                        i >= 9 ? 'bg-[#F1641E]' : 'bg-[#212121]/85 dark:bg-white/25'
                       }`}
                       style={{
                         height: `${height}%`,
@@ -748,26 +748,26 @@ export default async function HomePage({
 
           {/* Pillar 09: Participation Certificate */}
           <ScrollReveal className="lg:col-span-3" delayMs={270}>
-            <div className="flex h-full flex-col justify-between rounded-2xl border border-black/[0.07] bg-white p-7 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
+            <div className="flex h-full flex-col justify-between rounded-2xl border border-black/[0.07] bg-white p-7 shadow-[0_2px_12px_rgba(0,0,0,0.03)] dark:border-white/10 dark:bg-[#151518] dark:shadow-none">
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFF1EB] text-[#F1641E]">
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFF1EB] text-[#F1641E] dark:bg-[#F1641E]/15">
                     <Award className="h-5 w-5" />
                   </span>
                   <span className="font-mono text-[10px] uppercase tracking-wider text-neutral-400">
                     {p.p9Tag}
                   </span>
                 </div>
-                <h3 className="mt-5 font-display text-lg font-bold tracking-tight">
+                <h3 className="mt-5 font-display text-lg font-bold tracking-tight dark:text-white">
                   {p.p9Title}
                 </h3>
-                <p className="mt-2 text-xs leading-relaxed text-neutral-600">
+                <p className="mt-2 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
                   {p.p9Desc}
                 </p>
               </div>
-              <div className="mt-6 rounded-xl border border-dashed border-[#F1641E]/40 bg-[#FFF1EB]/60 p-4 text-center">
+              <div className="mt-6 rounded-xl border border-dashed border-[#F1641E]/40 bg-[#FFF1EB]/60 p-4 text-center dark:bg-[#F1641E]/10">
                 <Award className="animate-float-subtle mx-auto h-7 w-7 text-[#F1641E]" />
-                <p className="mt-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#C94B0F]">
+                <p className="mt-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#C94B0F] dark:text-[#FFA273]">
                   Certificate of Participation
                 </p>
               </div>
@@ -776,30 +776,30 @@ export default async function HomePage({
 
           {/* Pillar 10: Mockups + Listing Wizard */}
           <ScrollReveal className="lg:col-span-3" delayMs={300}>
-            <div className="flex h-full flex-col justify-between rounded-2xl border border-black/[0.07] bg-white p-7 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
+            <div className="flex h-full flex-col justify-between rounded-2xl border border-black/[0.07] bg-white p-7 shadow-[0_2px_12px_rgba(0,0,0,0.03)] dark:border-white/10 dark:bg-[#151518] dark:shadow-none">
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFF1EB] text-[#F1641E]">
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFF1EB] text-[#F1641E] dark:bg-[#F1641E]/15">
                     <Wand2 className="h-5 w-5" />
                   </span>
                   <span className="font-mono text-[10px] uppercase tracking-wider text-neutral-400">
                     {p.p10Tag}
                   </span>
                 </div>
-                <h3 className="mt-5 font-display text-lg font-bold tracking-tight">
+                <h3 className="mt-5 font-display text-lg font-bold tracking-tight dark:text-white">
                   {p.p10Title}
                 </h3>
-                <p className="mt-2 text-xs leading-relaxed text-neutral-600">
+                <p className="mt-2 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
                   {p.p10Desc}
                 </p>
               </div>
-              <div className="mt-6 flex items-center justify-center gap-2 rounded-xl border border-neutral-100 bg-[#F5F5F5] p-4">
-                <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-white text-[#212121] shadow-sm">
+              <div className="mt-6 flex items-center justify-center gap-2 rounded-xl border border-neutral-100 bg-[#F5F5F5] p-4 dark:border-white/10 dark:bg-[#0E0E10]">
+                <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-white text-[#212121] shadow-sm dark:bg-white/10 dark:text-white">
                   <ImageIcon className="h-4 w-4 text-[#F1641E]" />
                 </span>
                 <ArrowRight className="h-3.5 w-3.5 text-neutral-400" />
-                <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#212121] text-white shadow-sm">
-                  <Wand2 className="h-4 w-4 text-[#F1641E]" />
+                <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#212121] text-white shadow-sm dark:bg-[#F1641E]">
+                  <Wand2 className="h-4 w-4 text-[#F1641E] dark:text-white" />
                 </span>
               </div>
             </div>
@@ -812,17 +812,17 @@ export default async function HomePage({
       </section>
 
       {/* 4. Customer Success Testimonials Carousel */}
-      <section className="border-y border-black/[0.06] bg-white">
+      <section className="border-y border-black/[0.06] bg-white dark:border-white/10 dark:bg-[#111114]">
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
           <ScrollReveal>
             <div className="mx-auto mb-12 max-w-2xl text-center">
               <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#F1641E]">
                 {c.testimonialsKicker}
               </p>
-              <h2 className="mt-3 font-display text-3xl font-extrabold tracking-[-0.025em] text-balance text-[#212121] sm:text-4xl">
+              <h2 className="mt-3 font-display text-3xl font-extrabold tracking-[-0.025em] text-balance text-[#212121] sm:text-4xl dark:text-white">
                 {c.testimonialsTitle}
               </h2>
-              <p className="mt-4 text-sm leading-relaxed text-neutral-600 sm:text-base">
+              <p className="mt-4 text-sm leading-relaxed text-neutral-600 sm:text-base dark:text-neutral-400">
                 {c.testimonialsSubtitle}
               </p>
             </div>
@@ -934,14 +934,14 @@ export default async function HomePage({
       </section>
 
       {/* 6. FAQ Accordion */}
-      <section className="border-t border-black/[0.06] bg-white">
+      <section className="border-t border-black/[0.06] bg-white dark:border-white/10 dark:bg-[#111114]">
         <div className="mx-auto max-w-4xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
           <ScrollReveal>
             <div className="mb-10 text-center">
               <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#F1641E]">
                 {c.faqKicker}
               </p>
-              <h2 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-[#212121] sm:text-4xl">
+              <h2 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-[#212121] sm:text-4xl dark:text-white">
                 {c.faqTitle}
               </h2>
             </div>

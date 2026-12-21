@@ -97,7 +97,7 @@ export function PricingClient({
 
   if (plans.length === 0) {
     return (
-      <div className="mx-auto max-w-2xl rounded-2xl border border-neutral-200 bg-white p-10 text-center text-sm text-neutral-600 shadow-sm">
+      <div className="mx-auto max-w-2xl rounded-2xl border border-neutral-200 bg-white p-10 text-center text-sm text-neutral-600 shadow-sm dark:border-white/10 dark:bg-[#151518] dark:text-neutral-400 dark:shadow-none">
         {t('noPlans')}
       </div>
     );
@@ -107,7 +107,7 @@ export function PricingClient({
     <div className="space-y-12">
       {/* Currency Switch */}
       <div className="flex justify-center">
-        <div className="inline-flex rounded-xl border border-neutral-200 bg-white p-1 text-xs font-mono shadow-sm">
+        <div className="inline-flex rounded-xl border border-neutral-200 bg-white p-1 text-xs font-mono shadow-sm dark:border-white/10 dark:bg-[#151518]">
           {(['USD', 'TRY', 'IDR'] as const).map((cur) => (
             <button
               key={cur}
@@ -115,8 +115,8 @@ export function PricingClient({
               onClick={() => setCurrency(cur)}
               className={`rounded-lg px-5 py-2 font-semibold transition-all ${
                 currency === cur
-                  ? 'bg-[#212121] text-white shadow-sm'
-                  : 'text-neutral-600 hover:text-[#212121]'
+                  ? 'bg-[#212121] text-white shadow-sm dark:bg-[#F1641E]'
+                  : 'text-neutral-600 hover:text-[#212121] dark:text-neutral-400 dark:hover:text-white'
               }`}
             >
               {cur}
@@ -126,18 +126,40 @@ export function PricingClient({
       </div>
 
       {/* Plans Grid */}
-      <div className="grid gap-6 md:grid-cols-3">
+      <div className={`grid gap-6 ${plans.length === 1 ? 'mx-auto max-w-lg' : plans.length === 2 ? 'mx-auto max-w-4xl md:grid-cols-2' : 'md:grid-cols-3'}`}>
         {plans.map((plan) => {
           const isSelected = plan.id === selectedId;
           const features = pickI18nList(plan.features_i18n, locale);
+          const normalPrice =
+            currency === 'USD'
+              ? plan.normal_price_usd
+              : currency === 'IDR'
+                ? plan.normal_price_idr
+                : null;
+          const normalFormatted =
+            normalPrice && Number(normalPrice) > Number(getAmount(plan))
+              ? currency === 'IDR'
+                ? `Rp ${Number(normalPrice).toLocaleString('id-ID')}`
+                : `$${Number(normalPrice).toLocaleString('en-US')}`
+              : null;
+
+          const badgeLabel =
+            plan.grants_role === 'level_1'
+              ? 'Student'
+              : plan.grants_role === 'level_2'
+                ? 'Master'
+                : plan.grants_role === 'level_3'
+                  ? 'PhD'
+                  : plan.grants_role.replace('_', ' ');
+
           return (
             <div
               key={plan.id}
               onClick={() => setSelectedId(plan.id)}
               className={`flex cursor-pointer flex-col rounded-2xl border p-8 transition-all ${
                 isSelected
-                  ? 'border-[#F1641E] bg-[#212121] text-white shadow-[0_24px_60px_-20px_rgba(241,100,30,0.3)]'
-                  : 'border-neutral-200 bg-white text-[#212121] shadow-sm hover:border-neutral-300'
+                  ? 'border-[#F1641E] bg-[#212121] text-white shadow-[0_24px_60px_-20px_rgba(241,100,30,0.3)] dark:bg-[#19191E]'
+                  : 'border-neutral-200 bg-white text-[#212121] shadow-sm hover:border-neutral-300 dark:border-white/10 dark:bg-[#151518] dark:text-white dark:shadow-none dark:hover:border-white/25'
               }`}
             >
               <div className="flex items-center justify-between gap-2">
@@ -145,34 +167,17 @@ export function PricingClient({
                   className={`rounded-md px-2.5 py-1 text-[11px] font-semibold uppercase ${
                     isSelected
                       ? 'bg-[#F1641E] text-white'
-                      : 'bg-[#FFF1EB] text-[#C94B0F]'
+                      : 'bg-[#FFF1EB] text-[#C94B0F] dark:bg-[#F1641E]/15 dark:text-[#FFA273]'
                   }`}
                 >
-                  {plan.grants_role === 'level_1'
-                    ? locale === 'tr'
-                      ? 'Başlangıç'
-                      : locale === 'id'
-                        ? 'Pemula'
-                        : 'Starter'
-                    : plan.grants_role === 'level_2'
-                      ? locale === 'tr'
-                        ? 'Usta'
-                        : locale === 'id'
-                          ? 'Mahir'
-                          : 'Master'
-                      : plan.grants_role === 'level_3'
-                        ? locale === 'tr'
-                          ? 'Uzman'
-                          : locale === 'id'
-                            ? 'Ahli'
-                            : 'Expert'
-                        : plan.grants_role.replace('_', ' ')}
+                  {badgeLabel}
                 </span>
                 <span
                   className={`text-xs ${
-                    isSelected ? 'text-neutral-400' : 'text-neutral-500'
+                    isSelected ? 'text-neutral-400' : 'text-neutral-500 dark:text-neutral-400'
                   }`}
                 >
+                  {plan.seat_limit ? `${plan.seat_limit} seats · ` : ''}
                   {plan.billing_type === 'one_time'
                     ? t('oneTime')
                     : plan.billing_type === 'monthly'
@@ -186,25 +191,36 @@ export function PricingClient({
               </h3>
               <p
                 className={`mt-2 text-xs leading-relaxed ${
-                  isSelected ? 'text-neutral-300' : 'text-neutral-600'
+                  isSelected ? 'text-neutral-300' : 'text-neutral-600 dark:text-neutral-400'
                 }`}
               >
                 {pickI18n(plan.description_i18n, locale)}
               </p>
 
-              <p
-                className={`mt-6 border-t pt-5 font-display text-3xl font-extrabold tabular-nums tracking-tight ${
+              <div
+                className={`mt-6 border-t pt-5 ${
                   isSelected
-                    ? 'border-neutral-800 text-white'
-                    : 'border-neutral-200 text-[#212121]'
+                    ? 'border-neutral-800'
+                    : 'border-neutral-200 dark:border-white/10'
                 }`}
               >
-                {formatPrice(plan)}
-              </p>
+                {normalFormatted && (
+                  <p className="font-mono text-xs text-neutral-400 line-through tabular-nums">
+                    {normalFormatted}
+                  </p>
+                )}
+                <p
+                  className={`font-display text-3xl font-extrabold tabular-nums tracking-tight ${
+                    isSelected ? 'text-white' : 'text-[#212121] dark:text-white'
+                  }`}
+                >
+                  {formatPrice(plan)}
+                </p>
+              </div>
 
               <ul
                 className={`mt-6 flex-1 space-y-2.5 text-xs ${
-                  isSelected ? 'text-neutral-200' : 'text-neutral-700'
+                  isSelected ? 'text-neutral-200' : 'text-neutral-700 dark:text-neutral-300'
                 }`}
               >
                 {features.map((feat, idx) => (
@@ -221,7 +237,7 @@ export function PricingClient({
                 className={`mt-8 w-full rounded-xl py-3 text-xs font-semibold transition-all ${
                   isSelected
                     ? 'bg-[#F1641E] text-white hover:bg-[#D95314]'
-                    : 'bg-[#F5F5F5] text-[#212121] hover:bg-[#212121] hover:text-white'
+                    : 'bg-[#F5F5F5] text-[#212121] hover:bg-[#212121] hover:text-white dark:bg-white/10 dark:text-white dark:hover:bg-[#F1641E]'
                 }`}
               >
                 {t('selectPlan')}
@@ -233,25 +249,25 @@ export function PricingClient({
 
       {/* Payment Instructions + Confirmation Form */}
       {selectedPlan && (
-        <div className="mx-auto max-w-2xl rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm sm:p-10">
-          <h2 className="font-display text-xl font-bold tracking-tight text-[#212121]">
+        <div className="mx-auto max-w-2xl rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm sm:p-10 dark:border-white/10 dark:bg-[#151518] dark:shadow-none">
+          <h2 className="font-display text-xl font-bold tracking-tight text-[#212121] dark:text-white">
             {t('instructionsTitle')} —{' '}
             {pickI18n(selectedPlan.name_i18n, locale, selectedPlan.slug)}{' '}
             <span className="font-mono text-[#F1641E] tabular-nums">
               ({formatPrice(selectedPlan)})
             </span>
           </h2>
-          <p className="mt-3 text-sm leading-relaxed text-neutral-600">
+          <p className="mt-3 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
             {instructions}
           </p>
           {channelsText && (
-            <div className="mt-5 whitespace-pre-line rounded-xl border border-neutral-200 bg-[#F5F5F5] p-4 font-mono text-xs leading-relaxed text-[#212121]">
+            <div className="mt-5 whitespace-pre-line rounded-xl border border-neutral-200 bg-[#F5F5F5] p-4 font-mono text-xs leading-relaxed text-[#212121] dark:border-white/10 dark:bg-[#0E0E10] dark:text-neutral-200">
               {channelsText}
             </div>
           )}
 
           {!isLoggedIn ? (
-            <div className="mt-8 rounded-xl border border-[#F1641E]/25 bg-[#FFF1EB] p-6 text-center text-sm text-[#212121]">
+            <div className="mt-8 rounded-xl border border-[#F1641E]/25 bg-[#FFF1EB] p-6 text-center text-sm text-[#212121] dark:border-[#F1641E]/35 dark:bg-[#F1641E]/10 dark:text-white">
               <p className="mb-4 font-medium">{t('loginRequired')}</p>
               <Link
                 href="/login"
@@ -261,9 +277,9 @@ export function PricingClient({
               </Link>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="mt-8 space-y-5 border-t border-neutral-200 pt-6">
+            <form onSubmit={handleSubmit} className="mt-8 space-y-5 border-t border-neutral-200 pt-6 dark:border-white/10">
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-[#212121]">
+                <label className="mb-1.5 block text-xs font-semibold text-[#212121] dark:text-neutral-200">
                   {t('referenceLabel')}
                 </label>
                 <textarea
@@ -272,15 +288,15 @@ export function PricingClient({
                   value={referenceNote}
                   onChange={(e) => setReferenceNote(e.target.value)}
                   placeholder={t('referencePlaceholder')}
-                  className="w-full rounded-xl border border-neutral-300 bg-[#F5F5F5] px-4 py-3 text-sm text-[#212121] outline-none transition focus:border-[#F1641E] focus:bg-white"
+                  className="w-full rounded-xl border border-neutral-300 bg-[#F5F5F5] px-4 py-3 text-sm text-[#212121] outline-none transition focus:border-[#F1641E] focus:bg-white dark:border-white/15 dark:bg-[#0E0E10] dark:text-white dark:focus:bg-[#121215]"
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-[#212121]">
+                <label className="mb-1.5 block text-xs font-semibold text-[#212121] dark:text-neutral-200">
                   {t('receiptLabel')}
                 </label>
-                <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-dashed border-neutral-300 bg-[#F5F5F5] px-4 py-3 text-xs text-neutral-700 transition hover:border-[#F1641E]">
+                <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-dashed border-neutral-300 bg-[#F5F5F5] px-4 py-3 text-xs text-neutral-700 transition hover:border-[#F1641E] dark:border-white/20 dark:bg-[#0E0E10] dark:text-neutral-300">
                   <Upload className="h-4 w-4 text-[#F1641E]" />
                   <span>{file ? file.name : 'PNG / JPG / PDF'}</span>
                   <input
@@ -293,12 +309,12 @@ export function PricingClient({
               </div>
 
               {error && (
-                <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-800">
+                <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200">
                   {error}
                 </div>
               )}
               {success && (
-                <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-800">
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200">
                   {t('success')}
                 </div>
               )}

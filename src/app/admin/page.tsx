@@ -36,7 +36,7 @@ export default async function AdminOverviewPage() {
     admin
       .from('profiles')
       .select('id', { count: 'exact', head: true })
-      .in('role', ['level_1', 'level_2']),
+      .in('role', ['level_1', 'level_2', 'level_3']),
     admin.from('lessons').select('id', { count: 'exact', head: true }),
     admin.from('tools_registry').select('id', { count: 'exact', head: true }),
     getFoundingSeatStats(),

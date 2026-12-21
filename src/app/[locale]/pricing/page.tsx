@@ -91,16 +91,16 @@ export default async function PricingPage({
   }
 
   return (
-    <div className="bg-[#F5F5F5] text-[#212121]">
+    <div className="bg-[#F5F5F5] text-[#212121] dark:bg-[#0E0E10] dark:text-[#F5F5F5]">
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
         <div className="mx-auto mb-14 max-w-2xl text-center">
           <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#F1641E]">
             {t('kicker')}
           </p>
-          <h1 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-balance text-[#212121] sm:text-5xl">
+          <h1 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-balance text-[#212121] sm:text-5xl dark:text-white">
             {t('title')}
           </h1>
-          <p className="mt-4 text-base leading-relaxed text-neutral-600">
+          <p className="mt-4 text-base leading-relaxed text-neutral-600 dark:text-neutral-400">
             {t('subtitle')}
           </p>
         </div>

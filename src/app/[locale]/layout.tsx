@@ -87,7 +87,7 @@ export default async function LocaleLayout({
         <MarketingHeader />
         <main className="flex-1">{children}</main>
 
-        <footer className="border-t border-neutral-800 bg-[#212121] text-neutral-300">
+        <footer className="border-t border-neutral-800 bg-[#212121] text-neutral-300 dark:border-white/10 dark:bg-[#111114]">
           <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
             <div className="grid gap-10 md:grid-cols-12">
               {/* Brand & Legal Entity */}

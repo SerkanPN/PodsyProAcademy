@@ -4,13 +4,14 @@ import { Layers } from 'lucide-react';
 import { getSessionProfile } from '@/lib/auth/guards';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { SignOutButton } from '@/components/SignOutButton';
+import { ThemeToggle } from '@/components/ThemeToggle';
 
 export async function MarketingHeader() {
   const t = await getTranslations('nav');
   const session = await getSessionProfile();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-neutral-200/80 bg-white/85 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-neutral-200/80 bg-white/85 backdrop-blur-xl dark:border-white/10 dark:bg-[#0E0E10]/85">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
@@ -19,18 +20,19 @@ export async function MarketingHeader() {
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#F1641E] text-white shadow-[0_2px_10px_rgba(241,100,30,0.35)] transition-transform duration-150 group-hover:scale-105">
             <Layers className="h-4 w-4" strokeWidth={2.25} />
           </span>
-          <span className="font-display text-[17px] font-bold tracking-tight text-[#212121]">
+          <span className="font-display text-[17px] font-bold tracking-tight text-[#212121] dark:text-white">
             Podsy <span className="text-[#F1641E]">Pro</span>
           </span>
         </Link>
 
-        <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <ThemeToggle />
           <LanguageSwitcher />
           {session ? (
             <>
               <Link
                 href="/account"
-                className="rounded-lg bg-[#212121] px-4 py-2 text-xs font-semibold text-white transition hover:bg-neutral-800 whitespace-nowrap shrink-0"
+                className="rounded-lg bg-[#212121] px-4 py-2 text-xs font-semibold text-white transition hover:bg-neutral-800 dark:bg-white dark:text-[#111113] dark:hover:bg-neutral-200 whitespace-nowrap shrink-0"
               >
                 {t('account')}
               </Link>
@@ -40,7 +42,7 @@ export async function MarketingHeader() {
             <>
               <Link
                 href="/login"
-                className="rounded-lg px-3.5 py-2 text-xs font-semibold text-[#212121] transition hover:bg-[#F5F5F5] whitespace-nowrap shrink-0"
+                className="rounded-lg px-3.5 py-2 text-xs font-semibold text-[#212121] transition hover:bg-[#F5F5F5] dark:text-neutral-200 dark:hover:bg-white/10 whitespace-nowrap shrink-0"
               >
                 {t('login')}
               </Link>

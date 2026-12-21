@@ -1,31 +1,42 @@
 -- seed_initial.sql
 -- Real initial plans, site settings, and Level 1 curriculum structure (editable from admin.podsy.pro)
 
-insert into public.plans (slug, grants_role, name_i18n, description_i18n, features_i18n, price_usd, price_try, price_idr, billing_type, is_active, sort_order)
+insert into public.plans (
+  slug, grants_role, name_i18n, description_i18n, features_i18n,
+  price_usd, price_try, price_idr,
+  normal_price_usd, normal_price_idr, seat_limit,
+  billing_type, is_active, sort_order
+)
 values
   (
     'level_1',
     'level_1',
-    '{"en":"Starter (Founder Batch)","tr":"Başlangıç (Kurucu Kontenjan)","id":"Pemula (Batch Pendiri)"}'::jsonb,
-    '{"en":"Lifetime Starter access with the 365-Day Guided App, 10 product generators, 100 winning niches, and Listing Wizard.","tr":"365 Günlük Rehber App, 10 ürün üretici uygulama, 100 kazanan niş ve Listing Wizard ile ömür boyu Başlangıç erişimi.","id":"Akses Pemula seumur hidup dengan Aplikasi 365 Hari, 10 aplikasi pembuat produk, 100 niche terbukti, dan Listing Wizard."}'::jsonb,
+    '{"en":"Student","tr":"Student","id":"Student"}'::jsonb,
+    '{"en":"Level 1 · Core Setup & First Cash Flow. First 100 founding group pricing ($65 ≈ Rp 1.000.000 vs regular $199 / Rp 3.000.000).","tr":"Level 1 · Temel Kurulum & İlk Nakit Akışı. İlk 100 kurucu grup fiyatı ($65 ≈ Rp 1.000.000 · normal $199 / Rp 3.000.000).","id":"Level 1 · Setup Dasar & Arus Kas Pertama. Harga grup pendiri 100 orang pertama ($65 ≈ Rp 1.000.000 · normal $199 / Rp 3.000.000)."}'::jsonb,
     '{"en":["365-Day Guided Workflow App","10 Product Generator Apps","100 data-backed winning niches","Mockups + Listing Wizard & Certificate of Participation"],"tr":["365 Günlük Rehber Uygulama","10 Ürün Üretici Uygulama","100 veri destekli kazanan niş","Mockups + Listing Wizard ve Katılım Sertifikası"],"id":["Aplikasi Workflow 365 Hari","10 Aplikasi Pembuat Produk","100 niche terbukti berbasis data","Mockups + Listing Wizard & Sertifikat Partisipasi"]}'::jsonb,
-    65, 2200, 1000000, 'one_time', true, 1
+    65, 2200, 1000000,
+    199, 3000000, 100,
+    'one_time', true, 1
   ),
   (
     'level_2',
     'level_2',
-    '{"en":"Master","tr":"Usta","id":"Mahir"}'::jsonb,
-    '{"en":"Upcoming Master tier (300 seats) — automated workflows, scaling tools, and advanced growth training.","tr":"Yakında açılacak Usta seviyesi (300 kontenjan) — otomasyon, ölçekleme araçları ve ileri büyüme eğitimi.","id":"Tingkat Mahir mendatang (300 kursi) — otomasi alur kerja, alat scaling, dan pelatihan lanjutan."}'::jsonb,
-    '{"en":["Everything in Starter","Advanced automation tools","Multi-channel scaling systems"],"tr":["Başlangıç paketindeki her şey","İleri otomasyon araçları","Çok kanallı ölçekleme sistemleri"],"id":["Semua fitur Pemula","Alat otomasi lanjutan","Sistem scaling multi-kanal"]}'::jsonb,
-    0, 0, 0, 'one_time', false, 2
+    '{"en":"Master","tr":"Master","id":"Master"}'::jsonb,
+    '{"en":"Level 2 · Multi-Marketplace & Advanced Automation (300 seats). 50% alumni discount for Student graduates ($125 ≈ Rp 2.000.000 vs regular $249 / Rp 4.000.000).","tr":"Level 2 · Çoklu Pazaryeri & İleri Otomasyon (300 kontenjan). Student mezunlarına %50 indirim ($125 ≈ Rp 2.000.000 · normal $249 / Rp 4.000.000).","id":"Level 2 · Multi-Marketplace & Otomasi Lanjutan (300 kursi). Diskon alumni 50% untuk lulusan Student ($125 ≈ Rp 2.000.000 · normal $249 / Rp 4.000.000)."}'::jsonb,
+    '{"en":["Everything in Student","Multi-marketplace expansion systems","Advanced workflow automation tools","50% alumni discount for Student graduates"],"tr":["Student paketindeki her şey","Çoklu pazaryeri genişleme sistemleri","İleri otomasyon araçları","Student mezunlarına %50 indirim"],"id":["Semua fitur Student","Sistem ekspansi multi-marketplace","Alat otomasi alur kerja lanjutan","Diskon alumni 50% untuk lulusan Student"]}'::jsonb,
+    125, 4400, 2000000,
+    249, 4000000, 300,
+    'one_time', false, 2
   ),
   (
     'level_3',
     'level_3',
-    '{"en":"Expert","tr":"Uzman","id":"Ahli"}'::jsonb,
-    '{"en":"Upcoming Expert tier (500 seats) — full AI-assisted autonomous operations and mastermind access.","tr":"Yakında açılacak Uzman seviyesi (500 kontenjan) — yapay zekâ destekli otonom operasyonlar ve mastermind erişimi.","id":"Tingkat Ahli mendatang (500 kursi) — operasi otonom berbantuan AI dan akses mastermind."}'::jsonb,
-    '{"en":["Everything in Master","Full tools suite access","Mastermind & strategic growth"],"tr":["Usta paketindeki her şey","Tüm araç paketine erişim","Mastermind ve stratejik büyüme"],"id":["Semua fitur Mahir","Akses penuh seluruh alat","Mastermind & pertumbuhan strategis"]}'::jsonb,
-    0, 0, 0, 'one_time', false, 3
+    '{"en":"PhD","tr":"PhD","id":"PhD"}'::jsonb,
+    '{"en":"Level 3 · Omnichannel, Brand & Mastermind (500 seats). Alumni pricing $199–$299 (25%–50% off regular $399 / Rp 6.000.000 based on prior levels).","tr":"Level 3 · Omnichannel, Marka & Mastermind (500 kontenjan). Önceki seviyelere göre %25–%50 mezun indirimiyle $199–$299 (normal $399 / Rp 6.000.000).","id":"Level 3 · Omnichannel, Brand & Mastermind (500 kursi). Harga alumni $199–$299 (diskon 25%–50% dari normal $399 / Rp 6.000.000)."}'::jsonb,
+    '{"en":["Everything in Master","Omnichannel brand scaling framework","Private Mastermind cohort access","25%–50% alumni discount ($199–$299)"],"tr":["Master paketindeki her şey","Omnichannel marka ölçekleme yapısı","Özel Mastermind grup erişimi","Önceki seviyelere göre %25–%50 mezun indirimi ($199–$299)"],"id":["Semua fitur Master","Kerangka scaling brand omnichannel","Akses grup Mastermind privat","Diskon alumni 25%–50% ($199–$299)"]}'::jsonb,
+    199, 7000, 3000000,
+    399, 6000000, 500,
+    'one_time', false, 3
   )
 on conflict (slug) do nothing;
 
