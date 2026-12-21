@@ -1,9 +1,27 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Award, CheckCircle2, ShieldAlert, XCircle } from 'lucide-react';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getSubdomainUrl } from '@/lib/config/domains';
 
 export const dynamic = 'force-dynamic';
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ code: string }>;
+}): Promise<Metadata> {
+  const { code } = await params;
+  const normalized = decodeURIComponent(code || '').trim().toUpperCase().slice(0, 64);
+  return {
+    title: `Certificate Verification ${normalized} | Podsy Pro`,
+    description: 'Official Podsy Pro Digital Art Academy participation certificate verification record.',
+    robots: {
+      index: false,
+      follow: false,
+    },
+  };
+}
 
 export default async function VerifyCertificatePage({
   params,

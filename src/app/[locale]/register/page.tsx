@@ -1,7 +1,9 @@
+import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 import { createClient } from '@/lib/supabase/server';
 import { isSupabaseConfigured } from '@/lib/config/domains';
 import { getVisitorGeoPricing } from '@/lib/currency.server';
+import { buildPublicMetadata } from '@/lib/seo';
 import { type Plan } from '@/lib/types';
 import { loadPaymentChannels } from '@/lib/payments/channels.server';
 import {
@@ -10,6 +12,39 @@ import {
 } from '@/components/RegisterEnrollmentClient';
 
 export const dynamic = 'force-dynamic';
+
+const REGISTER_META: Record<string, { title: string; description: string }> = {
+  en: {
+    title: 'Student Enrollment — Podsy Pro Digital Art Academy',
+    description:
+      'Enroll in a paid Podsy Pro membership plan, upload payment proof for verification, and unlock Etsy digital art academy courses and tools.',
+  },
+  tr: {
+    title: 'Öğrenci Kaydı ve Paket Seçimi | Podsy Pro Akademi',
+    description:
+      'Podsy Pro ücretli üyelik paketlerinden birini seçin, ödeme kanıtınızı iletin ve dijital ürün akademisi ile araçlarına erişin.',
+  },
+  id: {
+    title: 'Pendaftaran Siswa — Podsy Pro Digital Art Academy',
+    description:
+      'Daftar keanggotaan berbayar Podsy Pro, unggah bukti pembayaran untuk verifikasi, dan akses kursus serta alat akademi.',
+  },
+};
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const m = REGISTER_META[locale] || REGISTER_META.en;
+  return buildPublicMetadata({
+    locale,
+    subPath: '/register',
+    title: m.title,
+    description: m.description,
+  });
+}
 
 const ENROLL_COPY: Record<string, EnrollCopy> = {
   en: {

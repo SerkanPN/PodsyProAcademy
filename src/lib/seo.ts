@@ -35,7 +35,9 @@ interface BuildPageMetadataInput {
   subPath?: string;
   title: string;
   description: string;
+  keywords?: string[];
   type?: 'website' | 'article';
+  noIndex?: boolean;
 }
 
 export function buildPublicMetadata({
@@ -43,7 +45,9 @@ export function buildPublicMetadata({
   subPath = '',
   title,
   description,
+  keywords,
   type = 'website',
+  noIndex = false,
 }: BuildPageMetadataInput): Metadata {
   const baseUrl = getCanonicalBaseUrl();
   const canonicalUrl = `${baseUrl}${getLocalePath(locale, subPath)}`;
@@ -51,12 +55,14 @@ export function buildPublicMetadata({
   return {
     title,
     description,
+    keywords,
     alternates: {
       canonical: canonicalUrl,
       languages: {
         en: `${baseUrl}${getLocalePath('en', subPath)}`,
         tr: `${baseUrl}${getLocalePath('tr', subPath)}`,
         id: `${baseUrl}${getLocalePath('id', subPath)}`,
+        'x-default': `${baseUrl}${getLocalePath('en', subPath)}`,
       },
     },
     openGraph: {
@@ -82,9 +88,21 @@ export function buildPublicMetadata({
       description,
       images: [`${baseUrl}/opengraph-image`],
     },
-    robots: {
-      index: true,
-      follow: true,
-    },
+    robots: noIndex
+      ? {
+          index: false,
+          follow: false,
+        }
+      : {
+          index: true,
+          follow: true,
+          googleBot: {
+            index: true,
+            follow: true,
+            'max-snippet': -1,
+            'max-image-preview': 'large',
+            'max-video-preview': -1,
+          },
+        },
   };
 }

@@ -1389,6 +1389,8 @@ export async function saveBlogPostAction(
   revalidatePath(`/tr/blog/${cleanSlug}`);
   revalidatePath(`/id/blog/${cleanSlug}`);
   revalidatePath('/sitemap.xml');
+  revalidatePath('/llms.txt');
+  revalidatePath('/llms-full.txt');
 
   return { ok: true, id: savedId, slug: cleanSlug };
 }
@@ -1419,7 +1421,24 @@ export async function deleteBlogPostAction(
     revalidatePath(`/id/blog/${data.slug}`);
   }
   revalidatePath('/sitemap.xml');
+  revalidatePath('/llms.txt');
+  revalidatePath('/llms-full.txt');
   return { ok: true };
+}
+
+export async function runAiSeoBlogAgentAction(input: {
+  focusTopic?: string;
+  category?: string;
+  publishImmediately?: boolean;
+}) {
+  await requireRole(['admin']);
+  const { generateSeoBlogPostWithGemini } = await import('@/lib/ai/seo-blog-agent.server');
+  return generateSeoBlogPostWithGemini({
+    focusTopic: input.focusTopic,
+    category: input.category,
+    publishImmediately: input.publishImmediately ?? true,
+    skipIfAlreadyPublishedToday: false,
+  });
 }
 
 

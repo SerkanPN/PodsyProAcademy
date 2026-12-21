@@ -6,11 +6,18 @@ import {
   CheckCircle2,
   ExternalLink,
   FilePlus2,
+  Globe,
+  Loader2,
   Pencil,
+  Sparkles,
   Trash2,
   X,
 } from 'lucide-react';
-import { deleteBlogPostAction, saveBlogPostAction } from '@/app/admin/actions';
+import {
+  deleteBlogPostAction,
+  runAiSeoBlogAgentAction,
+  saveBlogPostAction,
+} from '@/app/admin/actions';
 import type { BlogPost } from '@/lib/types';
 
 interface AdminBlogClientProps {
@@ -25,6 +32,7 @@ const CATEGORY_OPTIONS = [
   { value: 'niches', label: 'Niş & Trend' },
   { value: 'workflow', label: 'İş Akışı & Otomasyon' },
   { value: 'case-study', label: 'Vaka Analizi' },
+  { value: 'compliance', label: 'Telif & Uyumluluk' },
   { value: 'news', label: 'Güncelleme & Haber' },
 ];
 
@@ -87,6 +95,16 @@ export function AdminBlogClient({
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+
+  const [aiFocusTopic, setAiFocusTopic] = useState('');
+  const [aiCategory, setAiCategory] = useState('auto');
+  const [aiPublishNow, setAiPublishNow] = useState(true);
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiReport, setAiReport] = useState<{
+    slug: string;
+    keywords: string[];
+    sources: Array<{ url: string; title?: string }>;
+  } | null>(null);
 
   function openNew() {
     setDraft(emptyDraft());
@@ -243,6 +261,49 @@ export function AdminBlogClient({
     setFeedback({ type: 'ok', text: 'Blog yazısı silindi.' });
   }
 
+  async function handleRunAiAgent() {
+    setAiBusy(true);
+    setFeedback(null);
+    setAiReport(null);
+
+    try {
+      const res = await runAiSeoBlogAgentAction({
+        focusTopic: aiFocusTopic.trim() || undefined,
+        category: aiCategory,
+        publishImmediately: aiPublishNow,
+      });
+
+      if (!res.ok || !res.post) {
+        setFeedback({
+          type: 'err',
+          text: res.error || 'AI SEO ajanı içerik üretemedi.',
+        });
+        return;
+      }
+
+      setPosts((prev) => [res.post!, ...prev]);
+      setAiFocusTopic('');
+      setAiReport({
+        slug: res.post.slug,
+        keywords: res.keywords || [],
+        sources: res.sources || [],
+      });
+      setFeedback({
+        type: 'ok',
+        text: aiPublishNow
+          ? `AI SEO ajanı Google verilerini analiz ederek "/tr/blog/${res.post.slug}" makalesini 3 dilde yayınladı.`
+          : `AI SEO ajanı "/tr/blog/${res.post.slug}" makalesini taslak olarak oluşturdu.`,
+      });
+    } catch (err) {
+      setFeedback({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'AI ajan çalıştırılırken beklenmeyen hata oluştu.',
+      });
+    } finally {
+      setAiBusy(false);
+    }
+  }
+
   const basePublic = publicSiteUrl.replace(/\/$/, '');
 
   return (
@@ -302,6 +363,147 @@ export function AdminBlogClient({
           </button>
         </div>
       )}
+
+      {/* AI SEO Ajanı Paneli */}
+      <div className="rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-900 via-slate-900 to-slate-950 p-5 text-white shadow-sm dark:border-slate-800">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="max-w-2xl">
+            <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-[#F1641E]">
+              <Sparkles className="h-3.5 w-3.5" />
+              Otonom AI SEO Ajanı · Google Search Grounding
+            </div>
+            <h2 className="mt-1 text-base font-extrabold text-white">
+              Google Verilerini Analiz Edip 3 Dilde Makale Üret
+            </h2>
+            <p className="mt-1 text-xs leading-relaxed text-slate-300">
+              Ajan güncel Google arama trendlerini ve anahtar kelimeleri tarar, mevcut yazılarla çakışmayan yeni bir konu seçer ve TR / EN / ID dillerinde SEO meta etiketleriyle birlikte makaleyi hazırlar. Ayrıca <code className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[11px]">/api/cron/daily-seo-blog</code> her gün 07:00 UTC&apos;de otomatik çalışır.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-300">
+            <a
+              href="/llms.txt"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-2.5 py-1.5 font-mono hover:border-[#F1641E]"
+            >
+              <Globe className="h-3 w-3 text-[#F1641E]" />
+              /llms.txt
+            </a>
+            <a
+              href="/sitemap.xml"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-2.5 py-1.5 font-mono hover:border-[#F1641E]"
+            >
+              /sitemap.xml
+            </a>
+            <a
+              href="/robots.txt"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-2.5 py-1.5 font-mono hover:border-[#F1641E]"
+            >
+              /robots.txt
+            </a>
+          </div>
+        </div>
+
+        <div className="mt-4 grid gap-3 sm:grid-cols-12">
+          <div className="sm:col-span-5">
+            <input
+              type="text"
+              value={aiFocusTopic}
+              onChange={(e) => setAiFocusTopic(e.target.value)}
+              disabled={aiBusy}
+              placeholder="Odak konu veya keyword (boş bırakılırsa Google'dan otomatik seçer)"
+              className="w-full rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs text-white placeholder-slate-400 outline-none focus:border-[#F1641E]"
+            />
+          </div>
+          <div className="sm:col-span-3">
+            <select
+              value={aiCategory}
+              onChange={(e) => setAiCategory(e.target.value)}
+              disabled={aiBusy}
+              className="w-full rounded-xl border border-white/15 bg-slate-900 px-3 py-2 text-xs text-white outline-none focus:border-[#F1641E]"
+            >
+              <option value="auto">Kategori: Otomatik Seç</option>
+              {CATEGORY_OPTIONS.map((c) => (
+                <option key={c.value} value={c.value}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="flex items-center sm:col-span-2">
+            <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-200">
+              <input
+                type="checkbox"
+                checked={aiPublishNow}
+                onChange={(e) => setAiPublishNow(e.target.checked)}
+                disabled={aiBusy}
+                className="h-4 w-4 rounded accent-[#F1641E]"
+              />
+              Hemen Yayınla
+            </label>
+          </div>
+          <div className="sm:col-span-2">
+            <button
+              type="button"
+              onClick={handleRunAiAgent}
+              disabled={aiBusy || !tableReady}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#F1641E] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#D95314] disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {aiBusy ? (
+                <>
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  Analiz Ediliyor...
+                </>
+              ) : (
+                <>
+                  <Sparkles className="h-3.5 w-3.5" />
+                  AI ile Üret
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+
+        {aiReport && (
+          <div className="mt-4 rounded-xl border border-white/10 bg-white/5 p-3.5 text-xs">
+            {aiReport.keywords.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="font-semibold text-slate-300">Hedef Anahtar Kelimeler:</span>
+                {aiReport.keywords.map((kw) => (
+                  <span
+                    key={kw}
+                    className="rounded bg-white/10 px-2 py-0.5 font-mono text-[11px] text-amber-200"
+                  >
+                    {kw}
+                  </span>
+                ))}
+              </div>
+            )}
+            {aiReport.sources.length > 0 && (
+              <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-300">
+                <span className="font-semibold text-slate-400">Google Arama Kaynakları:</span>
+                {aiReport.sources.map((src) => (
+                  <a
+                    key={src.url}
+                    href={src.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-sky-300 underline-offset-2 hover:underline"
+                  >
+                    {src.title || src.url.replace(/^https?:\/\//, '').slice(0, 42)}
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
 
       {/* Yazı Listesi */}
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
