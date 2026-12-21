@@ -26,6 +26,7 @@ export default async function AdminPaymentsPage() {
   const userIds = Array.from(new Set(rows.map((r) => r.user_id).filter(Boolean)));
 
   const profilesById: Record<string, PaymentRequest['profiles']> = {};
+  const referrerIds = new Set<string>();
   if (userIds.length > 0) {
     const { data: profileRows } = await admin
       .from('profiles')
@@ -34,6 +35,23 @@ export default async function AdminPaymentsPage() {
 
     for (const p of profileRows || []) {
       profilesById[p.id] = p as NonNullable<PaymentRequest['profiles']>;
+      if (p.referred_by) referrerIds.add(p.referred_by);
+    }
+  }
+
+  const referrersById: Record<string, { full_name: string; email: string; referral_code: string }> = {};
+  if (referrerIds.size > 0) {
+    const { data: refRows } = await admin
+      .from('profiles')
+      .select('id, full_name, email, referral_code')
+      .in('id', Array.from(referrerIds));
+
+    for (const r of refRows || []) {
+      referrersById[r.id] = {
+        full_name: r.full_name || '',
+        email: r.email || '',
+        referral_code: r.referral_code || '',
+      };
     }
   }
 
@@ -42,5 +60,5 @@ export default async function AdminPaymentsPage() {
     profiles: profilesById[row.user_id] || null,
   }));
 
-  return <AdminPaymentsClient initialRequests={enriched} />;
+  return <AdminPaymentsClient initialRequests={enriched} referrersById={referrersById} />;
 }

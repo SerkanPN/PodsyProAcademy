@@ -32,6 +32,12 @@ const profileUpdateSchema = z.object({
     }),
   timezone: optionalText(64),
   bio: optionalText(500),
+  payout_method: z
+    .enum(['usdt_trc20', 'usdt_bep20', 'gopay', 'shopeepay', 'bank', 'payoneer', 'other'])
+    .optional()
+    .nullable(),
+  payout_address: optionalText(200),
+  payout_account_name: optionalText(120),
   notify_email_updates: z.boolean().optional(),
   notify_order_alerts: z.boolean().optional(),
   preferred_locale: z.enum(['en', 'tr', 'id']).optional(),
@@ -98,6 +104,9 @@ export async function PATCH(request: Request) {
   if (d.website_url !== undefined) fullPayload.website_url = d.website_url;
   if (d.timezone !== undefined) fullPayload.timezone = d.timezone;
   if (d.bio !== undefined) fullPayload.bio = d.bio;
+  if (d.payout_method !== undefined) fullPayload.payout_method = d.payout_method;
+  if (d.payout_address !== undefined) fullPayload.payout_address = d.payout_address;
+  if (d.payout_account_name !== undefined) fullPayload.payout_account_name = d.payout_account_name;
   if (d.notify_email_updates !== undefined) fullPayload.notify_email_updates = d.notify_email_updates;
   if (d.notify_order_alerts !== undefined) fullPayload.notify_order_alerts = d.notify_order_alerts;
   if (d.preferred_locale !== undefined) fullPayload.preferred_locale = d.preferred_locale;
@@ -110,32 +119,52 @@ export async function PATCH(request: Request) {
     .single();
 
   if (error && (error.code === '42703' || error.code === 'PGRST204')) {
-    // Graceful fallback if migration 0010 (or 0009 phone) hasn't been executed yet
-    const basePayload: Record<string, unknown> = {
-      full_name: finalFullName,
-      updated_at: nowIso,
-    };
-    if (d.preferred_locale !== undefined) basePayload.preferred_locale = d.preferred_locale;
+    // Graceful fallback if migration 0011 or 0010 hasn't been executed yet
+    const withoutPayout = { ...fullPayload };
+    delete withoutPayout.payout_method;
+    delete withoutPayout.payout_address;
+    delete withoutPayout.payout_account_name;
 
-    const retryWithPhone = await supabase
+    const retryWithoutPayout = await supabase
       .from('profiles')
-      .update({ ...basePayload, ...(d.phone !== undefined ? { phone: d.phone } : {}) })
+      .update(withoutPayout)
       .eq('id', user.id)
       .select('*')
       .single();
 
-    if (retryWithPhone.error && (retryWithPhone.error.code === '42703' || retryWithPhone.error.code === 'PGRST204')) {
-      const retryBase = await supabase
+    if (!retryWithoutPayout.error) {
+      data = retryWithoutPayout.data;
+      error = null;
+    } else if (retryWithoutPayout.error.code === '42703' || retryWithoutPayout.error.code === 'PGRST204') {
+      const basePayload: Record<string, unknown> = {
+        full_name: finalFullName,
+        updated_at: nowIso,
+      };
+      if (d.preferred_locale !== undefined) basePayload.preferred_locale = d.preferred_locale;
+
+      const retryWithPhone = await supabase
         .from('profiles')
-        .update(basePayload)
+        .update({ ...basePayload, ...(d.phone !== undefined ? { phone: d.phone } : {}) })
         .eq('id', user.id)
         .select('*')
         .single();
-      data = retryBase.data;
-      error = retryBase.error;
+
+      if (retryWithPhone.error && (retryWithPhone.error.code === '42703' || retryWithPhone.error.code === 'PGRST204')) {
+        const retryBase = await supabase
+          .from('profiles')
+          .update(basePayload)
+          .eq('id', user.id)
+          .select('*')
+          .single();
+        data = retryBase.data;
+        error = retryBase.error;
+      } else {
+        data = retryWithPhone.data;
+        error = retryWithPhone.error;
+      }
     } else {
-      data = retryWithPhone.data;
-      error = retryWithPhone.error;
+      data = retryWithoutPayout.data;
+      error = retryWithoutPayout.error;
     }
   }
 

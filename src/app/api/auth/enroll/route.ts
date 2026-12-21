@@ -215,8 +215,23 @@ export async function POST(request: NextRequest) {
     uploadedReceiptPath = targetPath;
   }
 
-  // 4. Persist phone, first/last name, pending_payment status, and legal consent audit trail on profile
-  const fullUpdate = {
+  // 4. Resolve referral_code explicitly so referred_by is always persisted even if trigger misses metadata
+  let resolvedReferrerId: string | null = null;
+  const incomingRefCode = input.referral_code.trim().toUpperCase();
+  if (incomingRefCode) {
+    const { data: refProfile } = await admin
+      .from('profiles')
+      .select('id, referral_code')
+      .ilike('referral_code', incomingRefCode)
+      .neq('id', userId)
+      .maybeSingle();
+    if (refProfile?.id) {
+      resolvedReferrerId = refProfile.id;
+    }
+  }
+
+  // Persist phone, first/last name, pending_payment status, referred_by, and legal consent audit trail on profile
+  const fullUpdate: Record<string, unknown> = {
     full_name: input.full_name,
     first_name: firstName,
     last_name: lastName,
@@ -231,6 +246,9 @@ export async function POST(request: NextRequest) {
     consent_ip: ip.slice(0, 64),
     updated_at: nowIso,
   };
+  if (resolvedReferrerId) {
+    fullUpdate.referred_by = resolvedReferrerId;
+  }
 
   const { error: profErr } = await admin
     .from('profiles')

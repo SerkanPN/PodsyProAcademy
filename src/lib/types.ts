@@ -6,6 +6,16 @@ export type I18nText = { en?: string; tr?: string; id?: string; [key: string]: s
 export type I18nList = { en?: string[]; tr?: string[]; id?: string[]; [key: string]: string[] | undefined };
 
 export type AccountStatus = 'pending_payment' | 'active' | 'suspended';
+export type PayoutMethod =
+  | 'usdt_trc20'
+  | 'usdt_bep20'
+  | 'gopay'
+  | 'shopeepay'
+  | 'bank'
+  | 'payoneer'
+  | 'other';
+
+export type ReferralEventStatus = 'pending' | 'approved' | 'paid' | 'cancelled';
 
 export interface Profile {
   id: string;
@@ -28,6 +38,10 @@ export interface Profile {
   preferred_locale: AppLocale;
   referral_code: string;
   referred_by: string | null;
+  payout_method?: PayoutMethod | null;
+  payout_address?: string | null;
+  payout_account_name?: string | null;
+  affiliate_rate_percent?: number | null;
   terms_accepted_at?: string | null;
   privacy_accepted_at?: string | null;
   distance_sales_accepted_at?: string | null;
@@ -36,6 +50,22 @@ export interface Profile {
   consent_ip?: string | null;
   created_at: string;
   updated_at: string;
+}
+
+export interface ReferralEvent {
+  id: string;
+  referrer_id: string;
+  referred_user_id: string;
+  plan_id: string | null;
+  payment_request_id: string | null;
+  order_amount?: number;
+  currency?: string;
+  commission_rate?: number;
+  commission_amount: number;
+  status: ReferralEventStatus;
+  paid_at?: string | null;
+  payout_note?: string | null;
+  created_at: string;
 }
 
 export interface StructuredPaymentChannels {
@@ -84,7 +114,7 @@ export interface PaymentRequest {
   external_tx_id: string | null;
   created_at: string;
   plans?: Pick<Plan, 'slug' | 'grants_role' | 'name_i18n'> | null;
-  profiles?: Pick<Profile, 'email' | 'full_name' | 'role'> & Partial<Pick<Profile, 'phone' | 'country' | 'city' | 'business_name' | 'account_status' | 'preferred_locale'>> | null;
+  profiles?: (Pick<Profile, 'email' | 'full_name' | 'role'> & Partial<Pick<Profile, 'phone' | 'country' | 'city' | 'business_name' | 'account_status' | 'preferred_locale' | 'referral_code' | 'referred_by'>>) | null;
 }
 
 export interface Course {

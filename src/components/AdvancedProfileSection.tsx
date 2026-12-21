@@ -10,7 +10,7 @@ import {
   ShieldCheck,
   User,
 } from 'lucide-react';
-import type { Profile } from '@/lib/types';
+import type { PayoutMethod, Profile } from '@/lib/types';
 
 export interface AdvancedProfileCopy {
   identityTitle: string;
@@ -112,6 +112,9 @@ export function AdvancedProfileSection({
   const [websiteUrl, setWebsiteUrl] = useState(profile.website_url || '');
   const [timezone, setTimezone] = useState(profile.timezone || 'UTC');
   const [bio, setBio] = useState(profile.bio || '');
+  const [payoutMethod, setPayoutMethod] = useState<PayoutMethod | ''>(profile.payout_method || '');
+  const [payoutAddress, setPayoutAddress] = useState(profile.payout_address || '');
+  const [payoutAccountName, setPayoutAccountName] = useState(profile.payout_account_name || '');
   const [notifyUpdates, setNotifyUpdates] = useState(profile.notify_email_updates ?? true);
   const [notifyOrders, setNotifyOrders] = useState(profile.notify_order_alerts ?? true);
   const [profileBusy, setProfileBusy] = useState(false);
@@ -177,6 +180,9 @@ export function AdvancedProfileSection({
           website_url: websiteUrl.trim() || null,
           timezone: timezone || 'UTC',
           bio: bio.trim() || null,
+          payout_method: payoutMethod || null,
+          payout_address: payoutAddress.trim() || null,
+          payout_account_name: payoutAccountName.trim() || null,
           notify_email_updates: notifyUpdates,
           notify_order_alerts: notifyOrders,
         }),
@@ -427,6 +433,94 @@ export function AdvancedProfileSection({
               />
             </div>
           </div>
+
+          {/* Affiliate Payout Info */}
+          {(() => {
+            const loc = profile.preferred_locale || 'en';
+            const pt =
+              loc === 'tr'
+                ? {
+                    title: 'Referans / Affiliate Ödeme Bilgileri',
+                    desc: 'Referans kodunuzla kayıt olan öğrencilerden kazandığınız ay sonu hakedişlerin gönderileceği hesap.',
+                    method: 'Ödeme Yöntemi',
+                    methodEmpty: 'Seçiniz...',
+                    addr: 'Ödeme Adresi / Cüzdan / IBAN / Numara',
+                    addrPlaceholder: 'TRC20 / BEP20 adresi, telefon no, IBAN veya Payoneer e-posta',
+                    name: 'Hesap Sahibi Adı',
+                  }
+                : loc === 'id'
+                  ? {
+                      title: 'Informasi Pencairan Affiliate / Referral',
+                      desc: 'Rekening tujuan pencairan komisi bulanan dari siswa yang mendaftar memakai kode referral Anda.',
+                      method: 'Metode Pembayaran',
+                      methodEmpty: 'Pilih...',
+                      addr: 'Alamat / Wallet / Nomor / Rekening',
+                      addrPlaceholder: 'Alamat USDT, nomor GoPay/ShopeePay, rekening bank, atau Payoneer',
+                      name: 'Nama Pemilik Akun',
+                    }
+                  : {
+                      title: 'Affiliate / Referral Payout Details',
+                      desc: 'Where your monthly commission payouts are sent when students enroll using your referral code.',
+                      method: 'Payout Method',
+                      methodEmpty: 'Select...',
+                      addr: 'Payout Address / Wallet / Account / IBAN',
+                      addrPlaceholder: 'USDT wallet, GoPay/ShopeePay number, bank IBAN, or Payoneer email',
+                      name: 'Account Holder Name',
+                    };
+
+            return (
+              <div className="mt-6 border-t border-neutral-200 pt-6 dark:border-white/10">
+                <h3 className="text-sm font-bold text-[#212121] dark:text-white">{pt.title}</h3>
+                <p className="mt-0.5 text-[11px] text-neutral-500 dark:text-neutral-400">{pt.desc}</p>
+                <div className="mt-3 grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label className="mb-1.5 block text-xs font-semibold text-[#212121] dark:text-neutral-200">
+                      {pt.method}
+                    </label>
+                    <select
+                      value={payoutMethod}
+                      onChange={(e) => setPayoutMethod(e.target.value as PayoutMethod | '')}
+                      className="w-full rounded-xl border border-neutral-300 bg-[#F5F5F5] px-4 py-2.5 text-sm text-[#212121] outline-none focus:border-[#F1641E] dark:border-white/15 dark:bg-[#0E0E10] dark:text-white"
+                    >
+                      <option value="">{pt.methodEmpty}</option>
+                      <option value="usdt_trc20">USDT (TRC20)</option>
+                      <option value="usdt_bep20">USDT (BEP20)</option>
+                      <option value="gopay">GoPay</option>
+                      <option value="shopeepay">ShopeePay</option>
+                      <option value="bank">Bank / IBAN</option>
+                      <option value="payoneer">Payoneer</option>
+                      <option value="other">Other / Diğer</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="mb-1.5 block text-xs font-semibold text-[#212121] dark:text-neutral-200">
+                      {pt.name}
+                    </label>
+                    <input
+                      type="text"
+                      maxLength={120}
+                      value={payoutAccountName}
+                      onChange={(e) => setPayoutAccountName(e.target.value)}
+                      className="w-full rounded-xl border border-neutral-300 bg-[#F5F5F5] px-4 py-2.5 text-sm text-[#212121] outline-none focus:border-[#F1641E] dark:border-white/15 dark:bg-[#0E0E10] dark:text-white"
+                    />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="mb-1.5 block text-xs font-semibold text-[#212121] dark:text-neutral-200">
+                      {pt.addr}
+                    </label>
+                    <input
+                      type="text"
+                      maxLength={200}
+                      placeholder={pt.addrPlaceholder}
+                      value={payoutAddress}
+                      onChange={(e) => setPayoutAddress(e.target.value)}
+                      className="w-full rounded-xl border border-neutral-300 bg-[#F5F5F5] px-4 py-2.5 font-mono text-sm text-[#212121] outline-none focus:border-[#F1641E] dark:border-white/15 dark:bg-[#0E0E10] dark:text-white"
+                    />
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
 
           {/* Notification Preferences */}
           <div className="mt-6 border-t border-neutral-200 pt-6 dark:border-white/10">

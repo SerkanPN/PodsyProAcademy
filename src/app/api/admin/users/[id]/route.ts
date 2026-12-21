@@ -17,6 +17,13 @@ const UpdateMemberSchema = z.object({
   website_url: z.string().trim().max(240).nullable().optional(),
   timezone: z.string().trim().max(80).nullable().optional(),
   bio: z.string().trim().max(600).nullable().optional(),
+  payout_method: z
+    .enum(['usdt_trc20', 'usdt_bep20', 'gopay', 'shopeepay', 'bank', 'payoneer', 'other'])
+    .nullable()
+    .optional(),
+  payout_address: z.string().trim().max(200).nullable().optional(),
+  payout_account_name: z.string().trim().max(120).nullable().optional(),
+  affiliate_rate_percent: z.number().min(0).max(100).nullable().optional(),
   preferred_locale: z.enum(['en', 'tr', 'id']).optional(),
   role: z.enum(['free', 'level_1', 'level_2', 'level_3', 'admin']).optional(),
   account_status: z.enum(['pending_payment', 'active', 'suspended']).optional(),
@@ -112,6 +119,14 @@ export async function PATCH(
   if (input.website_url !== undefined) profilePatch.website_url = input.website_url || null;
   if (input.timezone !== undefined) profilePatch.timezone = input.timezone || null;
   if (input.bio !== undefined) profilePatch.bio = input.bio || null;
+  if (input.payout_method !== undefined) profilePatch.payout_method = input.payout_method || null;
+  if (input.payout_address !== undefined) profilePatch.payout_address = input.payout_address || null;
+  if (input.payout_account_name !== undefined) {
+    profilePatch.payout_account_name = input.payout_account_name || null;
+  }
+  if (input.affiliate_rate_percent !== undefined) {
+    profilePatch.affiliate_rate_percent = input.affiliate_rate_percent;
+  }
   if (input.preferred_locale !== undefined) profilePatch.preferred_locale = input.preferred_locale;
   if (input.role !== undefined) profilePatch.role = input.role;
   if (input.account_status !== undefined) profilePatch.account_status = input.account_status;

@@ -7,7 +7,7 @@ import { requireRole } from '@/lib/auth/guards';
 import { isSafeExternalUrl } from '@/lib/security/validation';
 import { getSubdomainUrl } from '@/lib/config/domains';
 import { sendStudentApprovalEmail } from '@/lib/notifications/email';
-import { pickI18n, type UserRole } from '@/lib/types';
+import { pickI18n, type PayoutMethod, type ReferralEventStatus, type UserRole } from '@/lib/types';
 
 export async function approvePaymentAction(formData: FormData) {
   await requireRole(['admin']);
@@ -297,4 +297,250 @@ export async function updateSiteSettingsAction(formData: FormData) {
   revalidatePath('/en/pricing');
   revalidatePath('/tr/pricing');
   revalidatePath('/id/pricing');
+}
+
+export async function updateAffiliateDefaultRateAction(
+  ratePercent: number
+): Promise<{ ok: boolean; error?: string; rate?: number }> {
+  await requireRole(['admin']);
+  const num = Number(ratePercent);
+  if (!Number.isFinite(num) || num < 0 || num > 100) {
+    return { ok: false, error: 'Komisyon oranı %0 ile %100 arasında olmalıdır.' };
+  }
+  const rounded = Math.round(num * 100) / 100;
+  const admin = createAdminClient();
+  const { error } = await admin
+    .from('site_settings')
+    .upsert({
+      key: 'affiliate_settings',
+      value: { default_commission_percent: rounded },
+    });
+  if (error) return { ok: false, error: error.message };
+  revalidatePath('/admin/affiliate');
+  return { ok: true, rate: rounded };
+}
+
+export async function updateAffiliatePayoutInfoAction(input: {
+  userId: string;
+  payoutMethod: PayoutMethod | '' | null;
+  payoutAddress: string;
+  payoutAccountName: string;
+  affiliateRatePercent: string;
+}): Promise<{ ok: boolean; error?: string }> {
+  await requireRole(['admin']);
+  if (!input.userId) return { ok: false, error: 'Geçersiz kullanıcı.' };
+
+  const allowedMethods: PayoutMethod[] = [
+    'usdt_trc20',
+    'usdt_bep20',
+    'gopay',
+    'shopeepay',
+    'bank',
+    'payoneer',
+    'other',
+  ];
+  const method =
+    input.payoutMethod && allowedMethods.includes(input.payoutMethod as PayoutMethod)
+      ? (input.payoutMethod as PayoutMethod)
+      : null;
+
+  let customRate: number | null = null;
+  const rawRate = input.affiliateRatePercent.trim();
+  if (rawRate !== '') {
+    const parsed = Number(rawRate);
+    if (!Number.isFinite(parsed) || parsed < 0 || parsed > 100) {
+      return { ok: false, error: 'Özel komisyon oranı %0 ile %100 arasında olmalıdır.' };
+    }
+    customRate = Math.round(parsed * 100) / 100;
+  }
+
+  const admin = createAdminClient();
+  const { error } = await admin
+    .from('profiles')
+    .update({
+      payout_method: method,
+      payout_address: input.payoutAddress.trim() || null,
+      payout_account_name: input.payoutAccountName.trim() || null,
+      affiliate_rate_percent: customRate,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', input.userId);
+
+  if (error) {
+    if (error.code === '42703' || error.code === 'PGRST204') {
+      return {
+        ok: false,
+        error:
+          'Ödeme bilgisi sütunları henüz oluşturulmamış. Önce Supabase SQL Editor üzerinden 0011_affiliate_payout_system.sql dosyasını çalıştırın.',
+      };
+    }
+    return { ok: false, error: error.message };
+  }
+
+  revalidatePath('/admin/affiliate');
+  revalidatePath('/admin/users');
+  return { ok: true };
+}
+
+export async function updateReferralEventAction(input: {
+  eventId: string;
+  status: ReferralEventStatus;
+  commissionAmount: number;
+  currency?: string;
+  payoutNote?: string;
+}): Promise<{ ok: boolean; error?: string; paidAt?: string | null }> {
+  await requireRole(['admin']);
+  if (!input.eventId) return { ok: false, error: 'Geçersiz kayıt.' };
+  const amount = Number(input.commissionAmount);
+  if (!Number.isFinite(amount) || amount < 0) {
+    return { ok: false, error: 'Geçerli bir hakediş tutarı girin.' };
+  }
+
+  const paidAt = input.status === 'paid' ? new Date().toISOString() : null;
+  const admin = createAdminClient();
+
+  const fullPatch: Record<string, unknown> = {
+    status: input.status,
+    commission_amount: Math.round(amount * 100) / 100,
+    paid_at: paidAt,
+    payout_note: (input.payoutNote || '').trim() || null,
+  };
+  if (input.currency) fullPatch.currency = input.currency;
+
+  const { error } = await admin
+    .from('referral_events')
+    .update(fullPatch)
+    .eq('id', input.eventId);
+
+  if (error && (error.code === '42703' || error.code === 'PGRST204')) {
+    const { error: fbErr } = await admin
+      .from('referral_events')
+      .update({
+        status: input.status,
+        commission_amount: Math.round(amount * 100) / 100,
+      })
+      .eq('id', input.eventId);
+    if (fbErr) return { ok: false, error: fbErr.message };
+    revalidatePath('/admin/affiliate');
+    return { ok: true, paidAt };
+  }
+
+  if (error) return { ok: false, error: error.message };
+  revalidatePath('/admin/affiliate');
+  return { ok: true, paidAt };
+}
+
+export async function upsertReferralEventForPaymentAction(input: {
+  referrerId: string;
+  referredUserId: string;
+  paymentRequestId?: string | null;
+  planId?: string | null;
+  orderAmount: number;
+  currency: string;
+  commissionRate: number;
+  commissionAmount: number;
+  status: ReferralEventStatus;
+  payoutNote?: string;
+}): Promise<{ ok: boolean; error?: string; id?: string }> {
+  await requireRole(['admin']);
+  const admin = createAdminClient();
+
+  if (input.paymentRequestId) {
+    const { data: existing } = await admin
+      .from('referral_events')
+      .select('id')
+      .eq('payment_request_id', input.paymentRequestId)
+      .maybeSingle();
+
+    if (existing?.id) {
+      const res = await updateReferralEventAction({
+        eventId: existing.id,
+        status: input.status,
+        commissionAmount: input.commissionAmount,
+        currency: input.currency,
+        payoutNote: input.payoutNote,
+      });
+      return { ...res, id: existing.id };
+    }
+  }
+
+  const paidAt = input.status === 'paid' ? new Date().toISOString() : null;
+  const fullInsert: Record<string, unknown> = {
+    referrer_id: input.referrerId,
+    referred_user_id: input.referredUserId,
+    plan_id: input.planId || null,
+    payment_request_id: input.paymentRequestId || null,
+    order_amount: input.orderAmount,
+    currency: input.currency || 'USD',
+    commission_rate: input.commissionRate,
+    commission_amount: Math.round(input.commissionAmount * 100) / 100,
+    status: input.status,
+    paid_at: paidAt,
+    payout_note: (input.payoutNote || '').trim() || null,
+  };
+
+  let { data, error } = await admin
+    .from('referral_events')
+    .insert(fullInsert)
+    .select('id')
+    .single();
+
+  if (error && (error.code === '42703' || error.code === 'PGRST204')) {
+    const retry = await admin
+      .from('referral_events')
+      .insert({
+        referrer_id: input.referrerId,
+        referred_user_id: input.referredUserId,
+        plan_id: input.planId || null,
+        payment_request_id: input.paymentRequestId || null,
+        commission_amount: Math.round(input.commissionAmount * 100) / 100,
+        status: input.status,
+      })
+      .select('id')
+      .single();
+    data = retry.data;
+    error = retry.error;
+  }
+
+  if (error || !data) {
+    return { ok: false, error: error?.message || 'Hakediş kaydı oluşturulamadı.' };
+  }
+
+  revalidatePath('/admin/affiliate');
+  return { ok: true, id: data.id };
+}
+
+export async function markReferrerEventsPaidAction(input: {
+  eventIds: string[];
+  payoutNote?: string;
+}): Promise<{ ok: boolean; error?: string; count?: number; paidAt?: string }> {
+  await requireRole(['admin']);
+  if (!input.eventIds || input.eventIds.length === 0) {
+    return { ok: false, error: 'Ödenecek kayıt seçilmedi.' };
+  }
+
+  const paidAt = new Date().toISOString();
+  const admin = createAdminClient();
+  const { error } = await admin
+    .from('referral_events')
+    .update({
+      status: 'paid',
+      paid_at: paidAt,
+      payout_note: (input.payoutNote || '').trim() || null,
+    })
+    .in('id', input.eventIds);
+
+  if (error && (error.code === '42703' || error.code === 'PGRST204')) {
+    const { error: fbErr } = await admin
+      .from('referral_events')
+      .update({ status: 'paid' })
+      .in('id', input.eventIds);
+    if (fbErr) return { ok: false, error: fbErr.message };
+    revalidatePath('/admin/affiliate');
+    return { ok: true, count: input.eventIds.length, paidAt };
+  }
+
+  if (error) return { ok: false, error: error.message };
+  revalidatePath('/admin/affiliate');
+  return { ok: true, count: input.eventIds.length, paidAt };
 }

@@ -397,6 +397,7 @@ export function AdminUsersClient({
               );
               const storeCount = (storesByUser[u.id] || []).length;
               const paymentCount = (paymentsByUser[u.id] || []).length;
+              const referrer = u.referred_by ? users.find((x) => x.id === u.referred_by) : null;
 
               return (
                 <tr key={u.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
@@ -410,6 +411,14 @@ export function AdminUsersClient({
                         ? ` · ${[u.city, u.country].filter(Boolean).join(', ')}`
                         : ''}
                     </p>
+                    {referrer && (
+                      <Link
+                        href="/affiliate"
+                        className="mt-0.5 inline-block text-[10px] font-semibold text-[#C94B0F] hover:underline dark:text-[#FF9B6B]"
+                      >
+                        Davet Eden: {referrer.full_name || referrer.email} ({referrer.referral_code})
+                      </Link>
+                    )}
                   </td>
                   <td className="px-4 py-3 text-slate-700 dark:text-slate-200">{u.email}</td>
                   <td className="px-4 py-3 font-mono text-slate-600 dark:text-slate-300">
@@ -490,6 +499,33 @@ export function AdminUsersClient({
             </div>
 
             <form onSubmit={handleSaveEdit} className="mt-5 space-y-5">
+              {(() => {
+                const ref = editing.referred_by
+                  ? users.find((x) => x.id === editing.referred_by)
+                  : null;
+                if (!ref) return null;
+                return (
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#F1641E]/25 bg-[#FFF1EB]/70 px-4 py-2.5 text-xs dark:border-[#F1641E]/30 dark:bg-[#F1641E]/10">
+                    <div>
+                      <span className="font-semibold text-[#C94B0F] dark:text-[#FF9B6B]">
+                        Davet Eden Referans:{' '}
+                      </span>
+                      <span className="font-bold text-slate-900 dark:text-white">
+                        {ref.full_name || ref.email}
+                      </span>{' '}
+                      <span className="font-mono text-slate-600 dark:text-slate-300">
+                        ({ref.referral_code} · {ref.email})
+                      </span>
+                    </div>
+                    <Link
+                      href="/affiliate"
+                      className="text-[11px] font-semibold text-[#C94B0F] hover:underline dark:text-[#FF9B6B]"
+                    >
+                      Affiliate Paneli →
+                    </Link>
+                  </div>
+                );
+              })()}
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">

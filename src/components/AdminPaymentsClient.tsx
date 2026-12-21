@@ -14,11 +14,19 @@ import {
   X,
   XCircle,
 } from 'lucide-react';
+import Link from 'next/link';
 import { reviewPaymentAction } from '@/app/admin/actions';
 import { pickI18n, type PaymentRequest, type PaymentStatus, type UserRole } from '@/lib/types';
 
+interface ReferrerLite {
+  full_name: string;
+  email: string;
+  referral_code: string;
+}
+
 interface AdminPaymentsClientProps {
   initialRequests: PaymentRequest[];
+  referrersById?: Record<string, ReferrerLite>;
 }
 
 type StatusFilter = 'all' | PaymentStatus;
@@ -74,7 +82,10 @@ function isPdfPath(path: string): boolean {
   return /\.pdf($|\?)/i.test(path);
 }
 
-export function AdminPaymentsClient({ initialRequests }: AdminPaymentsClientProps) {
+export function AdminPaymentsClient({
+  initialRequests,
+  referrersById = {},
+}: AdminPaymentsClientProps) {
   const [requests, setRequests] = useState<PaymentRequest[]>(initialRequests);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [search, setSearch] = useState('');
@@ -285,6 +296,15 @@ export function AdminPaymentsClient({ initialRequests }: AdminPaymentsClientProp
                       <span className="font-mono text-[11px] text-slate-400">
                         {new Date(req.created_at).toLocaleString('tr-TR')}
                       </span>
+                      {req.profiles?.referred_by && referrersById[req.profiles.referred_by] && (
+                        <Link
+                          href="/affiliate"
+                          className="rounded-md bg-[#FFF1EB] px-2 py-0.5 text-[11px] font-semibold text-[#C94B0F] hover:underline dark:bg-[#F1641E]/15 dark:text-[#FF9B6B]"
+                        >
+                          Referans: {referrersById[req.profiles.referred_by].full_name || 'Üye'} (
+                          {referrersById[req.profiles.referred_by].referral_code})
+                        </Link>
+                      )}
                     </div>
 
                     {/* Öğrenci Bilgileri */}

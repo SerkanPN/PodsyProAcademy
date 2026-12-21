@@ -11,6 +11,7 @@ const adminLinks = [
   { href: '/users', label: 'Öğrenciler & Yetkiler' },
   { href: '/academy', label: 'Akademi & Videolar' },
   { href: '/tools', label: 'Araçlar' },
+  { href: '/affiliate', label: 'Affiliate' },
   { href: '/settings', label: 'Ayarlar' },
 ];
 
