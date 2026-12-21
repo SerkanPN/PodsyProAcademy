@@ -1,4 +1,4 @@
-import { RichMotifKind, RichShapeKind } from '../types/ticket';
+import { RichMotifKind, RichShapeKind } from '../types';
 
 export function hashStr(str: string): number {
   let h = 2166136261;

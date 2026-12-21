@@ -6,7 +6,7 @@ import {
   TicketFilterId,
   TicketPalette,
   TicketTemplateId,
-} from '../types/ticket';
+} from '../types';
 import { CONCERT_TEMPLATES } from './concertTemplates';
 import { FLIGHT_TEMPLATES } from './flightTemplates';
 import { NEW_MOVIE_TEMPLATES } from './movieNewTemplates';

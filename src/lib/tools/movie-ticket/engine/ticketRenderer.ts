@@ -1,5 +1,5 @@
 import { getTemplateById, getTemplateDimensions } from '../data/templates';
-import { PosterAspectRatio, TicketDocument, TicketFilterId, TicketTemplateId } from '../types/ticket';
+import { PosterAspectRatio, TicketDocument, TicketFilterId, TicketTemplateId } from '../types';
 import { buildRichDesignPath, isRichTemplate, renderRichTemplateDetails } from './richTemplateRenderer';
 import { buildTravelTagPath, isTravelTemplate, renderTravelTagDetails } from './travelTagRenderer';
 
@@ -2147,7 +2147,7 @@ function renderTemplateDetails(
     // Date side: vertical letters of Month + big Day + vertical Year
     const mChars = fields.month.slice(0, 3).toUpperCase().split('');
     ctx.font = '700 14px "Archivo", sans-serif';
-    mChars.forEach((ch, idx) => {
+    mChars.forEach((ch: any, idx: number) => {
       ctx.fillText(ch, mainL + 42, 198 + idx * 24);
     });
 
@@ -2156,7 +2156,7 @@ function renderTemplateDetails(
 
     const yChars = fields.year.split('');
     ctx.font = '700 13px "Archivo", sans-serif';
-    yChars.forEach((ch, idx) => {
+    yChars.forEach((ch: any, idx: number) => {
       ctx.fillText(ch, midSplit - 26, 194 + idx * 19);
     });
 

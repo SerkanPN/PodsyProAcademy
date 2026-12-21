@@ -1,5 +1,5 @@
 import { getTemplateById } from '../data/templates';
-import { RichDesignSpec, RichFontMood, TicketDocument, TicketTemplateId } from '../types/ticket';
+import { RichDesignSpec, RichFontMood, TicketDocument, TicketTemplateId } from '../types';
 import {
   buildRichTicketPath,
   colAlpha,

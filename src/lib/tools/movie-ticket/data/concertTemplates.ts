@@ -1,4 +1,4 @@
-import { TemplateDefinition } from '../types/ticket';
+import { TemplateDefinition } from '../types';
 
 export const CONCERT_TEMPLATES: TemplateDefinition[] = [
   {

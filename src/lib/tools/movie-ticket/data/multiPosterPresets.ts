@@ -3,7 +3,7 @@ import {
   MultiPosterSlot,
   TicketFields,
   TicketTemplateId,
-} from '../types/ticket';
+} from '../types';
 import { getTemplateById } from './templates';
 
 export interface SlotGeometry {

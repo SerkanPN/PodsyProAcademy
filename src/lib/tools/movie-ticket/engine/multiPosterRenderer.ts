@@ -15,7 +15,7 @@ import {
   PosterAspectRatio,
   TicketDocument,
   TicketFilterId,
-} from '../types/ticket';
+} from '../types';
 import {
   applyAnalogFilterToCanvas,
   getPaperTextureCanvas,

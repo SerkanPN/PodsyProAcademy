@@ -1,0 +1,3 @@
+src/components/CertificateCardClient.tsx(4,20): error TS2307: Cannot find module 'qrcode' or its corresponding type declarations.
+src/components/CertificateCardClient.tsx(193,14): error TS7006: Parameter 'url' implicitly has an 'any' type.
+src/lib/ai/seo-blog-agent.server.ts(3,29): error TS2307: Cannot find module '@google/genai' or its corresponding type declarations.

@@ -177,7 +177,7 @@ export function TemplateGalleryView({
                         {tpl.name}
                       </h2>
                       <span className="text-xs font-mono-tabular text-zinc-400 whitespace-nowrap shrink-0">
-                        {GROUP_LABEL[tpl.group]} · {tpl.era} ·{' '}
+                        {GROUP_LABEL[tpl.group as keyof typeof GROUP_LABEL]} · {tpl.era} ·{' '}
                         {tpl.orientation === 'vertical' ? 'Vertical' : 'Horizontal'}
                       </span>
                     </div>

@@ -1,4 +1,4 @@
-import { TicketDocument, TicketTemplateId } from '../types/ticket';
+import { TicketDocument, TicketTemplateId } from '../types';
 
 export function isTravelTemplate(id: TicketTemplateId): boolean {
   return id.startsWith('travel-');
