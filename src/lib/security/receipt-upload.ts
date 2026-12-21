@@ -3,7 +3,7 @@
 
 import crypto from 'node:crypto';
 
-export const MAX_RECEIPT_BYTES = 8 * 1024 * 1024; // 8 MB
+export const MAX_RECEIPT_BYTES = 4 * 1024 * 1024; // 4 MB (fits safely inside Vercel 4.5 MB body limit)
 
 type AllowedKind = {
   ext: 'png' | 'jpg' | 'webp' | 'pdf';
@@ -73,7 +73,7 @@ export async function validateAndPrepareReceipt(file: File): Promise<
   }
 
   if (file.size > MAX_RECEIPT_BYTES) {
-    return { ok: false, error: 'Proof file must be 8 MB or smaller.' };
+    return { ok: false, error: 'Proof file must be 4 MB or smaller. Please compress or take a screenshot.' };
   }
 
   const arrayBuffer = await file.arrayBuffer();

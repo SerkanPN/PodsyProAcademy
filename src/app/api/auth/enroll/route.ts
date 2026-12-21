@@ -7,6 +7,9 @@ import { sendAdminPaymentAlertEmail } from '@/lib/notifications/email';
 import { getSubdomainUrl } from '@/lib/config/domains';
 import { pickI18n } from '@/lib/types';
 
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
 const EnrollSchema = z.object({
   full_name: z.string().trim().min(2, 'Full name is required.').max(100),
   email: z.string().trim().email('Please enter a valid email address.').max(180),
@@ -50,6 +53,7 @@ function parseBool(v: FormDataEntryValue | null): boolean {
 }
 
 export async function POST(request: NextRequest) {
+  try {
   const ip =
     request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
     request.headers.get('x-real-ip')?.trim() ||
@@ -72,7 +76,7 @@ export async function POST(request: NextRequest) {
     try {
       form = await request.formData();
     } catch {
-      return NextResponse.json({ error: 'Invalid form submission.' }, { status: 400 });
+      return NextResponse.json({ error: 'Invalid form submission or file too large (max 4 MB).' }, { status: 400 });
     }
     rawBody = {
       full_name: String(form.get('full_name') || ''),
@@ -91,8 +95,14 @@ export async function POST(request: NextRequest) {
       accept_rules: parseBool(form.get('accept_rules')),
     };
     const uploaded = form.get('receipt');
-    if (uploaded && uploaded instanceof File && uploaded.size > 0) {
-      proofFile = uploaded;
+    if (
+      uploaded &&
+      typeof uploaded === 'object' &&
+      'arrayBuffer' in uploaded &&
+      typeof uploaded.size === 'number' &&
+      uploaded.size > 0
+    ) {
+      proofFile = uploaded as File;
     }
   } else {
     try {
@@ -195,9 +205,10 @@ export async function POST(request: NextRequest) {
       });
 
     if (uploadErr) {
+      console.error('[enroll] receipt upload error:', uploadErr.message);
       await admin.auth.admin.deleteUser(userId);
       return NextResponse.json(
-        { error: 'Unable to upload payment proof right now. Please try again.' },
+        { error: `Payment proof upload failed: ${uploadErr.message}` },
         { status: 500 }
       );
     }
@@ -276,13 +287,14 @@ export async function POST(request: NextRequest) {
     .single();
 
   if (payErr) {
+    console.error('[enroll] payment_requests insert error:', payErr.message);
     // Roll back auth user and uploaded proof so no orphan unpaid account exists
     if (uploadedReceiptPath) {
       await admin.storage.from('payment-receipts').remove([uploadedReceiptPath]);
     }
     await admin.auth.admin.deleteUser(userId);
     return NextResponse.json(
-      { error: 'Unable to record your payment notification. Please try again.' },
+      { error: `Unable to record your payment notification: ${payErr.message}` },
       { status: 500 }
     );
   }
@@ -316,4 +328,12 @@ export async function POST(request: NextRequest) {
     },
     { status: 201 }
   );
+  } catch (err) {
+    const detail = err instanceof Error ? err.message : 'Unexpected server error';
+    console.error('[enroll] unhandled error:', detail);
+    return NextResponse.json(
+      { error: `Enrollment server error: ${detail}` },
+      { status: 500 }
+    );
+  }
 }

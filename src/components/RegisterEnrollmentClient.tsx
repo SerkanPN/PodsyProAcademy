@@ -155,9 +155,31 @@ export function RegisterEnrollmentClient({
         body: formData,
       });
 
-      const data = await res.json();
+      const rawText = await res.text();
+      let data: {
+        error?: string;
+        email?: string;
+        planName?: string;
+        paymentMethod?: string;
+      } = {};
+      try {
+        data = rawText ? JSON.parse(rawText) : {};
+      } catch {
+        data = {};
+      }
+
+      if (res.status === 413) {
+        setError(
+          locale === 'tr'
+            ? 'Yüklediğiniz dosya çok büyük (maks. 4 MB). Lütfen daha küçük bir ekran görüntüsü veya PDF seçin.'
+            : 'Uploaded file is too large (max 4 MB). Please upload a smaller screenshot or PDF.'
+        );
+        setLoading(false);
+        return;
+      }
+
       if (!res.ok) {
-        setError(data.error || 'Enrollment failed.');
+        setError(data.error || `Enrollment failed (HTTP ${res.status}). Please try again.`);
         setLoading(false);
         return;
       }
@@ -169,8 +191,12 @@ export function RegisterEnrollmentClient({
       });
       setSubmitted(true);
       setModalOpen(true);
-    } catch {
-      setError('Unable to submit enrollment right now. Please try again.');
+    } catch (err) {
+      setError(
+        err instanceof Error && err.message
+          ? err.message
+          : 'Unable to submit enrollment right now. Please try again.'
+      );
     } finally {
       setLoading(false);
     }
@@ -459,14 +485,28 @@ export function RegisterEnrollmentClient({
                       <>
                         <Upload className="h-6 w-6 text-[#F1641E]" />
                         <span className="font-semibold">{copy.proofHint}</span>
-                        <span className="text-[11px] text-neutral-500">PNG · JPG · WEBP · PDF (max 8 MB)</span>
+                        <span className="text-[11px] text-neutral-500">PNG · JPG · WEBP · PDF (max 4 MB)</span>
                       </>
                     )}
                     <input
                       type="file"
                       accept="image/png,image/jpeg,image/webp,application/pdf"
                       className="hidden"
-                      onChange={(e) => setProofFile(e.target.files?.[0] || null)}
+                      onChange={(e) => {
+                        const selected = e.target.files?.[0] || null;
+                        if (selected && selected.size > 4 * 1024 * 1024) {
+                          setError(
+                            locale === 'tr'
+                              ? 'Dosya boyutu en fazla 4 MB olabilir. Lütfen daha küçük bir ekran görüntüsü veya PDF seçin.'
+                              : 'Proof file must be 4 MB or smaller. Please upload a smaller screenshot or PDF.'
+                          );
+                          setProofFile(null);
+                          e.target.value = '';
+                          return;
+                        }
+                        setError(null);
+                        setProofFile(selected);
+                      }}
                     />
                   </label>
                 </div>

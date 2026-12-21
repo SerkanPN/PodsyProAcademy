@@ -85,8 +85,27 @@ export function PricingClient({
         body: formData,
       });
 
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Failed to submit payment notification');
+      const rawText = await res.text();
+      let data: {
+        error?: string;
+        email?: string;
+        planName?: string;
+        paymentMethod?: string;
+      } = {};
+      try {
+        data = rawText ? JSON.parse(rawText) : {};
+      } catch {
+        data = {};
+      }
+
+      if (res.status === 413) {
+        throw new Error(
+          locale === 'tr'
+            ? 'Dosya çok büyük (maks. 4 MB). Lütfen daha küçük bir ekran görüntüsü veya PDF yükleyin.'
+            : 'File is too large (max 4 MB). Please upload a smaller screenshot or PDF.'
+        );
+      }
+      if (!res.ok) throw new Error(data.error || `Failed to submit payment notification (HTTP ${res.status})`);
 
       setSubmittedMeta({
         email: data.email || '',
@@ -296,13 +315,27 @@ export function PricingClient({
                     <Upload className="h-5 w-5 shrink-0 text-[#F1641E]" />
                   )}
                   <span className="truncate font-medium">
-                    {file ? `${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)` : 'PNG / JPG / WEBP / PDF (max 8 MB)'}
+                    {file ? `${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)` : 'PNG / JPG / WEBP / PDF (max 4 MB)'}
                   </span>
                   <input
                     type="file"
                     accept="image/png,image/jpeg,image/webp,application/pdf"
                     className="hidden"
-                    onChange={(e) => setFile(e.target.files?.[0] || null)}
+                    onChange={(e) => {
+                      const selected = e.target.files?.[0] || null;
+                      if (selected && selected.size > 4 * 1024 * 1024) {
+                        setError(
+                          locale === 'tr'
+                            ? 'Dosya boyutu en fazla 4 MB olabilir.'
+                            : 'Proof file must be 4 MB or smaller.'
+                        );
+                        setFile(null);
+                        e.target.value = '';
+                        return;
+                      }
+                      setError(null);
+                      setFile(selected);
+                    }}
                   />
                 </label>
               </div>

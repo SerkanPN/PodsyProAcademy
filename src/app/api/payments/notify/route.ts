@@ -8,6 +8,9 @@ import { sendAdminPaymentAlertEmail } from '@/lib/notifications/email';
 import { getSubdomainUrl } from '@/lib/config/domains';
 import { pickI18n } from '@/lib/types';
 
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
 const NotifySchema = z.object({
   plan_id: z.string().uuid(),
   currency: z.enum(['USD', 'TRY', 'IDR']),
@@ -30,6 +33,7 @@ const MAX_PENDING_PER_USER = 3;
 const COOLDOWN_MS = 60 * 1000;
 
 export async function POST(request: NextRequest) {
+  try {
   const ip =
     request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
     request.headers.get('x-real-ip')?.trim() ||
@@ -112,8 +116,14 @@ export async function POST(request: NextRequest) {
       reference_note: String(form.get('reference_note') || ''),
     };
     const uploaded = form.get('receipt');
-    if (uploaded && uploaded instanceof File && uploaded.size > 0) {
-      proofFile = uploaded;
+    if (
+      uploaded &&
+      typeof uploaded === 'object' &&
+      'arrayBuffer' in uploaded &&
+      typeof uploaded.size === 'number' &&
+      uploaded.size > 0
+    ) {
+      proofFile = uploaded as File;
     }
   } else {
     try {
@@ -245,4 +255,12 @@ export async function POST(request: NextRequest) {
     },
     { status: 201 }
   );
+  } catch (err) {
+    const detail = err instanceof Error ? err.message : 'Unexpected server error';
+    console.error('[payments/notify] unhandled error:', detail);
+    return NextResponse.json(
+      { error: `Payment server error: ${detail}` },
+      { status: 500 }
+    );
+  }
 }
