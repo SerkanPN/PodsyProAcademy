@@ -620,10 +620,10 @@ export function TestimonialsCarousel({
           return (
             <article
               key={`${item.name}-${position}`}
-              className={`${visibilityClass} flex-col justify-between rounded-2xl border p-7 transition-all duration-300 ${
+              className={`${visibilityClass} flex-col justify-between rounded-2xl border p-7 transform-gpu transition-all duration-300 ease-out hover:-translate-y-1.5 hover:scale-[1.02] motion-reduce:hover:transform-none ${
                 isPrimary
-                  ? 'border-[#F1641E]/35 bg-white shadow-[0_18px_45px_-22px_rgba(241,100,30,0.28)]'
-                  : 'border-black/[0.07] bg-white shadow-[0_2px_10px_rgba(0,0,0,0.03)]'
+                  ? 'border-[#F1641E]/35 bg-white shadow-[0_18px_45px_-22px_rgba(241,100,30,0.28)] hover:border-[#F1641E]/65 hover:shadow-[0_26px_60px_-20px_rgba(241,100,30,0.38)]'
+                  : 'border-black/[0.07] bg-white shadow-[0_2px_10px_rgba(0,0,0,0.03)] hover:border-[#F1641E]/40 hover:shadow-[0_22px_50px_-22px_rgba(33,33,33,0.18)]'
               }`}
             >
               <div>
