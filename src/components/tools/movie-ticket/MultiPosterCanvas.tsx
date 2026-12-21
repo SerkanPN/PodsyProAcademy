@@ -7,15 +7,15 @@ import {
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
-import { FILTER_PRESETS } from '../data/templates';
+import { FILTER_PRESETS } from '@/lib/tools/movie-ticket/data/templates';
 import {
   renderMultiPosterToCanvas,
   SlotBoundingBox,
-} from '../engine/multiPosterRenderer';
+} from '@/lib/tools/movie-ticket/engine/multiPosterRenderer';
 import {
   MultiPosterDocument,
   TicketFilterId,
-} from '../types/ticket';
+} from '@/lib/tools/movie-ticket/types';
 
 interface MultiPosterCanvasProps {
   doc: MultiPosterDocument;

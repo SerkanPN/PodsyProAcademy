@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { renderMultiPosterToCanvas } from '../engine/multiPosterRenderer';
-import { MultiPosterDocument } from '../types/ticket';
+import { renderMultiPosterToCanvas } from '@/lib/tools/movie-ticket/engine/multiPosterRenderer';
+import { MultiPosterDocument } from '@/lib/tools/movie-ticket/types';
 
 interface MultiPosterThumbProps {
   multiDoc: MultiPosterDocument;

@@ -5,7 +5,7 @@ import {
   MultiPosterSlot,
   SavedDesign,
   TicketFilterId,
-} from '../types/ticket';
+} from '@/lib/tools/movie-ticket/types';
 import { MultiPosterCanvas } from './MultiPosterCanvas';
 import { MultiPosterSidebar } from './MultiPosterSidebar';
 

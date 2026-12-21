@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { ZoomIn, ZoomOut, Maximize2, Copy, Printer, Bookmark } from 'lucide-react';
-import { getPosterDimensions, renderPosterToCanvas } from '../engine/ticketRenderer';
-import { FILTER_PRESETS, getTemplateById } from '../data/templates';
-import { TicketDocument, TicketFilterId, TicketOrientation } from '../types/ticket';
+import { getPosterDimensions, renderPosterToCanvas } from '@/lib/tools/movie-ticket/engine/ticketRenderer';
+import { FILTER_PRESETS, getTemplateById } from '@/lib/tools/movie-ticket/data/templates';
+import { TicketDocument, TicketFilterId, TicketOrientation } from '@/lib/tools/movie-ticket/types';
 
 interface TicketPreviewCanvasProps {
   doc: TicketDocument;

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Search, X } from 'lucide-react';
-import { TICKET_TEMPLATES } from '../data/templates';
-import { TemplateGroup, TicketTemplateId } from '../types/ticket';
+import { TICKET_TEMPLATES } from '@/lib/tools/movie-ticket/data/templates';
+import { TemplateGroup, TicketTemplateId } from '@/lib/tools/movie-ticket/types';
 import { TemplateThumb } from './TemplateThumb';
 
 interface TemplateStripProps {

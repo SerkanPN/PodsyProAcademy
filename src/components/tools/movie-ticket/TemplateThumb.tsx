@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { renderTicketToCanvas } from '../engine/ticketRenderer';
-import { DEFAULT_POSTER_SETTINGS, getTemplateById } from '../data/templates';
-import { TicketDocument, TicketTemplateId } from '../types/ticket';
+import { renderTicketToCanvas } from '@/lib/tools/movie-ticket/engine/ticketRenderer';
+import { DEFAULT_POSTER_SETTINGS, getTemplateById } from '@/lib/tools/movie-ticket/data/templates';
+import { TicketDocument, TicketTemplateId } from '@/lib/tools/movie-ticket/types';
 
 interface TemplateThumbProps {
   templateId: TicketTemplateId;

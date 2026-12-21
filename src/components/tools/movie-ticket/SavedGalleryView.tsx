@@ -1,6 +1,6 @@
 import { ArrowLeft, Download, Trash2 } from 'lucide-react';
-import { getTemplateById } from '../data/templates';
-import { SavedDesign } from '../types/ticket';
+import { getTemplateById } from '@/lib/tools/movie-ticket/data/templates';
+import { SavedDesign } from '@/lib/tools/movie-ticket/types';
 import { MultiPosterThumb } from './MultiPosterThumb';
 import { TemplateThumb } from './TemplateThumb';
 

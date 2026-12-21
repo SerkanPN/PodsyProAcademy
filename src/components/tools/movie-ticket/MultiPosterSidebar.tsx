@@ -22,14 +22,14 @@ import {
   createPopulatedSlot,
   createSample8SlotDocument,
   getSlotGeometry,
-} from '../data/multiPosterPresets';
+} from '@/lib/tools/movie-ticket/data/multiPosterPresets';
 import {
   ARCHIVAL_PALETTES,
   FILTER_PRESETS,
   POSTER_BACKDROPS,
   TICKET_TEMPLATES,
   getTemplateById,
-} from '../data/templates';
+} from '@/lib/tools/movie-ticket/data/templates';
 import {
   MultiPosterDocument,
   MultiPosterSettings,
@@ -37,7 +37,7 @@ import {
   SavedDesign,
   TemplateGroup,
   TicketTemplateId,
-} from '../types/ticket';
+} from '@/lib/tools/movie-ticket/types';
 
 interface MultiPosterSidebarProps {
   doc: MultiPosterDocument;

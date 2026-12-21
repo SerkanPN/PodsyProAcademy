@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { RotateCcw, Sparkles } from 'lucide-react';
-import { ARCHIVAL_PALETTES, FILTER_PRESETS, POSTER_BACKDROPS, getTemplateById } from '../data/templates';
-import { isTravelTemplate } from '../engine/travelTagRenderer';
+import { ARCHIVAL_PALETTES, FILTER_PRESETS, POSTER_BACKDROPS, getTemplateById } from '@/lib/tools/movie-ticket/data/templates';
+import { isTravelTemplate } from '@/lib/tools/movie-ticket/engine/travelTagRenderer';
 import {
   EventCategory,
   PosterAspectRatio,
@@ -12,7 +12,7 @@ import {
   TicketOrientation,
   TicketPalette,
   TicketStyle,
-} from '../types/ticket';
+} from '@/lib/tools/movie-ticket/types';
 
 interface EditorSidebarProps {
   doc: TicketDocument;
