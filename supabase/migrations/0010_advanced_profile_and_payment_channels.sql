@@ -59,3 +59,17 @@ values (
   )
 )
 on conflict (key) do nothing;
+
+-- Ensure public visitors on /register and /pricing can read structured payment addresses
+drop policy if exists "site_settings_select_public_keys" on public.site_settings;
+create policy "site_settings_select_public_keys" on public.site_settings
+  for select using (
+    key in (
+      'manual_payment_instructions',
+      'payment_channels',
+      'payment_channels_structured',
+      'founding_cohort'
+    )
+    or public.is_admin()
+  );
+

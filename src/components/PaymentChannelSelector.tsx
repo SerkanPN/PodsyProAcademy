@@ -26,7 +26,7 @@ const LABELS = {
     accountName: 'Account Name',
     copy: 'Copy',
     copied: 'Copied',
-    notConfigured: 'Address will be shared by support@podsy.pro or configured in Admin Settings.',
+    notConfigured: 'Please contact support@podsy.pro to receive this payment address.',
   },
   tr: {
     chooseMethod: 'Ödeme yönteminizi seçin',
@@ -40,7 +40,7 @@ const LABELS = {
     accountName: 'Alıcı Adı',
     copy: 'Kopyala',
     copied: 'Kopyalandı',
-    notConfigured: 'Bu ödeme adresi henüz tanımlanmadı; support@podsy.pro üzerinden teyit alabilir veya Admin Ayarları ekranından ekleyebilirsiniz.',
+    notConfigured: 'Bu ödeme adresi için lütfen support@podsy.pro adresinden teyit alın.',
   },
   id: {
     chooseMethod: 'Pilih metode pembayaran',
@@ -54,7 +54,7 @@ const LABELS = {
     accountName: 'Nama Pemilik',
     copy: 'Salin',
     copied: 'Disalin',
-    notConfigured: 'Alamat belum dikonfigurasi. Hubungi support@podsy.pro atau atur di Pengaturan Admin.',
+    notConfigured: 'Hubungi support@podsy.pro untuk mendapatkan alamat pembayaran ini.',
   },
 };
 

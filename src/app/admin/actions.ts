@@ -173,7 +173,7 @@ export async function updateSiteSettingsAction(formData: FormData) {
   }
 
   const admin = createAdminClient();
-  await Promise.all([
+  const results = await Promise.all([
     admin
       .from('site_settings')
       .upsert({ key: 'video_base_url', value: { url: videoBaseUrl } }),
@@ -206,5 +206,16 @@ export async function updateSiteSettingsAction(formData: FormData) {
       }),
   ]);
 
+  const firstError = results.find((r) => r.error)?.error;
+  if (firstError) {
+    throw new Error(firstError.message);
+  }
+
   revalidatePath('/admin/settings');
+  revalidatePath('/en/register');
+  revalidatePath('/tr/register');
+  revalidatePath('/id/register');
+  revalidatePath('/en/pricing');
+  revalidatePath('/tr/pricing');
+  revalidatePath('/id/pricing');
 }
