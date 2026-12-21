@@ -11,7 +11,17 @@ export interface Profile {
   id: string;
   email: string;
   full_name: string;
+  first_name?: string | null;
+  last_name?: string | null;
   phone?: string;
+  country?: string | null;
+  city?: string | null;
+  business_name?: string | null;
+  website_url?: string | null;
+  timezone?: string | null;
+  bio?: string | null;
+  notify_email_updates?: boolean;
+  notify_order_alerts?: boolean;
   role: UserRole;
   account_status?: AccountStatus;
   admin_notes?: string | null;
@@ -26,6 +36,17 @@ export interface Profile {
   consent_ip?: string | null;
   created_at: string;
   updated_at: string;
+}
+
+export interface StructuredPaymentChannels {
+  usdt_network: string;
+  usdt_address: string;
+  usdt_note: string;
+  gopay_number: string;
+  gopay_name: string;
+  shopeepay_number: string;
+  shopeepay_name: string;
+  bank_text: string;
 }
 
 export interface Plan {

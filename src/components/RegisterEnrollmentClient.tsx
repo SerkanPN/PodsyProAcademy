@@ -1,14 +1,19 @@
 'use client';
 
 import { useState } from 'react';
-import { Check, CheckCircle2, Layers, Lock, ShieldCheck } from 'lucide-react';
+import { Check, CheckCircle2, FileText, Layers, Lock, ShieldCheck, Upload } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
-import { pickI18n, pickI18nList, type Plan } from '@/lib/types';
+import { pickI18n, pickI18nList, type Plan, type StructuredPaymentChannels } from '@/lib/types';
 import {
   formatMoneyFromUsd,
   mapToCheckoutCurrency,
   type GeoPricing,
 } from '@/lib/geo';
+import {
+  PaymentChannelSelector,
+  type PaymentMethodKey,
+} from '@/components/PaymentChannelSelector';
+import { PaymentPendingModal } from '@/components/PaymentPendingModal';
 
 export interface EnrollCopy {
   kicker: string;
@@ -27,6 +32,9 @@ export interface EnrollCopy {
   referralCode: string;
   referenceLabel: string;
   referencePlaceholder: string;
+  proofLabel: string;
+  proofHint: string;
+  proofRequired: string;
   instructionsLabel: string;
   consentTermsPre: string;
   consentTermsLink: string;
@@ -58,7 +66,7 @@ interface RegisterEnrollmentClientProps {
   initialPlanSlug?: string;
   initialRef?: string;
   instructions: string;
-  channelsText: string;
+  paymentChannels: StructuredPaymentChannels;
   copy: EnrollCopy;
 }
 
@@ -69,7 +77,7 @@ export function RegisterEnrollmentClient({
   initialPlanSlug,
   initialRef = '',
   instructions,
-  channelsText,
+  paymentChannels,
   copy,
 }: RegisterEnrollmentClientProps) {
   const defaultPlan =
@@ -82,7 +90,9 @@ export function RegisterEnrollmentClient({
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [referralCode, setReferralCode] = useState(initialRef);
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethodKey>('usdt');
   const [referenceNote, setReferenceNote] = useState('');
+  const [proofFile, setProofFile] = useState<File | null>(null);
 
   const [acceptTerms, setAcceptTerms] = useState(false);
   const [acceptPrivacy, setAcceptPrivacy] = useState(false);
@@ -92,6 +102,12 @@ export function RegisterEnrollmentClient({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [submittedMeta, setSubmittedMeta] = useState<{
+    email: string;
+    planName: string;
+    paymentMethod: string;
+  } | null>(null);
 
   const selectedPlan = plans.find((p) => p.id === selectedId) || null;
   const allConsentsAccepted =
@@ -108,29 +124,35 @@ export function RegisterEnrollmentClient({
       setError(copy.mustAcceptAll);
       return;
     }
+    if (!proofFile) {
+      setError(copy.proofRequired);
+      return;
+    }
 
     setLoading(true);
     setError(null);
 
     try {
+      const formData = new FormData();
+      formData.append('full_name', fullName.trim());
+      formData.append('email', email.trim());
+      formData.append('phone', phone.trim());
+      formData.append('password', password);
+      formData.append('referral_code', referralCode.trim().toUpperCase());
+      formData.append('preferred_locale', locale === 'tr' || locale === 'id' ? locale : 'en');
+      formData.append('plan_id', selectedPlan.id);
+      formData.append('currency', checkoutCurrency);
+      formData.append('payment_method', paymentMethod);
+      formData.append('reference_note', referenceNote.trim());
+      formData.append('accept_terms', String(acceptTerms));
+      formData.append('accept_privacy', String(acceptPrivacy));
+      formData.append('accept_distance_sales', String(acceptDistanceSales));
+      formData.append('accept_rules', String(acceptRules));
+      formData.append('receipt', proofFile);
+
       const res = await fetch('/api/auth/enroll', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          full_name: fullName.trim(),
-          email: email.trim(),
-          phone: phone.trim(),
-          password,
-          referral_code: referralCode.trim().toUpperCase(),
-          preferred_locale: locale === 'tr' || locale === 'id' ? locale : 'en',
-          plan_id: selectedPlan.id,
-          currency: checkoutCurrency,
-          reference_note: referenceNote.trim(),
-          accept_terms: acceptTerms,
-          accept_privacy: acceptPrivacy,
-          accept_distance_sales: acceptDistanceSales,
-          accept_rules: acceptRules,
-        }),
+        body: formData,
       });
 
       const data = await res.json();
@@ -140,7 +162,13 @@ export function RegisterEnrollmentClient({
         return;
       }
 
+      setSubmittedMeta({
+        email: data.email || email.trim(),
+        planName: data.planName || pickI18n(selectedPlan.name_i18n, locale, selectedPlan.slug),
+        paymentMethod: data.paymentMethod || paymentMethod.toUpperCase(),
+      });
       setSubmitted(true);
+      setModalOpen(true);
     } catch {
       setError('Unable to submit enrollment right now. Please try again.');
     } finally {
@@ -150,33 +178,43 @@ export function RegisterEnrollmentClient({
 
   if (submitted) {
     return (
-      <div className="bg-[#F5F5F5] px-4 py-20 sm:py-28 dark:bg-[#0E0E10]">
-        <div className="mx-auto max-w-lg rounded-2xl border border-emerald-200 bg-white p-8 text-center shadow-sm sm:p-10 dark:border-emerald-500/30 dark:bg-[#151518]">
-          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400">
-            <CheckCircle2 className="h-6 w-6" />
-          </span>
-          <h1 className="mt-5 font-display text-2xl font-extrabold tracking-tight text-[#212121] dark:text-white">
-            {copy.successTitle}
-          </h1>
-          <p className="mt-3 text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
-            {copy.successBody}
-          </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            <Link
-              href="/"
-              className="rounded-xl bg-[#F1641E] px-6 py-3 text-xs font-semibold text-white transition hover:bg-[#D95314]"
-            >
-              {copy.backHome}
-            </Link>
-            <Link
-              href="/login"
-              className="rounded-xl border border-neutral-300 px-6 py-3 text-xs font-semibold text-[#212121] transition hover:border-[#212121] dark:border-white/15 dark:text-white dark:hover:border-white/40"
-            >
-              {copy.signInBtn}
-            </Link>
+      <>
+        <PaymentPendingModal
+          open={modalOpen}
+          locale={locale}
+          email={submittedMeta?.email}
+          planName={submittedMeta?.planName}
+          paymentMethod={submittedMeta?.paymentMethod}
+          onClose={() => setModalOpen(false)}
+        />
+        <div className="bg-[#F5F5F5] px-4 py-20 sm:py-28 dark:bg-[#0E0E10]">
+          <div className="mx-auto max-w-lg rounded-2xl border border-emerald-200 bg-white p-8 text-center shadow-sm sm:p-10 dark:border-emerald-500/30 dark:bg-[#151518]">
+            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400">
+              <CheckCircle2 className="h-6 w-6" />
+            </span>
+            <h1 className="mt-5 font-display text-2xl font-extrabold tracking-tight text-[#212121] dark:text-white">
+              {copy.successTitle}
+            </h1>
+            <p className="mt-3 text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
+              {copy.successBody}
+            </p>
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+              <Link
+                href="/"
+                className="rounded-xl bg-[#F1641E] px-6 py-3 text-xs font-semibold text-white transition hover:bg-[#D95314]"
+              >
+                {copy.backHome}
+              </Link>
+              <Link
+                href="/login"
+                className="rounded-xl border border-neutral-300 px-6 py-3 text-xs font-semibold text-[#212121] transition hover:border-[#212121] dark:border-white/15 dark:text-white dark:hover:border-white/40"
+              >
+                {copy.signInBtn}
+              </Link>
+            </div>
           </div>
         </div>
-      </div>
+      </>
     );
   }
 
@@ -375,11 +413,16 @@ export function RegisterEnrollmentClient({
                 <p className="mt-2 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
                   {instructions || copy.instructionsLabel}
                 </p>
-                {channelsText && (
-                  <div className="mt-4 whitespace-pre-line rounded-xl border border-neutral-200 bg-[#F5F5F5] p-4 font-mono text-xs leading-relaxed text-[#212121] dark:border-white/10 dark:bg-[#0E0E10] dark:text-neutral-200">
-                    {channelsText}
-                  </div>
-                )}
+
+                <div className="mt-5">
+                  <PaymentChannelSelector
+                    channels={paymentChannels}
+                    selectedMethod={paymentMethod}
+                    onSelectMethod={setPaymentMethod}
+                    locale={locale}
+                  />
+                </div>
+
                 <div className="mt-5">
                   <label htmlFor="enr-reference" className="mb-1.5 block text-xs font-semibold text-[#212121] dark:text-neutral-200">
                     {copy.referenceLabel} *
@@ -395,6 +438,37 @@ export function RegisterEnrollmentClient({
                     onChange={(e) => setReferenceNote(e.target.value)}
                     className="w-full rounded-xl border border-neutral-300 bg-[#F5F5F5] px-4 py-3 text-sm text-[#212121] outline-none focus:border-[#F1641E] dark:border-white/15 dark:bg-[#0E0E10] dark:text-white"
                   />
+                </div>
+
+                <div className="mt-5">
+                  <label className="mb-1.5 block text-xs font-semibold text-[#212121] dark:text-neutral-200">
+                    {copy.proofLabel} *
+                  </label>
+                  <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-neutral-300 bg-[#F5F5F5] px-4 py-6 text-center text-xs text-neutral-700 transition hover:border-[#F1641E] dark:border-white/20 dark:bg-[#0E0E10] dark:text-neutral-300">
+                    {proofFile ? (
+                      <>
+                        <FileText className="h-6 w-6 text-emerald-500" />
+                        <span className="font-semibold text-[#212121] dark:text-white">
+                          {proofFile.name}
+                        </span>
+                        <span className="text-[11px] text-neutral-500">
+                          {(proofFile.size / 1024 / 1024).toFixed(2)} MB · {copy.proofHint}
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        <Upload className="h-6 w-6 text-[#F1641E]" />
+                        <span className="font-semibold">{copy.proofHint}</span>
+                        <span className="text-[11px] text-neutral-500">PNG · JPG · WEBP · PDF (max 8 MB)</span>
+                      </>
+                    )}
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp,application/pdf"
+                      className="hidden"
+                      onChange={(e) => setProofFile(e.target.files?.[0] || null)}
+                    />
+                  </label>
                 </div>
               </section>
             )}

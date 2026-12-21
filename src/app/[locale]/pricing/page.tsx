@@ -4,9 +4,10 @@ import { createClient } from '@/lib/supabase/server';
 import { getSessionProfile } from '@/lib/auth/guards';
 import { isSupabaseConfigured } from '@/lib/config/domains';
 import { PricingClient } from '@/components/PricingClient';
-import { pickI18n, type Plan } from '@/lib/types';
+import { type Plan } from '@/lib/types';
 import { buildPublicMetadata } from '@/lib/seo';
 import { getVisitorGeoPricing } from '@/lib/currency.server';
+import { loadPaymentChannels } from '@/lib/payments/channels.server';
 
 export const dynamic = 'force-dynamic';
 
@@ -54,41 +55,24 @@ export default async function PricingPage({
   const t = await getTranslations('pricing');
 
   let plans: Plan[] = [];
-  let instructions =
-    'Complete your payment and submit the confirmation form below.';
-  let channelsText = '';
-  const [session, geoPricing] = await Promise.all([
+  const [session, geoPricing, channelData] = await Promise.all([
     getSessionProfile(),
     getVisitorGeoPricing(locale),
+    loadPaymentChannels(locale),
   ]);
+  const instructions =
+    channelData.instructions ||
+    'Complete your payment and submit the confirmation form below.';
 
   if (isSupabaseConfigured()) {
     try {
       const supabase = await createClient();
-      const [{ data: planRows }, { data: settings }] = await Promise.all([
-        supabase
-          .from('plans')
-          .select('*')
-          .eq('is_active', true)
-          .order('sort_order', { ascending: true }),
-        supabase
-          .from('site_settings')
-          .select('key, value')
-          .in('key', ['manual_payment_instructions', 'payment_channels']),
-      ]);
-
+      const { data: planRows } = await supabase
+        .from('plans')
+        .select('*')
+        .eq('is_active', true)
+        .order('sort_order', { ascending: true });
       plans = (planRows || []) as Plan[];
-      const instRow = settings?.find((s) => s.key === 'manual_payment_instructions');
-      const chRow = settings?.find((s) => s.key === 'payment_channels');
-
-      instructions = pickI18n(
-        instRow?.value as Record<string, string> | undefined,
-        locale,
-        instructions
-      );
-      channelsText =
-        ((chRow?.value as Record<string, string> | undefined)?.instructions_text) ||
-        '';
     } catch {
       // Keep rendering cleanly if database is temporarily unreachable
     }
@@ -116,7 +100,7 @@ export default async function PricingPage({
           isLoggedIn={Boolean(session)}
           userId={session?.userId || null}
           instructions={instructions}
-          channelsText={channelsText}
+          paymentChannels={channelData.structured}
         />
       </div>
     </div>

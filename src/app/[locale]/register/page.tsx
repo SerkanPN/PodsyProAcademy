@@ -2,7 +2,8 @@ import { setRequestLocale } from 'next-intl/server';
 import { createClient } from '@/lib/supabase/server';
 import { isSupabaseConfigured } from '@/lib/config/domains';
 import { getVisitorGeoPricing } from '@/lib/currency.server';
-import { pickI18n, type Plan } from '@/lib/types';
+import { type Plan } from '@/lib/types';
+import { loadPaymentChannels } from '@/lib/payments/channels.server';
 import {
   RegisterEnrollmentClient,
   type EnrollCopy,
@@ -27,9 +28,12 @@ const ENROLL_COPY: Record<string, EnrollCopy> = {
     phonePlaceholder: '+1 555 000 0000',
     password: 'Password (min 8 characters)',
     referralCode: 'Referral Code (optional)',
-    referenceLabel: 'Payment Reference / Sender Name',
-    referencePlaceholder: 'Enter transfer ID, bank/channel name, and sender full name...',
-    instructionsLabel: 'Complete your payment and enter your transfer reference below.',
+    referenceLabel: 'Payment Reference / TXID / Sender Name',
+    referencePlaceholder: 'Enter TXID / transfer reference and sender full name...',
+    proofLabel: 'Upload Payment Proof (Screenshot or PDF)',
+    proofHint: 'Click to upload receipt screenshot, JPEG, PNG, WEBP, or PDF',
+    proofRequired: 'Please upload a screenshot or PDF proof of your payment before submitting.',
+    instructionsLabel: 'Select USDT, GoPay, ShopeePay, or Bank Transfer and upload your payment proof below.',
     consentTermsPre: 'I have read and accept the',
     consentTermsLink: 'Terms of Service & Distance Sales Agreement',
     consentTermsPost: 'governing digital academy enrollment.',
@@ -42,14 +46,14 @@ const ENROLL_COPY: Record<string, EnrollCopy> = {
     consentRulesPre: 'I agree to comply with the',
     consentRulesLink: 'Academy Rules & Acceptable Use Policy',
     consentDisclaimerLink: 'Earnings Disclaimer',
-    submitBtn: 'Submit Paid Enrollment & Payment Notice',
-    submittingBtn: 'Submitting...',
+    submitBtn: 'Submit Paid Enrollment & Payment Proof',
+    submittingBtn: 'Uploading & Submitting...',
     noPlans: 'No active plans are currently available. Please contact support@podsy.pro.',
     hasAccount: 'Already an approved student?',
     signInBtn: 'Sign In',
-    successTitle: 'Enrollment received — awaiting payment verification',
+    successTitle: 'Proof received — awaiting 24-hour review',
     successBody:
-      'Your details, legal consents, and payment notice have been recorded. Your account remains locked until our team verifies your payment and activates your student tier.',
+      'Your account is now on hold pending manual verification. Within 24 hours, our team will check your payment proof and send an approval link to your email address.',
     backHome: 'Return to Home',
     mustAcceptAll: 'Please confirm all required legal agreements before submitting.',
   },
@@ -69,9 +73,12 @@ const ENROLL_COPY: Record<string, EnrollCopy> = {
     phonePlaceholder: '+90 5xx xxx xx xx',
     password: 'Şifre (en az 8 karakter)',
     referralCode: 'Referans Kodu (isteğe bağlı)',
-    referenceLabel: 'Ödeme Referansı / Gönderen Adı',
-    referencePlaceholder: 'Havale referans no, banka/kanal adı ve gönderen ad soyad...',
-    instructionsLabel: 'Ödemenizi tamamlayıp dekont/referans bilginizi aşağıya yazın.',
+    referenceLabel: 'Ödeme Referansı / TXID / Gönderen Adı',
+    referencePlaceholder: 'İşlem no (TXID), havale referans kodu ve gönderen ad soyad...',
+    proofLabel: 'Ödeme Kanıtı Yükle (Ekran Görüntüsü veya PDF)',
+    proofHint: 'Dekont ekran görüntüsü, JPEG, PNG, WEBP veya PDF yüklemek için tıklayın',
+    proofRequired: 'Devam etmek için lütfen ödeme dekontunuzu veya ekran görüntünüzü yükleyin.',
+    instructionsLabel: 'USDT, GoPay, ShopeePay veya Banka seçerek ödemenizi yapın ve kanıt yükleyin.',
     consentTermsPre: 'Okudum ve kabul ediyorum:',
     consentTermsLink: 'Hizmet Şartları ve Uzaktan Satış Sözleşmesi',
     consentTermsPost: 'koşullarını onaylıyorum.',
@@ -84,14 +91,14 @@ const ENROLL_COPY: Record<string, EnrollCopy> = {
     consentRulesPre: 'Uymayı kabul ediyorum:',
     consentRulesLink: 'Akademi Kuralları ve Kullanım Politikası',
     consentDisclaimerLink: 'Kazanç Sorumluluk Reddi',
-    submitBtn: 'Ücretli Kayıt ve Ödeme Bildirimini Gönder',
-    submittingBtn: 'Gönderiliyor...',
+    submitBtn: 'Kayıt ve Ödeme Kanıtını Gönder',
+    submittingBtn: 'Yükleniyor ve Gönderiliyor...',
     noPlans: 'Şu an aktif paket bulunmuyor. Lütfen support@podsy.pro ile iletişime geçin.',
     hasAccount: 'Zaten onaylı öğrenci misiniz?',
     signInBtn: 'Giriş Yap',
-    successTitle: 'Kaydınız alındı — ödeme doğrulaması bekleniyor',
+    successTitle: 'Kanıtınız alındı — 24 saat içinde kontrol edilecek',
     successBody:
-      'Bilgileriniz, yasal onaylarınız ve ödeme bildiriminiz kaydedildi. Ödemeniz ekibimizce onaylanıp paketiniz aktif edilene kadar hesabınız kilitli kalır.',
+      'Hesabınız inceleme (bekleme) durumuna alındı. Ödemeniz 24 saat içinde manuel kontrol edilip onay linki e-posta adresinize gönderilecektir.',
     backHome: 'Ana Sayfaya Dön',
     mustAcceptAll: 'Devam etmek için tüm zorunlu yasal sözleşmeleri onaylamanız gerekir.',
   },
@@ -111,9 +118,12 @@ const ENROLL_COPY: Record<string, EnrollCopy> = {
     phonePlaceholder: '+62 8xx xxxx xxxx',
     password: 'Kata Sandi (min 8 karakter)',
     referralCode: 'Kode Referensi (opsional)',
-    referenceLabel: 'Referensi Pembayaran / Nama Pengirim',
-    referencePlaceholder: 'Masukkan ID transfer, nama bank, dan nama pengirim...',
-    instructionsLabel: 'Selesaikan pembayaran dan masukkan referensi transfer di bawah ini.',
+    referenceLabel: 'Referensi Pembayaran / TXID / Nama Pengirim',
+    referencePlaceholder: 'Masukkan TXID, ID transfer, dan nama pengirim...',
+    proofLabel: 'Unggah Bukti Pembayaran (Screenshot atau PDF)',
+    proofHint: 'Klik untuk mengunggah screenshot, JPEG, PNG, WEBP, atau PDF',
+    proofRequired: 'Harap unggah screenshot atau dokumen PDF bukti pembayaran sebelum mengirim.',
+    instructionsLabel: 'Pilih USDT, GoPay, ShopeePay, atau Bank lalu unggah bukti pembayaran di bawah.',
     consentTermsPre: 'Saya telah membaca dan menyetujui',
     consentTermsLink: 'Syarat Layanan & Perjanjian Penjualan Jarak Jauh',
     consentTermsPost: 'untuk pendaftaran akademi digital.',
@@ -126,14 +136,14 @@ const ENROLL_COPY: Record<string, EnrollCopy> = {
     consentRulesPre: 'Saya setuju mematuhi',
     consentRulesLink: 'Aturan Akademi & Penggunaan',
     consentDisclaimerLink: 'Sanggahan Pendapatan',
-    submitBtn: 'Kirim Pendaftaran & Konfirmasi Pembayaran',
-    submittingBtn: 'Mengirim...',
+    submitBtn: 'Kirim Pendaftaran & Bukti Pembayaran',
+    submittingBtn: 'Mengunggah & Mengirim...',
     noPlans: 'Belum ada paket aktif. Silakan hubungi support@podsy.pro.',
     hasAccount: 'Sudah menjadi siswa aktif?',
     signInBtn: 'Masuk',
-    successTitle: 'Pendaftaran diterima — menunggu verifikasi pembayaran',
+    successTitle: 'Bukti diterima — verifikasi dalam 24 jam',
     successBody:
-      'Data, persetujuan hukum, dan bukti pembayaran Anda telah tercatat. Akun tetap terkunci hingga tim kami memverifikasi pembayaran dan mengaktifkan akses siswa Anda.',
+      'Akun Anda sementara ditahan untuk pemeriksaan manual. Dalam 24 jam tim kami akan memeriksa bukti pembayaran dan mengirim tautan persetujuan ke email Anda.',
     backHome: 'Kembali ke Beranda',
     mustAcceptAll: 'Harap centang semua persetujuan hukum wajib sebelum mengirim.',
   },
@@ -151,36 +161,18 @@ export default async function RegisterPage({
   setRequestLocale(locale);
 
   let plans: Plan[] = [];
-  let instructions = '';
-  let channelsText = '';
-
   const geoPricing = await getVisitorGeoPricing(locale);
+  const { instructions, structured } = await loadPaymentChannels(locale);
 
   if (isSupabaseConfigured()) {
     try {
       const supabase = await createClient();
-      const [{ data: planRows }, { data: settings }] = await Promise.all([
-        supabase
-          .from('plans')
-          .select('*')
-          .eq('is_active', true)
-          .order('sort_order', { ascending: true }),
-        supabase
-          .from('site_settings')
-          .select('key, value')
-          .in('key', ['manual_payment_instructions', 'payment_channels']),
-      ]);
-
+      const { data: planRows } = await supabase
+        .from('plans')
+        .select('*')
+        .eq('is_active', true)
+        .order('sort_order', { ascending: true });
       plans = (planRows || []) as Plan[];
-      const instRow = settings?.find((s) => s.key === 'manual_payment_instructions');
-      const chRow = settings?.find((s) => s.key === 'payment_channels');
-      instructions = pickI18n(
-        instRow?.value as Record<string, string> | undefined,
-        locale,
-        ''
-      );
-      channelsText =
-        ((chRow?.value as Record<string, string> | undefined)?.instructions_text) || '';
     } catch {
       // render cleanly if temporarily unreachable
     }
@@ -194,7 +186,7 @@ export default async function RegisterPage({
       initialPlanSlug={sp.plan}
       initialRef={sp.ref || ''}
       instructions={instructions}
-      channelsText={channelsText}
+      paymentChannels={structured}
       copy={ENROLL_COPY[locale] || ENROLL_COPY.en}
     />
   );

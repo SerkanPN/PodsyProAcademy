@@ -1,15 +1,27 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { checkRateLimit, normalizeSafeStoragePath } from '@/lib/security/validation';
+import { validateAndPrepareReceipt } from '@/lib/security/receipt-upload';
+import { sendAdminPaymentAlertEmail } from '@/lib/notifications/email';
+import { getSubdomainUrl } from '@/lib/config/domains';
+import { pickI18n } from '@/lib/types';
 
 const NotifySchema = z.object({
   plan_id: z.string().uuid(),
   currency: z.enum(['USD', 'TRY', 'IDR']),
-  amount: z.number().nonnegative(),
+  payment_method: z.enum(['usdt', 'gopay', 'shopeepay', 'bank']).optional().default('usdt'),
   reference_note: z.string().trim().min(2).max(1000),
   receipt_path: z.string().max(500).nullable().optional(),
 });
+
+const METHOD_LABEL: Record<string, string> = {
+  usdt: 'USDT',
+  gopay: 'GoPay',
+  shopeepay: 'ShopeePay',
+  bank: 'Bank Transfer / Other',
+};
 
 const USER_BURST_MAX = 5;
 const IP_BURST_MAX = 10;
@@ -48,7 +60,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  // Database-backed spam guard (persists across serverless instances)
+  // Database-backed spam guard
   const [{ count: pendingCount }, { data: latestReq }] = await Promise.all([
     supabase
       .from('payment_requests')
@@ -82,26 +94,67 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
+  let rawBody: Record<string, unknown>;
+  let proofFile: File | null = null;
+  const contentType = request.headers.get('content-type') || '';
+
+  if (contentType.includes('multipart/form-data')) {
+    let form: FormData;
+    try {
+      form = await request.formData();
+    } catch {
+      return NextResponse.json({ error: 'Invalid form submission.' }, { status: 400 });
+    }
+    rawBody = {
+      plan_id: String(form.get('plan_id') || ''),
+      currency: String(form.get('currency') || 'USD'),
+      payment_method: String(form.get('payment_method') || 'usdt'),
+      reference_note: String(form.get('reference_note') || ''),
+    };
+    const uploaded = form.get('receipt');
+    if (uploaded && uploaded instanceof File && uploaded.size > 0) {
+      proofFile = uploaded;
+    }
+  } else {
+    try {
+      rawBody = (await request.json()) as Record<string, unknown>;
+    } catch {
+      return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
+    }
   }
 
-  const parsed = NotifySchema.safeParse(body);
+  const parsed = NotifySchema.safeParse(rawBody);
   if (!parsed.success) {
     return NextResponse.json(
-      { error: 'Validation failed', details: parsed.error.flatten() },
+      { error: parsed.error.issues[0]?.message || 'Validation failed' },
       { status: 400 }
     );
   }
 
-  const { plan_id, currency, reference_note, receipt_path } = parsed.data;
+  const { plan_id, currency, payment_method, reference_note, receipt_path } = parsed.data;
+  const admin = createAdminClient();
 
-  // Validate receipt path format and ownership strictly
   let safeReceiptPath: string | null = null;
-  if (receipt_path) {
+  if (proofFile) {
+    const check = await validateAndPrepareReceipt(proofFile);
+    if (!check.ok) {
+      return NextResponse.json({ error: check.error }, { status: 400 });
+    }
+    const targetPath = `${user.id}/${check.safeFileName}`;
+    const { error: uploadErr } = await admin.storage
+      .from('payment-receipts')
+      .upload(targetPath, check.buffer, {
+        contentType: check.mime,
+        upsert: false,
+      });
+    if (uploadErr) {
+      return NextResponse.json(
+        { error: 'Unable to upload payment proof right now. Please try again.' },
+        { status: 500 }
+      );
+    }
+    safeReceiptPath = targetPath;
+  } else if (receipt_path) {
     safeReceiptPath = normalizeSafeStoragePath(receipt_path);
     if (!safeReceiptPath || safeReceiptPath.split('/')[0] !== user.id) {
       return NextResponse.json({ error: 'Invalid receipt path' }, { status: 403 });
@@ -111,7 +164,7 @@ export async function POST(request: NextRequest) {
   // Verify plan exists and compute authoritative amount server-side
   const { data: plan, error: planErr } = await supabase
     .from('plans')
-    .select('id, price_usd, price_try, price_idr, is_active')
+    .select('id, slug, name_i18n, price_usd, price_try, price_idr, is_active')
     .eq('id', plan_id)
     .single();
 
@@ -126,6 +179,9 @@ export async function POST(request: NextRequest) {
         ? plan.price_idr
         : plan.price_usd;
 
+  const methodLabel = METHOD_LABEL[payment_method] || payment_method;
+  const formattedReference = `[${methodLabel}] ${reference_note}`.slice(0, 1000);
+
   const { data: inserted, error: insertErr } = await supabase
     .from('payment_requests')
     .insert({
@@ -134,7 +190,7 @@ export async function POST(request: NextRequest) {
       provider: 'manual',
       amount: authoritativeAmount,
       currency,
-      reference_note,
+      reference_note: formattedReference,
       receipt_path: safeReceiptPath,
       status: 'pending',
     })
@@ -142,8 +198,51 @@ export async function POST(request: NextRequest) {
     .single();
 
   if (insertErr) {
+    if (safeReceiptPath && proofFile) {
+      await admin.storage.from('payment-receipts').remove([safeReceiptPath]);
+    }
     return NextResponse.json({ error: 'Unable to submit payment request' }, { status: 500 });
   }
 
-  return NextResponse.json({ ok: true, request: inserted }, { status: 201 });
+  // Load caller profile for email alert & hold unpaid accounts in pending_payment
+  const { data: prof } = await admin
+    .from('profiles')
+    .select('full_name, email, phone, role')
+    .eq('id', user.id)
+    .maybeSingle();
+
+  if (prof && prof.role === 'free') {
+    await admin
+      .from('profiles')
+      .update({ account_status: 'pending_payment' })
+      .eq('id', user.id);
+  }
+
+  const planName = pickI18n(plan.name_i18n as Record<string, string>, 'en', plan.slug);
+  await sendAdminPaymentAlertEmail({
+    requestId: inserted?.id,
+    studentName: prof?.full_name || user.email || 'Student',
+    studentEmail: prof?.email || user.email || '',
+    studentPhone: prof?.phone || undefined,
+    planName,
+    amount: Number(authoritativeAmount),
+    currency,
+    paymentMethod: methodLabel,
+    referenceNote: reference_note,
+    hasReceipt: Boolean(safeReceiptPath),
+    receiptPath: safeReceiptPath,
+    source: 'upgrade',
+    adminReviewUrl: getSubdomainUrl('admin', '/payments'),
+  });
+
+  return NextResponse.json(
+    {
+      ok: true,
+      request: inserted,
+      planName,
+      paymentMethod: methodLabel,
+      email: prof?.email || user.email || '',
+    },
+    { status: 201 }
+  );
 }

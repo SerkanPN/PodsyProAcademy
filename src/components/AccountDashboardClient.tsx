@@ -17,6 +17,10 @@ import {
 import type { PaymentRequest, Profile, StorePlatform, StoreStatus, UserStore } from '@/lib/types';
 import { pickI18n } from '@/lib/types';
 import { convertFromUsd, formatMoneyFromUsd, type GeoPricing } from '@/lib/geo';
+import {
+  AdvancedProfileSection,
+  type AdvancedProfileCopy,
+} from '@/components/AdvancedProfileSection';
 
 export interface AccountCopy {
   title: string;
@@ -75,6 +79,7 @@ export interface AccountCopy {
   languageLabel: string;
   saveProfile: string;
   profileSaved: string;
+  advancedProfile: AdvancedProfileCopy;
 }
 
 interface WorkspaceLinks {
@@ -171,11 +176,6 @@ export function AccountDashboardClient({
   const [storeBusy, setStoreBusy] = useState(false);
   const [storeMessage, setStoreMessage] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
-
-  // Profile editor state
-  const [fullName, setFullName] = useState(initialProfile.full_name || '');
-  const [profileBusy, setProfileBusy] = useState(false);
-  const [profileMessage, setProfileMessage] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   const activeStoresCount = stores.filter((s) => s.status === 'active').length;
   const planDisplayName =
@@ -310,37 +310,6 @@ export function AccountDashboardClient({
       });
     } finally {
       setStoreBusy(false);
-    }
-  }
-
-  async function handleSaveProfile(e: React.FormEvent) {
-    e.preventDefault();
-    setProfileBusy(true);
-    setProfileMessage(null);
-    try {
-      const res = await fetch('/api/account/profile', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          full_name: fullName.trim(),
-        }),
-      });
-      const json = await res.json();
-      if (!res.ok) {
-        throw new Error(json.error || 'Could not update profile.');
-      }
-      setProfile((prev) => ({
-        ...prev,
-        full_name: json.profile.full_name,
-      }));
-      setProfileMessage({ type: 'ok', text: copy.profileSaved });
-    } catch (err) {
-      setProfileMessage({
-        type: 'err',
-        text: err instanceof Error ? err.message : 'Unexpected error',
-      });
-    } finally {
-      setProfileBusy(false);
     }
   }
 
@@ -915,66 +884,12 @@ export function AccountDashboardClient({
 
         {/* TAB: Profile */}
         {activeTab === 'profile' && (
-          <div className="mt-8 max-w-2xl rounded-2xl border border-neutral-200 bg-white p-6 sm:p-8 dark:border-white/10 dark:bg-[#151518]">
-            <h2 className="font-display text-lg font-bold text-[#212121] dark:text-white">
-              {copy.profileTitle}
-            </h2>
-            <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
-              {copy.profileSubtitle}
-            </p>
-
-            <form onSubmit={handleSaveProfile} className="mt-6 space-y-5">
-              <div>
-                <label className="mb-1.5 block text-xs font-semibold text-[#212121] dark:text-neutral-200">
-                  {copy.emailLabel}
-                </label>
-                <input
-                  type="email"
-                  disabled
-                  value={profile.email}
-                  className="w-full cursor-not-allowed rounded-xl border border-neutral-200 bg-neutral-100 px-4 py-2.5 text-sm text-neutral-500 dark:border-white/10 dark:bg-[#0E0E10] dark:text-neutral-400"
-                />
-                <p className="mt-1 text-[11px] text-neutral-500 dark:text-neutral-400">
-                  {copy.emailReadOnly}
-                </p>
-              </div>
-
-              <div>
-                <label className="mb-1.5 block text-xs font-semibold text-[#212121] dark:text-neutral-200">
-                  {copy.fullNameLabel}
-                </label>
-                <input
-                  type="text"
-                  required
-                  minLength={2}
-                  maxLength={100}
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  className="w-full rounded-xl border border-neutral-300 bg-[#F5F5F5] px-4 py-2.5 text-sm text-[#212121] outline-none focus:border-[#F1641E] dark:border-white/15 dark:bg-[#0E0E10] dark:text-white"
-                />
-              </div>
-
-              {profileMessage && (
-                <div
-                  className={`rounded-xl border px-4 py-3 text-xs font-medium ${
-                    profileMessage.type === 'ok'
-                      ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200'
-                      : 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200'
-                  }`}
-                >
-                  {profileMessage.text}
-                </div>
-              )}
-
-              <button
-                type="submit"
-                disabled={profileBusy}
-                className="rounded-xl bg-[#F1641E] px-6 py-2.5 text-xs font-semibold text-white transition hover:bg-[#D95314] disabled:opacity-50"
-              >
-                {profileBusy ? '...' : copy.saveProfile}
-              </button>
-            </form>
-          </div>
+          <AdvancedProfileSection
+            profile={profile}
+            planDisplayName={planDisplayName}
+            copy={copy.advancedProfile}
+            onProfileUpdated={(updated) => setProfile(updated)}
+          />
         )}
 
         {/* TAB: Payments */}

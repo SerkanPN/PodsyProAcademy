@@ -2,15 +2,19 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Check, Upload, Send } from 'lucide-react';
-import { createClient } from '@/lib/supabase/client';
-import { pickI18n, pickI18nList, type Plan } from '@/lib/types';
+import { Check, FileText, Upload, Send } from 'lucide-react';
+import { pickI18n, pickI18nList, type Plan, type StructuredPaymentChannels } from '@/lib/types';
 import { Link } from '@/i18n/navigation';
 import {
   formatMoneyFromUsd,
   mapToCheckoutCurrency,
   type GeoPricing,
 } from '@/lib/geo';
+import {
+  PaymentChannelSelector,
+  type PaymentMethodKey,
+} from '@/components/PaymentChannelSelector';
+import { PaymentPendingModal } from '@/components/PaymentPendingModal';
 
 interface PricingClientProps {
   plans: Plan[];
@@ -19,7 +23,7 @@ interface PricingClientProps {
   isLoggedIn: boolean;
   userId: string | null;
   instructions: string;
-  channelsText: string;
+  paymentChannels: StructuredPaymentChannels;
 }
 
 export function PricingClient({
@@ -29,16 +33,23 @@ export function PricingClient({
   isLoggedIn,
   userId,
   instructions,
-  channelsText,
+  paymentChannels,
 }: PricingClientProps) {
   const t = useTranslations('pricing');
   const tNav = useTranslations('nav');
   const [selectedId, setSelectedId] = useState<string>(plans[0]?.id || '');
   const checkoutCurrency = mapToCheckoutCurrency(geoPricing.currency);
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethodKey>('usdt');
   const [referenceNote, setReferenceNote] = useState('');
   const [file, setFile] = useState<File | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [submittedMeta, setSubmittedMeta] = useState<{
+    email: string;
+    planName: string;
+    paymentMethod: string;
+  } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const selectedPlan = plans.find((p) => p.id === selectedId) || null;
@@ -52,12 +63,6 @@ export function PricingClient({
     );
   }
 
-  function getAmount(plan: Plan) {
-    if (checkoutCurrency === 'TRY') return plan.price_try;
-    if (checkoutCurrency === 'IDR') return plan.price_idr;
-    return plan.price_usd;
-  }
-
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!selectedPlan || !userId) return;
@@ -66,34 +71,30 @@ export function PricingClient({
     setSuccess(false);
 
     try {
-      let receiptPath: string | null = null;
+      const formData = new FormData();
+      formData.append('plan_id', selectedPlan.id);
+      formData.append('currency', checkoutCurrency);
+      formData.append('payment_method', paymentMethod);
+      formData.append('reference_note', referenceNote.trim());
       if (file) {
-        const supabase = createClient();
-        const ext = file.name.split('.').pop() || 'png';
-        const path = `${userId}/${Date.now()}.${ext}`;
-        const { error: uploadErr } = await supabase.storage
-          .from('payment-receipts')
-          .upload(path, file, { upsert: false });
-        if (uploadErr) throw uploadErr;
-        receiptPath = path;
+        formData.append('receipt', file);
       }
 
       const res = await fetch('/api/payments/notify', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          plan_id: selectedPlan.id,
-          currency: checkoutCurrency,
-          amount: getAmount(selectedPlan),
-          reference_note: referenceNote.trim(),
-          receipt_path: receiptPath,
-        }),
+        body: formData,
       });
 
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to submit payment notification');
 
+      setSubmittedMeta({
+        email: data.email || '',
+        planName: data.planName || pickI18n(selectedPlan.name_i18n, locale, selectedPlan.slug),
+        paymentMethod: data.paymentMethod || paymentMethod.toUpperCase(),
+      });
       setSuccess(true);
+      setModalOpen(true);
       setReferenceNote('');
       setFile(null);
     } catch (err) {
@@ -241,11 +242,14 @@ export function PricingClient({
           <p className="mt-3 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
             {instructions}
           </p>
-          {channelsText && (
-            <div className="mt-5 whitespace-pre-line rounded-xl border border-neutral-200 bg-[#F5F5F5] p-4 font-mono text-xs leading-relaxed text-[#212121] dark:border-white/10 dark:bg-[#0E0E10] dark:text-neutral-200">
-              {channelsText}
-            </div>
-          )}
+          <div className="mt-5">
+            <PaymentChannelSelector
+              channels={paymentChannels}
+              selectedMethod={paymentMethod}
+              onSelectMethod={setPaymentMethod}
+              locale={locale}
+            />
+          </div>
 
           {!isLoggedIn ? (
             <div className="mt-8 rounded-xl border border-[#F1641E]/25 bg-[#FFF1EB] p-6 text-center text-sm text-[#212121] dark:border-[#F1641E]/35 dark:bg-[#F1641E]/10 dark:text-white">
@@ -285,12 +289,18 @@ export function PricingClient({
                 <label className="mb-1.5 block text-xs font-semibold text-[#212121] dark:text-neutral-200">
                   {t('receiptLabel')}
                 </label>
-                <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-dashed border-neutral-300 bg-[#F5F5F5] px-4 py-3 text-xs text-neutral-700 transition hover:border-[#F1641E] dark:border-white/20 dark:bg-[#0E0E10] dark:text-neutral-300">
-                  <Upload className="h-4 w-4 text-[#F1641E]" />
-                  <span>{file ? file.name : 'PNG / JPG / PDF'}</span>
+                <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-neutral-300 bg-[#F5F5F5] px-4 py-4 text-xs text-neutral-700 transition hover:border-[#F1641E] dark:border-white/20 dark:bg-[#0E0E10] dark:text-neutral-300">
+                  {file ? (
+                    <FileText className="h-5 w-5 shrink-0 text-emerald-500" />
+                  ) : (
+                    <Upload className="h-5 w-5 shrink-0 text-[#F1641E]" />
+                  )}
+                  <span className="truncate font-medium">
+                    {file ? `${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)` : 'PNG / JPG / WEBP / PDF (max 8 MB)'}
+                  </span>
                   <input
                     type="file"
-                    accept="image/*,application/pdf"
+                    accept="image/png,image/jpeg,image/webp,application/pdf"
                     className="hidden"
                     onChange={(e) => setFile(e.target.files?.[0] || null)}
                   />
@@ -320,6 +330,15 @@ export function PricingClient({
           )}
         </div>
       )}
+
+      <PaymentPendingModal
+        open={modalOpen}
+        locale={locale}
+        email={submittedMeta?.email}
+        planName={submittedMeta?.planName}
+        paymentMethod={submittedMeta?.paymentMethod}
+        onClose={() => setModalOpen(false)}
+      />
     </div>
   );
 }

@@ -5,7 +5,9 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { requireRole } from '@/lib/auth/guards';
 import { isSafeExternalUrl } from '@/lib/security/validation';
-import type { UserRole } from '@/lib/types';
+import { getSubdomainUrl } from '@/lib/config/domains';
+import { sendStudentApprovalEmail } from '@/lib/notifications/email';
+import { pickI18n, type UserRole } from '@/lib/types';
 
 export async function approvePaymentAction(formData: FormData) {
   await requireRole(['admin']);
@@ -19,6 +21,34 @@ export async function approvePaymentAction(formData: FormData) {
     p_admin_note: adminNote,
   });
   if (error) throw new Error(error.message);
+
+  // Send approval notification email (non-blocking if provider isn't configured yet)
+  try {
+    const admin = createAdminClient();
+    const { data: reqRow } = await admin
+      .from('payment_requests')
+      .select('profiles(email, full_name), plans(slug, name_i18n)')
+      .eq('id', requestId)
+      .maybeSingle();
+
+    const profRel = Array.isArray(reqRow?.profiles) ? reqRow?.profiles[0] : reqRow?.profiles;
+    const planRel = Array.isArray(reqRow?.plans) ? reqRow?.plans[0] : reqRow?.plans;
+
+    if (profRel?.email) {
+      await sendStudentApprovalEmail({
+        studentEmail: profRel.email,
+        studentName: profRel.full_name || 'Student',
+        planName: pickI18n(
+          planRel?.name_i18n as Record<string, string> | undefined,
+          'en',
+          planRel?.slug || 'Podsy Pro'
+        ),
+        loginUrl: getSubdomainUrl('root', '/login'),
+      });
+    }
+  } catch (err) {
+    console.warn('[approvePaymentAction] Approval email failed:', err instanceof Error ? err.message : 'unknown');
+  }
 
   revalidatePath('/admin/payments');
   revalidatePath('/admin');
@@ -130,6 +160,13 @@ export async function updateSiteSettingsAction(formData: FormData) {
   const instTr = String(formData.get('inst_tr') || '').trim();
   const instId = String(formData.get('inst_id') || '').trim();
   const channelsText = String(formData.get('channels_text') || '').trim();
+  const usdtNetwork = String(formData.get('usdt_network') || 'TRC20 / BEP20').trim();
+  const usdtAddress = String(formData.get('usdt_address') || '').trim();
+  const usdtNote = String(formData.get('usdt_note') || '').trim();
+  const gopayNumber = String(formData.get('gopay_number') || '').trim();
+  const gopayName = String(formData.get('gopay_name') || '').trim();
+  const shopeepayNumber = String(formData.get('shopeepay_number') || '').trim();
+  const shopeepayName = String(formData.get('shopeepay_name') || '').trim();
 
   if (videoBaseUrl && !isSafeExternalUrl(videoBaseUrl, true)) {
     throw new Error('Video base URL must be a valid public HTTPS URL');
@@ -151,6 +188,21 @@ export async function updateSiteSettingsAction(formData: FormData) {
       .upsert({
         key: 'payment_channels',
         value: { instructions_text: channelsText },
+      }),
+    admin
+      .from('site_settings')
+      .upsert({
+        key: 'payment_channels_structured',
+        value: {
+          usdt_network: usdtNetwork,
+          usdt_address: usdtAddress,
+          usdt_note: usdtNote,
+          gopay_number: gopayNumber,
+          gopay_name: gopayName,
+          shopeepay_number: shopeepayNumber,
+          shopeepay_name: shopeepayName,
+          bank_text: channelsText,
+        },
       }),
   ]);
 
