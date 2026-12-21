@@ -1,49 +1,70 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import Link from 'next/link';
 import {
   CheckCircle2,
+  CreditCard,
+  ExternalLink,
   Pencil,
   Plus,
   Search,
   ShieldCheck,
+  Store,
   Trash2,
   X,
 } from 'lucide-react';
-import type { AccountStatus, AppLocale, Profile, UserRole } from '@/lib/types';
+import type {
+  AccountStatus,
+  AppLocale,
+  PaymentStatus,
+  Profile,
+  UserRole,
+  UserStore,
+} from '@/lib/types';
+
+export interface UserPaymentSummary {
+  id: string;
+  amount: number;
+  currency: string;
+  status: PaymentStatus;
+  created_at: string;
+}
 
 interface AdminUsersClientProps {
   initialUsers: Profile[];
+  storesByUser?: Record<string, UserStore[]>;
+  paymentsByUser?: Record<string, UserPaymentSummary[]>;
   currentAdminId: string;
 }
 
 const ROLE_OPTIONS: { value: UserRole; label: string }[] = [
-  { value: 'free', label: 'Pending (No Access)' },
-  { value: 'level_1', label: 'Student' },
+  { value: 'free', label: 'Beklemede (Erişim Yok)' },
+  { value: 'level_1', label: 'Öğrenci' },
   { value: 'level_2', label: 'Master' },
   { value: 'level_3', label: 'PhD' },
-  { value: 'admin', label: 'Admin' },
+  { value: 'admin', label: 'Yönetici' },
 ];
 
 const STATUS_OPTIONS: { value: AccountStatus; label: string }[] = [
-  { value: 'pending_payment', label: 'Pending Payment' },
-  { value: 'active', label: 'Active' },
-  { value: 'suspended', label: 'Suspended' },
+  { value: 'pending_payment', label: 'Ödeme Bekliyor' },
+  { value: 'active', label: 'Aktif' },
+  { value: 'suspended', label: 'Askıya Alındı' },
 ];
 
 const LOCALE_OPTIONS: { value: AppLocale; label: string }[] = [
-  { value: 'en', label: 'English (EN)' },
   { value: 'tr', label: 'Türkçe (TR)' },
+  { value: 'en', label: 'English (EN)' },
   { value: 'id', label: 'Bahasa Indonesia (ID)' },
 ];
 
-function roleLabel(role: UserRole): string {
-  if (role === 'level_1') return 'Student';
+function roleLabelTr(role: UserRole): string {
+  if (role === 'level_1') return 'Öğrenci';
   if (role === 'level_2') return 'Master';
   if (role === 'level_3') return 'PhD';
-  if (role === 'admin') return 'Admin';
-  if (role === 'tools_only') return 'Legacy';
-  return 'Pending';
+  if (role === 'admin') return 'Yönetici';
+  if (role === 'tools_only') return 'Eski Plan';
+  return 'Beklemede';
 }
 
 function statusBadgeClass(status: AccountStatus | undefined): string {
@@ -52,14 +73,30 @@ function statusBadgeClass(status: AccountStatus | undefined): string {
   return 'text-amber-700 dark:text-amber-400';
 }
 
-function statusLabel(status: AccountStatus | undefined): string {
-  if (status === 'active') return 'Active';
-  if (status === 'suspended') return 'Suspended';
-  return 'Pending Payment';
+function statusLabelTr(status: AccountStatus | undefined): string {
+  if (status === 'active') return 'Aktif';
+  if (status === 'suspended') return 'Askıda';
+  return 'Ödeme Bekliyor';
+}
+
+function paymentStatusLabelTr(status: PaymentStatus): string {
+  if (status === 'approved') return 'Onaylandı';
+  if (status === 'rejected') return 'Reddedildi';
+  if (status === 'refunded') return 'İade';
+  return 'Bekliyor';
+}
+
+function paymentStatusBadgeClass(status: PaymentStatus): string {
+  if (status === 'approved') return 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300';
+  if (status === 'rejected') return 'bg-rose-100 text-rose-800 dark:bg-rose-500/20 dark:text-rose-300';
+  if (status === 'refunded') return 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200';
+  return 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300';
 }
 
 export function AdminUsersClient({
   initialUsers,
+  storesByUser = {},
+  paymentsByUser = {},
   currentAdminId,
 }: AdminUsersClientProps) {
   const [users, setUsers] = useState<Profile[]>(initialUsers);
@@ -73,8 +110,16 @@ export function AdminUsersClient({
   // Edit form state
   const [editEmail, setEditEmail] = useState('');
   const [editName, setEditName] = useState('');
+  const [editFirstName, setEditFirstName] = useState('');
+  const [editLastName, setEditLastName] = useState('');
   const [editPhone, setEditPhone] = useState('');
-  const [editLocale, setEditLocale] = useState<AppLocale>('en');
+  const [editCountry, setEditCountry] = useState('');
+  const [editCity, setEditCity] = useState('');
+  const [editBusiness, setEditBusiness] = useState('');
+  const [editWebsite, setEditWebsite] = useState('');
+  const [editTimezone, setEditTimezone] = useState('');
+  const [editBio, setEditBio] = useState('');
+  const [editLocale, setEditLocale] = useState<AppLocale>('tr');
   const [editRole, setEditRole] = useState<UserRole>('level_1');
   const [editStatus, setEditStatus] = useState<AccountStatus>('active');
   const [editNotes, setEditNotes] = useState('');
@@ -85,7 +130,7 @@ export function AdminUsersClient({
   const [newName, setNewName] = useState('');
   const [newPhone, setNewPhone] = useState('');
   const [newPassword, setNewPassword] = useState('');
-  const [newLocale, setNewLocale] = useState<AppLocale>('en');
+  const [newLocale, setNewLocale] = useState<AppLocale>('tr');
   const [newRole, setNewRole] = useState<UserRole>('level_1');
   const [newStatus, setNewStatus] = useState<AccountStatus>('active');
   const [newNotes, setNewNotes] = useState('');
@@ -106,6 +151,9 @@ export function AdminUsersClient({
         u.email.toLowerCase().includes(q) ||
         (u.full_name || '').toLowerCase().includes(q) ||
         (u.phone || '').toLowerCase().includes(q) ||
+        (u.country || '').toLowerCase().includes(q) ||
+        (u.city || '').toLowerCase().includes(q) ||
+        (u.business_name || '').toLowerCase().includes(q) ||
         (u.referral_code || '').toLowerCase().includes(q)
       );
     });
@@ -115,8 +163,16 @@ export function AdminUsersClient({
     setEditing(u);
     setEditEmail(u.email);
     setEditName(u.full_name || '');
+    setEditFirstName(u.first_name || '');
+    setEditLastName(u.last_name || '');
     setEditPhone(u.phone || '');
-    setEditLocale(u.preferred_locale || 'en');
+    setEditCountry(u.country || '');
+    setEditCity(u.city || '');
+    setEditBusiness(u.business_name || '');
+    setEditWebsite(u.website_url || '');
+    setEditTimezone(u.timezone || '');
+    setEditBio(u.bio || '');
+    setEditLocale(u.preferred_locale || 'tr');
     setEditRole(u.role === 'tools_only' ? 'level_1' : u.role);
     setEditStatus(u.account_status || (u.role === 'free' ? 'pending_payment' : 'active'));
     setEditNotes(u.admin_notes || '');
@@ -138,7 +194,15 @@ export function AdminUsersClient({
         body: JSON.stringify({
           email: editEmail.trim(),
           full_name: editName.trim(),
+          first_name: editFirstName.trim() || null,
+          last_name: editLastName.trim() || null,
           phone: editPhone.trim(),
+          country: editCountry.trim() || null,
+          city: editCity.trim() || null,
+          business_name: editBusiness.trim() || null,
+          website_url: editWebsite.trim() || null,
+          timezone: editTimezone.trim() || null,
+          bio: editBio.trim() || null,
           preferred_locale: editLocale,
           role: editRole,
           account_status: editStatus,
@@ -147,15 +211,15 @@ export function AdminUsersClient({
         }),
       });
       const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Update failed.');
+      if (!res.ok) throw new Error(json.error || 'Güncelleme başarısız oldu.');
 
       setUsers((prev) => prev.map((u) => (u.id === editing.id ? json.user : u)));
       setEditing(null);
-      setFeedback({ type: 'ok', text: 'Member updated successfully.' });
+      setFeedback({ type: 'ok', text: 'Öğrenci bilgileri başarıyla güncellendi.' });
     } catch (err) {
       setFeedback({
         type: 'err',
-        text: err instanceof Error ? err.message : 'Unexpected error',
+        text: err instanceof Error ? err.message : 'Beklenmeyen bir hata oluştu.',
       });
     } finally {
       setBusy(false);
@@ -183,7 +247,7 @@ export function AdminUsersClient({
         }),
       });
       const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Could not create member.');
+      if (!res.ok) throw new Error(json.error || 'Öğrenci oluşturulamadı.');
 
       setUsers((prev) => [json.user, ...prev]);
       setCreating(false);
@@ -192,11 +256,11 @@ export function AdminUsersClient({
       setNewPhone('');
       setNewPassword('');
       setNewNotes('');
-      setFeedback({ type: 'ok', text: 'Member created successfully.' });
+      setFeedback({ type: 'ok', text: 'Yeni öğrenci başarıyla eklendi.' });
     } catch (err) {
       setFeedback({
         type: 'err',
-        text: err instanceof Error ? err.message : 'Unexpected error',
+        text: err instanceof Error ? err.message : 'Beklenmeyen bir hata oluştu.',
       });
     } finally {
       setBusy(false);
@@ -209,30 +273,33 @@ export function AdminUsersClient({
     try {
       const res = await fetch(`/api/admin/users/${userId}`, { method: 'DELETE' });
       const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Delete failed.');
+      if (!res.ok) throw new Error(json.error || 'Silme işlemi başarısız oldu.');
       setUsers((prev) => prev.filter((u) => u.id !== userId));
       setEditing(null);
       setConfirmDeleteId(null);
-      setFeedback({ type: 'ok', text: 'Member deleted.' });
+      setFeedback({ type: 'ok', text: 'Öğrenci hesabı silindi.' });
     } catch (err) {
       setFeedback({
         type: 'err',
-        text: err instanceof Error ? err.message : 'Unexpected error',
+        text: err instanceof Error ? err.message : 'Beklenmeyen bir hata oluştu.',
       });
     } finally {
       setBusy(false);
     }
   }
 
+  const editingStores = editing ? storesByUser[editing.id] || [] : [];
+  const editingPayments = editing ? paymentsByUser[editing.id] || [] : [];
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-            Members &amp; Full Access Control
+            Öğrenciler ve Tam Erişim Kontrolü
           </h1>
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            Edit member email, phone, language, tier, status, password, notes, and view legal consent records.
+            Tüm öğrencilerin e-posta, telefon, dil, paket, hesap durumu, şifre, mağaza, ödeme geçmişi ve sözleşme onay kayıtlarını görüntüleyip düzenleyin.
           </p>
         </div>
         <button
@@ -244,23 +311,26 @@ export function AdminUsersClient({
           className="inline-flex items-center gap-2 rounded-xl bg-[#F1641E] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#D95314]"
         >
           <Plus className="h-4 w-4" />
-          Add Member
+          Yeni Öğrenci Ekle
         </button>
       </div>
 
       {feedback && !editing && !creating && (
         <div
-          className={`rounded-xl border px-4 py-3 text-xs font-medium ${
+          className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-xs font-medium ${
             feedback.type === 'ok'
               ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200'
               : 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200'
           }`}
         >
-          {feedback.text}
+          <span>{feedback.text}</span>
+          <button type="button" onClick={() => setFeedback(null)} aria-label="Kapat">
+            <X className="h-4 w-4" />
+          </button>
         </div>
       )}
 
-      {/* Search & Filters */}
+      {/* Arama ve Filtreler */}
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative flex-1 min-w-[220px]">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -268,7 +338,7 @@ export function AdminUsersClient({
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by name, email, phone, or referral code..."
+            placeholder="İsim, e-posta, telefon, ülke, marka veya referans kodu ara..."
             className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-xs text-slate-900 outline-none focus:border-[#F1641E] dark:border-slate-800 dark:bg-slate-900 dark:text-white"
           />
         </div>
@@ -277,7 +347,7 @@ export function AdminUsersClient({
           onChange={(e) => setRoleFilter(e.target.value as 'all' | UserRole)}
           className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-700 outline-none dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
         >
-          <option value="all">All Tiers</option>
+          <option value="all">Tüm Paketler</option>
           {ROLE_OPTIONS.map((opt) => (
             <option key={opt.value} value={opt.value}>
               {opt.label}
@@ -289,7 +359,7 @@ export function AdminUsersClient({
           onChange={(e) => setStatusFilter(e.target.value as 'all' | AccountStatus)}
           className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-700 outline-none dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
         >
-          <option value="all">All Statuses</option>
+          <option value="all">Tüm Durumlar</option>
           {STATUS_OPTIONS.map((opt) => (
             <option key={opt.value} value={opt.value}>
               {opt.label}
@@ -298,19 +368,20 @@ export function AdminUsersClient({
         </select>
       </div>
 
-      {/* Table */}
+      {/* Tablo */}
       <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
         <table className="w-full text-left text-xs">
           <thead className="border-b border-slate-200 bg-slate-50 text-slate-500 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-400">
             <tr>
-              <th className="px-4 py-3 font-medium">Member</th>
-              <th className="px-4 py-3 font-medium">Email</th>
-              <th className="px-4 py-3 font-medium">Phone</th>
-              <th className="px-4 py-3 font-medium">Lang</th>
-              <th className="px-4 py-3 font-medium">Tier</th>
-              <th className="px-4 py-3 font-medium">Status</th>
-              <th className="px-4 py-3 font-medium">Consents</th>
-              <th className="px-4 py-3 font-medium">Joined</th>
+              <th className="px-4 py-3 font-medium">Öğrenci</th>
+              <th className="px-4 py-3 font-medium">E-posta</th>
+              <th className="px-4 py-3 font-medium">Telefon</th>
+              <th className="px-4 py-3 font-medium">Dil</th>
+              <th className="px-4 py-3 font-medium">Paket / Rol</th>
+              <th className="px-4 py-3 font-medium">Durum</th>
+              <th className="px-4 py-3 font-medium">Mağaza / Ödeme</th>
+              <th className="px-4 py-3 font-medium">Sözleşmeler</th>
+              <th className="px-4 py-3 font-medium">Kayıt Tarihi</th>
               <th className="px-4 py-3 text-right font-medium" />
             </tr>
           </thead>
@@ -324,6 +395,8 @@ export function AdminUsersClient({
                   u.distance_sales_accepted_at &&
                   u.rules_accepted_at
               );
+              const storeCount = (storesByUser[u.id] || []).length;
+              const paymentCount = (paymentsByUser[u.id] || []).length;
 
               return (
                 <tr key={u.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
@@ -331,7 +404,12 @@ export function AdminUsersClient({
                     <p className="font-semibold text-slate-900 dark:text-white">
                       {u.full_name || '—'}
                     </p>
-                    <p className="font-mono text-[10px] text-slate-400">{u.referral_code}</p>
+                    <p className="font-mono text-[10px] text-slate-400">
+                      {u.referral_code}
+                      {u.city || u.country
+                        ? ` · ${[u.city, u.country].filter(Boolean).join(', ')}`
+                        : ''}
+                    </p>
                   </td>
                   <td className="px-4 py-3 text-slate-700 dark:text-slate-200">{u.email}</td>
                   <td className="px-4 py-3 font-mono text-slate-600 dark:text-slate-300">
@@ -341,25 +419,28 @@ export function AdminUsersClient({
                     {u.preferred_locale}
                   </td>
                   <td className="px-4 py-3 font-semibold text-slate-900 dark:text-white">
-                    {roleLabel(u.role)}
+                    {roleLabelTr(u.role)}
                   </td>
                   <td className="px-4 py-3">
                     <span className={`font-semibold whitespace-nowrap ${statusBadgeClass(effStatus)}`}>
-                      {statusLabel(effStatus)}
+                      {statusLabelTr(effStatus)}
                     </span>
+                  </td>
+                  <td className="px-4 py-3 font-mono text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                    {storeCount} mağaza · {paymentCount} ödeme
                   </td>
                   <td className="px-4 py-3">
                     {hasAllConsents ? (
                       <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400">
                         <CheckCircle2 className="h-3.5 w-3.5" />
-                        OK
+                        Tamam
                       </span>
                     ) : (
                       <span className="text-slate-400">—</span>
                     )}
                   </td>
-                  <td className="px-4 py-3 font-mono text-slate-400 tabular-nums">
-                    {new Date(u.created_at).toLocaleDateString()}
+                  <td className="px-4 py-3 font-mono text-slate-400 tabular-nums whitespace-nowrap">
+                    {new Date(u.created_at).toLocaleDateString('tr-TR')}
                   </td>
                   <td className="px-4 py-3 text-right">
                     <button
@@ -368,7 +449,7 @@ export function AdminUsersClient({
                       className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-[11px] font-semibold text-slate-700 transition hover:border-[#F1641E] hover:text-[#F1641E] dark:border-slate-700 dark:text-slate-200"
                     >
                       <Pencil className="h-3 w-3" />
-                      Edit
+                      Detay / Düzenle
                     </button>
                   </td>
                 </tr>
@@ -376,8 +457,8 @@ export function AdminUsersClient({
             })}
             {filtered.length === 0 && (
               <tr>
-                <td colSpan={9} className="px-4 py-10 text-center text-slate-400">
-                  No members match your filter.
+                <td colSpan={10} className="px-4 py-10 text-center text-slate-400">
+                  Filtreye uygun öğrenci bulunamadı.
                 </td>
               </tr>
             )}
@@ -385,28 +466,34 @@ export function AdminUsersClient({
         </table>
       </div>
 
-      {/* Edit Member Modal */}
+      {/* Öğrenci Detay & Düzenleme Modalı */}
       {editing && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-          <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
+          <div className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
             <div className="flex items-center justify-between gap-4 border-b border-slate-200 pb-4 dark:border-slate-800">
-              <h2 className="font-display text-lg font-bold text-slate-900 dark:text-white">
-                Edit Member
-              </h2>
+              <div>
+                <h2 className="font-display text-lg font-bold text-slate-900 dark:text-white">
+                  Öğrenci Bilgileri ve Erişim Ayarları
+                </h2>
+                <p className="font-mono text-[11px] text-slate-400">
+                  ID: {editing.id} · Referans: {editing.referral_code}
+                </p>
+              </div>
               <button
                 type="button"
                 onClick={() => setEditing(null)}
                 className="rounded-lg p-1 text-slate-400 hover:text-slate-700 dark:hover:text-white"
+                aria-label="Kapat"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            <form onSubmit={handleSaveEdit} className="mt-5 space-y-4">
+            <form onSubmit={handleSaveEdit} className="mt-5 space-y-5">
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    Full Name
+                    Ad Soyad
                   </label>
                   <input
                     type="text"
@@ -418,7 +505,7 @@ export function AdminUsersClient({
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    Phone
+                    Telefon / WhatsApp
                   </label>
                   <input
                     type="tel"
@@ -427,9 +514,31 @@ export function AdminUsersClient({
                     className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-[#F1641E] dark:border-slate-700 dark:bg-slate-950 dark:text-white"
                   />
                 </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    Ad
+                  </label>
+                  <input
+                    type="text"
+                    value={editFirstName}
+                    onChange={(e) => setEditFirstName(e.target.value)}
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-[#F1641E] dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    Soyad
+                  </label>
+                  <input
+                    type="text"
+                    value={editLastName}
+                    onChange={(e) => setEditLastName(e.target.value)}
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-[#F1641E] dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                  />
+                </div>
                 <div className="sm:col-span-2">
                   <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    Email Address (syncs with Auth login)
+                    E-posta Adresi (Giriş / Auth ile senkronize edilir)
                   </label>
                   <input
                     type="email"
@@ -441,7 +550,7 @@ export function AdminUsersClient({
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    Language
+                    Tercih Edilen Dil
                   </label>
                   <select
                     value={editLocale}
@@ -457,7 +566,7 @@ export function AdminUsersClient({
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    Tier / Role
+                    Paket / Rol
                   </label>
                   <select
                     value={editRole}
@@ -473,7 +582,7 @@ export function AdminUsersClient({
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    Account Status
+                    Hesap Durumu
                   </label>
                   <select
                     value={editStatus}
@@ -489,20 +598,89 @@ export function AdminUsersClient({
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    Reset Password (optional)
+                    Şifre Sıfırla (isteğe bağlı)
                   </label>
                   <input
                     type="password"
                     minLength={8}
-                    placeholder="Leave blank to keep current"
+                    placeholder="Mevcut şifreyi korumak için boş bırakın"
                     value={editPassword}
                     onChange={(e) => setEditPassword(e.target.value)}
                     className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-[#F1641E] dark:border-slate-700 dark:bg-slate-950 dark:text-white"
                   />
                 </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    Ülke
+                  </label>
+                  <input
+                    type="text"
+                    value={editCountry}
+                    onChange={(e) => setEditCountry(e.target.value)}
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-[#F1641E] dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    Şehir
+                  </label>
+                  <input
+                    type="text"
+                    value={editCity}
+                    onChange={(e) => setEditCity(e.target.value)}
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-[#F1641E] dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    Marka / Stüdyo Adı
+                  </label>
+                  <input
+                    type="text"
+                    value={editBusiness}
+                    onChange={(e) => setEditBusiness(e.target.value)}
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-[#F1641E] dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    Web Sitesi
+                  </label>
+                  <input
+                    type="url"
+                    value={editWebsite}
+                    onChange={(e) => setEditWebsite(e.target.value)}
+                    placeholder="https://..."
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-[#F1641E] dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                  />
+                </div>
                 <div className="sm:col-span-2">
                   <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    Admin Notes
+                    Saat Dilimi
+                  </label>
+                  <input
+                    type="text"
+                    value={editTimezone}
+                    onChange={(e) => setEditTimezone(e.target.value)}
+                    placeholder="Europe/Istanbul"
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-[#F1641E] dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    Kısa Biyografi
+                  </label>
+                  <textarea
+                    rows={2}
+                    maxLength={600}
+                    value={editBio}
+                    onChange={(e) => setEditBio(e.target.value)}
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-[#F1641E] dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    Yönetici Notları
                   </label>
                   <textarea
                     rows={2}
@@ -514,21 +692,114 @@ export function AdminUsersClient({
                 </div>
               </div>
 
-              {/* Legal Consent Audit Info */}
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-[11px] text-slate-600 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-400">
+              {/* Bağlı Mağazalar */}
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs dark:border-slate-800 dark:bg-slate-950">
+                <p className="flex items-center gap-1.5 font-semibold text-slate-800 dark:text-slate-200">
+                  <Store className="h-3.5 w-3.5 text-[#F1641E]" />
+                  Bağlı Mağazalar ({editingStores.length})
+                </p>
+                {editingStores.length === 0 ? (
+                  <p className="mt-1.5 text-[11px] text-slate-500">Bu öğrencinin ekli mağazası yok.</p>
+                ) : (
+                  <div className="mt-2 space-y-1.5">
+                    {editingStores.map((st) => (
+                      <div
+                        key={st.id}
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[11px] dark:border-slate-800 dark:bg-slate-900"
+                      >
+                        <div>
+                          <span className="font-semibold text-slate-900 dark:text-white">
+                            {st.store_name}
+                          </span>{' '}
+                          <span className="uppercase text-slate-400">({st.platform})</span>
+                        </div>
+                        {st.store_url && (
+                          <a
+                            href={st.store_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-indigo-600 hover:underline"
+                          >
+                            Mağazayı Aç
+                            <ExternalLink className="h-3 w-3" />
+                          </a>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Ödeme Geçmişi Özeti */}
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs dark:border-slate-800 dark:bg-slate-950">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="flex items-center gap-1.5 font-semibold text-slate-800 dark:text-slate-200">
+                    <CreditCard className="h-3.5 w-3.5 text-[#F1641E]" />
+                    Ödeme Talepleri ({editingPayments.length})
+                  </p>
+                  <Link href="/payments" className="text-[11px] font-semibold text-[#F1641E] hover:underline">
+                    Ödemeler Ekranına Git →
+                  </Link>
+                </div>
+                {editingPayments.length === 0 ? (
+                  <p className="mt-1.5 text-[11px] text-slate-500">Bu öğrencinin henüz ödeme talebi yok.</p>
+                ) : (
+                  <div className="mt-2 space-y-1.5">
+                    {editingPayments.map((p) => (
+                      <div
+                        key={p.id}
+                        className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[11px] dark:border-slate-800 dark:bg-slate-900"
+                      >
+                        <span className="font-mono font-semibold text-slate-900 dark:text-white">
+                          {p.amount} {p.currency}
+                        </span>
+                        <span className="font-mono text-slate-400">
+                          {new Date(p.created_at).toLocaleDateString('tr-TR')}
+                        </span>
+                        <span className={`rounded px-2 py-0.5 font-semibold ${paymentStatusBadgeClass(p.status)}`}>
+                          {paymentStatusLabelTr(p.status)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Yasal Sözleşme Onay Kayıtları */}
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-[11px] text-slate-600 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-400">
                 <p className="flex items-center gap-1.5 font-semibold text-slate-800 dark:text-slate-200">
                   <ShieldCheck className="h-3.5 w-3.5 text-[#F1641E]" />
-                  Legal Consent Audit
+                  Yasal Sözleşme Onay Kayıtları
                 </p>
-                <div className="mt-1.5 grid gap-1 sm:grid-cols-2 font-mono">
-                  <span>Terms: {editing.terms_accepted_at ? new Date(editing.terms_accepted_at).toLocaleString() : '—'}</span>
-                  <span>Privacy: {editing.privacy_accepted_at ? new Date(editing.privacy_accepted_at).toLocaleString() : '—'}</span>
-                  <span>Refund/Delivery: {editing.distance_sales_accepted_at ? new Date(editing.distance_sales_accepted_at).toLocaleString() : '—'}</span>
-                  <span>Rules: {editing.rules_accepted_at ? new Date(editing.rules_accepted_at).toLocaleString() : '—'}</span>
+                <div className="mt-1.5 grid gap-1 font-mono sm:grid-cols-2">
+                  <span>
+                    Hizmet Şartları:{' '}
+                    {editing.terms_accepted_at
+                      ? new Date(editing.terms_accepted_at).toLocaleString('tr-TR')
+                      : '—'}
+                  </span>
+                  <span>
+                    Gizlilik:{' '}
+                    {editing.privacy_accepted_at
+                      ? new Date(editing.privacy_accepted_at).toLocaleString('tr-TR')
+                      : '—'}
+                  </span>
+                  <span>
+                    İade/Teslimat:{' '}
+                    {editing.distance_sales_accepted_at
+                      ? new Date(editing.distance_sales_accepted_at).toLocaleString('tr-TR')
+                      : '—'}
+                  </span>
+                  <span>
+                    Akademi Kuralları:{' '}
+                    {editing.rules_accepted_at
+                      ? new Date(editing.rules_accepted_at).toLocaleString('tr-TR')
+                      : '—'}
+                  </span>
                 </div>
                 {(editing.consent_version || editing.consent_ip) && (
                   <p className="mt-1 font-mono text-[10px]">
-                    Version: {editing.consent_version || '—'} · IP: {editing.consent_ip || '—'}
+                    Versiyon: {editing.consent_version || '—'} · IP: {editing.consent_ip || '—'}
                   </p>
                 )}
               </div>
@@ -549,14 +820,14 @@ export function AdminUsersClient({
                         onClick={() => handleDelete(editing.id)}
                         className="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-50"
                       >
-                        Confirm Delete
+                        Silmeyi Onayla
                       </button>
                       <button
                         type="button"
                         onClick={() => setConfirmDeleteId(null)}
                         className="text-xs text-slate-500 hover:text-slate-900 dark:hover:text-white"
                       >
-                        Cancel
+                        Vazgeç
                       </button>
                     </div>
                   ) : (
@@ -566,7 +837,7 @@ export function AdminUsersClient({
                       className="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-600 hover:text-rose-700 dark:text-rose-400"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
-                      Delete Member
+                      Öğrenciyi Sil
                     </button>
                   )
                 ) : (
@@ -579,14 +850,14 @@ export function AdminUsersClient({
                     onClick={() => setEditing(null)}
                     className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:text-slate-300"
                   >
-                    Cancel
+                    İptal
                   </button>
                   <button
                     type="submit"
                     disabled={busy}
                     className="rounded-xl bg-[#F1641E] px-5 py-2 text-xs font-semibold text-white hover:bg-[#D95314] disabled:opacity-50"
                   >
-                    {busy ? 'Saving...' : 'Save Changes'}
+                    {busy ? 'Kaydediliyor...' : 'Değişiklikleri Kaydet'}
                   </button>
                 </div>
               </div>
@@ -595,18 +866,19 @@ export function AdminUsersClient({
         </div>
       )}
 
-      {/* Create Member Modal */}
+      {/* Yeni Öğrenci Ekle Modalı */}
       {creating && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
           <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
             <div className="flex items-center justify-between gap-4 border-b border-slate-200 pb-4 dark:border-slate-800">
               <h2 className="font-display text-lg font-bold text-slate-900 dark:text-white">
-                Add New Member
+                Yeni Öğrenci Ekle
               </h2>
               <button
                 type="button"
                 onClick={() => setCreating(false)}
                 className="rounded-lg p-1 text-slate-400 hover:text-slate-700 dark:hover:text-white"
+                aria-label="Kapat"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -616,7 +888,7 @@ export function AdminUsersClient({
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    Full Name *
+                    Ad Soyad *
                   </label>
                   <input
                     type="text"
@@ -628,7 +900,7 @@ export function AdminUsersClient({
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    Phone
+                    Telefon / WhatsApp
                   </label>
                   <input
                     type="tel"
@@ -639,7 +911,7 @@ export function AdminUsersClient({
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    Email *
+                    E-posta *
                   </label>
                   <input
                     type="email"
@@ -651,7 +923,7 @@ export function AdminUsersClient({
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    Password (min 8) *
+                    Şifre (en az 8 karakter) *
                   </label>
                   <input
                     type="password"
@@ -664,7 +936,7 @@ export function AdminUsersClient({
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    Language
+                    Dil
                   </label>
                   <select
                     value={newLocale}
@@ -680,7 +952,7 @@ export function AdminUsersClient({
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    Tier / Role
+                    Paket / Rol
                   </label>
                   <select
                     value={newRole}
@@ -696,7 +968,7 @@ export function AdminUsersClient({
                 </div>
                 <div className="sm:col-span-2">
                   <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    Account Status
+                    Hesap Durumu
                   </label>
                   <select
                     value={newStatus}
@@ -712,7 +984,7 @@ export function AdminUsersClient({
                 </div>
                 <div className="sm:col-span-2">
                   <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    Admin Notes
+                    Yönetici Notları
                   </label>
                   <textarea
                     rows={2}
@@ -736,14 +1008,14 @@ export function AdminUsersClient({
                   onClick={() => setCreating(false)}
                   className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:text-slate-300"
                 >
-                  Cancel
+                  İptal
                 </button>
                 <button
                   type="submit"
                   disabled={busy}
                   className="rounded-xl bg-[#F1641E] px-5 py-2 text-xs font-semibold text-white hover:bg-[#D95314] disabled:opacity-50"
                 >
-                  {busy ? 'Creating...' : 'Create Member'}
+                  {busy ? 'Oluşturuluyor...' : 'Öğrenci Oluştur'}
                 </button>
               </div>
             </form>

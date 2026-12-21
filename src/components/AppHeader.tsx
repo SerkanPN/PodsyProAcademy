@@ -9,7 +9,7 @@ interface AppHeaderProps {
   profile: Profile | null;
 }
 
-const navItems = [
+const navItemsEn = [
   { key: 'academy', label: 'Academy', sub: 'academy' as const },
   { key: 'tools', label: 'Tools', sub: 'tools' as const },
   { key: 'community', label: 'Community', sub: 'community' as const },
@@ -17,7 +17,18 @@ const navItems = [
   { key: 'partners', label: 'Partners', sub: 'partners' as const },
 ];
 
+const navItemsTr = [
+  { key: 'academy', label: 'Akademi', sub: 'academy' as const },
+  { key: 'tools', label: 'Araçlar', sub: 'tools' as const },
+  { key: 'community', label: 'Topluluk', sub: 'community' as const },
+  { key: 'templates', label: 'Şablonlar', sub: 'templates' as const },
+  { key: 'partners', label: 'Ortaklar', sub: 'partners' as const },
+];
+
 export function AppHeader({ active, profile }: AppHeaderProps) {
+  const isAdmin = active === 'admin';
+  const navItems = isAdmin ? navItemsTr : navItemsEn;
+
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur dark:border-white/10 dark:bg-[#0E0E10]/90">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
@@ -59,17 +70,17 @@ export function AppHeader({ active, profile }: AppHeaderProps) {
               >
                 <span>{profile.full_name || profile.email}</span>
                 <span className="rounded bg-indigo-600 px-1.5 py-0.5 text-[10px] font-bold uppercase text-white">
-                  {profile.role}
+                  {isAdmin && profile.role === 'admin' ? 'YÖNETİCİ' : profile.role}
                 </span>
               </a>
-              <SignOutButton />
+              <SignOutButton label={isAdmin ? 'Çıkış Yap' : 'Sign Out'} />
             </>
           ) : (
             <Link
               href={getSubdomainUrl('root', '/login')}
               className="rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-700"
             >
-              Sign In
+              {isAdmin ? 'Giriş Yap' : 'Sign In'}
             </Link>
           )}
         </div>

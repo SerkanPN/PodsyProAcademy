@@ -23,18 +23,19 @@ export default async function AdminSettingsPage() {
     <div className="max-w-3xl space-y-6">
       <div>
         <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white">
-          Global Platform & Payment Settings
+          Global Platform ve Ödeme Ayarları
         </h1>
         <p className="mt-1 text-xs text-slate-500">
-          Every new payment proof submission automatically notifies{' '}
+          Her yeni ödeme kanıtı gönderildiğinde{' '}
           <span className="font-mono font-semibold text-slate-700 dark:text-slate-300">
             support@podsy.pro
           </span>{' '}
-          and{' '}
+          ve{' '}
           <span className="font-mono font-semibold text-slate-700 dark:text-slate-300">
             serkan@podsy.pro
           </span>{' '}
-          (requires <code className="font-mono">RESEND_API_KEY</code> in Vercel env vars).
+          adreslerine otomatik bildirim gönderilir (Vercel ortam değişkenlerinde{' '}
+          <code className="font-mono">RESEND_API_KEY</code> tanımlı olmalıdır).
         </p>
       </div>
 
@@ -42,15 +43,15 @@ export default async function AdminSettingsPage() {
         action={updateSiteSettingsAction}
         className="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900"
       >
-        {/* Structured USDT / GoPay / ShopeePay Channels */}
+        {/* Yapılandırılmış USDT / GoPay / ShopeePay Kanalları */}
         <div className="space-y-4 rounded-xl border border-amber-200/60 bg-amber-50/40 p-4 dark:border-amber-500/20 dark:bg-amber-500/5">
           <h2 className="text-sm font-bold text-slate-900 dark:text-white">
-            USDT (Crypto) Payment Address
+            USDT (Kripto) Ödeme Adresi
           </h2>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
               <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                Network
+                Ağ (Network)
               </label>
               <input
                 name="usdt_network"
@@ -61,24 +62,24 @@ export default async function AdminSettingsPage() {
             </div>
             <div>
               <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                USDT Wallet Address
+                USDT Cüzdan Adresi
               </label>
               <input
                 name="usdt_address"
                 defaultValue={structured.usdt_address || ''}
-                placeholder="T... or 0x..."
+                placeholder="T... veya 0x..."
                 className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs dark:border-slate-700 dark:bg-slate-950"
               />
             </div>
           </div>
           <div>
             <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-              USDT Note (shown under address)
+              USDT Notu (adresin altında görünür)
             </label>
             <input
               name="usdt_note"
               defaultValue={structured.usdt_note || ''}
-              placeholder="Send exact USDT amount and paste your TXID."
+              placeholder="Tam USDT tutarını gönderin ve TXID kodunuzu yapıştırın."
               className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-950"
             />
           </div>
@@ -89,7 +90,7 @@ export default async function AdminSettingsPage() {
             <h2 className="text-sm font-bold text-slate-900 dark:text-white">GoPay</h2>
             <div>
               <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                GoPay Number
+                GoPay Numarası
               </label>
               <input
                 name="gopay_number"
@@ -100,12 +101,12 @@ export default async function AdminSettingsPage() {
             </div>
             <div>
               <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                Account Name
+                Hesap Sahibi Adı
               </label>
               <input
                 name="gopay_name"
                 defaultValue={structured.gopay_name || ''}
-                placeholder="Account holder name"
+                placeholder="Hesap sahibinin adı"
                 className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-950"
               />
             </div>
@@ -115,7 +116,7 @@ export default async function AdminSettingsPage() {
             <h2 className="text-sm font-bold text-slate-900 dark:text-white">ShopeePay</h2>
             <div>
               <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                ShopeePay Number
+                ShopeePay Numarası
               </label>
               <input
                 name="shopeepay_number"
@@ -126,12 +127,12 @@ export default async function AdminSettingsPage() {
             </div>
             <div>
               <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                Account Name
+                Hesap Sahibi Adı
               </label>
               <input
                 name="shopeepay_name"
                 defaultValue={structured.shopeepay_name || ''}
-                placeholder="Account holder name"
+                placeholder="Hesap sahibinin adı"
                 className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-950"
               />
             </div>
@@ -140,7 +141,7 @@ export default async function AdminSettingsPage() {
 
         <div>
           <label className="mb-1 block text-xs font-bold text-slate-700 dark:text-slate-300">
-            Bank Transfer / Payoneer / Other Details
+            Banka Transferi / Payoneer / Diğer Bilgiler
           </label>
           <textarea
             name="channels_text"
@@ -152,31 +153,19 @@ export default async function AdminSettingsPage() {
 
         <div>
           <label className="mb-1 block text-xs font-bold text-slate-700 dark:text-slate-300">
-            Video Hosting Base URL (your hosting)
+            Video Sunucu Ana URL (kendi hostinginiz)
           </label>
           <input
             name="video_base_url"
             defaultValue={video.url || ''}
-            placeholder="https://videos.yourhosting.com"
+            placeholder="https://videos.podsy.pro"
             className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs dark:border-slate-700 dark:bg-slate-950"
           />
         </div>
 
         <div>
           <label className="mb-1 block text-xs font-bold text-slate-700 dark:text-slate-300">
-            Payment Instructions (EN)
-          </label>
-          <textarea
-            name="inst_en"
-            rows={2}
-            defaultValue={inst.en || ''}
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-950"
-          />
-        </div>
-
-        <div>
-          <label className="mb-1 block text-xs font-bold text-slate-700 dark:text-slate-300">
-            Payment Instructions (TR)
+            Ödeme Talimatları (TR)
           </label>
           <textarea
             name="inst_tr"
@@ -188,7 +177,19 @@ export default async function AdminSettingsPage() {
 
         <div>
           <label className="mb-1 block text-xs font-bold text-slate-700 dark:text-slate-300">
-            Payment Instructions (ID)
+            Ödeme Talimatları (EN)
+          </label>
+          <textarea
+            name="inst_en"
+            rows={2}
+            defaultValue={inst.en || ''}
+            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-950"
+          />
+        </div>
+
+        <div>
+          <label className="mb-1 block text-xs font-bold text-slate-700 dark:text-slate-300">
+            Ödeme Talimatları (ID)
           </label>
           <textarea
             name="inst_id"
@@ -200,9 +201,9 @@ export default async function AdminSettingsPage() {
 
         <button
           type="submit"
-          className="rounded-lg bg-indigo-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"
+          className="rounded-lg bg-[#F1641E] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#D95314]"
         >
-          Save Settings
+          Ayarları Kaydet
         </button>
       </form>
     </div>

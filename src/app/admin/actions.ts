@@ -51,6 +51,7 @@ export async function approvePaymentAction(formData: FormData) {
   }
 
   revalidatePath('/admin/payments');
+  revalidatePath('/admin/users');
   revalidatePath('/admin');
 }
 
@@ -68,7 +69,73 @@ export async function rejectPaymentAction(formData: FormData) {
   if (error) throw new Error(error.message);
 
   revalidatePath('/admin/payments');
+  revalidatePath('/admin/users');
   revalidatePath('/admin');
+}
+
+export async function reviewPaymentAction(input: {
+  requestId: string;
+  decision: 'approved' | 'rejected';
+  adminNote?: string;
+}): Promise<{ ok: boolean; error?: string; reviewedAt?: string }> {
+  await requireRole(['admin']);
+  const requestId = String(input.requestId || '').trim();
+  const adminNote = String(input.adminNote || '').trim() || null;
+
+  if (!requestId) {
+    return { ok: false, error: 'Geçersiz ödeme talebi.' };
+  }
+
+  const supabase = await createClient();
+  const rpcName =
+    input.decision === 'approved' ? 'approve_payment_request' : 'reject_payment_request';
+
+  const { error } = await supabase.rpc(rpcName, {
+    p_request_id: requestId,
+    p_admin_note: adminNote,
+  });
+
+  if (error) {
+    return { ok: false, error: error.message || 'İşlem sırasında bir hata oluştu.' };
+  }
+
+  if (input.decision === 'approved') {
+    try {
+      const admin = createAdminClient();
+      const { data: reqRow } = await admin
+        .from('payment_requests')
+        .select('profiles(email, full_name), plans(slug, name_i18n)')
+        .eq('id', requestId)
+        .maybeSingle();
+
+      const profRel = Array.isArray(reqRow?.profiles) ? reqRow?.profiles[0] : reqRow?.profiles;
+      const planRel = Array.isArray(reqRow?.plans) ? reqRow?.plans[0] : reqRow?.plans;
+
+      if (profRel?.email) {
+        await sendStudentApprovalEmail({
+          studentEmail: profRel.email,
+          studentName: profRel.full_name || 'Öğrenci',
+          planName: pickI18n(
+            planRel?.name_i18n as Record<string, string> | undefined,
+            'tr',
+            planRel?.slug || 'Podsy Pro'
+          ),
+          loginUrl: getSubdomainUrl('root', '/login'),
+        });
+      }
+    } catch (err) {
+      console.warn(
+        '[reviewPaymentAction] Approval email failed:',
+        err instanceof Error ? err.message : 'unknown'
+      );
+    }
+  }
+
+  revalidatePath('/admin/payments');
+  revalidatePath('/admin/users');
+  revalidatePath('/admin');
+
+  return { ok: true, reviewedAt: new Date().toISOString() };
 }
 
 export async function updateUserRoleAction(formData: FormData) {

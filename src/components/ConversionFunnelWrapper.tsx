@@ -38,24 +38,24 @@ export function ConversionFunnelWrapper({
 
   const stages = [
     {
-      label: 'Registered Accounts',
+      label: 'Kayıtlı Hesaplar',
       count: metrics.totalUsers,
       width: metrics.totalUsers > 0 ? 100 : 0,
-      note: 'Total Supabase profiles',
+      note: 'Toplam öğrenci ve yönetici profili',
       barClass: 'bg-[#212121] dark:bg-slate-200',
     },
     {
-      label: 'Payment Requests Submitted',
+      label: 'Gönderilen Ödeme Talepleri',
       count: metrics.totalRequests,
       width: metrics.totalUsers > 0 ? Math.max(metrics.totalRequests > 0 ? 12 : 0, requestRate) : 0,
-      note: `${requestRate}% of registered accounts`,
+      note: `Kayıtlı hesapların %${requestRate}'i`,
       barClass: 'bg-[#F1641E]/80',
     },
     {
-      label: 'Approved Paid Members',
+      label: 'Onaylı Ücretli Üyeler',
       count: metrics.paidMembers,
       width: metrics.totalUsers > 0 ? Math.max(metrics.paidMembers > 0 ? 10 : 0, overallConversion) : 0,
-      note: `${overallConversion}% overall · ${approvalRate}% request approval`,
+      note: `Genel %${overallConversion} · Talep onay oranı %${approvalRate}`,
       barClass: 'bg-[#F1641E]',
     },
   ];
@@ -65,7 +65,7 @@ export function ConversionFunnelWrapper({
       {children}
 
       <section
-        aria-label="Conversion Funnel Metrics"
+        aria-label="Dönüşüm Hunisi Metrikleri"
         className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900"
       >
         <div className="flex flex-col justify-between gap-4 border-b border-slate-100 pb-4 dark:border-slate-800 sm:flex-row sm:items-center">
@@ -75,11 +75,11 @@ export function ConversionFunnelWrapper({
                 <TrendingUp className="h-4 w-4" />
               </span>
               <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-                Conversion Funnel &amp; Seat Utilization
+                Dönüşüm Hunisi ve Kontenjan Kullanımı
               </h2>
             </div>
             <p className="mt-1 text-xs text-slate-500">
-              Live stage breakdown calculated from your database records.
+              Veritabanı kayıtlarından canlı olarak hesaplanan aşama özeti.
             </p>
           </div>
 
@@ -93,7 +93,7 @@ export function ConversionFunnelWrapper({
                   : 'text-slate-600 hover:text-slate-900 dark:text-slate-300'
               }`}
             >
-              Funnel
+              Huni
             </button>
             <button
               type="button"
@@ -104,7 +104,7 @@ export function ConversionFunnelWrapper({
                   : 'text-slate-600 hover:text-slate-900 dark:text-slate-300'
               }`}
             >
-              Rates
+              Oranlar
             </button>
           </div>
         </div>
@@ -133,14 +133,14 @@ export function ConversionFunnelWrapper({
               </div>
             ))}
 
-            {/* Founding 100-Seat Cohort Bar */}
+            {/* Kurucu Kontenjan Çubuğu */}
             <div className="mt-6 rounded-xl border border-[#F1641E]/25 bg-[#FFF1EB]/60 p-4 dark:border-[#F1641E]/30 dark:bg-[#F1641E]/10">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
                 <span className="text-[#212121] dark:text-white">
-                  Founding Cohort Capacity ({metrics.seatsFilled} / {metrics.seatsTotal})
+                  Kurucu Kontenjan Kapasitesi ({metrics.seatsFilled} / {metrics.seatsTotal})
                 </span>
                 <span className="font-mono text-[#C94B0F] dark:text-[#FDB996] tabular-nums">
-                  {metrics.seatsRemaining} seats left · {seatFillRate}% filled
+                  {metrics.seatsRemaining} kontenjan kaldı · %{seatFillRate} dolu
                 </span>
               </div>
               <div className="mt-2 h-2 overflow-hidden rounded-full bg-white dark:bg-slate-900">
@@ -155,28 +155,28 @@ export function ConversionFunnelWrapper({
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
               <Users className="h-4 w-4 text-slate-500" />
-              <p className="mt-2 text-xs text-slate-500">Signup → Payment</p>
+              <p className="mt-2 text-xs text-slate-500">Kayıt → Ödeme Talebi</p>
               <p className="mt-1 font-mono text-2xl font-extrabold tabular-nums text-slate-900 dark:text-white">
-                {requestRate}%
+                %{requestRate}
               </p>
             </div>
             <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
               <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-              <p className="mt-2 text-xs text-slate-500">Approval Rate</p>
+              <p className="mt-2 text-xs text-slate-500">Onay Oranı</p>
               <p className="mt-1 font-mono text-2xl font-extrabold tabular-nums text-emerald-600">
-                {approvalRate}%
+                %{approvalRate}
               </p>
             </div>
             <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
               <BarChart3 className="h-4 w-4 text-[#F1641E]" />
-              <p className="mt-2 text-xs text-slate-500">Overall Paid Rate</p>
+              <p className="mt-2 text-xs text-slate-500">Genel Ücretli Dönüşüm</p>
               <p className="mt-1 font-mono text-2xl font-extrabold tabular-nums text-[#F1641E]">
-                {overallConversion}%
+                %{overallConversion}
               </p>
             </div>
             <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
               <Clock className="h-4 w-4 text-amber-600" />
-              <p className="mt-2 text-xs text-slate-500">Pending / Rejected</p>
+              <p className="mt-2 text-xs text-slate-500">Bekleyen / Reddedilen</p>
               <p className="mt-1 font-mono text-2xl font-extrabold tabular-nums text-slate-900 dark:text-white">
                 {metrics.pendingPayments} / {metrics.rejectedPayments}
               </p>

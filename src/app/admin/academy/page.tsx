@@ -17,10 +17,10 @@ export default async function AdminAcademyPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white">
-          Academy Lessons & Self-Hosted Videos
+          Akademi Dersleri ve Videolar
         </h1>
         <p className="mt-1 text-sm text-slate-500">
-          Enter either a relative path (combined with Video Base URL in Settings) or a full MP4 URL from your hosting.
+          Her ders için göreli dosya yolu (Ayarlar ekranındaki Video Sunucu Ana URL&apos;si ile birleşir) veya doğrudan tam MP4 bağlantısı girebilirsiniz.
         </p>
       </div>
 
@@ -33,27 +33,27 @@ export default async function AdminAcademyPage() {
           >
             <input type="hidden" name="lesson_id" value={lesson.id} />
             <div className="lg:col-span-4">
-              <span className="text-[11px] font-bold text-indigo-600">
+              <span className="text-[11px] font-bold text-[#F1641E]">
                 #{String(lesson.lesson_number).padStart(2, '0')}
               </span>
               <p className="text-sm font-semibold text-slate-900 dark:text-white">
-                {pickI18n(lesson.title_i18n, 'en', lesson.slug)}
+                {pickI18n(lesson.title_i18n, 'tr', lesson.slug)}
               </p>
             </div>
             <input
               type="text"
               name="video_path"
               defaultValue={lesson.video_path}
-              placeholder="/level1/lesson-01.mp4 or https://..."
-              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-mono text-xs dark:border-slate-700 dark:bg-slate-950 lg:col-span-5"
+              placeholder="/level1/lesson-01.mp4 veya https://..."
+              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-mono text-xs dark:border-slate-700 dark:bg-slate-950 lg:col-span-4"
             />
-            <label className="flex items-center gap-1.5 text-xs lg:col-span-1">
+            <label className="flex items-center gap-1.5 text-xs lg:col-span-2">
               <input
                 type="checkbox"
                 name="is_free_preview"
                 defaultChecked={lesson.is_free_preview}
               />
-              Free
+              Önizleme
             </label>
             <label className="flex items-center gap-1.5 text-xs lg:col-span-1">
               <input
@@ -61,16 +61,21 @@ export default async function AdminAcademyPage() {
                 name="is_published"
                 defaultChecked={lesson.is_published}
               />
-              Live
+              Yayında
             </label>
             <button
               type="submit"
-              className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 lg:col-span-1"
+              className="rounded-lg bg-[#F1641E] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#D95314] lg:col-span-1"
             >
-              Save
+              Kaydet
             </button>
           </form>
         ))}
+        {(!lessons || lessons.length === 0) && (
+          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-900">
+            Henüz kayıtlı ders bulunmuyor.
+          </div>
+        )}
       </div>
     </div>
   );

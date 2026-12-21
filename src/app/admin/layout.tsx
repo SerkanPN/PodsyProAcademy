@@ -6,12 +6,12 @@ import { getSubdomainUrl } from '@/lib/config/domains';
 export const dynamic = 'force-dynamic';
 
 const adminLinks = [
-  { href: '/', label: 'Overview' },
-  { href: '/payments', label: 'Payments' },
-  { href: '/users', label: 'Users & Roles' },
-  { href: '/academy', label: 'Academy & Videos' },
-  { href: '/tools', label: 'Tools Registry' },
-  { href: '/settings', label: 'Settings' },
+  { href: '/', label: 'Genel Bakış' },
+  { href: '/payments', label: 'Ödemeler & Kanıtlar' },
+  { href: '/users', label: 'Öğrenciler & Yetkiler' },
+  { href: '/academy', label: 'Akademi & Videolar' },
+  { href: '/tools', label: 'Araçlar' },
+  { href: '/settings', label: 'Ayarlar' },
 ];
 
 export default async function AdminLayout({

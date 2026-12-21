@@ -84,7 +84,7 @@ export interface PaymentRequest {
   external_tx_id: string | null;
   created_at: string;
   plans?: Pick<Plan, 'slug' | 'grants_role' | 'name_i18n'> | null;
-  profiles?: Pick<Profile, 'email' | 'full_name' | 'role'> | null;
+  profiles?: Pick<Profile, 'email' | 'full_name' | 'role'> & Partial<Pick<Profile, 'phone' | 'country' | 'city' | 'business_name' | 'account_status' | 'preferred_locale'>> | null;
 }
 
 export interface Course {
