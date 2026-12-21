@@ -1,3 +1,5 @@
+'use client';
+
 import { ArrowLeft, Download, Trash2 } from 'lucide-react';
 import { getTemplateById } from '@/lib/tools/movie-ticket/data/templates';
 import { SavedDesign } from '@/lib/tools/movie-ticket/types';

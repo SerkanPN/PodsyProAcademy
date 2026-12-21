@@ -259,30 +259,71 @@ export async function updateLessonVideoAction(formData: FormData) {
 
 export async function createToolAction(formData: FormData) {
   await requireRole(['admin']);
-  const slug = String(formData.get('slug') || '').trim().toLowerCase();
-  const nameEn = String(formData.get('name_en') || '').trim();
-  const descEn = String(formData.get('desc_en') || '').trim();
+  const rawSlug = String(formData.get('slug') || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9-]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 80);
+  const nameTr = String(formData.get('name_tr') || '').trim();
+  const nameEn = String(formData.get('name_en') || '').trim() || nameTr;
+  const descTr = String(formData.get('desc_tr') || '').trim();
+  const descEn = String(formData.get('desc_en') || '').trim() || descTr;
   const url = String(formData.get('url') || '').trim();
   const githubRepo = String(formData.get('github_repo') || '').trim() || null;
+  const embedModeRaw = String(formData.get('embed_mode') || 'iframe').trim();
+  const embedMode = embedModeRaw === 'external_sso' ? 'external_sso' : 'iframe';
+  const sortOrder = Number(formData.get('sort_order') || 10);
 
-  if (!slug || !nameEn || !url) return;
-  if (!isSafeExternalUrl(url, true)) {
-    throw new Error('Tool URL must be a valid public HTTPS URL');
+  if (!rawSlug || !nameEn || !url) {
+    throw new Error('Slug, araç adı ve URL zorunludur.');
+  }
+
+  const isInternal = url.startsWith('/') && !url.startsWith('//') && !url.includes('..');
+  if (!isInternal && !isSafeExternalUrl(url, true)) {
+    throw new Error('Araç URL geçerli bir HTTPS adresi veya "/tools/..." şeklinde dahili yol olmalıdır.');
+  }
+  if (githubRepo && !isSafeExternalUrl(githubRepo, true)) {
+    throw new Error('GitHub Repo URL geçerli bir HTTPS adresi olmalıdır.');
   }
 
   const admin = createAdminClient();
-  const { error } = await admin.from('tools_registry').insert({
-    slug,
-    name_i18n: { en: nameEn, tr: nameEn, id: nameEn },
-    description_i18n: { en: descEn, tr: descEn, id: descEn },
-    url,
-    github_repo: githubRepo,
-    required_role: ['level_1', 'level_2', 'tools_only', 'admin'],
-    is_active: true,
-  });
+  const { error } = await admin.from('tools_registry').upsert(
+    {
+      slug: rawSlug,
+      name_i18n: { en: nameEn, tr: nameTr || nameEn, id: nameEn },
+      description_i18n: { en: descEn, tr: descTr || descEn, id: descEn },
+      url,
+      github_repo: githubRepo,
+      embed_mode: embedMode,
+      sort_order: Number.isFinite(sortOrder) ? Math.round(sortOrder) : 10,
+      required_role: ['level_1', 'level_2', 'level_3', 'tools_only', 'admin'],
+      is_active: true,
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: 'slug' }
+  );
   if (error) throw new Error(error.message);
 
   revalidatePath('/admin/tools');
+  revalidatePath('/tools');
+  revalidatePath(`/tools/${rawSlug}`);
+}
+
+export async function toggleToolActiveAction(formData: FormData) {
+  await requireRole(['admin']);
+  const id = String(formData.get('id') || '').trim();
+  const nextActive = String(formData.get('next_active') || '') === 'true';
+  if (!id) return;
+
+  const admin = createAdminClient();
+  await admin
+    .from('tools_registry')
+    .update({ is_active: nextActive, updated_at: new Date().toISOString() })
+    .eq('id', id);
+
+  revalidatePath('/admin/tools');
+  revalidatePath('/tools');
 }
 
 export async function deleteToolAction(formData: FormData) {
@@ -293,6 +334,7 @@ export async function deleteToolAction(formData: FormData) {
   const admin = createAdminClient();
   await admin.from('tools_registry').delete().eq('id', id);
   revalidatePath('/admin/tools');
+  revalidatePath('/tools');
 }
 
 export async function updateSiteSettingsAction(formData: FormData) {

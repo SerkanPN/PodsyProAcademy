@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+'use client';
+
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Download, Check } from 'lucide-react';
 import { EditorSidebar } from './EditorSidebar';
 import { MultiPosterStudio } from './MultiPosterStudio';
@@ -65,18 +67,26 @@ export default function App() {
     JSON.parse(JSON.stringify(CURATED_MULTI_POSTERS[0]))
   );
   const [hasCustomEdits, setHasCustomEdits] = useState(false);
-  const [savedItems, setSavedItems] = useState<SavedDesign[]>(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
-      return raw ? (JSON.parse(raw) as SavedDesign[]) : [];
-    } catch {
-      return [];
-    }
-  });
+  const [savedItems, setSavedItems] = useState<SavedDesign[]>([]);
+  const storageHydratedRef = useRef(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [isExporting, setIsExporting] = useState(false);
 
   useEffect(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
+      if (raw) {
+        setSavedItems(JSON.parse(raw) as SavedDesign[]);
+      }
+    } catch {
+      // Ignore storage errors
+    } finally {
+      storageHydratedRef.current = true;
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!storageHydratedRef.current) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(savedItems));
     } catch {

@@ -1,3 +1,5 @@
+'use client';
+
 import { useEffect, useRef, useState } from 'react';
 import { renderMultiPosterToCanvas } from '@/lib/tools/movie-ticket/engine/multiPosterRenderer';
 import { MultiPosterDocument } from '@/lib/tools/movie-ticket/types';

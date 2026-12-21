@@ -1,3 +1,5 @@
+'use client';
+
 import { useState } from 'react';
 import { RotateCcw, Sparkles } from 'lucide-react';
 import { ARCHIVAL_PALETTES, FILTER_PRESETS, POSTER_BACKDROPS, getTemplateById } from '@/lib/tools/movie-ticket/data/templates';

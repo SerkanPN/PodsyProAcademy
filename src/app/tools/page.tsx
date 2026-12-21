@@ -1,22 +1,84 @@
-import { requireAuth, hasRoleAccess } from '@/lib/auth/guards';
-import { createClient } from '@/lib/supabase/server';
+import Link from 'next/link';
+import { ExternalLink, Lock, Play, Sparkles, Ticket, Wrench } from 'lucide-react';
 import { AppHeader } from '@/components/AppHeader';
+import { hasRoleAccess, requireAuth } from '@/lib/auth/guards';
 import { getSubdomainUrl } from '@/lib/config/domains';
+import { hasNativeTool } from '@/lib/tools/registry';
+import { loadToolsRegistry } from '@/lib/tools/registry.server';
 import { pickI18n, type ToolItem, type UserRole } from '@/lib/types';
-import { ExternalLink, Lock, Wrench } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
+
+const HUB_COPY: Record<
+  string,
+  {
+    title: string;
+    subtitle: string;
+    empty: string;
+    openInternal: string;
+    openExternal: string;
+    upgrade: string;
+    locked: string;
+    nativeBadge: string;
+    embeddedBadge: string;
+  }
+> = {
+  en: {
+    title: 'PodsyPro Tools Hub',
+    subtitle:
+      'Unified launcher for Podsy Pro creation studios and connected GitHub automation tools.',
+    empty: 'No tools are available for your account yet. Please check back soon.',
+    openInternal: 'Launch Studio',
+    openExternal: 'Open Tool',
+    upgrade: 'Upgrade to Unlock',
+    locked: 'Locked',
+    nativeBadge: 'Built-in Studio',
+    embeddedBadge: 'App Workspace',
+  },
+  tr: {
+    title: 'PodsyPro Araçlar Merkezi',
+    subtitle:
+      'Podsy Pro dahili ürün oluşturucu stüdyoları ve bağlı GitHub otomasyon araçlarınız.',
+    empty: 'Hesabınız için henüz aktif araç bulunmuyor.',
+    openInternal: 'Aracı Başlat',
+    openExternal: 'Aracı Aç',
+    upgrade: 'Erişim İçin Yükselt',
+    locked: 'Kilitli',
+    nativeBadge: 'Dahili Stüdyo',
+    embeddedBadge: 'Uygulama Alanı',
+  },
+  id: {
+    title: 'PodsyPro Tools Hub',
+    subtitle:
+      'Pusat peluncur studio pembuat produk Podsy Pro dan alat otomatisasi GitHub terhubung.',
+    empty: 'Belum ada alat yang tersedia untuk akun Anda.',
+    openInternal: 'Buka Studio',
+    openExternal: 'Buka Alat',
+    upgrade: 'Upgrade untuk Membuka',
+    locked: 'Terkunci',
+    nativeBadge: 'Studio Bawaan',
+    embeddedBadge: 'Workspace',
+  },
+};
+
+function renderToolIcon(tool: ToolItem) {
+  if (tool.icon === 'ticket' || tool.slug === 'movie-ticket') {
+    return <Ticket className="h-5 w-5" />;
+  }
+  if (hasNativeTool(tool.slug)) {
+    return <Sparkles className="h-5 w-5" />;
+  }
+  return <Wrench className="h-5 w-5" />;
+}
 
 export default async function ToolsHubPage() {
   const { profile } = await requireAuth(getSubdomainUrl('tools', '/'));
   const locale = profile.preferred_locale || 'en';
-  const supabase = await createClient();
+  const copy = HUB_COPY[locale] || HUB_COPY.en;
 
-  const { data: tools } = await supabase
-    .from('tools_registry')
-    .select('*')
-    .eq('is_active', true)
-    .order('sort_order', { ascending: true });
+  const tools = await loadToolsRegistry({
+    includeInactive: profile.role === 'admin',
+  });
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
@@ -24,38 +86,63 @@ export default async function ToolsHubPage() {
       <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         <div className="mb-8">
           <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white">
-            PodsyPro Tools Hub
+            {copy.title}
           </h1>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Unified SSO launcher for your connected GitHub automation & creation tools.
+            {copy.subtitle}
           </p>
         </div>
 
-        {!tools || tools.length === 0 ? (
+        {tools.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-900">
-            No tools are available for your account yet. Please check back soon.
+            {copy.empty}
           </div>
         ) : (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {(tools as ToolItem[]).map((tool) => {
-              const allowed = hasRoleAccess(profile.role, tool.required_role as UserRole[]);
+            {tools.map((tool) => {
+              const allowed = hasRoleAccess(
+                profile.role,
+                tool.required_role as UserRole[]
+              );
+              const isNative = hasNativeTool(tool.slug);
+              const openInWorkspace =
+                isNative || tool.embed_mode === 'iframe' || tool.url.startsWith('/');
+              const internalHref = getSubdomainUrl('tools', `/${tool.slug}`);
+
               return (
                 <div
                   key={tool.id}
-                  className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                  className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-[#F1641E]/40 dark:border-slate-800 dark:bg-slate-900"
                 >
                   <div>
-                    <div className="mb-4 flex items-center justify-between">
-                      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400">
-                        <Wrench className="h-5 w-5" />
+                    <div className="mb-4 flex items-center justify-between gap-2">
+                      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFF1EB] text-[#F1641E] dark:bg-[#F1641E]/15 dark:text-[#FF9B6B]">
+                        {renderToolIcon(tool)}
                       </span>
-                      {!allowed && (
-                        <span className="inline-flex items-center gap-1 rounded bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
-                          <Lock className="h-3 w-3" />
-                          Locked
-                        </span>
-                      )}
+                      <div className="flex items-center gap-1.5">
+                        {isNative ? (
+                          <span className="rounded bg-emerald-100 px-2 py-0.5 text-[10px] font-bold uppercase text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300">
+                            {copy.nativeBadge}
+                          </span>
+                        ) : tool.embed_mode === 'iframe' ? (
+                          <span className="rounded bg-indigo-100 px-2 py-0.5 text-[10px] font-bold uppercase text-indigo-800 dark:bg-indigo-500/15 dark:text-indigo-300">
+                            {copy.embeddedBadge}
+                          </span>
+                        ) : null}
+                        {!tool.is_active && (
+                          <span className="rounded bg-slate-200 px-2 py-0.5 text-[10px] font-bold uppercase text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                            Pasif
+                          </span>
+                        )}
+                        {!allowed && (
+                          <span className="inline-flex items-center gap-1 rounded bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+                            <Lock className="h-3 w-3" />
+                            {copy.locked}
+                          </span>
+                        )}
+                      </div>
                     </div>
+
                     <h2 className="font-bold text-slate-900 dark:text-white">
                       {pickI18n(tool.name_i18n, locale, tool.slug)}
                     </h2>
@@ -66,21 +153,31 @@ export default async function ToolsHubPage() {
 
                   <div className="mt-6">
                     {allowed ? (
-                      <a
-                        href={tool.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 py-2 text-xs font-semibold text-white transition hover:bg-indigo-700"
-                      >
-                        Open Tool
-                        <ExternalLink className="h-3.5 w-3.5" />
-                      </a>
+                      openInWorkspace ? (
+                        <Link
+                          href={internalHref}
+                          className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#F1641E] py-2.5 text-xs font-semibold text-white transition hover:bg-[#D95314]"
+                        >
+                          <Play className="h-3.5 w-3.5" />
+                          {copy.openInternal}
+                        </Link>
+                      ) : (
+                        <a
+                          href={tool.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 py-2.5 text-xs font-semibold text-white transition hover:bg-indigo-700"
+                        >
+                          {copy.openExternal}
+                          <ExternalLink className="h-3.5 w-3.5" />
+                        </a>
+                      )
                     ) : (
                       <a
                         href={getSubdomainUrl('root', '/pricing')}
-                        className="inline-flex w-full items-center justify-center rounded-lg border border-slate-300 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200"
+                        className="inline-flex w-full items-center justify-center rounded-lg border border-slate-300 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200"
                       >
-                        Upgrade to Unlock
+                        {copy.upgrade}
                       </a>
                     )}
                   </div>

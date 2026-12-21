@@ -1,3 +1,5 @@
+'use client';
+
 import { useMemo, useState } from 'react';
 import { Search, X } from 'lucide-react';
 import { TICKET_TEMPLATES } from '@/lib/tools/movie-ticket/data/templates';

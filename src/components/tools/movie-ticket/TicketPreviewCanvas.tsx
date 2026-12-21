@@ -1,3 +1,5 @@
+'use client';
+
 import { useEffect, useRef, useState } from 'react';
 import { ZoomIn, ZoomOut, Maximize2, Copy, Printer, Bookmark } from 'lucide-react';
 import { getPosterDimensions, renderPosterToCanvas } from '@/lib/tools/movie-ticket/engine/ticketRenderer';

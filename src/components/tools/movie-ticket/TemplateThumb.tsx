@@ -1,3 +1,5 @@
+'use client';
+
 import { useEffect, useRef, useState } from 'react';
 import { renderTicketToCanvas } from '@/lib/tools/movie-ticket/engine/ticketRenderer';
 import { DEFAULT_POSTER_SETTINGS, getTemplateById } from '@/lib/tools/movie-ticket/data/templates';
