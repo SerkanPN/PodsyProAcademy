@@ -1,20 +1,20 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Download, Check } from 'lucide-react';
-import { EditorSidebar } from './components/EditorSidebar';
-import { MultiPosterStudio } from './components/MultiPosterStudio';
-import { SavedGalleryView } from './components/SavedGalleryView';
-import { TemplateGalleryView } from './components/TemplateGalleryView';
-import { TemplateStrip } from './components/TemplateStrip';
-import { TicketPreviewCanvas } from './components/TicketPreviewCanvas';
-import { CURATED_MULTI_POSTERS } from './data/multiPosterPresets';
+import { EditorSidebar } from './EditorSidebar';
+import { MultiPosterStudio } from './MultiPosterStudio';
+import { SavedGalleryView } from './SavedGalleryView';
+import { TemplateGalleryView } from './TemplateGalleryView';
+import { TemplateStrip } from './TemplateStrip';
+import { TicketPreviewCanvas } from './TicketPreviewCanvas';
+import { CURATED_MULTI_POSTERS } from '@/lib/tools/movie-ticket/data/multiPosterPresets';
 import {
   CATEGORY_PRESETS,
   DEFAULT_POSTER_SETTINGS,
   TICKET_TEMPLATES,
   getTemplateById,
-} from './data/templates';
-import { renderMultiPosterToCanvas } from './engine/multiPosterRenderer';
-import { renderPosterToCanvas } from './engine/ticketRenderer';
+} from '@/lib/tools/movie-ticket/data/templates';
+import { renderMultiPosterToCanvas } from '@/lib/tools/movie-ticket/engine/multiPosterRenderer';
+import { renderPosterToCanvas } from '@/lib/tools/movie-ticket/engine/ticketRenderer';
 import {
   EventCategory,
   MultiPosterDocument,
@@ -26,7 +26,7 @@ import {
   TicketOrientation,
   TicketStyle,
   TicketTemplateId,
-} from './types/ticket';
+} from '@/lib/tools/movie-ticket/types';
 
 type ActiveView = 'studio' | 'multi-poster' | 'templates' | 'saved';
 
