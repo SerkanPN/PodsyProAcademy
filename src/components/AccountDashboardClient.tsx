@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import type { PaymentRequest, Profile, StorePlatform, StoreStatus, UserStore } from '@/lib/types';
 import { pickI18n } from '@/lib/types';
+import { convertFromUsd, formatMoneyFromUsd, type GeoPricing } from '@/lib/geo';
 
 export interface AccountCopy {
   title: string;
@@ -91,6 +92,7 @@ interface AccountDashboardClientProps {
   requests: PaymentRequest[];
   refLink: string;
   locale: string;
+  geoPricing: GeoPricing;
   workspaceLinks: WorkspaceLinks;
   copy: AccountCopy;
 }
@@ -141,7 +143,7 @@ const EMPTY_FORM: StoreFormState = {
   store_url: '',
   store_handle: '',
   niche: '',
-  monthly_target_idr: '100000000',
+  monthly_target_idr: '6500',
   status: 'pending_setup',
   notes: '',
 };
@@ -153,6 +155,7 @@ export function AccountDashboardClient({
   requests,
   refLink,
   locale,
+  geoPricing,
   workspaceLinks,
   copy,
 }: AccountDashboardClientProps) {
@@ -171,9 +174,6 @@ export function AccountDashboardClient({
 
   // Profile editor state
   const [fullName, setFullName] = useState(initialProfile.full_name || '');
-  const [preferredLocale, setPreferredLocale] = useState<'en' | 'tr' | 'id'>(
-    initialProfile.preferred_locale || 'en'
-  );
   const [profileBusy, setProfileBusy] = useState(false);
   const [profileMessage, setProfileMessage] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
@@ -191,9 +191,22 @@ export function AccountDashboardClient({
     }
   }
 
+  function idrToVisitorValue(idrValue: number): number {
+    const usd = idrValue / (geoPricing.idrRate || 16200);
+    return convertFromUsd(usd, geoPricing.currency, geoPricing.rate);
+  }
+
+  function visitorValueToIdr(val: number): number {
+    const usd = val / (geoPricing.rate || 1);
+    return Math.round(usd * (geoPricing.idrRate || 16200));
+  }
+
   function openNewStoreForm() {
     setEditingStoreId(null);
-    setStoreForm(EMPTY_FORM);
+    setStoreForm({
+      ...EMPTY_FORM,
+      monthly_target_idr: String(convertFromUsd(6500, geoPricing.currency, geoPricing.rate)),
+    });
     setStoreMessage(null);
     setShowStoreForm(true);
     setActiveTab('stores');
@@ -209,7 +222,7 @@ export function AccountDashboardClient({
       niche: store.niche || '',
       monthly_target_idr:
         store.monthly_target_idr !== null && store.monthly_target_idr !== undefined
-          ? String(store.monthly_target_idr)
+          ? String(idrToVisitorValue(Number(store.monthly_target_idr)))
           : '',
       status: store.status,
       notes: store.notes || '',
@@ -236,7 +249,7 @@ export function AccountDashboardClient({
       niche: storeForm.niche.trim() || null,
       monthly_target_idr:
         parsedTarget !== null && Number.isFinite(parsedTarget) && parsedTarget >= 0
-          ? parsedTarget
+          ? visitorValueToIdr(parsedTarget)
           : null,
       status: storeForm.status,
       notes: storeForm.notes.trim() || null,
@@ -310,7 +323,6 @@ export function AccountDashboardClient({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           full_name: fullName.trim(),
-          preferred_locale: preferredLocale,
         }),
       });
       const json = await res.json();
@@ -320,7 +332,6 @@ export function AccountDashboardClient({
       setProfile((prev) => ({
         ...prev,
         full_name: json.profile.full_name,
-        preferred_locale: json.profile.preferred_locale,
       }));
       setProfileMessage({ type: 'ok', text: copy.profileSaved });
     } catch (err) {
@@ -703,7 +714,7 @@ export function AccountDashboardClient({
                     <input
                       type="number"
                       min={0}
-                      step={500000}
+                      step={geoPricing.currency === 'IDR' || geoPricing.currency === 'VND' ? 100000 : 100}
                       value={storeForm.monthly_target_idr}
                       onChange={(e) =>
                         setStoreForm((prev) => ({
@@ -827,7 +838,12 @@ export function AccountDashboardClient({
                           </td>
                           <td className="px-4 py-4 text-right font-mono tabular-nums text-[#212121] dark:text-neutral-200">
                             {store.monthly_target_idr !== null
-                              ? `Rp ${Number(store.monthly_target_idr).toLocaleString('id-ID')}`
+                              ? formatMoneyFromUsd(
+                                  Number(store.monthly_target_idr) / (geoPricing.idrRate || 16200),
+                                  geoPricing.currency,
+                                  geoPricing.rate,
+                                  locale
+                                )
                               : '—'}
                           </td>
                           <td className="px-4 py-4">
@@ -936,21 +952,6 @@ export function AccountDashboardClient({
                   onChange={(e) => setFullName(e.target.value)}
                   className="w-full rounded-xl border border-neutral-300 bg-[#F5F5F5] px-4 py-2.5 text-sm text-[#212121] outline-none focus:border-[#F1641E] dark:border-white/15 dark:bg-[#0E0E10] dark:text-white"
                 />
-              </div>
-
-              <div>
-                <label className="mb-1.5 block text-xs font-semibold text-[#212121] dark:text-neutral-200">
-                  {copy.languageLabel}
-                </label>
-                <select
-                  value={preferredLocale}
-                  onChange={(e) => setPreferredLocale(e.target.value as 'en' | 'tr' | 'id')}
-                  className="w-full rounded-xl border border-neutral-300 bg-[#F5F5F5] px-4 py-2.5 text-sm text-[#212121] outline-none focus:border-[#F1641E] dark:border-white/15 dark:bg-[#0E0E10] dark:text-white"
-                >
-                  <option value="en">English (EN)</option>
-                  <option value="tr">Türkçe (TR)</option>
-                  <option value="id">Bahasa Indonesia (ID)</option>
-                </select>
               </div>
 
               {profileMessage && (

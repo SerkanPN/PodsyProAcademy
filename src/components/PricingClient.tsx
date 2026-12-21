@@ -6,10 +6,16 @@ import { Check, Upload, Send } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { pickI18n, pickI18nList, type Plan } from '@/lib/types';
 import { Link } from '@/i18n/navigation';
+import {
+  formatMoneyFromUsd,
+  mapToCheckoutCurrency,
+  type GeoPricing,
+} from '@/lib/geo';
 
 interface PricingClientProps {
   plans: Plan[];
   locale: string;
+  geoPricing: GeoPricing;
   isLoggedIn: boolean;
   userId: string | null;
   instructions: string;
@@ -19,6 +25,7 @@ interface PricingClientProps {
 export function PricingClient({
   plans,
   locale,
+  geoPricing,
   isLoggedIn,
   userId,
   instructions,
@@ -27,9 +34,7 @@ export function PricingClient({
   const t = useTranslations('pricing');
   const tNav = useTranslations('nav');
   const [selectedId, setSelectedId] = useState<string>(plans[0]?.id || '');
-  const [currency, setCurrency] = useState<'USD' | 'TRY' | 'IDR'>(
-    locale === 'tr' ? 'TRY' : locale === 'id' ? 'IDR' : 'USD'
-  );
+  const checkoutCurrency = mapToCheckoutCurrency(geoPricing.currency);
   const [referenceNote, setReferenceNote] = useState('');
   const [file, setFile] = useState<File | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -39,14 +44,17 @@ export function PricingClient({
   const selectedPlan = plans.find((p) => p.id === selectedId) || null;
 
   function formatPrice(plan: Plan) {
-    if (currency === 'TRY') return `₺${Number(plan.price_try).toLocaleString('tr-TR')}`;
-    if (currency === 'IDR') return `Rp ${Number(plan.price_idr).toLocaleString('id-ID')}`;
-    return `$${Number(plan.price_usd).toLocaleString('en-US')}`;
+    return formatMoneyFromUsd(
+      Number(plan.price_usd),
+      geoPricing.currency,
+      geoPricing.rate,
+      locale
+    );
   }
 
   function getAmount(plan: Plan) {
-    if (currency === 'TRY') return plan.price_try;
-    if (currency === 'IDR') return plan.price_idr;
+    if (checkoutCurrency === 'TRY') return plan.price_try;
+    if (checkoutCurrency === 'IDR') return plan.price_idr;
     return plan.price_usd;
   }
 
@@ -75,7 +83,7 @@ export function PricingClient({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           plan_id: selectedPlan.id,
-          currency,
+          currency: checkoutCurrency,
           amount: getAmount(selectedPlan),
           reference_note: referenceNote.trim(),
           receipt_path: receiptPath,
@@ -105,42 +113,15 @@ export function PricingClient({
 
   return (
     <div className="space-y-12">
-      {/* Currency Switch */}
-      <div className="flex justify-center">
-        <div className="inline-flex rounded-xl border border-neutral-200 bg-white p-1 text-xs font-mono shadow-sm dark:border-white/10 dark:bg-[#151518]">
-          {(['USD', 'TRY', 'IDR'] as const).map((cur) => (
-            <button
-              key={cur}
-              type="button"
-              onClick={() => setCurrency(cur)}
-              className={`rounded-lg px-5 py-2 font-semibold transition-all ${
-                currency === cur
-                  ? 'bg-[#212121] text-white shadow-sm dark:bg-[#F1641E]'
-                  : 'text-neutral-600 hover:text-[#212121] dark:text-neutral-400 dark:hover:text-white'
-              }`}
-            >
-              {cur}
-            </button>
-          ))}
-        </div>
-      </div>
-
       {/* Plans Grid */}
       <div className={`grid gap-6 ${plans.length === 1 ? 'mx-auto max-w-lg' : plans.length === 2 ? 'mx-auto max-w-4xl md:grid-cols-2' : 'md:grid-cols-3'}`}>
         {plans.map((plan) => {
           const isSelected = plan.id === selectedId;
           const features = pickI18nList(plan.features_i18n, locale);
-          const normalPrice =
-            currency === 'USD'
-              ? plan.normal_price_usd
-              : currency === 'IDR'
-                ? plan.normal_price_idr
-                : null;
+          const normalUsd = plan.normal_price_usd ? Number(plan.normal_price_usd) : null;
           const normalFormatted =
-            normalPrice && Number(normalPrice) > Number(getAmount(plan))
-              ? currency === 'IDR'
-                ? `Rp ${Number(normalPrice).toLocaleString('id-ID')}`
-                : `$${Number(normalPrice).toLocaleString('en-US')}`
+            normalUsd && normalUsd > Number(plan.price_usd)
+              ? formatMoneyFromUsd(normalUsd, geoPricing.currency, geoPricing.rate, locale)
               : null;
 
           const badgeLabel =

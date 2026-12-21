@@ -2,7 +2,6 @@ import { Link } from '@/i18n/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Layers } from 'lucide-react';
 import { getSessionProfile } from '@/lib/auth/guards';
-import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { SignOutButton } from '@/components/SignOutButton';
 import { ThemeToggle } from '@/components/ThemeToggle';
 
@@ -27,7 +26,6 @@ export async function MarketingHeader() {
 
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           <ThemeToggle />
-          <LanguageSwitcher />
           {session ? (
             <>
               <Link

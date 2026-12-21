@@ -15,6 +15,7 @@ import {
   Users,
 } from 'lucide-react';
 import type { FoundingSeatStats } from '@/lib/seats';
+import { formatMoneyFromUsd, YEARLY_GOAL_USD } from '@/lib/geo';
 
 export interface FaqItem {
   q: string;
@@ -26,6 +27,7 @@ export interface TestimonialItem {
   name: string;
   role: string;
   result: string;
+  revenueUsd?: number;
   revenueBadge: string;
   verifiedLabel: string;
   initials: string;
@@ -401,21 +403,29 @@ export function MarginGaugeGraphic() {
 
 export function ProfitMarginCalculator({
   labels,
+  currency = 'USD',
+  rate = 1,
+  locale = 'en',
+  goalUsd = YEARLY_GOAL_USD,
 }: {
   labels: CalculatorLabels;
+  currency?: string;
+  rate?: number;
+  locale?: string;
+  goalUsd?: number;
 }) {
-  const [monthlyOrders, setMonthlyOrders] = useState(65);
-  const [avgOrderValue, setAvgOrderValue] = useState(165000);
+  const [monthlyOrders, setMonthlyOrders] = useState(45);
+  const [avgOrderValueUsd, setAvgOrderValueUsd] = useState(15);
   const [marginPct, setMarginPct] = useState(80);
 
-  const monthlyRevenue = monthlyOrders * avgOrderValue;
-  const monthlyProfit = Math.round(monthlyRevenue * (marginPct / 100));
-  const yearlyProfit = monthlyProfit * 12;
-  const targetIdr = 100_000_000;
-  const targetPct = Math.min(100, Math.round((yearlyProfit / targetIdr) * 100));
-  const reached = yearlyProfit >= targetIdr;
+  const monthlyRevenueUsd = monthlyOrders * avgOrderValueUsd;
+  const monthlyProfitUsd = monthlyRevenueUsd * (marginPct / 100);
+  const yearlyProfitUsd = monthlyProfitUsd * 12;
+  const targetPct = Math.min(100, Math.round((yearlyProfitUsd / goalUsd) * 100));
+  const reached = yearlyProfitUsd >= goalUsd;
 
-  const formatIdr = (val: number) => `Rp ${val.toLocaleString('id-ID')}`;
+  const formatMoney = (usd: number) =>
+    formatMoneyFromUsd(usd, currency, rate, locale);
 
   return (
     <div className="overflow-hidden rounded-3xl border border-[#212121] bg-[#212121] p-6 text-white shadow-[0_28px_70px_-28px_rgba(33,33,33,0.45)] sm:p-8 lg:p-10">
@@ -461,17 +471,17 @@ export function ProfitMarginCalculator({
                   {labels.aovLabel}
                 </label>
                 <span className="font-mono text-sm font-bold text-[#F1641E] tabular-nums">
-                  {formatIdr(avgOrderValue)}
+                  {formatMoney(avgOrderValueUsd)}
                 </span>
               </div>
               <input
                 id="calc-aov"
                 type="range"
-                min={50000}
-                max={500000}
-                step={5000}
-                value={avgOrderValue}
-                onChange={(e) => setAvgOrderValue(Number(e.target.value))}
+                min={5}
+                max={50}
+                step={1}
+                value={avgOrderValueUsd}
+                onChange={(e) => setAvgOrderValueUsd(Number(e.target.value))}
                 className="h-2 w-full cursor-pointer appearance-none rounded-lg bg-white/15 accent-[#F1641E]"
               />
             </div>
@@ -508,7 +518,7 @@ export function ProfitMarginCalculator({
                   {labels.monthlyRevenue}
                 </p>
                 <p className="mt-1 font-mono text-sm font-bold text-white tabular-nums sm:text-base">
-                  {formatIdr(monthlyRevenue)}
+                  {formatMoney(monthlyRevenueUsd)}
                 </p>
               </div>
               <div>
@@ -516,7 +526,7 @@ export function ProfitMarginCalculator({
                   {labels.monthlyProfit}
                 </p>
                 <p className="mt-1 font-mono text-sm font-bold text-[#FFB088] tabular-nums sm:text-base">
-                  {formatIdr(monthlyProfit)}
+                  {formatMoney(monthlyProfitUsd)}
                 </p>
               </div>
             </div>
@@ -527,7 +537,7 @@ export function ProfitMarginCalculator({
                 <span>{labels.yearlyProfit}</span>
               </div>
               <p className="mt-2 font-display text-3xl font-extrabold tracking-tight text-white tabular-nums sm:text-4xl">
-                {formatIdr(yearlyProfit)}
+                {formatMoney(yearlyProfitUsd)}
               </p>
 
               <div className="mt-5">
@@ -538,7 +548,7 @@ export function ProfitMarginCalculator({
                       reached ? 'text-emerald-400' : 'text-[#F1641E]'
                     }`}
                   >
-                    {reached ? `${labels.goalReached} (${Math.round((yearlyProfit / targetIdr) * 100)}%)` : `${targetPct}%`}
+                    {reached ? `${labels.goalReached} (${Math.round((yearlyProfitUsd / goalUsd) * 100)}%)` : `${targetPct}%`}
                   </span>
                 </div>
                 <div className="h-2.5 overflow-hidden rounded-full bg-white/10">

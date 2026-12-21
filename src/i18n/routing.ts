@@ -4,6 +4,7 @@ export const routing = defineRouting({
   locales: ['en', 'tr', 'id'],
   defaultLocale: 'en',
   localePrefix: 'as-needed',
+  localeDetection: false,
 });
 
 export type AppLocale = (typeof routing.locales)[number];

@@ -14,7 +14,7 @@
     "heroSeatBanner": "Kurucu fiyatlandırma, yalnızca ilk 100 kişi için.",
     "heroSeatLeft": "koltuk kaldı",
     "heroSeatFilled": "alındı",
-    "heroTitleLead": "1 Yılda 100 Juta Hedefi.",
+    "heroTitleLead": "1 Yılda {goal} Hedefi.",
     "heroTitleAccent": "Sıfır bilgiyle başlayın, 10 uygulamayla yönetin.",
     "heroSubtitle": "365 günlük Workflow uygulaması, 10 ürün üretici uygulama, tek tıkla mağaza hazırlama, hazır Mockup ve Listing Wizard ile sıfırdan başlayın. Yalnızca ilk 100 kurucu üye için.",
     "heroPrimaryCta": "Kurucu Koltuğunu Al",
@@ -28,7 +28,7 @@
       "nav3": "100 Niş",
       "nav4": "Mockup",
       "goalLabel": "1 Yıllık Ana Hedef",
-      "goalValue": "100 Juta",
+      "goalValue": "{goal}",
       "goalSub": "365 günlük yapılandırılmış yol haritası",
       "todayLabel": "365 Günlük Rehber App",
       "dayCount": "Gün 14 / 365",
@@ -49,7 +49,7 @@
     },
     "metrics": [
       { "value": "100", "label": "Sıkı kurucu kontenjan" },
-      { "value": "100 Juta", "label": "1 yıllık ana hedef" },
+      { "value": "{goal}", "label": "1 yıllık ana hedef" },
       { "value": "365 Gün", "label": "Rehber Workflow app" },
       { "value": "10 App", "label": "Ürün üretici seti" },
       { "value": "%80+", "label": "Kâr marjı potansiyeli" }
@@ -63,8 +63,8 @@
       "p1Desc": "Kurucu fiyatlandırma yalnızca ilk 100 kişi için geçerlidir. Kalan kontenjan sayısı doğrudan veritabanından canlı olarak çekilir.",
       "p1Live": "koltuk kaldı / toplam",
       "p2Tag": "02 · Net Hedef",
-      "p2Title": "1 Yılda 100 Juta Hedefi",
-      "p2Desc": "Belirsizlikle vakit kaybetmeyin. Tüm araçlar ve günlük adımlar net 100 Juta hedefine doğru disiplinli ilerleme için kurgulandı.",
+      "p2Title": "1 Yılda {goal} Hedefi",
+      "p2Desc": "Belirsizlikle vakit kaybetmeyin. Tüm araçlar ve günlük adımlar net {goal} hedefine doğru disiplinli ilerleme için kurgulandı.",
       "p3Tag": "03 · Ana Uygulama",
       "p3Title": "365 Günlük Rehber App",
       "p3Desc": "Her sabah ne yapacağınızı düşünmeyin. Uygulamayı açın, günlük net listenizi uygulayın ve yıl boyu istikrarlı ivme yakalayın.",
@@ -100,7 +100,8 @@
         "name": "Rina Pratama",
         "role": "Student Üyesi · Jakarta",
         "result": "7 günde yayında",
-        "revenueBadge": "Rp 18.4M / ay",
+        "revenueUsd": 1200,
+        "revenueBadge": "$1,200 / ay",
         "verifiedLabel": "Doğrulanmış Mağaza",
         "initials": "RP"
       },
@@ -109,6 +110,7 @@
         "name": "Deniz Kaya",
         "role": "Student Üyesi · İzmir",
         "result": "Sıfır tasarım bilgisi",
+        "revenueUsd": 1420,
         "revenueBadge": "$1,420 / ay",
         "verifiedLabel": "Doğrulanmış Mağaza",
         "initials": "DK"
@@ -118,7 +120,8 @@
         "name": "Budi Santoso",
         "role": "Student Üyesi · Surabaya",
         "result": "Tek tık kurulum tamam",
-        "revenueBadge": "Rp 24.8M / ay",
+        "revenueUsd": 1600,
+        "revenueBadge": "$1,600 / ay",
         "verifiedLabel": "Doğrulanmış Mağaza",
         "initials": "BS"
       },
@@ -127,16 +130,18 @@
         "name": "Merve Aydın",
         "role": "Student Üyesi · İstanbul",
         "result": "Haftada 20+ saat tasarruf",
+        "revenueUsd": 1890,
         "revenueBadge": "$1,890 / ay",
         "verifiedLabel": "Doğrulanmış Mağaza",
         "initials": "MA"
       },
       {
-        "quote": "100 kişilik sıkı bir kurucu grupta olmak büyük fark yaratıyor. Net 100 Juta hedefi, disiplinli tempo ve doğrudan geri bildirim bir arada.",
+        "quote": "100 kişilik sıkı bir kurucu grupta olmak büyük fark yaratıyor. Net {goal} hedefi, disiplinli tempo ve doğrudan geri bildirim bir arada.",
         "name": "Dinda Kusuma",
         "role": "Student Üyesi · Bandung",
         "result": "Kurucu grup üyesi",
-        "revenueBadge": "Rp 31.2M / ay",
+        "revenueUsd": 2020,
+        "revenueBadge": "$2,020 / ay",
         "verifiedLabel": "Doğrulanmış Mağaza",
         "initials": "DK"
       }
@@ -144,23 +149,23 @@
     "calculator": {
       "tag": "Etkileşimli Hesaplayıcı",
       "title": "%80+ kâr marjıyla tahmini yıllık Etsy kazancınızı hesaplayın",
-      "subtitle": "Aylık sipariş, ortalama sepet tutarı ve kâr marjını kaydırarak 100 Juta yıllık hedefine nasıl yaklaşabileceğinizi görün.",
+      "subtitle": "Aylık sipariş, ortalama sepet tutarı ve kâr marjını kaydırarak {goal} yıllık hedefine nasıl yaklaşabileceğinizi görün.",
       "ordersLabel": "Aylık Sipariş Sayısı",
-      "aovLabel": "Ortalama Sepet Tutarı (IDR)",
+      "aovLabel": "Ortalama Sepet Tutarı ({currency})",
       "marginLabel": "Net Kâr Marjı",
       "monthlyRevenue": "Tahmini Aylık Ciro",
       "monthlyProfit": "Tahmini Aylık Net Kâr",
       "yearlyProfit": "Tahmini Yıllık Net Kâr",
-      "goalLabel": "100 Juta Yıllık Hedef",
+      "goalLabel": "{goal} Yıllık Hedef",
       "goalReached": "Hedef Aşıldı",
       "disclaimer": "Yalnızca planlama amaçlı tahmini hesaptır. Gerçek sonuçlar niş talebine, fiyatlamaya, kesintilere ve düzenli uygulamaya bağlıdır."
     },
     "offerKicker": "Kurucu Fiyat · Sadece İlk 100 Kişi",
     "offerTitle": "Student",
     "offerBadge": "%67 İndirim · Kurucu Fiyat",
-    "offerSubtitle": "Kurucu fiyatlandırma yalnızca ilk 100 kişi içindir. 100 kontenjan dolduğunda veya geri sayım bittiğinde fiyat $199 (Rp 3.000.000) olur.",
-    "offerOriginalPrice": "$199 (Rp 3.000.000)",
-    "offerPrice": "$65 (≈ Rp 1.000.000)",
+    "offerSubtitle": "Kurucu fiyatlandırma yalnızca ilk 100 kişi içindir. 100 kontenjan dolduğunda veya geri sayım bittiğinde fiyat {normalPrice} olur.",
+    "offerOriginalPrice": "{normalPrice}",
+    "offerPrice": "{price}",
     "offerBilling": "Tek seferlik ödeme · Ömür boyu Student erişimi",
     "offerSeatsRemaining": "koltuk kaldı",
     "offerSeatsOf": "/",
@@ -179,7 +184,7 @@
       "10 Adet Otomatik Ürün Üretici Uygulama",
       "Tek Tıkla Mağaza Hazırlama ve hazır Mockups",
       "Listing Wizard ve 100 veri destekli kazanan niş",
-      "100 Juta hedefi ve Katılım Sertifikası dâhil"
+      "{goal} hedefi ve Katılım Sertifikası dâhil"
     ],
     "offerCta": "Kurucu Koltuğunu Ayırt",
     "offerSecondaryCta": "Giriş Yap",
@@ -197,20 +202,20 @@
       },
       {
         "q": "Aylık abonelik mi, tek seferlik ödeme mi?",
-        "a": "Ömür boyu Student erişimi için tek seferlik $65 (≈ Rp 1.000.000; normali $199 / Rp 3.000.000) ödeme yapılır. Rehber içerikler ve Katılım Sertifikası ücretsiz dâhildir."
+        "a": "Ömür boyu Student erişimi için tek seferlik {price} (normali {normalPrice}) ödeme yapılır. Rehber içerikler ve Katılım Sertifikası ücretsiz dâhildir."
       },
       {
         "q": "Katılım Sertifikası neyi ifade eder?",
         "a": "Program tamamlandığında Digital Art House LTD (Birleşik Krallık) tarafından özel bir Katılım Sertifikası verilir; akademik diploma değildir."
       },
       {
-        "q": "100 Juta hedefi veya %80+ kâr marjı garanti mi?",
-        "a": "Belirli bir gelir garantisi verilmez. 100 Juta ve %80+ marj hedefleri sistemimizin stratejik odak değerleridir; sonuçlar istikrarınıza ve piyasa koşullarına bağlıdır."
+        "q": "{goal} hedefi veya %80+ kâr marjı garanti mi?",
+        "a": "Belirli bir gelir garantisi verilmez. {goal} ve %80+ marj hedefleri sistemimizin stratejik odak değerleridir; sonuçlar istikrarınıza ve piyasa koşullarına bağlıdır."
       }
     ],
     "finalKicker": "Yalnızca İlk 100 Kişi",
     "finalTitle": "Son koltuklar dolmadan kurucu fiyatını kilitleyin.",
-    "finalSubtitle": "365 Günlük App, 10 Ürün Üretici Uygulama, 100 kazanan niş, Mockups + Listing Wizard ve Katılım Sertifikası $65 (≈ Rp 1.000.000) avantajıyla.",
+    "finalSubtitle": "365 Günlük App, 10 Ürün Üretici Uygulama, 100 kazanan niş, Mockups + Listing Wizard ve Katılım Sertifikası {price} avantajıyla.",
     "finalPrimaryCta": "Kurucu Koltuğunu Al",
     "finalSecondaryCta": "Giriş Yap"
   },
@@ -289,7 +294,7 @@
     "storeUrl": "Mağaza URL (HTTPS)",
     "storeHandle": "Mağaza Kullanıcı Adı / ID",
     "storeNiche": "Ana Niş",
-    "storeTarget": "Aylık Hedef (IDR)",
+    "storeTarget": "Aylık Hedef ({currency})",
     "storeStatus": "Durum",
     "storeNotes": "Notlar",
     "saveStore": "Mağazayı Kaydet",
@@ -337,6 +342,6 @@
     "entityNotice": "Digital Art House LTD (Birleşik Krallık) tarafından işletilmektedir. Podsy Pro bağımsız bir eğitim ve yazılım sağlayıcısıdır; Etsy, Amazon, Shopee veya herhangi bir üçüncü taraf pazaryeri ya da ödeme kuruluşuyla resmi bağı yoktur.",
     "certificateNotice": "Verilen belgeler akademik diploma veya üniversite derecesi değil, özel Katılım Sertifikasıdır. Bireysel sonuçlar uygulamaya ve piyasa talebine bağlıdır; belirli bir kazanç garanti edilmez.",
     "rights": "© 2026 Digital Art House LTD — Podsy Pro Digital Art Academy. Tüm hakları saklıdır.",
-    "accepted": "Güvenli Ödeme · USD · TRY · IDR"
+    "accepted": "Güvenli Ödeme · Canlı Yerel Para Birimi"
   }
 }

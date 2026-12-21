@@ -22,6 +22,12 @@ import {
 } from 'lucide-react';
 import { getFoundingSeatStats } from '@/lib/seats';
 import { buildPublicMetadata } from '@/lib/seo';
+import { getVisitorGeoPricing } from '@/lib/currency.server';
+import {
+  formatMoneyFromUsd,
+  replaceTemplateTokens,
+  YEARLY_GOAL_USD,
+} from '@/lib/geo';
 import {
   CountdownTimer,
   FaqAccordion,
@@ -206,11 +212,67 @@ export default async function HomePage({
   const { locale } = await params;
   setRequestLocale(locale);
 
-  const [messages, seatStats] = await Promise.all([
+  const [messages, seatStats, geoPricing] = await Promise.all([
     getMessages(),
     getFoundingSeatStats(),
+    getVisitorGeoPricing(locale),
   ]);
-  const c = messages.landing as unknown as LandingMessages;
+
+  const goalFormatted = formatMoneyFromUsd(
+    YEARLY_GOAL_USD,
+    geoPricing.currency,
+    geoPricing.rate,
+    locale
+  );
+  const priceFormatted = formatMoneyFromUsd(
+    65,
+    geoPricing.currency,
+    geoPricing.rate,
+    locale
+  );
+  const normalPriceFormatted = formatMoneyFromUsd(
+    199,
+    geoPricing.currency,
+    geoPricing.rate,
+    locale
+  );
+
+  const tokens = {
+    goal: goalFormatted,
+    price: priceFormatted,
+    normalPrice: normalPriceFormatted,
+    currency: geoPricing.currency,
+  };
+
+  function hydrate<T>(value: T): T {
+    if (typeof value === 'string') {
+      return replaceTemplateTokens(value, tokens) as unknown as T;
+    }
+    if (Array.isArray(value)) {
+      return value.map((item) => hydrate(item)) as unknown as T;
+    }
+    if (value && typeof value === 'object') {
+      const out: Record<string, unknown> = {};
+      for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+        out[k] = hydrate(v);
+      }
+      return out as T;
+    }
+    return value;
+  }
+
+  const rawLanding = hydrate(messages.landing as unknown as LandingMessages);
+  const perMonthSuffix = locale === 'tr' ? '/ ay' : locale === 'id' ? '/ bln' : '/ mo';
+  const c: LandingMessages = {
+    ...rawLanding,
+    testimonials: rawLanding.testimonials.map((item) => ({
+      ...item,
+      revenueBadge:
+        typeof item.revenueUsd === 'number'
+          ? `${formatMoneyFromUsd(item.revenueUsd, geoPricing.currency, geoPricing.rate, locale)} ${perMonthSuffix}`
+          : item.revenueBadge,
+    })),
+  };
   const p = c.pillars;
 
   return (
@@ -532,7 +594,7 @@ export default async function HomePage({
                     {c.mockup.goalLabel}
                   </span>
                   <span className="font-display text-xl font-extrabold text-[#F1641E] tabular-nums">
-                    100 Juta
+                    {goalFormatted}
                   </span>
                 </div>
                 <div className="mt-1">
@@ -806,7 +868,13 @@ export default async function HomePage({
           </ScrollReveal>
           {/* Interactive 80%+ Profit Margin Calculator */}
           <ScrollReveal className="lg:col-span-12" delayMs={180}>
-            <ProfitMarginCalculator labels={c.calculator} />
+            <ProfitMarginCalculator
+              labels={c.calculator}
+              currency={geoPricing.currency}
+              rate={geoPricing.rate}
+              locale={locale}
+              goalUsd={YEARLY_GOAL_USD}
+            />
           </ScrollReveal>
         </div>
       </section>

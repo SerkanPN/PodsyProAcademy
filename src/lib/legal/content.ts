@@ -108,7 +108,7 @@ const EN_DOCS: Record<LegalSlug, LegalDocument> = {
         heading: '3. Pricing, Billing & Direct Third-Party Costs',
         paragraphs: [
           'Program tuition is displayed in supported currencies (USD, TRY, or IDR) prior to purchase. Payment may be processed through authorized online payment channels or verified bank transfer with manual receipt confirmation.',
-          'Academy tuition covers only our educational program and included platform tools. External third-party expenses—such as Etsy shop registration fees (approximately Rp 350,000–400,000 paid directly to Etsy), domain names, print-on-demand production costs, or optional company formation services—are paid directly to those providers and are not included in tuition.',
+          'Academy tuition covers only our educational program and included platform tools. External third-party expenses—such as Etsy shop registration fees (approximately $22–$25 USD paid directly to Etsy), domain names, print-on-demand production costs, or optional company formation services—are paid directly to those providers and are not included in tuition.',
         ],
       },
       {
@@ -376,7 +376,7 @@ const EN_DOCS: Record<LegalSlug, LegalDocument> = {
       {
         heading: '1. No Guaranteed Earnings',
         paragraphs: [
-          'Podsy Pro Digital Art Academy provides structured education, workflow tools, and repeatable operating playbooks—not a guaranteed income program or investment product. Any revenue figures, order counts, profit margins (such as 80%+ potential margin), or milestone goals (such as the 100 Juta 1-year target) shown on our site are strictly illustrative scenarios, not promises or typical guaranteed results.',
+          'Podsy Pro Digital Art Academy provides structured education, workflow tools, and repeatable operating playbooks—not a guaranteed income program or investment product. Any revenue figures, order counts, profit margins (such as 80%+ potential margin), or milestone goals (such as the $6,500 USD 1-year target) shown on our site are strictly illustrative scenarios, not promises or typical guaranteed results.',
           'Your actual results depend entirely on your execution consistency, creative quality, niche selection, local pricing, market demand, customer service, and ongoing marketplace conditions.',
         ],
       },
@@ -536,7 +536,7 @@ const TR_DOCS: Record<LegalSlug, LegalDocument> = {
         heading: '3. Fiyatlandırma ve Üçüncü Taraf Giderleri',
         paragraphs: [
           'Program ücretleri satın alma öncesinde desteklenen para birimlerinde (USD, TRY veya IDR) açıkça gösterilir. Ödemeler yetkili çevrimiçi ödeme kanalları veya dekont doğrulamalı banka transferi ile alınabilir.',
-          'Eğitim ücreti yalnızca akademi içeriğini ve dâhil edilen platform araçlarını kapsar. Etsy mağaza açılış ücreti (doğrudan Etsy’ye ödenen yaklaşık Rp 350.000–400.000), alan adı, baskı-tedarik (POD) maliyetleri veya isteğe bağlı şirket kurulum giderleri ücrete dâhil değildir.',
+          'Eğitim ücreti yalnızca akademi içeriğini ve dâhil edilen platform araçlarını kapsar. Etsy mağaza açılış ücreti (doğrudan Etsy’ye ödenen yaklaşık $22–$25 USD), alan adı, baskı-tedarik (POD) maliyetleri veya isteğe bağlı şirket kurulum giderleri ücrete dâhil değildir.',
         ],
       },
       {
@@ -717,7 +717,7 @@ const TR_DOCS: Record<LegalSlug, LegalDocument> = {
       {
         heading: '1. Kazanç Garantisi Yoktur',
         paragraphs: [
-          'Podsy Pro Digital Art Academy bir eğitim ve iş akışı sistemidir; garanti gelir veya yatırım vaadi değildir. Sayfalarda paylaşılan hedef ve örnek oranlar (%80+ kâr marjı potansiyeli, 100 Juta hedefi vb.) yalnızca açıklayıcı senaryolardır. Gerçek sonuçlar uygulama disiplininize, tasarım kalitenize ve piyasa koşullarına bağlıdır.',
+          'Podsy Pro Digital Art Academy bir eğitim ve iş akışı sistemidir; garanti gelir veya yatırım vaadi değildir. Sayfalarda paylaşılan hedef ve örnek oranlar (%80+ kâr marjı potansiyeli, $6,500 USD hedefi vb.) yalnızca açıklayıcı senaryolardır. Gerçek sonuçlar uygulama disiplininize, tasarım kalitenize ve piyasa koşullarına bağlıdır.',
         ],
       },
       {
@@ -834,7 +834,7 @@ const ID_DOCS: Record<LegalSlug, LegalDocument> = {
       {
         heading: '3. Biaya Program & Biaya Pihak Ketiga',
         paragraphs: [
-          'Biaya program ditampilkan dalam mata uang yang didukung (USD, TRY, atau IDR) sebelum transaksi. Biaya pendaftaran toko Etsy (sekitar Rp 350.000–400.000 dibayar langsung ke Etsy), domain, biaya produksi cetak (POD), atau pendirian LLC opsional tidak termasuk dalam biaya akademi.',
+          'Biaya program ditampilkan dalam mata uang lokal yang diperbarui secara otomatis dari basis USD sebelum transaksi. Biaya pendaftaran toko Etsy (sekitar $22–$25 USD dibayar langsung ke Etsy), domain, biaya produksi cetak (POD), atau pendirian LLC opsional tidak termasuk dalam biaya akademi.',
         ],
       },
       {
@@ -973,7 +973,7 @@ const ID_DOCS: Record<LegalSlug, LegalDocument> = {
       {
         heading: '1. Tidak Ada Jaminan Pendapatan',
         paragraphs: [
-          'Podsy Pro Digital Art Academy menyediakan pendidikan dan sistem kerja, bukan janji penghasilan tetap atau produk investasi. Target atau angka ilustrasi (seperti potensi margin 80%+ atau target 100 Juta) hanyalah contoh skenario, bukan jaminan hasil nyata.',
+          'Podsy Pro Digital Art Academy menyediakan pendidikan dan sistem kerja, bukan janji penghasilan tetap atau produk investasi. Target atau angka ilustrasi (seperti potensi margin 80%+ atau target $6,500 USD) hanyalah contoh skenario, bukan jaminan hasil nyata.',
         ],
       },
       {

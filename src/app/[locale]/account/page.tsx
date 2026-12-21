@@ -4,6 +4,8 @@ import { createClient } from '@/lib/supabase/server';
 import { getSubdomainUrl } from '@/lib/config/domains';
 import type { PaymentRequest, UserStore } from '@/lib/types';
 import { AccountDashboardClient, type AccountCopy } from '@/components/AccountDashboardClient';
+import { getVisitorGeoPricing } from '@/lib/currency.server';
+import { replaceTemplateTokens } from '@/lib/geo';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,7 +22,7 @@ export default async function AccountPage({
   const { profile } = await requireAuth(getSubdomainUrl('root', `${prefix}/account`));
   const supabase = await createClient();
 
-  const [{ data: requests }, storesRes] = await Promise.all([
+  const [{ data: requests }, storesRes, geoPricing] = await Promise.all([
     supabase
       .from('payment_requests')
       .select('*, plans(slug, grants_role, name_i18n)')
@@ -31,6 +33,7 @@ export default async function AccountPage({
       .select('*')
       .eq('user_id', profile.id)
       .order('created_at', { ascending: false }),
+    getVisitorGeoPricing(locale),
   ]);
 
   const missingStoresTable =
@@ -82,7 +85,9 @@ export default async function AccountPage({
     storeUrl: t('storeUrl'),
     storeHandle: t('storeHandle'),
     storeNiche: t('storeNiche'),
-    storeTarget: t('storeTarget'),
+    storeTarget: replaceTemplateTokens(t('storeTarget'), {
+      currency: geoPricing.currency,
+    }),
     storeStatus: t('storeStatus'),
     storeNotes: t('storeNotes'),
     saveStore: t('saveStore'),
@@ -116,6 +121,7 @@ export default async function AccountPage({
       requests={(requests || []) as PaymentRequest[]}
       refLink={refLink}
       locale={locale}
+      geoPricing={geoPricing}
       workspaceLinks={{
         academy: getSubdomainUrl('academy'),
         tools: getSubdomainUrl('tools'),

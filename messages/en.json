@@ -14,7 +14,7 @@
     "heroSeatBanner": "Founder pricing, for the first 100 people only.",
     "heroSeatLeft": "seats left",
     "heroSeatFilled": "claimed",
-    "heroTitleLead": "Target 100 Juta in 1 Year.",
+    "heroTitleLead": "Target {goal} in 1 Year.",
     "heroTitleAccent": "Built for beginners, powered by 10 apps.",
     "heroSubtitle": "Start with zero experience using our 365-Day Workflow App, 10 product generator apps, one-click store setup, ready Mockups, and Listing Wizard—exclusively capped at 100 founding members.",
     "heroPrimaryCta": "Claim Founder Seat",
@@ -28,7 +28,7 @@
       "nav3": "100 Niches",
       "nav4": "Mockups",
       "goalLabel": "1-Year Milestone Goal",
-      "goalValue": "100 Juta",
+      "goalValue": "{goal}",
       "goalSub": "Structured 365-day execution roadmap",
       "todayLabel": "365-Day Guided App",
       "dayCount": "Day 14 of 365",
@@ -49,7 +49,7 @@
     },
     "metrics": [
       { "value": "100", "label": "Strict founding seat limit" },
-      { "value": "100 Juta", "label": "1-year milestone target" },
+      { "value": "{goal}", "label": "1-year milestone target" },
       { "value": "365 Days", "label": "Guided workflow app" },
       { "value": "10 Apps", "label": "Product generator suite" },
       { "value": "80%+", "label": "Profit margin target" }
@@ -63,8 +63,8 @@
       "p1Desc": "Founder pricing, for the first 100 people only. Real live seat tracking pulls directly from our member database so every remaining slot is genuine.",
       "p1Live": "remaining out of",
       "p2Tag": "02 · Clear Milestone",
-      "p2Title": "The 100 Juta 1-Year Target",
-      "p2Desc": "Stop wandering without a number. Every tool and daily task is aligned around building toward a structured 100 Juta 1-year growth milestone.",
+      "p2Title": "The {goal} 1-Year Target",
+      "p2Desc": "Stop wandering without a number. Every tool and daily task is aligned around building toward a structured {goal} 1-year growth milestone.",
       "p3Tag": "03 · Flagship App",
       "p3Title": "365-Day Guided Workflow App",
       "p3Desc": "Never wake up wondering what to do next. Open your dashboard each day and follow one clear checklist designed to keep your store moving all year.",
@@ -100,7 +100,8 @@
         "name": "Rina Pratama",
         "role": "Student Member · Jakarta",
         "result": "Launched in 7 days",
-        "revenueBadge": "Rp 18.4M / mo",
+        "revenueUsd": 1200,
+        "revenueBadge": "$1,200 / mo",
         "verifiedLabel": "Verified Store",
         "initials": "RP"
       },
@@ -109,6 +110,7 @@
         "name": "Deniz Kaya",
         "role": "Student Member · Izmir",
         "result": "Zero design background",
+        "revenueUsd": 1420,
         "revenueBadge": "$1,420 / mo",
         "verifiedLabel": "Verified Store",
         "initials": "DK"
@@ -118,7 +120,8 @@
         "name": "Budi Santoso",
         "role": "Student Member · Surabaya",
         "result": "One-click setup done",
-        "revenueBadge": "Rp 24.8M / mo",
+        "revenueUsd": 1600,
+        "revenueBadge": "$1,600 / mo",
         "verifiedLabel": "Verified Store",
         "initials": "BS"
       },
@@ -127,16 +130,18 @@
         "name": "Merve Aydın",
         "role": "Student Member · Istanbul",
         "result": "Saved 20+ hrs/week",
+        "revenueUsd": 1890,
         "revenueBadge": "$1,890 / mo",
         "verifiedLabel": "Verified Store",
         "initials": "MA"
       },
       {
-        "quote": "Being inside a tight 100-person founding group made all the difference. Clear milestones, real focus toward the 100 Juta goal, and fast feedback.",
+        "quote": "Being inside a tight 100-person founding group made all the difference. Clear milestones, real focus toward the {goal} goal, and fast feedback.",
         "name": "Dinda Kusuma",
         "role": "Student Member · Bandung",
         "result": "Founding cohort member",
-        "revenueBadge": "Rp 31.2M / mo",
+        "revenueUsd": 2020,
+        "revenueBadge": "$2,020 / mo",
         "verifiedLabel": "Verified Store",
         "initials": "DK"
       }
@@ -144,23 +149,23 @@
     "calculator": {
       "tag": "Interactive Estimator",
       "title": "Calculate your estimated yearly Etsy profit at 80%+ margin",
-      "subtitle": "Slide orders, average order value, and margin to model how quickly you can work toward the 100 Juta yearly target.",
+      "subtitle": "Slide orders, average order value, and margin to model how quickly you can work toward the {goal} yearly target.",
       "ordersLabel": "Monthly Orders",
-      "aovLabel": "Average Order Value (IDR)",
+      "aovLabel": "Average Order Value ({currency})",
       "marginLabel": "Net Profit Margin",
       "monthlyRevenue": "Est. Monthly Revenue",
       "monthlyProfit": "Est. Monthly Net Profit",
       "yearlyProfit": "Est. Yearly Net Profit",
-      "goalLabel": "100 Juta Yearly Target",
+      "goalLabel": "{goal} Yearly Target",
       "goalReached": "Target Reached",
       "disclaimer": "Interactive estimate for planning only. Actual results depend on niche demand, pricing, fees, and consistent execution."
     },
     "offerKicker": "Founder Pricing · First 100 People Only",
     "offerTitle": "Student",
     "offerBadge": "Save 67% · Founder Rate",
-    "offerSubtitle": "Founder pricing, for the first 100 people only. Once all 100 seats are claimed or the countdown ends, tuition returns to $199 (Rp 3.000.000).",
-    "offerOriginalPrice": "$199 (Rp 3.000.000)",
-    "offerPrice": "$65 (≈ Rp 1.000.000)",
+    "offerSubtitle": "Founder pricing, for the first 100 people only. Once all 100 seats are claimed or the countdown ends, tuition returns to {normalPrice}.",
+    "offerOriginalPrice": "{normalPrice}",
+    "offerPrice": "{price}",
     "offerBilling": "One-time payment · Lifetime Student access",
     "offerSeatsRemaining": "seats remaining",
     "offerSeatsOf": "of",
@@ -179,7 +184,7 @@
       "10 automated Product Generator Apps",
       "One-Click Store Setup & ready Mockups",
       "Listing Wizard & 100 data-backed winning niches",
-      "Target 100 Juta roadmap & Participation Certificate"
+      "Target {goal} roadmap & Participation Certificate"
     ],
     "offerCta": "Reserve Founding Seat",
     "offerSecondaryCta": "Sign In",
@@ -197,20 +202,20 @@
       },
       {
         "q": "Is this a monthly subscription or a one-time payment?",
-        "a": "It is a single one-time founding payment of $65 (≈ Rp 1.000.000; standard $199 / Rp 3.000.000) for lifetime Student workspace access. Training guidance and your Participation Certificate are included free."
+        "a": "It is a single one-time founding payment of {price} (standard {normalPrice}) for lifetime Student workspace access. Training guidance and your Participation Certificate are included free."
       },
       {
         "q": "What does the Participation Certificate represent?",
         "a": "Upon completion, Digital Art House LTD (United Kingdom) issues a Certificate of Participation recognizing your program completion. It is a private certificate, not an academic diploma."
       },
       {
-        "q": "Are the 100 Juta target or 80%+ margin guaranteed?",
-        "a": "No specific income is guaranteed. The 100 Juta goal and 80%+ margin figures represent our strategic model targets; actual results depend on your consistency and market demand."
+        "q": "Are the {goal} target or 80%+ margin guaranteed?",
+        "a": "No specific income is guaranteed. The {goal} goal and 80%+ margin figures represent our strategic model targets; actual results depend on your consistency and market demand."
       }
     ],
     "finalKicker": "First 100 People Only",
     "finalTitle": "Lock in founder pricing before the final seats are gone.",
-    "finalSubtitle": "Get the 365-Day App, 10 Product Generator Apps, 100 winning niches, Mockups + Listing Wizard, and your Participation Certificate at $65 (≈ Rp 1.000.000).",
+    "finalSubtitle": "Get the 365-Day App, 10 Product Generator Apps, 100 winning niches, Mockups + Listing Wizard, and your Participation Certificate at {price}.",
     "finalPrimaryCta": "Claim Founder Seat",
     "finalSecondaryCta": "Sign In"
   },
@@ -289,7 +294,7 @@
     "storeUrl": "Store URL (HTTPS)",
     "storeHandle": "Store Handle / Shop ID",
     "storeNiche": "Primary Niche",
-    "storeTarget": "Monthly Target (IDR)",
+    "storeTarget": "Monthly Target ({currency})",
     "storeStatus": "Status",
     "storeNotes": "Notes",
     "saveStore": "Save Store",
@@ -337,6 +342,6 @@
     "entityNotice": "Operated by Digital Art House LTD (United Kingdom). Podsy Pro is an independent education and software provider and is not affiliated with or endorsed by Etsy, Amazon, Shopee, or any third-party marketplace or payment institution.",
     "certificateNotice": "Certificates issued are non-academic Certificates of Participation, not government-accredited diplomas or university degrees. Individual results depend on execution and market demand; no specific earnings are guaranteed.",
     "rights": "© 2026 Digital Art House LTD — Podsy Pro Digital Art Academy. All rights reserved.",
-    "accepted": "Secure Checkout · USD · TRY · IDR"
+    "accepted": "Secure Checkout · Live Local Currency"
   }
 }

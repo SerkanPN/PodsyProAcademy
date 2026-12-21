@@ -9,6 +9,11 @@ import {
   ROOT_DOMAIN,
   type SubdomainKey,
 } from '@/lib/config/domains';
+import {
+  acceptLanguageToLocale,
+  countryToLocale,
+  detectCountryFromHeaders,
+} from '@/lib/geo';
 
 const intlMiddleware = createIntlMiddleware(routing);
 
@@ -146,8 +151,29 @@ export async function middleware(request: NextRequest) {
     }
   }
 
+  // Root marketing site: auto-detect visitor language from IP country (fallback: Accept-Language)
+  const detectedCountry = detectCountryFromHeaders(request.headers);
+  const autoLocale = detectedCountry
+    ? countryToLocale(detectedCountry)
+    : acceptLanguageToLocale(request.headers.get('accept-language'));
+  const hasLocalePrefix = /^\/(tr|id)(\/|$)/.test(pathname);
+
+  if (!hasLocalePrefix && autoLocale !== 'en') {
+    const redirectTarget = request.nextUrl.clone();
+    redirectTarget.pathname = `/${autoLocale}${pathname === '/' ? '' : pathname}`;
+    redirectTarget.search = search;
+    const redirectRes = NextResponse.redirect(redirectTarget, 307);
+    supabaseResponse.cookies.getAll().forEach((c) => {
+      redirectRes.cookies.set(c);
+    });
+    return redirectRes;
+  }
+
   // Root marketing site with next-intl (/, /tr, /id)
   const intlRes = intlMiddleware(request);
+  if (detectedCountry) {
+    intlRes.headers.set('x-podsy-country', detectedCountry);
+  }
   supabaseResponse.cookies.getAll().forEach((c) => {
     intlRes.cookies.set(c);
   });

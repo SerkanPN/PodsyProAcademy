@@ -6,6 +6,7 @@ import { isSupabaseConfigured } from '@/lib/config/domains';
 import { PricingClient } from '@/components/PricingClient';
 import { pickI18n, type Plan } from '@/lib/types';
 import { buildPublicMetadata } from '@/lib/seo';
+import { getVisitorGeoPricing } from '@/lib/currency.server';
 
 export const dynamic = 'force-dynamic';
 
@@ -56,7 +57,10 @@ export default async function PricingPage({
   let instructions =
     'Complete your payment and submit the confirmation form below.';
   let channelsText = '';
-  const session = await getSessionProfile();
+  const [session, geoPricing] = await Promise.all([
+    getSessionProfile(),
+    getVisitorGeoPricing(locale),
+  ]);
 
   if (isSupabaseConfigured()) {
     try {
@@ -108,6 +112,7 @@ export default async function PricingPage({
         <PricingClient
           plans={plans}
           locale={locale}
+          geoPricing={geoPricing}
           isLoggedIn={Boolean(session)}
           userId={session?.userId || null}
           instructions={instructions}

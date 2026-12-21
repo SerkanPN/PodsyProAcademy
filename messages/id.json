@@ -14,7 +14,7 @@
     "heroSeatBanner": "Harga pendiri, khusus untuk 100 orang pertama saja.",
     "heroSeatLeft": "kursi tersisa",
     "heroSeatFilled": "terisi",
-    "heroTitleLead": "Target 100 Juta dalam 1 Tahun.",
+    "heroTitleLead": "Target {goal} dalam 1 Tahun.",
     "heroTitleAccent": "Mulai dari nol dengan 10 aplikasi otomatis.",
     "heroSubtitle": "Mulai tanpa pengalaman menggunakan Aplikasi Workflow 365 Hari, 10 aplikasi pembuat produk, setup toko sekali klik, Mockups & Listing Wizard—dibatasi ketat hanya 100 anggota pendiri.",
     "heroPrimaryCta": "Amankan Harga Pendiri",
@@ -28,7 +28,7 @@
       "nav3": "100 Niche",
       "nav4": "Mockups",
       "goalLabel": "Target Tonggak 1 Tahun",
-      "goalValue": "100 Juta",
+      "goalValue": "{goal}",
       "goalSub": "Peta jalan eksekusi terstruktur 365 hari",
       "todayLabel": "Aplikasi Terpandu 365 Hari",
       "dayCount": "Hari 14 dari 365",
@@ -49,7 +49,7 @@
     },
     "metrics": [
       { "value": "100", "label": "Kuota ketat pendiri" },
-      { "value": "100 Juta", "label": "Target 1 tahun" },
+      { "value": "{goal}", "label": "Target 1 tahun" },
       { "value": "365 Hari", "label": "Aplikasi workflow terpandu" },
       { "value": "10 App", "label": "Suite pembuat produk" },
       { "value": "80%+", "label": "Target margin keuntungan" }
@@ -63,8 +63,8 @@
       "p1Desc": "Harga pendiri hanya untuk 100 orang pertama. Jumlah sisa kursi terhubung langsung ke basis data anggota kami secara nyata.",
       "p1Live": "tersisa dari",
       "p2Tag": "02 · Target Jelas",
-      "p2Title": "Target 100 Juta dalam 1 Tahun",
-      "p2Desc": "Berhenti berjalan tanpa angka pasti. Setiap tugas harian disusun selaras menuju tonggak pertumbuhan 100 Juta dalam 1 tahun.",
+      "p2Title": "Target {goal} dalam 1 Tahun",
+      "p2Desc": "Berhenti berjalan tanpa angka pasti. Setiap tugas harian disusun selaras menuju tonggak pertumbuhan {goal} dalam 1 tahun.",
       "p3Tag": "03 · Aplikasi Utama",
       "p3Title": "Aplikasi Workflow 365 Hari",
       "p3Desc": "Tidak perlu bingung harus berbuat apa esok hari. Buka dasbor setiap pagi dan ikuti daftar kerja terarah sepanjang tahun.",
@@ -100,7 +100,8 @@
         "name": "Rina Pratama",
         "role": "Anggota Student · Jakarta",
         "result": "Tayang dalam 7 hari",
-        "revenueBadge": "Rp 18.4M / bln",
+        "revenueUsd": 1200,
+        "revenueBadge": "$1,200 / bln",
         "verifiedLabel": "Toko Terverifikasi",
         "initials": "RP"
       },
@@ -109,6 +110,7 @@
         "name": "Deniz Kaya",
         "role": "Anggota Student · Izmir",
         "result": "Tanpa latar desain",
+        "revenueUsd": 1420,
         "revenueBadge": "$1,420 / bln",
         "verifiedLabel": "Toko Terverifikasi",
         "initials": "DK"
@@ -118,7 +120,8 @@
         "name": "Budi Santoso",
         "role": "Anggota Student · Surabaya",
         "result": "Setup sekali klik",
-        "revenueBadge": "Rp 24.8M / bln",
+        "revenueUsd": 1600,
+        "revenueBadge": "$1,600 / bln",
         "verifiedLabel": "Toko Terverifikasi",
         "initials": "BS"
       },
@@ -127,16 +130,18 @@
         "name": "Merve Aydın",
         "role": "Anggota Student · Istanbul",
         "result": "Hemat 20+ jam/minggu",
+        "revenueUsd": 1890,
         "revenueBadge": "$1,890 / bln",
         "verifiedLabel": "Toko Terverifikasi",
         "initials": "MA"
       },
       {
-        "quote": "Berada di grup pendiri kecil berisi 100 orang sangat terasa bedanya. Target 100 Juta jelas dan ritme kerja terjaga.",
+        "quote": "Berada di grup pendiri kecil berisi 100 orang sangat terasa bedanya. Target {goal} jelas dan ritme kerja terjaga.",
         "name": "Dinda Kusuma",
         "role": "Anggota Student · Bandung",
         "result": "Anggota pendiri",
-        "revenueBadge": "Rp 31.2M / bln",
+        "revenueUsd": 2020,
+        "revenueBadge": "$2,020 / bln",
         "verifiedLabel": "Toko Terverifikasi",
         "initials": "DK"
       }
@@ -144,23 +149,23 @@
     "calculator": {
       "tag": "Kalkulator Interaktif",
       "title": "Hitung estimasi laba tahunan Etsy Anda pada margin 80%+",
-      "subtitle": "Geser jumlah pesanan, nilai rata-rata pesanan, dan margin untuk memodelkan langkah menuju target 100 Juta per tahun.",
+      "subtitle": "Geser jumlah pesanan, nilai rata-rata pesanan, dan margin untuk memodelkan langkah menuju target {goal} per tahun.",
       "ordersLabel": "Pesanan per Bulan",
-      "aovLabel": "Nilai Pesanan Rata-rata (IDR)",
+      "aovLabel": "Nilai Pesanan Rata-rata ({currency})",
       "marginLabel": "Margin Laba Bersih",
       "monthlyRevenue": "Est. Omzet Bulanan",
       "monthlyProfit": "Est. Laba Bersih Bulanan",
       "yearlyProfit": "Est. Laba Bersih Tahunan",
-      "goalLabel": "Target 100 Juta Tahunan",
+      "goalLabel": "Target {goal} Tahunan",
       "goalReached": "Target Tercapai",
       "disclaimer": "Estimasi interaktif untuk perencanaan saja. Hasil nyata bergantung pada permintaan niche, harga, biaya, dan konsistensi."
     },
     "offerKicker": "Harga Pendiri · 100 Orang Pertama Saja",
     "offerTitle": "Student",
     "offerBadge": "Hemat 67% · Harga Pendiri",
-    "offerSubtitle": "Harga pendiri khusus untuk 100 orang pertama. Setelah kuota penuh atau hitung mundur berakhir, biaya kembali ke $199 (Rp 3.000.000).",
-    "offerOriginalPrice": "$199 (Rp 3.000.000)",
-    "offerPrice": "$65 (≈ Rp 1.000.000)",
+    "offerSubtitle": "Harga pendiri khusus untuk 100 orang pertama. Setelah kuota penuh atau hitung mundur berakhir, biaya kembali ke {normalPrice}.",
+    "offerOriginalPrice": "{normalPrice}",
+    "offerPrice": "{price}",
     "offerBilling": "Sekali bayar · Akses Student seumur hidup",
     "offerSeatsRemaining": "kursi tersisa",
     "offerSeatsOf": "dari",
@@ -179,7 +184,7 @@
       "10 Aplikasi Pembuat Produk otomatis",
       "Setup Toko Sekali Klik & Mockups siap pakai",
       "Listing Wizard & 100 niche terbukti berbasis data",
-      "Peta jalan 100 Juta & Sertifikat Partisipasi"
+      "Peta jalan {goal} & Sertifikat Partisipasi"
     ],
     "offerCta": "Amankan Kursi Pendiri",
     "offerSecondaryCta": "Masuk",
@@ -197,20 +202,20 @@
       },
       {
         "q": "Apakah ini langganan bulanan atau sekali bayar?",
-        "a": "Pembayaran sekali $65 (≈ Rp 1.000.000; normal $199 / Rp 3.000.000) untuk akses Student seumur hidup. Panduan dan Sertifikat Partisipasi termasuk gratis."
+        "a": "Pembayaran sekali {price} (normal {normalPrice}) untuk akses Student seumur hidup. Panduan dan Sertifikat Partisipasi termasuk gratis."
       },
       {
         "q": "Apa arti Sertifikat Partisipasi yang diberikan?",
         "a": "Digital Art House LTD (Inggris Raya) menerbitkan Certificate of Participation sebagai bukti penyelesaian program—bukan ijazah akademik."
       },
       {
-        "q": "Apakah target 100 Juta atau margin 80%+ dijamin?",
-        "a": "Tidak ada jaminan pendapatan pasti. Target 100 Juta dan margin 80%+ adalah fokus strategis model kami; hasil tergantung konsistensi dan permintaan pasar."
+        "q": "Apakah target {goal} atau margin 80%+ dijamin?",
+        "a": "Tidak ada jaminan pendapatan pasti. Target {goal} dan margin 80%+ adalah fokus strategis model kami; hasil tergantung konsistensi dan permintaan pasar."
       }
     ],
     "finalKicker": "100 Orang Pertama Saja",
     "finalTitle": "Amankan harga pendiri sebelum sisa kursi habis.",
-    "finalSubtitle": "Dapatkan Aplikasi 365 Hari, 10 Aplikasi Pembuat Produk, 100 niche terbukti, Mockups + Listing Wizard, dan Sertifikat Partisipasi seharga $65 (≈ Rp 1.000.000).",
+    "finalSubtitle": "Dapatkan Aplikasi 365 Hari, 10 Aplikasi Pembuat Produk, 100 niche terbukti, Mockups + Listing Wizard, dan Sertifikat Partisipasi seharga {price}.",
     "finalPrimaryCta": "Amankan Harga Pendiri",
     "finalSecondaryCta": "Masuk"
   },
@@ -289,7 +294,7 @@
     "storeUrl": "URL Toko (HTTPS)",
     "storeHandle": "Handle / ID Toko",
     "storeNiche": "Niche Utama",
-    "storeTarget": "Target Bulanan (IDR)",
+    "storeTarget": "Target Bulanan ({currency})",
     "storeStatus": "Status",
     "storeNotes": "Catatan",
     "saveStore": "Simpan Toko",
@@ -337,6 +342,6 @@
     "entityNotice": "Dioperasikan oleh Digital Art House LTD (Inggris Raya). Podsy Pro adalah penyedia edukasi dan perangkat lunak independen yang tidak berafiliasi dengan Etsy, Amazon, Shopee, atau lembaga pembayaran pihak ketiga mana pun.",
     "certificateNotice": "Sertifikat yang diterbitkan adalah Certificate of Participation non-akademik, bukan ijazah atau gelar resmi pemerintah. Hasil individu bergantung pada eksekusi dan permintaan pasar; tidak ada jaminan penghasilan tertentu.",
     "rights": "© 2026 Digital Art House LTD — Podsy Pro Digital Art Academy. Hak cipta dilindungi.",
-    "accepted": "Pembayaran Aman · USD · TRY · IDR"
+    "accepted": "Pembayaran Aman · Mata Uang Lokal Live"
   }
 }

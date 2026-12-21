@@ -9,7 +9,7 @@ const profileUpdateSchema = z.object({
     .trim()
     .min(2, 'Full name must be at least 2 characters.')
     .max(100, 'Full name is too long.'),
-  preferred_locale: z.enum(['en', 'tr', 'id']),
+  preferred_locale: z.enum(['en', 'tr', 'id']).optional(),
 });
 
 export async function PATCH(request: Request) {
@@ -46,14 +46,22 @@ export async function PATCH(request: Request) {
     );
   }
 
+  const updatePayload: {
+    full_name: string;
+    preferred_locale?: 'en' | 'tr' | 'id';
+    updated_at: string;
+  } = {
+    full_name: parsed.data.full_name,
+    updated_at: new Date().toISOString(),
+  };
+  if (parsed.data.preferred_locale) {
+    updatePayload.preferred_locale = parsed.data.preferred_locale;
+  }
+
   // Explicitly allowlist mutable columns; never allow role, email, or referral tampering.
   const { data, error } = await supabase
     .from('profiles')
-    .update({
-      full_name: parsed.data.full_name,
-      preferred_locale: parsed.data.preferred_locale,
-      updated_at: new Date().toISOString(),
-    })
+    .update(updatePayload)
     .eq('id', user.id)
     .select('id, email, full_name, role, preferred_locale, referral_code, created_at, updated_at')
     .single();
