@@ -137,6 +137,11 @@ export default async function LocaleLayout({
                     </Link>
                   </li>
                   <li>
+                    <Link href="/blog" className="transition-colors hover:text-white">
+                      Blog
+                    </Link>
+                  </li>
+                  <li>
                     <Link href="/login" className="transition-colors hover:text-white">
                       {tNav('login')}
                     </Link>

@@ -14,6 +14,7 @@ const adminLinks = [
   { href: '/content', label: 'Şablon & Partner' },
   { href: '/tools', label: 'Araçlar' },
   { href: '/plans', label: 'Paket & Fiyat' },
+  { href: '/blog', label: 'Blog' },
   { href: '/affiliate', label: 'Affiliate' },
   { href: '/settings', label: 'Ayarlar' },
 ];

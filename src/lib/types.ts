@@ -48,6 +48,28 @@ export interface Profile {
   rules_accepted_at?: string | null;
   consent_version?: string | null;
   consent_ip?: string | null;
+  affiliate_accepted_at?: string | null;
+  affiliate_terms_version?: string | null;
+  last_signup_ip?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface BlogPost {
+  id: string;
+  slug: string;
+  status: 'draft' | 'published';
+  category: string;
+  tags: string[];
+  cover_image_url: string | null;
+  author_name: string;
+  reading_minutes: number;
+  title_i18n: I18nText;
+  excerpt_i18n: I18nText;
+  content_i18n: I18nText;
+  meta_title_i18n: I18nText;
+  meta_desc_i18n: I18nText;
+  published_at: string | null;
   created_at: string;
   updated_at: string;
 }

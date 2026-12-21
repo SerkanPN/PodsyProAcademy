@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { Check, Copy, ExternalLink, Gift, Settings, Users, Wallet } from 'lucide-react';
 import type { AffiliateLink } from '@/lib/types';
 import { pickI18n } from '@/lib/types';
+import { getNextAffiliatePayoutWindow } from '@/lib/affiliate/payout-window';
+import { getSubdomainUrl } from '@/lib/config/domains';
 
 export interface PartnerInvitedRow {
   id: string;
@@ -203,6 +205,25 @@ export function PartnersDashboardClient({
         </div>
       )}
 
+      {/* 60-Day Batch Payout Schedule Notice */}
+      <div className="flex flex-col justify-between gap-2 rounded-2xl border border-indigo-200 bg-indigo-50/70 px-4 py-3 text-xs text-indigo-900 sm:flex-row sm:items-center dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-200">
+        <span>
+          {locale === 'tr'
+            ? 'Ödeme Takvimi: Onaylı hakedişler 60 gün bekleme süresinden sonra toplu olarak ayın 1–5’i arasında ödenir (min. $50 USD eşdeğeri).'
+            : locale === 'id'
+              ? 'Jadwal Pembayaran: Komisi terkonfirmasi dibayar massal setiap 60 hari antara tanggal 1–5 (min. $50 USD).'
+              : 'Payout Schedule: Cleared commissions are paid in consolidated batches every 60 days between the 1st–5th ($50 USD min threshold).'}
+        </span>
+        <a
+          href={getSubdomainUrl('root', `${locale === 'en' ? '' : `/${locale}`}/legal/affiliate`)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-bold underline underline-offset-4 whitespace-nowrap shrink-0"
+        >
+          {locale === 'tr' ? 'Affiliate Kuralları →' : locale === 'id' ? 'Aturan Afiliasi →' : 'Affiliate Rules →'}
+        </a>
+      </div>
+
       {/* Referral Link Card */}
       <div className="rounded-2xl border border-[#F1641E]/30 bg-white p-6 shadow-sm dark:border-[#F1641E]/25 dark:bg-slate-900">
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
@@ -329,6 +350,29 @@ export function PartnersDashboardClient({
                       >
                         {c.commStatus[row.commissionStatus]}
                       </span>
+                      {row.paymentState === 'approved' &&
+                        row.commissionStatus !== 'paid' &&
+                        row.commissionStatus !== 'cancelled' &&
+                        (() => {
+                          const win = getNextAffiliatePayoutWindow(row.joinedAt);
+                          const label =
+                            locale === 'tr'
+                              ? win.isEligibleNow
+                                ? `Uygun: ${win.windowLabelTr}`
+                                : `${win.daysRemaining}g kaldı · ${win.windowLabelTr}`
+                              : locale === 'id'
+                                ? win.isEligibleNow
+                                  ? `Siap: ${win.windowLabelId}`
+                                  : `${win.daysRemaining}h lagi · ${win.windowLabelId}`
+                                : win.isEligibleNow
+                                  ? `Eligible: ${win.windowLabelEn}`
+                                  : `${win.daysRemaining}d hold · ${win.windowLabelEn}`;
+                          return (
+                            <p className="mt-1 text-[10px] font-medium text-indigo-600 dark:text-indigo-300">
+                              {label}
+                            </p>
+                          );
+                        })()}
                     </td>
                   </tr>
                 ))}

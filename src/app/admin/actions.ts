@@ -1221,3 +1221,205 @@ export async function sendBulkEmailAction(input: {
   };
 }
 
+// ======================================================
+// SEO BLOG CMS (TR / EN / ID)
+// ======================================================
+export interface BlogPostInput {
+  id?: string;
+  slug: string;
+  category: string;
+  cover_image_url: string;
+  author_name: string;
+  reading_minutes: number;
+  tags: string[];
+  is_published: boolean;
+  published_at: string;
+  title_tr: string;
+  title_en: string;
+  title_id: string;
+  excerpt_tr: string;
+  excerpt_en: string;
+  excerpt_id: string;
+  content_tr: string;
+  content_en: string;
+  content_id: string;
+  meta_title_tr: string;
+  meta_title_en: string;
+  meta_title_id: string;
+  meta_description_tr: string;
+  meta_description_en: string;
+  meta_description_id: string;
+}
+
+export async function saveBlogPostAction(
+  input: BlogPostInput
+): Promise<{ ok: boolean; error?: string; id?: string; slug?: string }> {
+  await requireRole(['admin']);
+
+  const cleanSlug = input.slug
+    .trim()
+    .toLowerCase()
+    .replace(/ğ/g, 'g')
+    .replace(/ü/g, 'u')
+    .replace(/ş/g, 's')
+    .replace(/ı/g, 'i')
+    .replace(/ö/g, 'o')
+    .replace(/ç/g, 'c')
+    .replace(/[^a-z0-9-]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 120);
+
+  if (!cleanSlug) {
+    return { ok: false, error: 'Geçerli bir URL slug girin (örn: etsy-dijital-urun-rehberi).' };
+  }
+
+  const titleFallback = input.title_tr.trim() || input.title_en.trim() || input.title_id.trim();
+  if (!titleFallback) {
+    return { ok: false, error: 'En az bir dilde yazı başlığı zorunludur.' };
+  }
+
+  const contentFallback =
+    input.content_tr.trim() || input.content_en.trim() || input.content_id.trim();
+  if (!contentFallback) {
+    return { ok: false, error: 'En az bir dilde yazı içeriği zorunludur.' };
+  }
+
+  const coverUrl = (input.cover_image_url || '').trim() || null;
+  if (coverUrl && !isSafeExternalUrl(coverUrl, true)) {
+    return { ok: false, error: 'Kapak görseli URL yalnızca geçerli bir HTTPS adresi olabilir.' };
+  }
+
+  const excerptFallback =
+    input.excerpt_tr.trim() || input.excerpt_en.trim() || input.excerpt_id.trim();
+
+  const readingMinutes = Number.isFinite(input.reading_minutes)
+    ? Math.max(1, Math.min(60, Math.round(input.reading_minutes)))
+    : 5;
+
+  const parsedPublished = input.published_at ? new Date(input.published_at) : new Date();
+  const publishedIso = Number.isNaN(parsedPublished.getTime())
+    ? new Date().toISOString()
+    : parsedPublished.toISOString();
+
+  const cleanTags = Array.from(
+    new Set(
+      (input.tags || [])
+        .map((t) => t.trim().toLowerCase())
+        .filter(Boolean)
+        .slice(0, 12)
+    )
+  );
+
+  const payload = {
+    slug: cleanSlug,
+    category: (input.category || 'guide').trim().toLowerCase().slice(0, 40) || 'guide',
+    cover_image_url: coverUrl,
+    author_name: (input.author_name || 'Podsy Pro Editorial Team').trim().slice(0, 100),
+    reading_minutes: readingMinutes,
+    tags: cleanTags,
+    status: input.is_published ? 'published' : 'draft',
+    published_at: input.is_published ? publishedIso : null,
+    title_i18n: {
+      tr: input.title_tr.trim() || titleFallback,
+      en: input.title_en.trim() || titleFallback,
+      id: input.title_id.trim() || titleFallback,
+    },
+    excerpt_i18n: {
+      tr: input.excerpt_tr.trim() || excerptFallback,
+      en: input.excerpt_en.trim() || excerptFallback,
+      id: input.excerpt_id.trim() || excerptFallback,
+    },
+    content_i18n: {
+      tr: input.content_tr.trim() || contentFallback,
+      en: input.content_en.trim() || contentFallback,
+      id: input.content_id.trim() || contentFallback,
+    },
+    meta_title_i18n: {
+      tr: input.meta_title_tr.trim(),
+      en: input.meta_title_en.trim(),
+      id: input.meta_title_id.trim(),
+    },
+    meta_desc_i18n: {
+      tr: input.meta_description_tr.trim(),
+      en: input.meta_description_en.trim(),
+      id: input.meta_description_id.trim(),
+    },
+    updated_at: new Date().toISOString(),
+  };
+
+  const admin = createAdminClient();
+  let savedId = input.id;
+
+  if (input.id) {
+    const { error } = await admin.from('blog_posts').update(payload).eq('id', input.id);
+    if (error) {
+      if (error.code === '42P01' || error.code === 'PGRST205') {
+        return {
+          ok: false,
+          error:
+            'blog_posts tablosu henüz kurulmamış. Supabase SQL Editor üzerinden 0013_blog_and_affiliate_terms.sql dosyasını çalıştırın.',
+        };
+      }
+      return { ok: false, error: error.message };
+    }
+  } else {
+    const { data, error } = await admin
+      .from('blog_posts')
+      .insert(payload)
+      .select('id')
+      .single();
+    if (error || !data) {
+      if (error?.code === '42P01' || error?.code === 'PGRST205') {
+        return {
+          ok: false,
+          error:
+            'blog_posts tablosu henüz kurulmamış. Supabase SQL Editor üzerinden 0013_blog_and_affiliate_terms.sql dosyasını çalıştırın.',
+        };
+      }
+      return { ok: false, error: error?.message || 'Blog yazısı kaydedilemedi.' };
+    }
+    savedId = data.id;
+  }
+
+  revalidatePath('/admin/blog');
+  revalidatePath('/en/blog');
+  revalidatePath('/tr/blog');
+  revalidatePath('/id/blog');
+  revalidatePath(`/en/blog/${cleanSlug}`);
+  revalidatePath(`/tr/blog/${cleanSlug}`);
+  revalidatePath(`/id/blog/${cleanSlug}`);
+  revalidatePath('/sitemap.xml');
+
+  return { ok: true, id: savedId, slug: cleanSlug };
+}
+
+export async function deleteBlogPostAction(
+  postId: string
+): Promise<{ ok: boolean; error?: string }> {
+  await requireRole(['admin']);
+  if (!postId) return { ok: false, error: 'Geçersiz yazı ID.' };
+
+  const admin = createAdminClient();
+  const { data, error } = await admin
+    .from('blog_posts')
+    .delete()
+    .eq('id', postId)
+    .select('slug')
+    .maybeSingle();
+
+  if (error) return { ok: false, error: error.message };
+
+  revalidatePath('/admin/blog');
+  revalidatePath('/en/blog');
+  revalidatePath('/tr/blog');
+  revalidatePath('/id/blog');
+  if (data?.slug) {
+    revalidatePath(`/en/blog/${data.slug}`);
+    revalidatePath(`/tr/blog/${data.slug}`);
+    revalidatePath(`/id/blog/${data.slug}`);
+  }
+  revalidatePath('/sitemap.xml');
+  return { ok: true };
+}
+
+

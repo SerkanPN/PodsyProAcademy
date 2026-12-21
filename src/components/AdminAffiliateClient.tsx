@@ -22,6 +22,7 @@ import {
   updateReferralEventAction,
   upsertReferralEventForPaymentAction,
 } from '@/app/admin/actions';
+import { getNextAffiliatePayoutWindow } from '@/lib/affiliate/payout-window';
 import type {
   AccountStatus,
   PayoutMethod,
@@ -645,6 +646,13 @@ export function AdminAffiliateClient({
         </div>
       )}
 
+      {/* 60 Günlük Toplu Ödeme Kuralı */}
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-indigo-50/70 px-4 py-2.5 text-xs text-indigo-900 dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-200">
+        <span>
+          <strong>Ödeme Takvimi Kuralı:</strong> Onaylı hakedişler güvenlik ve iade kontrolü için <strong>60 gün</strong> bekletilir ve toplu olarak <strong>60 günde bir, ayın 1–5&apos;i arasında</strong> ödenir (min. $50 USD eşdeğeri).
+        </span>
+      </div>
+
       {/* KPI Kartları */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
@@ -1007,11 +1015,24 @@ export function AdminAffiliateClient({
                                 >
                                   {eventStatusLabelTr(row.effectiveStatus)}
                                 </span>
-                                {row.event?.paid_at && (
+                                {row.event?.paid_at ? (
                                   <p className="mt-0.5 font-mono text-[10px] text-slate-400">
                                     {new Date(row.event.paid_at).toLocaleDateString('tr-TR')}
                                   </p>
-                                )}
+                                ) : row.effectiveStatus !== 'cancelled' && row.latestPayment?.status === 'approved' ? (
+                                  (() => {
+                                    const win = getNextAffiliatePayoutWindow(
+                                      row.event?.created_at || row.latestPayment?.created_at || row.student.created_at
+                                    );
+                                    return (
+                                      <p className="mt-0.5 text-[10px] font-medium text-indigo-600 dark:text-indigo-300">
+                                        {win.isEligibleNow
+                                          ? `Uygun: ${win.windowLabelTr}`
+                                          : `60g bekleme (${win.daysRemaining}g) · ${win.windowLabelTr}`}
+                                      </p>
+                                    );
+                                  })()
+                                ) : null}
                               </td>
                               <td className="px-4 py-3 text-right">
                                 <button

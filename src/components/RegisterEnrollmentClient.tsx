@@ -48,6 +48,9 @@ export interface EnrollCopy {
   consentRulesPre: string;
   consentRulesLink: string;
   consentDisclaimerLink: string;
+  consentAffiliatePre: string;
+  consentAffiliateLink: string;
+  consentAffiliatePost: string;
   submitBtn: string;
   submittingBtn: string;
   noPlans: string;
@@ -98,6 +101,7 @@ export function RegisterEnrollmentClient({
   const [acceptPrivacy, setAcceptPrivacy] = useState(false);
   const [acceptDistanceSales, setAcceptDistanceSales] = useState(false);
   const [acceptRules, setAcceptRules] = useState(false);
+  const [acceptAffiliateTerms, setAcceptAffiliateTerms] = useState(false);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -111,7 +115,7 @@ export function RegisterEnrollmentClient({
 
   const selectedPlan = plans.find((p) => p.id === selectedId) || null;
   const allConsentsAccepted =
-    acceptTerms && acceptPrivacy && acceptDistanceSales && acceptRules;
+    acceptTerms && acceptPrivacy && acceptDistanceSales && acceptRules && acceptAffiliateTerms;
 
   function formatPlanPrice(amountUsd: number) {
     return formatMoneyFromUsd(amountUsd, geoPricing.currency, geoPricing.rate, locale);
@@ -148,6 +152,7 @@ export function RegisterEnrollmentClient({
       formData.append('accept_privacy', String(acceptPrivacy));
       formData.append('accept_distance_sales', String(acceptDistanceSales));
       formData.append('accept_rules', String(acceptRules));
+      formData.append('accept_affiliate_terms', String(acceptAffiliateTerms));
       formData.append('receipt', proofFile);
 
       const res = await fetch('/api/auth/enroll', {
@@ -628,6 +633,27 @@ export function RegisterEnrollmentClient({
                       {copy.consentDisclaimerLink}
                     </Link>
                     .
+                  </span>
+                </label>
+
+                <label className="flex cursor-pointer items-start gap-3">
+                  <input
+                    type="checkbox"
+                    required
+                    checked={acceptAffiliateTerms}
+                    onChange={(e) => setAcceptAffiliateTerms(e.target.checked)}
+                    className="mt-0.5 h-4 w-4 rounded border-neutral-300 accent-[#F1641E]"
+                  />
+                  <span>
+                    {copy.consentAffiliatePre}{' '}
+                    <Link
+                      href="/legal/affiliate"
+                      target="_blank"
+                      className="font-semibold text-[#F1641E] underline underline-offset-2"
+                    >
+                      {copy.consentAffiliateLink}
+                    </Link>{' '}
+                    {copy.consentAffiliatePost}
                   </span>
                 </label>
               </div>

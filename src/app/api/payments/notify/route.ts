@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { computeReferenceHash } from '@/lib/security/anti-fraud';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -191,8 +192,32 @@ export async function POST(request: NextRequest) {
 
   const methodLabel = METHOD_LABEL[payment_method] || payment_method;
   const formattedReference = `[${methodLabel}] ${reference_note}`.slice(0, 1000);
+  const refHash = computeReferenceHash(reference_note);
 
-  const { data: inserted, error: insertErr } = await supabase
+  if (refHash) {
+    const { data: dupReq, error: dupErr } = await admin
+      .from('payment_requests')
+      .select('id')
+      .eq('reference_hash', refHash)
+      .in('status', ['pending', 'approved'])
+      .limit(1)
+      .maybeSingle();
+
+    if (!dupErr && dupReq?.id) {
+      if (safeReceiptPath && proofFile) {
+        await admin.storage.from('payment-receipts').remove([safeReceiptPath]);
+      }
+      return NextResponse.json(
+        {
+          error:
+            'This payment reference / TXID has already been submitted. Please contact support@podsy.pro if you need help.',
+        },
+        { status: 409 }
+      );
+    }
+  }
+
+  let { data: inserted, error: insertErr } = await admin
     .from('payment_requests')
     .insert({
       user_id: user.id,
@@ -201,11 +226,31 @@ export async function POST(request: NextRequest) {
       amount: authoritativeAmount,
       currency,
       reference_note: formattedReference,
+      reference_hash: refHash,
       receipt_path: safeReceiptPath,
       status: 'pending',
     })
     .select('id, plan_id, currency, amount, status, created_at')
     .single();
+
+  if (insertErr && (insertErr.code === '42703' || insertErr.code === 'PGRST204')) {
+    const retry = await supabase
+      .from('payment_requests')
+      .insert({
+        user_id: user.id,
+        plan_id: plan.id,
+        provider: 'manual',
+        amount: authoritativeAmount,
+        currency,
+        reference_note: formattedReference,
+        receipt_path: safeReceiptPath,
+        status: 'pending',
+      })
+      .select('id, plan_id, currency, amount, status, created_at')
+      .single();
+    inserted = retry.data;
+    insertErr = retry.error;
+  }
 
   if (insertErr) {
     if (safeReceiptPath && proofFile) {

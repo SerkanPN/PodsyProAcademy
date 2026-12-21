@@ -441,27 +441,58 @@ const EN_DOCS: Record<LegalSlug, LegalDocument> = {
   },
   affiliate: {
     slug: 'affiliate',
-    title: 'Affiliate Disclosure',
+    title: 'Affiliate Program Rules & Disclosure',
     subtitle:
-      'Clear statement on partner referrals, bonus credits, and third-party recommendations inside our ecosystem.',
-    effectiveDate: EFFECTIVE_DATE,
+      'Binding partner agreement governing referral commissions, 60-day payout cycles (paid 1st–5th), anti-fraud rules, and third-party referral disclosures.',
+    effectiveDate: '2026-02-01',
     sections: [
       {
-        heading: '1. Material Connection Disclosure',
+        heading: '1. Program Participation & Agreement',
         paragraphs: [
-          'Certain external links shared inside Podsy Pro Digital Art Academy resources (such as 40 free Etsy listing invitations, Printify print-on-demand onboarding, banking apps like Bank Jago or Jenius, domain registrars, or optional LLC/Payoneer formation services) may be affiliate or referral links.',
+          'By creating a Podsy Pro account or sharing your unique referral code/link, you agree to abide by these Affiliate Program Rules & Disclosure operated by Digital Art House LTD (United Kingdom). Participation is optional and grants a revocable, non-exclusive right to promote Podsy Pro honestly.',
         ],
       },
       {
-        heading: '2. No Additional Cost to You',
+        heading: '2. Commission Structure & 60-Day Batch Payout Schedule',
         paragraphs: [
-          'If you choose to register for a third-party product or service through one of our referral links, Digital Art House LTD or the program founder may receive a referral bonus, credit, or small commission from the provider. This happens at zero extra cost to you—and in cases like Etsy shop invitations, may unlock promotional listing credits for your new store.',
+          'Commissions apply exclusively to verified, fully paid new student enrollments attributed to your referral code prior to registration. No commission is earned on unpaid, pending, rejected, duplicated, or refunded orders.',
+        ],
+        bullets: [
+          'Mandatory 60-Day Holding Period: Every approved referral commission enters a 60-day clearing window from the date the student’s payment is verified to allow for refund, chargeback, and fraud review.',
+          'Batch Payout Dates (1st–5th of the Payout Month): Matured commissions are paid in consolidated batches every 60 days, strictly between the 1st and 5th calendar day of the applicable payout month (if a date falls on a weekend or UK bank holiday, disbursement proceeds on the next business day).',
+          'Minimum Payout Threshold: A minimum cleared balance equivalent to $50 USD is required to trigger a batch transfer. Smaller balances automatically roll over to the next 60-day payout cycle.',
+          'Accurate Payout Details: Partners must maintain a valid payout method and wallet/bank address inside Account → Profile before the end of the clearing period. Transfers sent to incorrect partner-supplied addresses cannot be recovered.',
         ],
       },
       {
-        heading: '3. Editorial Independence',
+        heading: '3. Strict Anti-Abuse & Prohibited Practices',
         paragraphs: [
-          'Recommendations are based strictly on practical utility inside our tested workflow. Using our referral links is always optional; you are free to sign up directly with any third-party vendor at any time.',
+          'To protect the integrity of the academy and honest partners, we enforce zero-tolerance automated and manual anti-fraud screening. Any violation results in immediate suspension and forfeiture of unpaid commissions:',
+        ],
+        bullets: [
+          'No Self-Referrals or Duplicate Accounts: Using your own referral code—or registering secondary accounts using matching email identities (including +aliases/dot variations), phone numbers, devices, payment wallets, or IP addresses—is strictly forbidden.',
+          'No Disposable Emails or Recycled Receipts: Temporary email addresses and reused/altered transaction references (TXIDs) are automatically blocked and flagged for permanent ban.',
+          'No Brand Bidding or Paid Search Hijacking: Bidding on "Podsy Pro", "podsy.pro", misspellings, or official brand trademarks in search ads (Google, Bing, YouTube, Meta) is prohibited.',
+          'No Spam or Misleading Income Claims: Unsolicited bulk messaging, cookie stuffing, coupon-site scraping, pretending to be official support, or promising guaranteed income violates both these rules and UK consumer standards.',
+        ],
+      },
+      {
+        heading: '4. Refunds, Chargebacks & Commission Clawbacks',
+        paragraphs: [
+          'If a referred student cancels prior to activation, receives a refund, or initiates a bank chargeback or payment dispute, the corresponding commission is automatically revoked—or deducted from future payouts if already disbursed.',
+        ],
+      },
+      {
+        heading: '5. Taxes, Independence & Governing Law',
+        paragraphs: [
+          'Partners act strictly as independent referrers and not employees, agents, or legal representatives of Digital Art House LTD. Each partner is solely responsible for reporting and paying any local income or value-added taxes applicable in their country of residence.',
+          'These rules are governed by the laws of England and Wales. Digital Art House LTD may update commission rates, thresholds, or anti-fraud controls upon notice on this page.',
+        ],
+      },
+      {
+        heading: '6. Third-Party Referral Link Disclosure',
+        paragraphs: [
+          'Certain external links shared inside Podsy Pro resources (such as Etsy 40 free listing invitations, Printify, Bank Jago/Jenius, domain registrars, or optional LLC/Payoneer formation services) may be affiliate links. Digital Art House LTD may receive a referral bonus at zero extra cost to you. Using external referral links is always optional.',
         ],
       },
     ],
@@ -758,21 +789,58 @@ const TR_DOCS: Record<LegalSlug, LegalDocument> = {
   },
   affiliate: {
     slug: 'affiliate',
-    title: 'İş Ortaklığı (Affiliate) Beyanı',
+    title: 'İş Ortaklığı (Affiliate) Kuralları ve Sözleşmesi',
     subtitle:
-      'Kaynaklarımızda yer alan üçüncü taraf davet ve yönlendirme bağlantılarının şeffaf açıklaması.',
-    effectiveDate: EFFECTIVE_DATE,
+      'Referans komisyonları, 60 günlük bekleme ve ayın 1–5’i arası toplu ödeme takvimi, kötüye kullanım yasakları ve üçüncü taraf bildirimleri.',
+    effectiveDate: '2026-02-01',
     sections: [
       {
-        heading: '1. Yönlendirme Bağlantıları',
+        heading: '1. Katılım ve Sözleşme Kapsamı',
         paragraphs: [
-          'Akademi kaynaklarındaki bazı bağlantılar (40 ücretsiz Etsy ilan daveti, Bank Jago/Jenius, Printify veya isteğe bağlı LLC/Payoneer servisleri) iş ortaklığı veya referans bağlantısı olabilir.',
+          'Podsy Pro hesabı oluşturarak veya size özel referans kodunuzu/bağlantınızı paylaşarak, Birleşik Krallık’ta kayıtlı Digital Art House LTD tarafından işletilen işbu Affiliate Kurallarını ve Sözleşmesini kabul etmiş olursunuz. Program isteğe bağlıdır ve dürüst tanıtım koşuluyla iptal edilebilir bir hak sağlar.',
         ],
       },
       {
-        heading: '2. Ek Maliyet Yoktur',
+        heading: '2. Komisyon Şartları ve 60 Günde Bir (Ayın 1–5’i) Toplu Ödeme Takvimi',
         paragraphs: [
-          'Bu bağlantılar üzerinden kayıt olmanız hâlinde size herhangi bir ek maliyet yansımaz; sağlayıcıdan küçük bir referans komisyonu veya kredi elde edebiliriz. Tüm hizmetlere doğrudan kendi sitelerinden de kayıt olabilirsiniz.',
+          'Komisyonlar yalnızca kayıt öncesinde referans kodunuzla eşleşen, ödemesi doğrulanmış ve onaylanmış yeni öğrenci kayıtları üzerinden hesaplanır. Bekleyen, reddedilen, mükerrer veya iade edilmiş ödemelerden hakediş doğmaz.',
+        ],
+        bullets: [
+          '60 Günlük Zorunlu Bekleme Süresi: Her onaylı referans satışı; iade, ters ibraz (chargeback) ve güvenlik kontrolleri için ödeme onay tarihinden itibaren 60 gün bekleme süresine alınır.',
+          'Toplu Ödeme Günleri (Ayın 1–5’i Arası): 60 günlük süresini dolduran kesinleşmiş hakedişler toplu olarak 60 günde bir, ilgili ödeme ayının 1’i ile 5’i arasında ödenir (hafta sonu veya Birleşik Krallık resmî tatiline denk gelirse takip eden ilk iş günü işlenir).',
+          'Minimum Ödeme Alt Limiti: Toplu transferin başlatılabilmesi için kesinleşmiş bakiye en az $50 USD eşdeğeri olmalıdır. Alt limit altındaki tutarlar silinmez, bir sonraki 60 günlük ödeme dönemine devreder.',
+          'Ödeme Bilgilerinin Doğruluğu: İş ortakları, ödeme dönemi öncesinde Hesap → Profil ekranından geçerli ödeme yöntemi ve cüzdan/banka adresini eksiksiz tanımlamakla yükümlüdür. Hatalı girilen adreslere yapılan transferlerden Şirket sorumlu tutulamaz.',
+        ],
+      },
+      {
+        heading: '3. Kötüye Kullanım ve Kesin Yasaklar (Anti-Fraud)',
+        paragraphs: [
+          'Sistemi ve dürüst iş ortaklarını korumak amacıyla otomatik ve manuel güvenlik kontrolleri uygulanır. Aşağıdaki ihlallerden herhangi biri tespit edildiğinde hesap askıya alınır ve bekleyen tüm hakedişler iptal edilir:',
+        ],
+        bullets: [
+          'Kendi Kendine Referans ve Çoklu Hesap Yasağı: Kendi referans kodunu kullanmak veya aynı e-posta kimliği (+etiket veya Gmail nokta varyasyonları dâhil), aynı telefon numarası, aynı cihaz, ödeme cüzdanı ya da IP adresiyle yan hesap açmak kesinlikle yasaktır.',
+          'Geçici E-posta ve Sahte/Mükerrer Dekont Yasağı: Tek kullanımlık (disposable) e-posta adresleri ile daha önce kullanılmış veya değiştirilmiş işlem numaraları (TXID) sistem tarafından otomatik olarak engellenir.',
+          'Marka Adına Reklam Verme Yasağı: Google, Bing, YouTube veya Meta reklamlarında "Podsy Pro", "podsy.pro" veya yanlış yazım varyasyonları üzerinde reklam teklifi (brand bidding) vermek yasaktır.',
+          'Spam ve Yanıltıcı Kazanç Vaadi: İzinsiz toplu mesaj, sahte yorum, resmî destek gibi davranmak veya kesin kazanç garantisi vererek yönlendirme yapmak yasaktır.',
+        ],
+      },
+      {
+        heading: '4. İade ve Ters İbraz (Chargeback) Kesintisi',
+        paragraphs: [
+          'Referansınızla kaydolan bir öğrencinin ödemesi iade edilirse veya ters ibraz (chargeback) başlatılırsa ilgili hakediş otomatik olarak iptal edilir; ödeme daha önce aktarıldıysa bir sonraki hakediş bakiyesinden mahsup edilir.',
+        ],
+      },
+      {
+        heading: '5. Vergi Sorumluluğu, Bağımsızlık ve Uygulanacak Hukuk',
+        paragraphs: [
+          'İş ortakları bağımsız katılımcıdır; Digital Art House LTD’nin çalışanı, temsilcisi veya ortağı değildir. Elde edilen komisyon gelirlerine ilişkin kendi ülkesindeki vergi beyan ve ödemeleri tamamen katılımcının sorumluluğundadır.',
+          'İşbu kurallar İngiltere ve Galler hukukuna tabidir. Digital Art House LTD güvenlik veya mevzuat gereklilikleri kapsamında program koşullarını bu sayfada güncelleyerek değiştirebilir.',
+        ],
+      },
+      {
+        heading: '6. Üçüncü Taraf Referans Bağlantısı Beyanı',
+        paragraphs: [
+          'Akademi kaynaklarında paylaşılan bazı haricî bağlantılar (40 ücretsiz Etsy ilan daveti, Printify, Bank Jago/Jenius veya isteğe bağlı LLC/Payoneer servisleri) iş ortaklığı bağlantısı olabilir. Bu bağlantılar size ek maliyet çıkarmaz ve kullanımları tamamen isteğe bağlıdır.',
         ],
       },
     ],
@@ -1013,15 +1081,56 @@ const ID_DOCS: Record<LegalSlug, LegalDocument> = {
   },
   affiliate: {
     slug: 'affiliate',
-    title: 'Pengungkapan Afiliasi',
+    title: 'Aturan & Perjanjian Program Afiliasi',
     subtitle:
-      'Pemberitahuan mengenai tautan rujukan mitra pihak ketiga di dalam sumber belajar kami.',
-    effectiveDate: EFFECTIVE_DATE,
+      'Ketentuan komisi rujukan, masa tunggu 60 hari & jadwal pencairan massal tanggal 1–5, larangan penyalahgunaan, serta pengungkapan tautan mitra.',
+    effectiveDate: '2026-02-01',
     sections: [
       {
-        heading: '1. Tautan Rujukan & Tanpa Biaya Tambahan',
+        heading: '1. Partisipasi Program',
         paragraphs: [
-          'Sebagian tautan sumber daya (seperti undangan 40 listing Etsy gratis, Bank Jago/Jenius, Printify, atau layanan LLC/Payoneer opsional) dapat berupa tautan afiliasi. Kami dapat menerima komisi kecil tanpa biaya tambahan apa pun bagi Anda. Penggunaan tautan rujukan selalu bersifat sukarela.',
+          'Dengan membuat akun Podsy Pro atau membagikan kode/tautan referral pribadi Anda, Anda menyetujui Aturan & Perjanjian Program Afiliasi yang dioperasikan oleh Digital Art House LTD (Inggris Raya).',
+        ],
+      },
+      {
+        heading: '2. Skema Komisi & Pencairan Massal 60 Hari (Tanggal 1–5)',
+        paragraphs: [
+          'Komisi hanya berlaku untuk pendaftaran siswa baru yang lunas dan terverifikasi menggunakan kode referral Anda sebelum mendaftar. Pesanan tertunda, ditolak, duplikat, atau refund tidak menghasilkan komisi.',
+        ],
+        bullets: [
+          'Masa Tunggu Wajib 60 Hari: Setiap komisi yang disetujui melalui periode peninjauan 60 hari sejak tanggal verifikasi pembayaran untuk pencegahan refund, chargeback, dan penipuan.',
+          'Jadwal Pembayaran Massal (Tanggal 1–5): Komisi yang telah melewati 60 hari dibayarkan secara massal setiap 60 hari, khusus antara tanggal 1 hingga 5 bulan pencairan.',
+          'Ambang Minimum Pencairan: Saldo terkonfirmasi minimal setara $50 USD untuk diproses. Saldo di bawah ambang otomatis digabung ke siklus pembayaran 60 hari berikutnya.',
+          'Data Pembayaran Valid: Mitra wajib mengisi metode dan alamat payout yang benar di Akun → Profil sebelum jadwal pencairan. Kesalahan alamat yang diinput mitra bukan tanggung jawab Perusahaan.',
+        ],
+      },
+      {
+        heading: '3. Larangan Keras & Perlindungan Anti-Penipuan',
+        paragraphs: [
+          'Kami menerapkan deteksi otomatis dan pemeriksaan manual terhadap penyalahgunaan. Pelanggaran akan berakibat pembekuan akun dan hangusnya komisi tertunda:',
+        ],
+        bullets: [
+          'Larangan Self-Referral & Multi-Akun: Menggunakan kode referral sendiri atau membuat akun ganda dengan identitas email yang sama (termasuk variasi +alias/titik Gmail), nomor telepon, perangkat, wallet, atau alamat IP yang sama dilarang keras.',
+          'Larangan Email Sementara & Bukti Daur Ulang: Domain email sekali pakai dan nomor transaksi/TXID yang digunakan ulang diblokir otomatis.',
+          'Larangan Brand Bidding & Spam: Memasang iklan berbayar menggunakan kata kunci "Podsy Pro" atau "podsy.pro", mengirim spam, atau menjanjikan penghasilan pasti dilarang keras.',
+        ],
+      },
+      {
+        heading: '4. Pembatalan Komisi akibat Refund / Chargeback',
+        paragraphs: [
+          'Jika siswa yang dirujuk meminta refund atau mengajukan chargeback, komisi terkait otomatis dibatalkan atau dipotong dari pencairan berikutnya.',
+        ],
+      },
+      {
+        heading: '5. Pajak, Independensi & Hukum yang Berlaku',
+        paragraphs: [
+          'Mitra bertindak secara independen dan bertanggung jawab penuh atas kewajiban pajak masing-masing. Aturan ini tunduk pada hukum Inggris dan Wales.',
+        ],
+      },
+      {
+        heading: '6. Pengungkapan Tautan Rujukan Pihak Ketiga',
+        paragraphs: [
+          'Sebagian tautan sumber daya (seperti undangan 40 listing Etsy gratis, Bank Jago/Jenius, Printify, atau layanan LLC/Payoneer opsional) dapat berupa tautan afiliasi tanpa biaya tambahan bagi Anda dan penggunaannya bersifat sukarela.',
         ],
       },
     ],

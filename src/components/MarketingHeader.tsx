@@ -25,6 +25,12 @@ export async function MarketingHeader() {
         </Link>
 
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <Link
+            href="/blog"
+            className="rounded-lg px-3 py-2 text-xs font-semibold text-[#212121] transition hover:bg-[#F5F5F5] dark:text-neutral-200 dark:hover:bg-white/10 whitespace-nowrap shrink-0"
+          >
+            Blog
+          </Link>
           <ThemeToggle />
           {session ? (
             <>
