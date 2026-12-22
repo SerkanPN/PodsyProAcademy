@@ -1265,7 +1265,7 @@ export default function SpotifyPosterBuilder() {
             <label>Text Color</label>
             <div className="color-row">
               <input type="color" id="c-s-tl" defaultValue="#FFFFFF" onInput={(e:any) => { (window as any).updateTextColor('label-top', e.target.value); (window as any).syncColor('c-s-tl', 'c-s-tl-t'); }} />
-              <input type="text" id="c-s-tl-t" defaultValue="#FFFFFF" onInput={(e:any) => { (window as any).syncColor('c-s-tl', 'c-s-tl-t'); (window as any).updateTextColor('label-top', document.getElementById('c-s-tl-t')!.value); }} />
+              <input type="text" id="c-s-tl-t" defaultValue="#FFFFFF" onInput={(e:any) => { (window as any).syncColor('c-s-tl', 'c-s-tl-t'); (window as any).updateTextColor('label-top', (document.getElementById('c-s-tl-t') as HTMLInputElement).value); }} />
             </div>
           </div>
         </div>
@@ -1280,7 +1280,7 @@ export default function SpotifyPosterBuilder() {
             <label>Song Title Color</label>
             <div className="color-row">
               <input type="color" id="c-s-st" defaultValue="#FFFFFF" onInput={(e:any) => { (window as any).updateTextColor('song-title', e.target.value); (window as any).syncColor('c-s-st', 'c-s-st-t'); }} />
-              <input type="text" id="c-s-st-t" defaultValue="#FFFFFF" onInput={(e:any) => { (window as any).syncColor('c-s-st', 'c-s-st-t'); (window as any).updateTextColor('song-title', document.getElementById('c-s-st-t')!.value); }} />
+              <input type="text" id="c-s-st-t" defaultValue="#FFFFFF" onInput={(e:any) => { (window as any).syncColor('c-s-st', 'c-s-st-t'); (window as any).updateTextColor('song-title', (document.getElementById('c-s-st-t') as HTMLInputElement).value); }} />
             </div>
           </div>
           <div className="form-row" style={{ marginTop: '12px' }}>
@@ -1291,7 +1291,7 @@ export default function SpotifyPosterBuilder() {
             <label>Artist Name Color</label>
             <div className="color-row">
               <input type="color" id="c-s-sa" defaultValue="#B3B3B3" onInput={(e:any) => { (window as any).updateTextColor('song-artist', e.target.value); (window as any).syncColor('c-s-sa', 'c-s-sa-t'); }} />
-              <input type="text" id="c-s-sa-t" defaultValue="#B3B3B3" onInput={(e:any) => { (window as any).syncColor('c-s-sa', 'c-s-sa-t'); (window as any).updateTextColor('song-artist', document.getElementById('c-s-sa-t')!.value); }} />
+              <input type="text" id="c-s-sa-t" defaultValue="#B3B3B3" onInput={(e:any) => { (window as any).syncColor('c-s-sa', 'c-s-sa-t'); (window as any).updateTextColor('song-artist', (document.getElementById('c-s-sa-t') as HTMLInputElement).value); }} />
             </div>
           </div>
         </div>

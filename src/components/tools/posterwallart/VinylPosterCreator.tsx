@@ -48,12 +48,6 @@ const PRINT_SIZES = [
   { value: '88x104', label: '88" x 104"' },
 ];
 
-const DEFAULT_VINYL_COLORS = [
-  '#f5f5f5', '#e8dcc8', '#d9cfc1', '#c9b8a3',
-  '#111111', '#2b2b2b', '#8fae94', '#c98a7d',
-  '#e0c36c', '#a3b8d9', '#d9a3c9', '#9dd9c9',
-];
-
 const DPI = 300;
 const BASE_MAX_W = 420;
 const BASE_MAX_H = 560;
@@ -66,12 +60,21 @@ const EDIT_TYPES = {
   VINYL: 'v-vinyl',
 };
 
-function parseSize(value) {
+type VinylFontStyle = '' | 'normal' | 'italic' | 'oblique';
+
+type VinylCanvas = fabric.Canvas & {
+  textLeftRef?: fabric.IText;
+  textRightRef?: fabric.IText;
+  textSongRef?: fabric.Textbox;
+  textBottomRef?: fabric.IText;
+};
+
+function parseSize(value: string) {
   const [w, h] = value.split('x').map(Number);
   return { w, h };
 }
 
-function fitContain(wIn, hIn, maxW, maxH) {
+function fitContain(wIn: number, hIn: number, maxW: number, maxH: number) {
   const aspect = wIn / hIn;
   let width = maxW;
   let height = width / aspect;
@@ -82,9 +85,22 @@ function fitContain(wIn, hIn, maxW, maxH) {
   return { width: Math.round(width), height: Math.round(height) };
 }
 
-function buildGrooveSpiralChars(text, opts) {
+interface GrooveSpiralOpts {
+  cx: number;
+  cy: number;
+  innerRadius: number;
+  outerRadius: number;
+  fontSize: number;
+  color: string;
+  fontFamily: string;
+  letterSpacing: number;
+  fontWeight: string;
+  fontStyle: string;
+}
+
+function buildGrooveSpiralChars(text: string, opts: GrooveSpiralOpts) {
   const { cx, cy, innerRadius, outerRadius, fontSize, color, fontFamily, letterSpacing, fontWeight, fontStyle } = opts;
-  
+
   const clean = (text || '')
     .replace(/[\r\n]+/g, ' - ')
     .replace(/([.!?])\s*/g, '$1 - ')
@@ -94,11 +110,11 @@ function buildGrooveSpiralChars(text, opts) {
     .toUpperCase();
 
   const source = clean;
-  const pitch = fontSize * 1.05; 
+  const pitch = fontSize * 1.05;
   const radialPerAngle = pitch / (Math.PI * 2);
-  const charWidth = (fontSize * 0.62) + letterSpacing; 
+  const charWidth = (fontSize * 0.62) + letterSpacing;
 
-  const chars = [];
+  const chars: fabric.FabricText[] = [];
   let angle = 0;
   let radius = innerRadius;
   let charIndex = 0;
@@ -114,14 +130,14 @@ function buildGrooveSpiralChars(text, opts) {
     const rotationDeg = (drawAngle * 180) / Math.PI + 90;
 
     if (ch !== ' ') {
-      chars.push(new fabric.Text(ch, {
+      chars.push(new fabric.FabricText(ch, {
         left: x,
         top: y,
         fontSize,
         fill: color,
         fontFamily,
-        fontWeight: fontWeight,
-        fontStyle: fontStyle,
+        fontWeight,
+        fontStyle: fontStyle as VinylFontStyle,
         originX: 'center',
         originY: 'center',
         angle: rotationDeg,
@@ -137,7 +153,13 @@ function buildGrooveSpiralChars(text, opts) {
   return chars;
 }
 
-const FontStyleSelector = ({ weight, style, onChange }) => (
+interface FontStyleSelectorProps {
+  weight: string;
+  style: string;
+  onChange: (weight: string, style: string) => void;
+}
+
+const FontStyleSelector: React.FC<FontStyleSelectorProps> = ({ weight, style, onChange }) => (
   <select value={`${weight}-${style}`} onChange={(e) => {
     const [w, s] = e.target.value.split('-');
     onChange(w, s);
@@ -162,34 +184,32 @@ const FontStyleSelector = ({ weight, style, onChange }) => (
 );
 
 export default function VinylPosterCreator() {
-  const canvasElRef = useRef(null);
-  const fabricRef = useRef(null);
-  const containerRef = useRef(null);
-  const bgRectRef = useRef(null);
-  const bgImageRef = useRef(null);
-  const bgOverlayRef = useRef(null);
-  const vinylGroupRef = useRef(null);
+  const canvasElRef = useRef<HTMLCanvasElement | null>(null);
+  const fabricRef = useRef<VinylCanvas | null>(null);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const bgRectRef = useRef<fabric.Rect | null>(null);
+  const bgImageRef = useRef<fabric.FabricImage | null>(null);
+  const bgOverlayRef = useRef<fabric.Rect | null>(null);
+  const vinylGroupRef = useRef<fabric.Group | null>(null);
 
   const isRebuildingRef = useRef(false);
 
-  const [openSections, setOpenSections] = useState({
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>({
     search: true,
     size: true,
     texts: true,
     song: true,
     vinyl: true,
     background: false,
-    multiExport: true,
-    download: true,
   });
 
   const [canvasSize, setCanvasSize] = useState('30x40');
   const [containerDims, setContainerDims] = useState(fitContain(30, 40, BASE_MAX_W, BASE_MAX_H));
-  const [zoom, setZoom] = useState(1); 
+  const [zoom, setZoom] = useState(1);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [searching, setSearching] = useState(false);
-  const [searchResults, setSearchResults] = useState([]);
+  const [searchResults, setSearchResults] = useState<any[]>([]);
 
   const [topLeftText, setTopLeftText] = useState('ARTIST NAME');
   const [topLeftColor, setTopLeftColor] = useState('#212121');
@@ -223,7 +243,7 @@ export default function VinylPosterCreator() {
   const [songTitleFontWeight, setSongTitleFontWeight] = useState('700');
   const [songTitleFontStyle, setSongTitleFontStyle] = useState('normal');
 
-  const [vinylScale, setVinylScale] = useState(78); 
+  const [vinylScale, setVinylScale] = useState(78);
   const [vinylFontFamily, setVinylFontFamily] = useState('Josefin Sans, sans-serif');
   const [vinylTextColor, setVinylTextColor] = useState('#181818');
   const [vinylTextSize, setVinylTextSize] = useState(12);
@@ -239,32 +259,28 @@ export default function VinylPosterCreator() {
   const [bgType, setBgType] = useState('color');
   const [bgColor, setBgColor] = useState('#f5f5f5');
   const [bgBlur, setBgBlur] = useState(10);
-  const [bgImageUrl, setBgImageUrl] = useState(null);
 
-  const [exportColors, setExportColors] = useState(
-    DEFAULT_VINYL_COLORS.map((c) => ({ color: c, checked: true }))
-  );
-
-  const [selectedType, setSelectedType] = useState(null);
+  const [selectedType, setSelectedType] = useState<string | null>(null);
   const [toast, setToast] = useState('');
 
-  const showToast = useCallback((msg) => {
+  const showToast = useCallback((msg: string) => {
     setToast(msg);
     setTimeout(() => setToast(''), 2200);
   }, []);
 
-  const toggleAccordion = (key) => {
+  const toggleAccordion = (key: string) => {
     setOpenSections((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
   useEffect(() => {
+    if (!canvasElRef.current) return;
     const canvas = new fabric.Canvas(canvasElRef.current, {
       width: containerDims.width,
       height: containerDims.height,
       backgroundColor: '#f5f5f5',
       preserveObjectStacking: true,
       selection: true,
-    });
+    }) as VinylCanvas;
     fabricRef.current = canvas;
 
     const bgRect = new fabric.Rect({
@@ -298,11 +314,11 @@ export default function VinylPosterCreator() {
       fontSize: topLeftFontSize,
       fontFamily: topLeftFontFamily,
       fontWeight: topLeftFontWeight,
-      fontStyle: topLeftFontStyle,
+      fontStyle: topLeftFontStyle as VinylFontStyle,
       fill: topLeftColor,
       charSpacing: topLeftCharSpacing,
       data: { edType: EDIT_TYPES.TOP_LEFT },
-    });
+    } as any);
     canvas.add(topLeft);
 
     const topRight = new fabric.IText(topRightText, {
@@ -312,11 +328,11 @@ export default function VinylPosterCreator() {
       fontSize: topRightFontSize,
       fontFamily: topRightFontFamily,
       fontWeight: topRightFontWeight,
-      fontStyle: topRightFontStyle,
+      fontStyle: topRightFontStyle as VinylFontStyle,
       fill: topRightColor,
       charSpacing: topRightCharSpacing,
       data: { edType: EDIT_TYPES.TOP_RIGHT },
-    });
+    } as any);
     canvas.add(topRight);
 
     const songTitle = new fabric.Textbox(songTitleText, {
@@ -328,11 +344,11 @@ export default function VinylPosterCreator() {
       fontSize: songTitleFontSize,
       fontFamily: songTitleFontFamily,
       fontWeight: songTitleFontWeight,
-      fontStyle: songTitleFontStyle,
+      fontStyle: songTitleFontStyle as VinylFontStyle,
       fill: songTitleColor,
       charSpacing: songTitleCharSpacing,
       data: { edType: EDIT_TYPES.SONG_TITLE },
-    });
+    } as any);
     canvas.add(songTitle);
 
     const bottom = new fabric.IText(bottomText, {
@@ -342,11 +358,11 @@ export default function VinylPosterCreator() {
       fontSize: bottomFontSize,
       fontFamily: bottomFontFamily,
       fontWeight: bottomFontWeight,
-      fontStyle: bottomFontStyle,
+      fontStyle: bottomFontStyle as VinylFontStyle,
       fill: bottomColor,
       charSpacing: bottomCharSpacing,
       data: { edType: EDIT_TYPES.BOTTOM },
-    });
+    } as any);
     canvas.add(bottom);
 
     canvas.textLeftRef = topLeft;
@@ -358,19 +374,19 @@ export default function VinylPosterCreator() {
 
     canvas.on('selection:created', onSelectionChange);
     canvas.on('selection:updated', onSelectionChange);
-    
-    canvas.on('selection:cleared', (e) => {
+
+    canvas.on('selection:cleared', () => {
       if (isRebuildingRef.current) return;
-      
+
       const activeEl = document.activeElement;
       if (activeEl && (activeEl.closest('#panel') || activeEl.closest('#props-panel'))) {
         return;
       }
-      
+
       setSelectedType(null);
     });
 
-    canvas.on('text:changed', (e) => {
+    canvas.on('text:changed', (e: any) => {
       const t = e.target;
       if (!t || !t.data) return;
       const v = t.text;
@@ -400,18 +416,17 @@ export default function VinylPosterCreator() {
     const canvas = fabricRef.current;
     if (!canvas) return;
     canvas.setZoom(zoom);
-    canvas.setWidth(containerDims.width * zoom);
-    canvas.setHeight(containerDims.height * zoom);
+    canvas.setDimensions({ width: containerDims.width * zoom, height: containerDims.height * zoom });
     canvas.renderAll();
   }, [zoom, containerDims]);
 
-  function onSelectionChange(e) {
+  function onSelectionChange(e: any) {
     if (isRebuildingRef.current) return;
     const obj = e.selected && e.selected.length === 1 ? e.selected[0] : null;
     if (obj) {
       if (obj.data && obj.data.edType) {
         setSelectedType(obj.data.edType);
-      } else if (obj.type === 'group') {
+      } else if (obj instanceof fabric.Group && !(obj instanceof fabric.ActiveSelection)) {
         setSelectedType('group');
       } else {
         setSelectedType('multi');
@@ -421,7 +436,20 @@ export default function VinylPosterCreator() {
     }
   }
 
-  function buildVinylGroup(canvas, dims, textSize, lyrics, scalePct, fontFam, textCol, labelCol, labelPct, letterSpc, fWeight, fStyle) {
+  function buildVinylGroup(
+    canvas: VinylCanvas,
+    dims: { width: number; height: number },
+    textSize: number,
+    lyrics: string,
+    scalePct: number,
+    fontFam: string,
+    textCol: string,
+    labelCol: string,
+    labelPct: number,
+    letterSpc: number,
+    fWeight: string,
+    fStyle: string
+  ) {
     isRebuildingRef.current = true;
     
     const wasSelected = vinylGroupRef.current && canvas.getActiveObject() === vinylGroupRef.current;
@@ -500,16 +528,16 @@ export default function VinylPosterCreator() {
         originY: 'center',
         objectCaching: true,
         data: { edType: EDIT_TYPES.VINYL },
-      }
+      } as any
     );
-    
+
     canvas.add(group);
     vinylGroupRef.current = group;
 
     if (wasSelected) {
       canvas.setActiveObject(group);
     }
-    
+
     canvas.requestRenderAll();
     isRebuildingRef.current = false;
   }
@@ -520,29 +548,30 @@ export default function VinylPosterCreator() {
     buildVinylGroup(canvas, containerDims, vinylTextSize, vinylLyrics, vinylScale, vinylFontFamily, vinylTextColor, vinylLabelColor, vinylLabelSize, vinylLetterSpacing, vinylFontWeight, vinylFontStyle);
   }, [containerDims, vinylTextSize, vinylLyrics, vinylScale, vinylFontFamily, vinylTextColor, vinylLabelColor, vinylLabelSize, vinylLetterSpacing, vinylFontWeight, vinylFontStyle]);
 
-  const updateCanvasSize = (value) => {
+  const updateCanvasSize = (value: string) => {
     setCanvasSize(value);
     const { w, h } = parseSize(value);
     const dims = fitContain(w, h, BASE_MAX_W, BASE_MAX_H);
     setContainerDims(dims);
     const canvas = fabricRef.current;
     if (!canvas) return;
-    canvas.setWidth(dims.width * zoom);
-    canvas.setHeight(dims.height * zoom);
-    bgRectRef.current.set({ width: dims.width, height: dims.height });
-    bgOverlayRef.current.set({ width: dims.width, height: dims.height });
-    canvas.textLeftRef.set({ left: dims.width * 0.08, top: dims.height * 0.08 });
-    canvas.textRightRef.set({ left: dims.width * 0.92, top: dims.height * 0.08 });
-    canvas.textSongRef.set({ left: dims.width / 2, top: dims.height * 0.12, width: dims.width * 0.84 });
-    canvas.textBottomRef.set({ left: dims.width / 2, top: dims.height * 0.92 });
+    canvas.setDimensions({ width: dims.width * zoom, height: dims.height * zoom });
+    bgRectRef.current?.set({ width: dims.width, height: dims.height });
+    bgOverlayRef.current?.set({ width: dims.width, height: dims.height });
+    canvas.textLeftRef?.set({ left: dims.width * 0.08, top: dims.height * 0.08 });
+    canvas.textRightRef?.set({ left: dims.width * 0.92, top: dims.height * 0.08 });
+    canvas.textSongRef?.set({ left: dims.width / 2, top: dims.height * 0.12, width: dims.width * 0.84 });
+    canvas.textBottomRef?.set({ left: dims.width / 2, top: dims.height * 0.92 });
     buildVinylGroup(canvas, dims, vinylTextSize, vinylLyrics, vinylScale, vinylFontFamily, vinylTextColor, vinylLabelColor, vinylLabelSize, vinylLetterSpacing, vinylFontWeight, vinylFontStyle);
     canvas.requestRenderAll();
   };
 
-  const updateTextContent = (ref, setter, value) => {
+  const updateTextContent = (ref: fabric.FabricObject | undefined, setter: (v: string) => void, value: string) => {
     setter(value);
-    ref.set({ text: value });
-    fabricRef.current && fabricRef.current.requestRenderAll();
+    if (ref) {
+      ref.set({ text: value } as any);
+      fabricRef.current?.requestRenderAll();
+    }
   };
 
   useEffect(() => {
@@ -556,7 +585,7 @@ export default function VinylPosterCreator() {
         fontSize: topLeftFontSize,
         charSpacing: topLeftCharSpacing,
         fontWeight: topLeftFontWeight,
-        fontStyle: topLeftFontStyle
+        fontStyle: topLeftFontStyle as VinylFontStyle
       });
       canvas.requestRenderAll();
       isRebuildingRef.current = false;
@@ -574,7 +603,7 @@ export default function VinylPosterCreator() {
         fontSize: topRightFontSize,
         charSpacing: topRightCharSpacing,
         fontWeight: topRightFontWeight,
-        fontStyle: topRightFontStyle
+        fontStyle: topRightFontStyle as VinylFontStyle
       });
       canvas.requestRenderAll();
       isRebuildingRef.current = false;
@@ -592,7 +621,7 @@ export default function VinylPosterCreator() {
         fontSize: songTitleFontSize,
         charSpacing: songTitleCharSpacing,
         fontWeight: songTitleFontWeight,
-        fontStyle: songTitleFontStyle
+        fontStyle: songTitleFontStyle as VinylFontStyle
       });
       canvas.requestRenderAll();
       isRebuildingRef.current = false;
@@ -610,7 +639,7 @@ export default function VinylPosterCreator() {
         fontSize: bottomFontSize,
         charSpacing: bottomCharSpacing,
         fontWeight: bottomFontWeight,
-        fontStyle: bottomFontStyle
+        fontStyle: bottomFontStyle as VinylFontStyle
       });
       canvas.requestRenderAll();
       isRebuildingRef.current = false;
@@ -630,43 +659,44 @@ export default function VinylPosterCreator() {
     if (bgType === 'color') {
       bgRectRef.current.set({ fill: bgColor, visible: true });
       if (bgImageRef.current) bgImageRef.current.set({ visible: false });
-      bgOverlayRef.current.set({ visible: false });
+      bgOverlayRef.current?.set({ visible: false });
     } else {
       bgRectRef.current.set({ visible: false });
       if (bgImageRef.current) {
         bgImageRef.current.set({ visible: true });
-        bgOverlayRef.current.set({ visible: true });
+        bgOverlayRef.current?.set({ visible: true });
       }
     }
     canvas.requestRenderAll();
   }, [bgType, bgColor]);
 
-  const updateBgColor = (hex) => {
+  const updateBgColor = (hex: string) => {
     setBgColor(hex);
   };
 
-  const updateVinylBgBlur = (val) => {
+  const updateVinylBgBlur = (val: number) => {
     setBgBlur(val);
     if (bgImageRef.current) {
-      bgImageRef.current.filters = [new fabric.Image.filters.Blur({ blur: val / 100 })];
+      bgImageRef.current.filters = [new fabric.filters.Blur({ blur: val / 100 })];
       bgImageRef.current.applyFilters();
-      fabricRef.current.requestRenderAll();
+      fabricRef.current?.requestRenderAll();
     }
   };
 
-  const handleVinylCoverUpload = (e) => {
+  const handleVinylCoverUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
     const reader = new FileReader();
     reader.onload = (ev) => {
-      const url = ev.target.result;
-      setBgImageUrl(url);
-      fabric.Image.fromURL(url, (img) => {
+      const url = ev.target?.result;
+      if (typeof url !== 'string') return;
+      fabric.FabricImage.fromURL(url, { crossOrigin: 'anonymous' }).then((img) => {
         const canvas = fabricRef.current;
+        if (!canvas) return;
         if (bgImageRef.current) canvas.remove(bgImageRef.current);
         const scale = Math.max(
-          containerDims.width / img.width,
-          containerDims.height / img.height
+          containerDims.width / (img.width || 1),
+          containerDims.height / (img.height || 1)
         ) * 1.15;
         img.set({
           left: containerDims.width / 2,
@@ -679,13 +709,13 @@ export default function VinylPosterCreator() {
           evented: false,
           visible: bgType === 'blur',
         });
-        img.filters = [new fabric.Image.filters.Blur({ blur: bgBlur / 100 })];
+        img.filters = [new fabric.filters.Blur({ blur: bgBlur / 100 })];
         img.applyFilters();
-        canvas.insertAt(img, 1, false);
+        canvas.insertAt(1, img);
         bgImageRef.current = img;
-        bgOverlayRef.current.bringToFront();
+        if (bgOverlayRef.current) canvas.bringObjectToFront(bgOverlayRef.current);
         canvas.requestRenderAll();
-      }, { crossOrigin: 'anonymous' });
+      });
     };
     reader.readAsDataURL(file);
   };
@@ -707,7 +737,7 @@ export default function VinylPosterCreator() {
     }
   };
 
-  const fetchLyrics = async (artist, title) => {
+  const fetchLyrics = async (artist: string, title: string) => {
     try {
       const res = await fetch(
         `https://api.lyrics.ovh/v1/${encodeURIComponent(artist)}/${encodeURIComponent(title)}`
@@ -721,22 +751,25 @@ export default function VinylPosterCreator() {
         .filter(Boolean)
         .join(' ')
         .toUpperCase();
-    } catch (err) {
+    } catch {
       return null;
     }
   };
 
-  const applySearchResult = async (track) => {
+  const applySearchResult = async (track: any) => {
     const year = track.releaseDate ? new Date(track.releaseDate).getFullYear().toString() : '';
-    
+
     let cName = track.collectionName || '';
     cName = cName.replace(/\s*(?:\(|\[|-)\s*(?:deluxe|expanded|explicit|clean|remastered|remaster|bonus|ep|single|edition|version|pt\.|part|vol\.).*?(?:\)|\]|$)/gi, '').trim();
     cName = cName.replace(/\s+-$/, '').trim();
 
-    updateTextContent(fabricRef.current.textLeftRef, setTopLeftText, (track.artistName || '').toUpperCase());
-    updateTextContent(fabricRef.current.textRightRef, setTopRightText, year);
-    updateTextContent(fabricRef.current.textSongRef, setSongTitleText, (track.trackName || '').toUpperCase());
-    updateTextContent(fabricRef.current.textBottomRef, setBottomText, cName.toUpperCase());
+    const canvas = fabricRef.current;
+    if (canvas) {
+      updateTextContent(canvas.textLeftRef, setTopLeftText, (track.artistName || '').toUpperCase());
+      updateTextContent(canvas.textRightRef, setTopRightText, year);
+      updateTextContent(canvas.textSongRef, setSongTitleText, (track.trackName || '').toUpperCase());
+      updateTextContent(canvas.textBottomRef, setBottomText, cName.toUpperCase());
+    }
 
     showToast('Song data applied. Fetching lyrics...');
     const lyrics = await fetchLyrics(track.artistName, track.trackName);
@@ -748,8 +781,9 @@ export default function VinylPosterCreator() {
     }
   };
 
-  const handleAlign = (mode) => {
+  const handleAlign = (mode: string) => {
     const canvas = fabricRef.current;
+    if (!canvas) return;
     const activeObj = canvas.getActiveObject();
     if (!activeObj) {
       showToast('Select an item to align.');
@@ -760,9 +794,9 @@ export default function VinylPosterCreator() {
     const ch = containerDims.height;
     const zoomFactor = canvas.getZoom();
 
-    if (activeObj.type !== 'activeSelection') {
+    if (!(activeObj instanceof fabric.ActiveSelection)) {
       const bound = activeObj.getBoundingRect();
-      
+
       const lLeft = bound.left / zoomFactor;
       const lTop = bound.top / zoomFactor;
       const lWidth = bound.width / zoomFactor;
@@ -777,7 +811,7 @@ export default function VinylPosterCreator() {
       else if (mode === 'cy') dy = (ch / 2) - (lTop + lHeight / 2);
       else if (mode === 'bottom') dy = ch - (lTop + lHeight);
 
-      activeObj.set({ left: activeObj.left + dx, top: activeObj.top + dy });
+      activeObj.set({ left: (activeObj.left ?? 0) + dx, top: (activeObj.top ?? 0) + dy });
       activeObj.setCoords();
       canvas.requestRenderAll();
     } else {
@@ -788,9 +822,9 @@ export default function VinylPosterCreator() {
       const groupH = groupBounds.height / zoomFactor;
 
       const objects = activeObj.getObjects();
-      canvas.discardActiveObject(); 
+      canvas.discardActiveObject();
 
-      objects.forEach(obj => {
+      objects.forEach((obj) => {
         const oBound = obj.getBoundingRect();
         const olL = oBound.left / zoomFactor;
         const olT = oBound.top / zoomFactor;
@@ -805,7 +839,7 @@ export default function VinylPosterCreator() {
         else if (mode === 'cy') dy = (groupT + groupH / 2) - (olT + olH / 2);
         else if (mode === 'bottom') dy = (groupT + groupH) - (olT + olH);
 
-        obj.set({ left: obj.left + dx, top: obj.top + dy });
+        obj.set({ left: (obj.left ?? 0) + dx, top: (obj.top ?? 0) + dy });
         obj.setCoords();
       });
 
@@ -815,10 +849,11 @@ export default function VinylPosterCreator() {
     }
   };
 
-  const edDistribute = (axis) => {
+  const edDistribute = (axis: string) => {
     const canvas = fabricRef.current;
+    if (!canvas) return;
     const active = canvas.getActiveObject();
-    if (!active || active.type !== 'activeSelection') return;
+    if (!active || !(active instanceof fabric.ActiveSelection)) return;
     const zoomFactor = canvas.getZoom();
     const objs = active.getObjects().slice();
     if (objs.length < 3) return;
@@ -831,11 +866,11 @@ export default function VinylPosterCreator() {
       const lastL = objs[objs.length - 1].getBoundingRect().left / zoomFactor;
       const total = lastL - firstL;
       const step = total / (objs.length - 1);
-      
-      objs.forEach((o, i) => { 
+
+      objs.forEach((o, i) => {
         const obL = o.getBoundingRect().left / zoomFactor;
-        o.set({ left: o.left + ((firstL + step * i) - obL) }); 
-        o.setCoords(); 
+        o.set({ left: (o.left ?? 0) + ((firstL + step * i) - obL) });
+        o.setCoords();
       });
     } else {
       objs.sort((a, b) => (a.getBoundingRect().top / zoomFactor) - (b.getBoundingRect().top / zoomFactor));
@@ -844,13 +879,13 @@ export default function VinylPosterCreator() {
       const total = lastT - firstT;
       const step = total / (objs.length - 1);
 
-      objs.forEach((o, i) => { 
+      objs.forEach((o, i) => {
         const obT = o.getBoundingRect().top / zoomFactor;
-        o.set({ top: o.top + ((firstT + step * i) - obT) }); 
-        o.setCoords(); 
+        o.set({ top: (o.top ?? 0) + ((firstT + step * i) - obT) });
+        o.setCoords();
       });
     }
-    
+
     const newSelection = new fabric.ActiveSelection(objs, { canvas });
     canvas.setActiveObject(newSelection);
     canvas.requestRenderAll();
@@ -858,79 +893,42 @@ export default function VinylPosterCreator() {
 
   const handleGroup = () => {
     const canvas = fabricRef.current;
+    if (!canvas) return;
     const activeObj = canvas.getActiveObject();
-    if (!activeObj || activeObj.type !== 'activeSelection') {
+    if (!activeObj || !(activeObj instanceof fabric.ActiveSelection)) {
       showToast('Select multiple items to group.');
       return;
     }
-    
-    activeObj.toGroup();
+
+    const objects = activeObj.getObjects().slice();
+    canvas.discardActiveObject();
+    objects.forEach((o) => canvas.remove(o));
+    const newGroup = new fabric.Group(objects);
+    newGroup.set({ data: { edType: 'group' } } as any);
+    canvas.add(newGroup);
+    canvas.setActiveObject(newGroup);
     canvas.requestRenderAll();
-    
-    const newGroup = canvas.getActiveObject();
-    if (newGroup) {
-      newGroup.set({
-        data: { edType: 'group' }
-      });
-    }
     setSelectedType('group');
     showToast('Items grouped successfully.');
   };
 
   const handleUngroup = () => {
     const canvas = fabricRef.current;
+    if (!canvas) return;
     const activeObj = canvas.getActiveObject();
-    if (!activeObj || activeObj.type !== 'group') {
+    if (!activeObj || !(activeObj instanceof fabric.Group) || activeObj instanceof fabric.ActiveSelection) {
       showToast('Select a group to ungroup.');
       return;
     }
-    
-    activeObj.toActiveSelection();
+
+    const objects = activeObj.removeAll();
+    canvas.remove(activeObj);
+    canvas.add(...objects);
+    const newSelection = new fabric.ActiveSelection(objects, { canvas });
+    canvas.setActiveObject(newSelection);
     canvas.requestRenderAll();
     setSelectedType('multi');
     showToast('Group separated.');
-  };
-
-  const getMultiplier = () => {
-    const { w } = parseSize(canvasSize);
-    return (w * DPI) / containerDims.width;
-  };
-
-  const getCheckedColors = () => {
-    const checked = exportColors.filter((c) => c.checked).map((c) => c.color);
-    return checked.length ? checked : [bgType === 'color' ? bgColor : '#ffffff'];
-  };
-
-  const withSwappedColor = async (color, fn) => {
-    const canvas = fabricRef.current;
-    const prevType = bgType;
-    const prevColor = bgColor;
-    bgRectRef.current.set({ fill: color, visible: true });
-    if (bgImageRef.current) bgImageRef.current.set({ visible: false });
-    bgOverlayRef.current.set({ visible: false });
-    canvas.discardActiveObject();
-    canvas.renderAll();
-    await fn();
-    bgRectRef.current.set({ fill: prevColor, visible: prevType === 'color' });
-    if (bgImageRef.current) bgImageRef.current.set({ visible: prevType === 'blur' });
-    bgOverlayRef.current.set({ visible: prevType === 'blur' });
-    canvas.renderAll();
-  };
-
-  const updateExportColor = (idx, value) => {
-    setExportColors((prev) => {
-      const next = [...prev];
-      next[idx] = { ...next[idx], color: value };
-      return next;
-    });
-  };
-
-  const toggleExportColor = (idx) => {
-    setExportColors((prev) => {
-      const next = [...prev];
-      next[idx] = { ...next[idx], checked: !next[idx].checked };
-      return next;
-    });
   };
 
   return (
@@ -1291,7 +1289,7 @@ export default function VinylPosterCreator() {
           <div className="form-row">
             <label>Artist Name (Top Left) Text</label>
             <input type="text" id="v-label-input" value={topLeftText}
-              onChange={(e) => updateTextContent(fabricRef.current.textLeftRef, setTopLeftText, e.target.value)} />
+              onChange={(e) => updateTextContent(fabricRef.current?.textLeftRef, setTopLeftText, e.target.value)} />
           </div>
           <div className="form-row">
             <label>Artist Name (Top Left) Color</label>
@@ -1306,7 +1304,7 @@ export default function VinylPosterCreator() {
           <div className="form-row" style={{ marginTop: '12px' }}>
             <label>Year (Top Right) Text</label>
             <input type="text" id="v-year-input" value={topRightText}
-              onChange={(e) => updateTextContent(fabricRef.current.textRightRef, setTopRightText, e.target.value)} />
+              onChange={(e) => updateTextContent(fabricRef.current?.textRightRef, setTopRightText, e.target.value)} />
           </div>
           <div className="form-row">
             <label>Year Color</label>
@@ -1321,7 +1319,7 @@ export default function VinylPosterCreator() {
           <div className="form-row" style={{ marginTop: '12px' }}>
             <label>Bottom Text (Album Name / Optional)</label>
             <input type="text" id="v-bottom-input" value={bottomText}
-              onChange={(e) => updateTextContent(fabricRef.current.textBottomRef, setBottomText, e.target.value)} />
+              onChange={(e) => updateTextContent(fabricRef.current?.textBottomRef, setBottomText, e.target.value)} />
           </div>
           <div className="form-row">
             <label>Bottom Text Color</label>
@@ -1341,7 +1339,7 @@ export default function VinylPosterCreator() {
           <div className="form-row">
             <label>Song Title Text</label>
             <input type="text" id="v-song-title-input" value={songTitleText}
-              onChange={(e) => updateTextContent(fabricRef.current.textSongRef, setSongTitleText, e.target.value)} />
+              onChange={(e) => updateTextContent(fabricRef.current?.textSongRef, setSongTitleText, e.target.value)} />
           </div>
           <div className="form-row">
             <label>Song Title Color</label>

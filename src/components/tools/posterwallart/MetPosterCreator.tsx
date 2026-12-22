@@ -53,7 +53,7 @@ interface FilterState {
   [column: string]: string;
 }
 
-interface Record {
+interface MetArtworkRecord {
   [key: string]: string;
 }
 
@@ -94,13 +94,13 @@ export default function METPage() {
   const [filters, setFilters]           = useState<FilterState>({});
   const [activeFilterCols, setActiveFilterCols] = useState<string[]>([]);
   const [onlyWithImage, setOnlyWithImage]       = useState(true);
-  const [searchResults, setSearchResults]       = useState<Record[]>([]);
+  const [searchResults, setSearchResults]       = useState<MetArtworkRecord[]>([]);
   const [searchTotal, setSearchTotal]           = useState(0);
   const [searchOffset, setSearchOffset]         = useState(0);
   const SEARCH_LIMIT = 30;
 
   // Step 2: Seçilen kayıt + hangi alanları göster
-  const [selectedRecord, setSelectedRecord]     = useState<Record | null>(null);
+  const [selectedRecord, setSelectedRecord]     = useState<MetArtworkRecord | null>(null);
   const [visibleFields, setVisibleFields]       = useState<string[]>([]);
 
   // Step 3: Poster config
@@ -162,7 +162,7 @@ export default function METPage() {
   }, [filters, onlyWithImage]);
 
   // ── Kayıt seç → Poster alanlarını hazırla ────────────────────────────────
-  const selectRecord = (rec: Record) => {
+  const selectRecord = (rec: MetArtworkRecord) => {
     setSelectedRecord(rec);
 
     // Seçili alanların varsayılan görünürlüğü

@@ -501,7 +501,7 @@ export default function SoundwavePosterCreator() {
       fontSize: topLeftFontSize,
       fontFamily: topLeftFontFamily,
       fontWeight: topLeftFontWeight,
-      fontStyle: topLeftFontStyle,
+      fontStyle: topLeftFontStyle as '' | 'normal' | 'italic' | 'oblique',
       fill: topLeftColor,
       charSpacing: topLeftCharSpacing,
       data: { edType: EDIT_TYPES.TOP_LEFT },
@@ -515,7 +515,7 @@ export default function SoundwavePosterCreator() {
       fontSize: topRightFontSize,
       fontFamily: topRightFontFamily,
       fontWeight: topRightFontWeight,
-      fontStyle: topRightFontStyle,
+      fontStyle: topRightFontStyle as '' | 'normal' | 'italic' | 'oblique',
       fill: topRightColor,
       charSpacing: topRightCharSpacing,
       data: { edType: EDIT_TYPES.TOP_RIGHT },
@@ -531,7 +531,7 @@ export default function SoundwavePosterCreator() {
       fontSize: mainTitleFontSize,
       fontFamily: mainTitleFontFamily,
       fontWeight: mainTitleFontWeight,
-      fontStyle: mainTitleFontStyle,
+      fontStyle: mainTitleFontStyle as '' | 'normal' | 'italic' | 'oblique',
       fill: mainTitleColor,
       charSpacing: mainTitleCharSpacing,
       data: { edType: EDIT_TYPES.MAIN_TITLE },
@@ -547,7 +547,7 @@ export default function SoundwavePosterCreator() {
       fontSize: subTitleFontSize,
       fontFamily: subTitleFontFamily,
       fontWeight: subTitleFontWeight,
-      fontStyle: subTitleFontStyle,
+      fontStyle: subTitleFontStyle as '' | 'normal' | 'italic' | 'oblique',
       fill: subTitleColor,
       charSpacing: subTitleCharSpacing,
       data: { edType: EDIT_TYPES.SUB_TITLE },
@@ -571,7 +571,7 @@ export default function SoundwavePosterCreator() {
       fontSize: bottom1FontSize,
       fontFamily: bottom1FontFamily,
       fontWeight: bottom1FontWeight,
-      fontStyle: bottom1FontStyle,
+      fontStyle: bottom1FontStyle as '' | 'normal' | 'italic' | 'oblique',
       fill: bottom1Color,
       charSpacing: bottom1CharSpacing,
       data: { edType: EDIT_TYPES.BOTTOM_1 },
@@ -587,7 +587,7 @@ export default function SoundwavePosterCreator() {
       fontSize: bottom2FontSize,
       fontFamily: bottom2FontFamily,
       fontWeight: bottom2FontWeight,
-      fontStyle: bottom2FontStyle,
+      fontStyle: bottom2FontStyle as '' | 'normal' | 'italic' | 'oblique',
       fill: bottom2Color,
       charSpacing: bottom2CharSpacing,
       data: { edType: EDIT_TYPES.BOTTOM_2 },
@@ -653,8 +653,7 @@ export default function SoundwavePosterCreator() {
     const canvas = fabricRef.current;
     if (!canvas) return;
     canvas.setZoom(zoom);
-    canvas.setWidth(containerDims.width * zoom);
-    canvas.setHeight(containerDims.height * zoom);
+    canvas.setDimensions({ width: containerDims.width * zoom, height: containerDims.height * zoom });
     canvas.renderAll();
   }, [zoom, containerDims]);
 
@@ -664,7 +663,7 @@ export default function SoundwavePosterCreator() {
     if (obj) {
       if (obj.data && obj.data.edType) {
         setSelectedType(obj.data.edType);
-      } else if (obj.type === 'group') {
+      } else if (obj instanceof fabric.Group && !(obj instanceof fabric.ActiveSelection)) {
         setSelectedType('group');
       } else {
         setSelectedType('multi');
@@ -865,8 +864,7 @@ export default function SoundwavePosterCreator() {
     const canvas = fabricRef.current;
     if (!canvas) return;
     
-    canvas.setWidth(dims.width * zoom);
-    canvas.setHeight(dims.height * zoom);
+    canvas.setDimensions({ width: dims.width * zoom, height: dims.height * zoom });
     if (bgRectRef.current) bgRectRef.current.set({ width: dims.width, height: dims.height });
     
     buildSoundwavePath(canvas, dims);
@@ -1033,7 +1031,7 @@ export default function SoundwavePosterCreator() {
     const ch = containerDims.height;
     const zoomFactor = canvas.getZoom();
 
-    if (activeObj.type !== 'activeSelection') {
+    if (!(activeObj instanceof fabric.ActiveSelection)) {
       const bound = activeObj.getBoundingRect();
       const lLeft = bound.left / zoomFactor;
       const lTop = bound.top / zoomFactor;
@@ -1091,7 +1089,7 @@ export default function SoundwavePosterCreator() {
     const canvas = fabricRef.current;
     if (!canvas) return;
     const active = canvas.getActiveObject();
-    if (!active || active.type !== 'activeSelection') return;
+    if (!active || !(active instanceof fabric.ActiveSelection)) return;
     const zoomFactor = canvas.getZoom();
     const objs = (active as fabric.ActiveSelection).getObjects().slice();
     if (objs.length < 3) return;
@@ -1130,36 +1128,39 @@ export default function SoundwavePosterCreator() {
   };
 
   const handleGroup = () => {
-    if(isLocked) return;
+    if (isLocked) return;
     const canvas = fabricRef.current;
     if (!canvas) return;
     const activeObj = canvas.getActiveObject();
-    if (!activeObj || activeObj.type !== 'activeSelection') {
+    if (!activeObj || !(activeObj instanceof fabric.ActiveSelection)) {
       return;
     }
-    
-    (activeObj as fabric.ActiveSelection).toGroup();
+
+    const objects = activeObj.getObjects().slice();
+    canvas.discardActiveObject();
+    objects.forEach((o) => canvas.remove(o));
+    const newGroup = new fabric.Group(objects);
+    newGroup.set({ data: { edType: 'group' } } as any);
+    canvas.add(newGroup);
+    canvas.setActiveObject(newGroup);
     canvas.requestRenderAll();
-    
-    const newGroup = canvas.getActiveObject();
-    if (newGroup) {
-      newGroup.set({
-        data: { edType: 'group' }
-      });
-    }
     setSelectedType('group');
   };
 
   const handleUngroup = () => {
-    if(isLocked) return;
+    if (isLocked) return;
     const canvas = fabricRef.current;
     if (!canvas) return;
     const activeObj = canvas.getActiveObject();
-    if (!activeObj || activeObj.type !== 'group') {
+    if (!activeObj || !(activeObj instanceof fabric.Group) || activeObj instanceof fabric.ActiveSelection) {
       return;
     }
-    
-    (activeObj as fabric.Group).toActiveSelection();
+
+    const objects = activeObj.removeAll();
+    canvas.remove(activeObj);
+    canvas.add(...objects);
+    const newSel = new fabric.ActiveSelection(objects, { canvas });
+    canvas.setActiveObject(newSel);
     canvas.requestRenderAll();
     setSelectedType('multi');
   };
@@ -1603,8 +1604,8 @@ export default function SoundwavePosterCreator() {
           <div className="form-row">
             <label>Background Color</label>
             <div className="color-row">
-              <input type="color" value={bgColor} onChange={(e) => updateBgColor(e.target.value)} />
-              <input type="text" value={bgColor} onChange={(e) => updateBgColor(e.target.value)} />
+              <input type="color" value={bgColor} onChange={(e) => setBgColor(e.target.value)} />
+              <input type="text" value={bgColor} onChange={(e) => setBgColor(e.target.value)} />
             </div>
           </div>
         </div>
@@ -2022,7 +2023,7 @@ export default function SoundwavePosterCreator() {
                 <div className="pf-row">
                   <label>Font Size</label>
                   <div className="pf-range-row">
-                    <input type="range" min="8" max="72" value={topRightFontSize} onChange={(e) => setRightFontSize(Number(e.target.value))} />
+                    <input type="range" min="8" max="72" value={topRightFontSize} onChange={(e) => setTopRightFontSize(Number(e.target.value))} />
                     <span className="pf-range-val">{topRightFontSize}px</span>
                   </div>
                 </div>
