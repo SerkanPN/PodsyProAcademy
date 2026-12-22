@@ -2,18 +2,31 @@ import Link from 'next/link';
 import {
   Activity,
   AudioLines,
+  Baby,
+  Camera,
+  CassetteTape,
+  Compass,
   Disc,
   Disc3,
   ExternalLink,
+  FileText,
   Film,
+  Heart,
+  Home,
   Landmark,
   Lock,
+  MapPin,
+  Moon,
   Music,
+  Newspaper,
+  Palette,
   Plane,
   Play,
+  Receipt,
   Sparkles,
   Tag,
   Ticket,
+  Type,
   Wrench,
 } from 'lucide-react';
 import { AppHeader } from '@/components/AppHeader';
@@ -108,6 +121,45 @@ function renderToolIcon(tool: ToolItem) {
   }
   if (key === 'landmark' || tool.slug === 'met-poster') {
     return <Landmark className="h-5 w-5" />;
+  }
+  if (key === 'receipt' || tool.slug === 'receipt-poster') {
+    return <Receipt className="h-5 w-5" />;
+  }
+  if (key === 'type' || tool.slug === 'typography-poster') {
+    return <Type className="h-5 w-5" />;
+  }
+  if (key === 'map-pin' || tool.slug === 'coordinates-poster') {
+    return <MapPin className="h-5 w-5" />;
+  }
+  if (key === 'moon' || tool.slug === 'starmap-poster') {
+    return <Moon className="h-5 w-5" />;
+  }
+  if (key === 'cassette-tape' || tool.slug === 'cassette-poster') {
+    return <CassetteTape className="h-5 w-5" />;
+  }
+  if (key === 'file-text' || tool.slug === 'typewriter-poster') {
+    return <FileText className="h-5 w-5" />;
+  }
+  if (key === 'camera' || tool.slug === 'polaroid-poster') {
+    return <Camera className="h-5 w-5" />;
+  }
+  if (key === 'compass' || tool.slug === 'patent-poster') {
+    return <Compass className="h-5 w-5" />;
+  }
+  if (key === 'palette' || tool.slug === 'pantone-poster') {
+    return <Palette className="h-5 w-5" />;
+  }
+  if (key === 'newspaper' || tool.slug === 'newspaper-poster') {
+    return <Newspaper className="h-5 w-5" />;
+  }
+  if (key === 'heart' || tool.slug === 'heart-poster') {
+    return <Heart className="h-5 w-5" />;
+  }
+  if (key === 'home' || tool.slug === 'airbnb-poster') {
+    return <Home className="h-5 w-5" />;
+  }
+  if (key === 'baby' || tool.slug === 'toddler-poster') {
+    return <Baby className="h-5 w-5" />;
   }
   if (key === 'ticket') {
     return <Ticket className="h-5 w-5" />;

@@ -42,6 +42,71 @@ const MetPosterCreator = dynamic(
   { ssr: false, loading: () => <StudioLoader label="Loading MET Museum Studio..." /> }
 );
 
+const ReceiptPosterCreator = dynamic(
+  () => import('@/components/tools/musicpostershop/ReceiptPosterCreator'),
+  { ssr: false, loading: () => <StudioLoader label="Loading Receipt Poster Studio..." /> }
+);
+
+const TypographyPosterCreator = dynamic(
+  () => import('@/components/tools/musicpostershop/TypographyPosterCreator'),
+  { ssr: false, loading: () => <StudioLoader label="Loading Typography Studio..." /> }
+);
+
+const CoordinatesPosterCreator = dynamic(
+  () => import('@/components/tools/musicpostershop/CoordinatesPosterCreator'),
+  { ssr: false, loading: () => <StudioLoader label="Loading Coordinates Studio..." /> }
+);
+
+const StarMapPosterCreator = dynamic(
+  () => import('@/components/tools/musicpostershop/StarMapPosterCreator'),
+  { ssr: false, loading: () => <StudioLoader label="Loading Star Map Studio..." /> }
+);
+
+const CassettePosterCreator = dynamic(
+  () => import('@/components/tools/musicpostershop/CassettePosterCreator'),
+  { ssr: false, loading: () => <StudioLoader label="Loading Cassette Studio..." /> }
+);
+
+const TypewriterPosterCreator = dynamic(
+  () => import('@/components/tools/musicpostershop/TypewriterPosterCreator'),
+  { ssr: false, loading: () => <StudioLoader label="Loading Typewriter Studio..." /> }
+);
+
+const PolaroidPosterCreator = dynamic(
+  () => import('@/components/tools/musicpostershop/PolaroidPosterCreator'),
+  { ssr: false, loading: () => <StudioLoader label="Loading Polaroid Studio..." /> }
+);
+
+const PatentPosterCreator = dynamic(
+  () => import('@/components/tools/musicpostershop/PatentPosterCreator'),
+  { ssr: false, loading: () => <StudioLoader label="Loading Patent Blueprint Studio..." /> }
+);
+
+const PantonePosterCreator = dynamic(
+  () => import('@/components/tools/musicpostershop/PantonePosterCreator'),
+  { ssr: false, loading: () => <StudioLoader label="Loading Pantone Studio..." /> }
+);
+
+const NewspaperPosterCreator = dynamic(
+  () => import('@/components/tools/musicpostershop/NewspaperPosterCreator'),
+  { ssr: false, loading: () => <StudioLoader label="Loading Newspaper Studio..." /> }
+);
+
+const HeartPosterCreator = dynamic(
+  () => import('@/components/tools/musicpostershop/HeartPosterCreator'),
+  { ssr: false, loading: () => <StudioLoader label="Loading Heart Word Cloud Studio..." /> }
+);
+
+const AirbnbPosterCreator = dynamic(
+  () => import('@/components/tools/musicpostershop/AirbnbPosterCreator'),
+  { ssr: false, loading: () => <StudioLoader label="Loading Airbnb Sign Studio..." /> }
+);
+
+const ToddlerPosterCreator = dynamic(
+  () => import('@/components/tools/musicpostershop/ToddlerPosterCreator'),
+  { ssr: false, loading: () => <StudioLoader label="Loading Toddler Milestone Studio..." /> }
+);
+
 const TICKET_TOOL_CONFIG: Record<
   string,
   { group: TemplateGroup; title: string }
@@ -97,6 +162,19 @@ export function NativeToolRunner({ slug }: NativeToolRunnerProps) {
   if (key === 'vinyl-poster') return <VinylPosterCreator />;
   if (key === 'soundwave-poster') return <SoundwavePosterCreator />;
   if (key === 'met-poster') return <MetPosterCreator />;
+  if (key === 'receipt-poster') return <ReceiptPosterCreator />;
+  if (key === 'typography-poster') return <TypographyPosterCreator />;
+  if (key === 'coordinates-poster') return <CoordinatesPosterCreator />;
+  if (key === 'starmap-poster') return <StarMapPosterCreator />;
+  if (key === 'cassette-poster') return <CassettePosterCreator />;
+  if (key === 'typewriter-poster') return <TypewriterPosterCreator />;
+  if (key === 'polaroid-poster') return <PolaroidPosterCreator />;
+  if (key === 'patent-poster') return <PatentPosterCreator />;
+  if (key === 'pantone-poster') return <PantonePosterCreator />;
+  if (key === 'newspaper-poster') return <NewspaperPosterCreator />;
+  if (key === 'heart-poster') return <HeartPosterCreator />;
+  if (key === 'airbnb-poster') return <AirbnbPosterCreator />;
+  if (key === 'toddler-poster') return <ToddlerPosterCreator />;
 
   return null;
 }
