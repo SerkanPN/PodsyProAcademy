@@ -250,7 +250,7 @@ export default async function ToolsHubPage() {
                         ) : null}
                         {!tool.is_active && (
                           <span className="rounded bg-slate-200 px-2 py-0.5 text-[10px] font-bold uppercase text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                            Pasif
+                            {locale === 'tr' ? 'Pasif' : locale === 'id' ? 'Nonaktif' : 'Inactive'}
                           </span>
                         )}
                         {!allowed && (

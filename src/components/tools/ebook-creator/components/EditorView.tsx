@@ -178,7 +178,7 @@ Konunuzun temel noktalarını burada açıklamaya başlayın.`,
 
   const removeChapter = (index: number) => {
     if (project.chapters.length <= 1) {
-      alert('Kitapta en az bir bölüm bulunmalıdır.');
+      setAiError('A book must contain at least one chapter.');
       return;
     }
     const newChapters = project.chapters.filter((_, idx) => idx !== index);
@@ -217,7 +217,7 @@ Konunuzun temel noktalarını burada açıklamaya başlayın.`,
     const start = textarea.selectionStart;
     const end = textarea.selectionEnd;
     const selected = textarea.value.substring(start, end);
-    const replacement = prefix + (selected || 'Örnek Metin') + suffix;
+    const replacement = prefix + (selected || 'Sample Text') + suffix;
 
     const newContent =
       textarea.value.substring(0, start) +
@@ -257,15 +257,15 @@ Konunuzun temel noktalarını burada açıklamaya başlayın.`,
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || 'Bölüm üretilemedi.');
+        throw new Error(data.error || 'Could not generate chapter.');
       }
 
       if (data.content) {
         updateChapter({ content: data.content, status: 'complete' });
-        setAiSuccess('Bölüm yapay zekâ tarafından başarıyla yazıldı.');
+        setAiSuccess('Chapter written successfully with AI.');
       }
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Yapay zekâ yanıt vermedi.';
+      const msg = err instanceof Error ? err.message : 'AI service did not respond.';
       setAiError(msg);
     } finally {
       setAiLoading(false);
@@ -291,18 +291,18 @@ Konunuzun temel noktalarını burada açıklamaya başlayın.`,
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || 'Metin geliştirilemedi.');
+        throw new Error(data.error || 'Could not enhance text.');
       }
 
       if (data.enhancedText) {
         updateChapter({ content: data.enhancedText });
         setAiSuccess(
-          action === 'expand' ? 'Metin detaylandırıldı ve genişletildi.' :
-          action === 'summarize' ? 'Metin özetlendi.' : 'Metin akıcılaştırıldı.'
+          action === 'expand' ? 'Text expanded with richer detail.' :
+          action === 'summarize' ? 'Text summarized.' : 'Text polished for flow and clarity.'
         );
       }
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Yapay zekâ yanıt vermedi.';
+      const msg = err instanceof Error ? err.message : 'AI service did not respond.';
       setAiError(msg);
     } finally {
       setAiLoading(false);
@@ -327,7 +327,7 @@ Konunuzun temel noktalarını burada açıklamaya başlayın.`,
             onClick={() => setAiError(null)}
             className="text-rose-400 hover:text-rose-200 ml-4 font-semibold"
           >
-            Kapat
+            Close
           </button>
         </div>
       )}
@@ -342,7 +342,7 @@ Konunuzun temel noktalarını burada açıklamaya başlayın.`,
             onClick={() => setAiSuccess(null)}
             className="text-emerald-400 hover:text-emerald-200 ml-4 font-semibold"
           >
-            Kapat
+            Close
           </button>
         </div>
       )}
@@ -354,16 +354,16 @@ Konunuzun temel noktalarını burada açıklamaya başlayın.`,
             <div className="flex items-center justify-between mb-3">
               <h2 className="text-sm font-semibold text-slate-100 flex items-center gap-2">
                 <FileText className="w-4 h-4 text-indigo-400" />
-                <span>Bölümler ({project.chapters.length})</span>
+                <span>Chapters ({project.chapters.length})</span>
               </h2>
               <button
                 type="button"
                 onClick={addChapter}
                 className="flex items-center gap-1 text-xs font-medium text-indigo-400 hover:text-indigo-300 bg-indigo-950/60 hover:bg-indigo-900/60 border border-indigo-800/60 px-2 py-1 rounded-md transition-colors"
-                title="Yeni bölüm ekle"
+                title="Add new chapter"
               >
                 <Plus className="w-3.5 h-3.5" />
-                <span>Ekle</span>
+                <span>Add</span>
               </button>
             </div>
 
@@ -384,13 +384,13 @@ Konunuzun temel noktalarını burada açıklamaya başlayın.`,
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex-1 min-w-0">
                         <div className="text-[11px] font-semibold text-slate-400">
-                          {project.presetType === 'recipe' ? `Tarif ${idx + 1}` : `Bölüm ${idx + 1}`}
+                          {project.presetType === 'recipe' ? `Recipe ${idx + 1}` : `Chapter ${idx + 1}`}
                         </div>
                         <div className="text-xs font-medium truncate mt-0.5">
-                          {ch.title || 'Başlıksız Bölüm'}
+                          {ch.title || 'Untitled Chapter'}
                         </div>
                         <div className="text-[11px] text-slate-400 mt-1">
-                          {chWords} kelime
+                          {chWords} words
                         </div>
                       </div>
 
@@ -404,7 +404,7 @@ Konunuzun temel noktalarını burada açıklamaya başlayın.`,
                             moveChapter(idx, 'up');
                           }}
                           className="p-1 text-slate-400 hover:text-slate-200 disabled:opacity-20"
-                          title="Yukarı taşı"
+                          title="Move up"
                         >
                           <ChevronUp className="w-3.5 h-3.5" />
                         </button>
@@ -416,7 +416,7 @@ Konunuzun temel noktalarını burada açıklamaya başlayın.`,
                             moveChapter(idx, 'down');
                           }}
                           className="p-1 text-slate-400 hover:text-slate-200 disabled:opacity-20"
-                          title="Aşağı taşı"
+                          title="Move down"
                         >
                           <ChevronDown className="w-3.5 h-3.5" />
                         </button>
@@ -428,7 +428,7 @@ Konunuzun temel noktalarını burada açıklamaya başlayın.`,
                               removeChapter(idx);
                             }}
                             className="p-1 text-slate-400 hover:text-rose-400"
-                            title="Bölümü sil"
+                            title="Delete chapter"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -448,7 +448,7 @@ Konunuzun temel noktalarını burada açıklamaya başlayın.`,
                 className="w-full flex items-center justify-center gap-1.5 py-1.5 text-xs font-medium text-slate-300 hover:text-white bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-lg transition-colors"
               >
                 <Upload className="w-3.5 h-3.5 text-indigo-400" />
-                <span>Dosya Yükle (.txt / .doc)</span>
+                <span>Upload File (.txt / .doc)</span>
               </button>
 
               <button
@@ -457,7 +457,7 @@ Konunuzun temel noktalarını burada açıklamaya başlayın.`,
                 className="w-full flex items-center justify-center gap-1.5 py-1.5 text-xs font-medium text-amber-300 hover:text-amber-200 bg-amber-950/30 hover:bg-amber-950/60 border border-amber-800/40 rounded-lg transition-colors"
               >
                 <UtensilsCrossed className="w-3.5 h-3.5 text-amber-400" />
-                <span>Kitap Şablonları (Yemek vb.)</span>
+                <span>Book Templates (Cookbook, etc.)</span>
               </button>
             </div>
           </div>
@@ -470,26 +470,26 @@ Konunuzun temel noktalarını burada açıklamaya başlayın.`,
             <div className="space-y-2">
               <div>
                 <label className="block text-xs font-semibold text-slate-400 mb-1">
-                  {project.presetType === 'recipe' ? 'Yemek / Tarif Adı' : `Bölüm ${activeChapterIndex + 1} Başlığı`}
+                  {project.presetType === 'recipe' ? 'Dish / Recipe Title' : `Chapter ${activeChapterIndex + 1} Title`}
                 </label>
                 <input
                   type="text"
                   value={activeChapter?.title || ''}
                   onChange={(e) => updateChapter({ title: e.target.value })}
-                  placeholder="Örn: Zeytinyağlı Sakız Enginarı"
+                  placeholder="e.g. Braised Lamb with Apricots"
                   className="w-full px-3 py-2 text-base font-semibold text-white bg-slate-950 border border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-medium text-slate-400 mb-1">
-                  Alt Başlık / Kısa Açıklama (İsteğe bağlı)
+                  Subtitle / Short Description (Optional)
                 </label>
                 <input
                   type="text"
                   value={activeChapter?.subtitle || ''}
                   onChange={(e) => updateChapter({ subtitle: e.target.value })}
-                  placeholder="Örn: Taze iç baklalı ve sızma zeytinyağlı"
+                  placeholder="e.g. Slow-cooked heritage dish with roasted almonds"
                   className="w-full px-3 py-1.5 text-xs text-slate-200 bg-slate-950 border border-slate-750 rounded-lg focus:outline-none focus:ring-1 focus:ring-indigo-500"
                 />
               </div>
@@ -500,14 +500,14 @@ Konunuzun temel noktalarını burada açıklamaya başlayın.`,
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-amber-300 flex items-center gap-1.5">
                   <UtensilsCrossed className="w-3.5 h-3.5 text-amber-400" />
-                  <span>Tarif Bilgi Kartı (Süre, Porsiyon & Malzemeler)</span>
+                  <span>Recipe Details Card (Times, Servings &amp; Ingredients)</span>
                 </span>
                 <button
                   type="button"
                   onClick={() => setShowRecipeMetaEditor(!showRecipeMetaEditor)}
                   className="text-[11px] text-amber-400 hover:text-amber-300 font-medium underline"
                 >
-                  {showRecipeMetaEditor ? 'Gizle' : 'Düzenle'}
+                  {showRecipeMetaEditor ? 'Hide' : 'Edit'}
                 </button>
               </div>
 
@@ -517,7 +517,7 @@ Konunuzun temel noktalarını burada açıklamaya başlayın.`,
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 p-2.5 rounded-lg bg-slate-950/80 border border-amber-900/40">
                     <div>
                       <label className="block text-[11px] font-semibold text-amber-300 mb-1">
-                        Kitap Sayfa Düzeni
+                        Book Page Layout
                       </label>
                       <select
                         value={project.layout.pageLayoutMode || 'standard'}
@@ -533,13 +533,13 @@ Konunuzun temel noktalarını burada açıklamaya başlayın.`,
                         }
                         className="w-full px-2 py-1 text-xs text-white bg-slate-900 border border-slate-750 rounded"
                       >
-                        <option value="recipe-spread">Sol: Görsel+Hikâye / Sağ: Tarif</option>
-                        <option value="standard">Standart Tek Sayfa Akışı</option>
+                        <option value="recipe-spread">Left: Photo+Story / Right: Recipe</option>
+                        <option value="standard">Standard Single-Page Flow</option>
                       </select>
                     </div>
                     <div>
                       <label className="block text-[11px] font-semibold text-amber-300 mb-1">
-                        Görsel Üstü Katman Stili
+                        Image Overlay Style
                       </label>
                       <select
                         value={project.layout.recipeOverlayStyle || 'dark-gradient'}
@@ -555,9 +555,9 @@ Konunuzun temel noktalarını burada açıklamaya başlayın.`,
                         }
                         className="w-full px-2 py-1 text-xs text-white bg-slate-900 border border-slate-750 rounded"
                       >
-                        <option value="dark-gradient">Koyu Gradyan Katman (Alt)</option>
-                        <option value="frosted-card">Buzlu Cam Kart (Orta/Alt)</option>
-                        <option value="minimal-bottom">Klasik Koyu Kuşak</option>
+                        <option value="dark-gradient">Dark Gradient Overlay (Bottom)</option>
+                        <option value="frosted-card">Frosted Glass Card (Center/Bottom)</option>
+                        <option value="minimal-bottom">Classic Dark Band</option>
                       </select>
                     </div>
                   </div>
@@ -566,54 +566,54 @@ Konunuzun temel noktalarını burada açıklamaya başlayın.`,
                   <div>
                     <div className="flex items-center justify-between mb-1">
                       <label className="block text-[11px] font-semibold text-amber-200">
-                        Yemeğin Hikâyesi (Sol Sayfa Görsel Üstü Katmanı)
+                        Dish Story (Left Page Overlay)
                       </label>
                       <span className="text-[10px] text-amber-400/80">
-                        Sol sayfadaki görselin üzerinde görünür
+                        Appears over the photo on the left page
                       </span>
                     </div>
                     <textarea
                       rows={3}
                       value={activeChapter?.recipeMeta?.story || ''}
                       onChange={(e) => updateRecipeMeta({ story: e.target.value })}
-                      placeholder="Bu yemeğin yöresi, mevsimi veya mutfak anısı hakkında kısa bir hikâye yazın..."
+                      placeholder="Write a brief origin note, season, or culinary story for this dish..."
                       className="w-full px-2.5 py-1.5 text-xs text-white bg-slate-950 border border-slate-750 rounded leading-relaxed"
                     />
                   </div>
 
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     <div>
-                      <label className="block text-[11px] text-slate-400 mb-0.5">Hazırlık</label>
+                      <label className="block text-[11px] text-slate-400 mb-0.5">Prep</label>
                       <input
                         type="text"
                         value={activeChapter?.recipeMeta?.prepTime || ''}
                         onChange={(e) => updateRecipeMeta({ prepTime: e.target.value })}
-                        placeholder="Örn: 20 Dk"
+                        placeholder="e.g. 20 mins"
                         className="w-full px-2 py-1 text-xs text-white bg-slate-950 border border-slate-750 rounded"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] text-slate-400 mb-0.5">Pişirme</label>
+                      <label className="block text-[11px] text-slate-400 mb-0.5">Cook</label>
                       <input
                         type="text"
                         value={activeChapter?.recipeMeta?.cookTime || ''}
                         onChange={(e) => updateRecipeMeta({ cookTime: e.target.value })}
-                        placeholder="Örn: 35 Dk"
+                        placeholder="e.g. 35 mins"
                         className="w-full px-2 py-1 text-xs text-white bg-slate-950 border border-slate-750 rounded"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] text-slate-400 mb-0.5">Porsiyon</label>
+                      <label className="block text-[11px] text-slate-400 mb-0.5">Servings</label>
                       <input
                         type="text"
                         value={activeChapter?.recipeMeta?.servings || ''}
                         onChange={(e) => updateRecipeMeta({ servings: e.target.value })}
-                        placeholder="Örn: 4 Kişilik"
+                        placeholder="e.g. 4 servings"
                         className="w-full px-2 py-1 text-xs text-white bg-slate-950 border border-slate-750 rounded"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] text-slate-400 mb-0.5">Zorluk</label>
+                      <label className="block text-[11px] text-slate-400 mb-0.5">Difficulty</label>
                       <select
                         value={activeChapter?.recipeMeta?.difficulty || 'Medium'}
                         onChange={(e) => updateRecipeMeta({ difficulty: e.target.value as RecipeMeta['difficulty'] })}
@@ -622,16 +622,13 @@ Konunuzun temel noktalarını burada açıklamaya başlayın.`,
                         <option value="Easy">Easy</option>
                         <option value="Medium">Medium</option>
                         <option value="Mastercraft">Mastercraft</option>
-                        <option value="Kolay">Kolay</option>
-                        <option value="Orta">Orta</option>
-                        <option value="Usta İşi">Usta İşi</option>
                       </select>
                     </div>
                   </div>
 
                   <div>
                     <label className="block text-[11px] text-slate-400 mb-1">
-                      Gerekli Malzemeler (Her satıra bir malzeme yazın):
+                      Ingredients (one per line):
                     </label>
                     <textarea
                       rows={4}
@@ -641,7 +638,7 @@ Konunuzun temel noktalarını burada açıklamaya başlayın.`,
                           ingredients: e.target.value.split('\n').filter((l) => l.trim()),
                         })
                       }
-                      placeholder="4 adet enginar çanağı&#10;1 çay bardağı sızma zeytinyağı&#10;1 demet dereotu"
+                      placeholder="500 g lamb shoulder&#10;2 tbsp clarified butter&#10;1 tsp sea salt"
                       className="w-full px-2.5 py-1.5 text-xs text-white bg-slate-950 border border-slate-750 rounded font-mono leading-relaxed"
                     />
                   </div>
@@ -653,11 +650,11 @@ Konunuzun temel noktalarını burada açıklamaya başlayın.`,
             <div className="flex items-center justify-between p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs">
               <div className="flex items-center gap-2">
                 <ImageIcon className="w-4 h-4 text-emerald-400" />
-                <span className="text-slate-300 font-medium">Bölüm Görseli:</span>
+                <span className="text-slate-300 font-medium">Chapter Image:</span>
                 {assignedImage ? (
                   <span className="text-emerald-400 font-medium">{assignedImage.name} ({assignedImage.placement})</span>
                 ) : (
-                  <span className="text-slate-500">Görsel atanmadı</span>
+                  <span className="text-slate-500">No image assigned</span>
                 )}
               </div>
               <button
@@ -665,7 +662,7 @@ Konunuzun temel noktalarını burada açıklamaya başlayın.`,
                 onClick={onOpenImageManager}
                 className="text-xs font-semibold text-emerald-400 hover:text-emerald-300 underline"
               >
-                Görselleri Yönet →
+                Manage Images →
               </button>
             </div>
 
@@ -676,7 +673,7 @@ Konunuzun temel noktalarını burada açıklamaya başlayın.`,
                   type="button"
                   onClick={() => insertFormatting('**', '**')}
                   className="p-1.5 text-slate-400 hover:text-slate-100 hover:bg-slate-800 rounded transition-colors"
-                  title="Kalın Metin (**yazı**)"
+                  title="Bold (**text**)"
                 >
                   <Bold className="w-3.5 h-3.5" />
                 </button>
@@ -684,7 +681,7 @@ Konunuzun temel noktalarını burada açıklamaya başlayın.`,
                   type="button"
                   onClick={() => insertFormatting('*', '*')}
                   className="p-1.5 text-slate-400 hover:text-slate-100 hover:bg-slate-800 rounded transition-colors"
-                  title="İtalik Metin (*yazı*)"
+                  title="Italic (*text*)"
                 >
                   <Italic className="w-3.5 h-3.5" />
                 </button>
@@ -692,7 +689,7 @@ Konunuzun temel noktalarını burada açıklamaya başlayın.`,
                   type="button"
                   onClick={() => insertFormatting('\n## ')}
                   className="p-1.5 text-slate-400 hover:text-slate-100 hover:bg-slate-800 rounded transition-colors"
-                  title="Alt Başlık (## Başlık)"
+                  title="Subheading (## Heading)"
                 >
                   <Heading2 className="w-3.5 h-3.5" />
                 </button>
@@ -700,7 +697,7 @@ Konunuzun temel noktalarını burada açıklamaya başlayın.`,
                   type="button"
                   onClick={() => insertFormatting('\n### ')}
                   className="p-1.5 text-slate-400 hover:text-slate-100 hover:bg-slate-800 rounded transition-colors"
-                  title="Küçük Başlık (### Başlık)"
+                  title="Small Heading (### Heading)"
                 >
                   <Heading3 className="w-3.5 h-3.5" />
                 </button>
@@ -708,7 +705,7 @@ Konunuzun temel noktalarını burada açıklamaya başlayın.`,
                   type="button"
                   onClick={() => insertFormatting('\n- ')}
                   className="p-1.5 text-slate-400 hover:text-slate-100 hover:bg-slate-800 rounded transition-colors"
-                  title="Madde İmi (- Madde)"
+                  title="Bullet Item (- Item)"
                 >
                   <List className="w-3.5 h-3.5" />
                 </button>
@@ -716,7 +713,7 @@ Konunuzun temel noktalarını burada açıklamaya başlayın.`,
                   type="button"
                   onClick={() => insertFormatting('\n> ')}
                   className="p-1.5 text-slate-400 hover:text-slate-100 hover:bg-slate-800 rounded transition-colors"
-                  title="Alıntı Blok (> Alıntı)"
+                  title="Blockquote (> Quote)"
                 >
                   <Quote className="w-3.5 h-3.5" />
                 </button>
@@ -724,9 +721,9 @@ Konunuzun temel noktalarını burada açıklamaya başlayın.`,
                   type="button"
                   onClick={() => insertFormatting('\n> [!NOTE] ')}
                   className="p-1.5 text-slate-400 hover:text-slate-100 hover:bg-slate-800 rounded transition-colors text-xs font-semibold"
-                  title="Vurgu / Not Kutusu"
+                  title="Callout / Note Box"
                 >
-                  [Not]
+                  [Note]
                 </button>
               </div>
 
@@ -742,7 +739,7 @@ Konunuzun temel noktalarını burada açıklamaya başlayın.`,
                   }`}
                 >
                   <Edit3 className="w-3 h-3 inline mr-1" />
-                  Düzenle
+                  Edit
                 </button>
                 <button
                   type="button"
@@ -754,7 +751,7 @@ Konunuzun temel noktalarını burada açıklamaya başlayın.`,
                   }`}
                 >
                   <Eye className="w-3 h-3 inline mr-1" />
-                  Önizle
+                  Preview
                 </button>
               </div>
             </div>
@@ -763,7 +760,7 @@ Konunuzun temel noktalarını burada açıklamaya başlayın.`,
             <div className="flex flex-wrap items-center gap-2 p-2.5 bg-indigo-950/40 border border-indigo-900/50 rounded-lg">
               <span className="text-xs font-medium text-indigo-300 flex items-center gap-1">
                 <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
-                AI Asistanı:
+                AI Assistant:
               </span>
 
               <button
@@ -771,10 +768,10 @@ Konunuzun temel noktalarını burada açıklamaya başlayın.`,
                 onClick={handleAiGenerateChapter}
                 disabled={aiLoading}
                 className="px-2.5 py-1 text-xs font-medium text-white bg-indigo-600 hover:bg-indigo-500 rounded-md transition-colors disabled:opacity-50 flex items-center gap-1"
-                title="Bölüm başlığına göre tam içerik oluştur"
+                title="Draft full chapter content based on the heading"
               >
                 {aiLoading ? <Loader2 className="w-3 h-3 animate-spin" /> : null}
-                <span>Bölümü Yaz</span>
+                <span>Write Chapter</span>
               </button>
 
               <button
@@ -783,7 +780,7 @@ Konunuzun temel noktalarını burada açıklamaya başlayın.`,
                 disabled={aiLoading}
                 className="px-2 py-1 text-xs text-indigo-200 hover:text-white bg-indigo-900/50 hover:bg-indigo-900/80 rounded-md transition-colors disabled:opacity-50"
               >
-                Genişlet
+                Expand
               </button>
 
               <button
@@ -792,7 +789,7 @@ Konunuzun temel noktalarını burada açıklamaya başlayın.`,
                 disabled={aiLoading}
                 className="px-2 py-1 text-xs text-indigo-200 hover:text-white bg-indigo-900/50 hover:bg-indigo-900/80 rounded-md transition-colors disabled:opacity-50"
               >
-                Akıcılaştır
+                Polish
               </button>
 
               <button
@@ -801,7 +798,7 @@ Konunuzun temel noktalarını burada açıklamaya başlayın.`,
                 disabled={aiLoading}
                 className="px-2 py-1 text-xs text-indigo-200 hover:text-white bg-indigo-900/50 hover:bg-indigo-900/80 rounded-md transition-colors disabled:opacity-50"
               >
-                Özetle
+                Summarize
               </button>
             </div>
 
@@ -812,13 +809,13 @@ Konunuzun temel noktalarını burada açıklamaya başlayın.`,
                   id="chapter-editor-textarea"
                   value={activeChapter?.content || ''}
                   onChange={(e) => updateChapter({ content: e.target.value })}
-                  placeholder="Bölüm içeriğini buraya yazın veya AI ile oluşturun..."
+                  placeholder="Write your chapter content here or draft it with AI..."
                   rows={16}
                   className="w-full px-4 py-3 text-sm text-slate-100 bg-slate-950 border border-slate-800 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 font-serif-body leading-relaxed resize-y"
                 />
                 <div className="flex items-center justify-between mt-2 text-xs text-slate-400">
-                  <span>Markdown formatı desteklenir (##, -, &gt;)</span>
-                  <span>{activeChapter?.wordCount || 0} kelime</span>
+                  <span>Markdown formatting supported (##, -, &gt;)</span>
+                  <span>{activeChapter?.wordCount || 0} words</span>
                 </div>
               </div>
             ) : project.layout.pageLayoutMode === 'recipe-spread' ? (
@@ -842,7 +839,7 @@ Konunuzun temel noktalarını burada açıklamaya başlayın.`,
                   <div className="absolute inset-2.5 border border-amber-300/20 pointer-events-none" />
                   <div className="relative z-10 p-5 text-white space-y-2">
                     <span className="text-[10px] font-bold tracking-widest uppercase text-amber-400">
-                      Sol Sayfa · Recipe {activeChapterIndex + 1}
+                      Left Page · Recipe {activeChapterIndex + 1}
                     </span>
                     <h3 className="text-lg font-bold font-imperial-heading leading-snug">
                       {(() => {
@@ -904,7 +901,7 @@ Konunuzun temel noktalarını burada açıklamaya başlayın.`,
               <div className="p-6 bg-slate-950 border border-slate-800 rounded-lg min-h-[420px] max-h-[550px] overflow-y-auto font-serif-body text-slate-200 leading-relaxed space-y-4">
                 <div className="border-b border-slate-800 pb-3 mb-4">
                   <div className="text-xs uppercase font-sans tracking-wider text-indigo-400 font-semibold">
-                    {project.presetType === 'recipe' ? `Tarif ${activeChapterIndex + 1}` : `Bölüm ${activeChapterIndex + 1}`}
+                    {project.presetType === 'recipe' ? `Recipe ${activeChapterIndex + 1}` : `Chapter ${activeChapterIndex + 1}`}
                   </div>
                   <h1 className="text-xl font-bold font-serif-heading text-white mt-1">
                     {activeChapter?.title}
@@ -971,69 +968,69 @@ Konunuzun temel noktalarını burada açıklamaya başlayın.`,
           <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-sm space-y-3">
             <h2 className="text-sm font-semibold text-slate-100 flex items-center gap-2">
               <FileText className="w-4 h-4 text-sky-400" />
-              <span>Kitap Detayları</span>
+              <span>Book Details</span>
             </h2>
 
             <div>
               <label className="block text-xs font-semibold text-slate-400 mb-1">
-                Kitap Başlığı
+                Book Title
               </label>
               <input
                 type="text"
                 value={project.title}
                 onChange={(e) => onUpdateProject({ ...project, title: e.target.value })}
-                placeholder="Kitap başlığı"
+                placeholder="Book title"
                 className="w-full px-3 py-1.5 text-xs text-white bg-slate-950 border border-slate-750 rounded-lg focus:outline-none focus:ring-1 focus:ring-indigo-500"
               />
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-slate-400 mb-1">
-                Alt Başlık
+                Subtitle
               </label>
               <input
                 type="text"
                 value={project.subtitle}
                 onChange={(e) => onUpdateProject({ ...project, subtitle: e.target.value })}
-                placeholder="Açıklayıcı alt başlık"
+                placeholder="Descriptive subtitle"
                 className="w-full px-3 py-1.5 text-xs text-white bg-slate-950 border border-slate-750 rounded-lg focus:outline-none focus:ring-1 focus:ring-indigo-500"
               />
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-slate-400 mb-1">
-                Yazar Adı
+                Author Name
               </label>
               <input
                 type="text"
                 value={project.author}
                 onChange={(e) => onUpdateProject({ ...project, author: e.target.value })}
-                placeholder="Yazar adı veya unvan"
+                placeholder="Author name or title"
                 className="w-full px-3 py-1.5 text-xs text-white bg-slate-950 border border-slate-750 rounded-lg focus:outline-none focus:ring-1 focus:ring-indigo-500"
               />
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-slate-400 mb-1">
-                Baskı / Edisyon
+                Edition
               </label>
               <input
                 type="text"
                 value={project.edition}
                 onChange={(e) => onUpdateProject({ ...project, edition: e.target.value })}
-                placeholder="Örn: Gurme Koleksiyonu 2026"
+                placeholder="e.g. Collector's Edition 2026"
                 className="w-full px-3 py-1.5 text-xs text-white bg-slate-950 border border-slate-750 rounded-lg focus:outline-none focus:ring-1 focus:ring-indigo-500"
               />
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-slate-400 mb-1">
-                Arka Kapak Tanıtımı
+                Back Cover Description
               </label>
               <textarea
                 value={project.description}
                 onChange={(e) => onUpdateProject({ ...project, description: e.target.value })}
-                placeholder="Kitap özeti ve tanıtımı..."
+                placeholder="Short book synopsis and blurb..."
                 rows={3}
                 className="w-full px-3 py-2 text-xs text-white bg-slate-950 border border-slate-750 rounded-lg focus:outline-none focus:ring-1 focus:ring-indigo-500"
               />
@@ -1044,7 +1041,7 @@ Konunuzun temel noktalarını burada açıklamaya başlayın.`,
               onClick={onGoToCover}
               className="w-full mt-2 text-center text-xs font-medium text-indigo-400 hover:text-indigo-300 py-2 border border-indigo-900/60 bg-indigo-950/40 rounded-lg transition-colors"
             >
-              Kapak ve Sayfa Stilini Düzenle →
+              Edit Cover &amp; Page Style →
             </button>
           </div>
         </div>

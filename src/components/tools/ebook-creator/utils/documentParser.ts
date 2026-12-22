@@ -43,9 +43,9 @@ export function detectChaptersFromRawText(rawText: string): DetectedChapter[] {
     if (content.length > 0 || currentTitle.trim().length > 0) {
       const wordCount = calculateWordCount(content);
       chapters.push({
-        title: currentTitle || `Bölüm ${chapters.length + 1}`,
+        title: currentTitle || `Chapter ${chapters.length + 1}`,
         subtitle: currentSubtitle || undefined,
-        content: content || 'Bölüm içeriği boş.',
+        content: content || 'Chapter content is empty.',
         wordCount,
       });
       currentLines = [];
@@ -84,7 +84,7 @@ export function detectChaptersFromRawText(rawText: string): DetectedChapter[] {
           // e.g. "Bölüm 1: Yapay Zekâ" -> title: "Bölüm 1", subtitle: "Yapay Zekâ"
           const numberPart = match[1];
           const namePart = (match[2] || '').trim();
-          currentTitle = `Bölüm ${numberPart}${namePart ? ': ' + namePart : ''}`;
+          currentTitle = `Chapter ${numberPart}${namePart ? ': ' + namePart : ''}`;
         } else if (pattern === chapterRegexPatterns[1]) {
           // Markdown H1 "# Title"
           currentTitle = match[1].trim();
@@ -133,7 +133,7 @@ export function detectChaptersFromRawText(rawText: string): DetectedChapter[] {
         if (tempWords >= 350) {
           const content = tempLines.join('\n\n').trim();
           splitChapters.push({
-            title: `Bölüm ${chCount}`,
+            title: `Chapter ${chCount}`,
             content,
             wordCount: calculateWordCount(content),
           });
@@ -146,7 +146,7 @@ export function detectChaptersFromRawText(rawText: string): DetectedChapter[] {
       if (tempLines.length > 0) {
         const content = tempLines.join('\n\n').trim();
         splitChapters.push({
-          title: `Bölüm ${chCount}`,
+          title: `Chapter ${chCount}`,
           content,
           wordCount: calculateWordCount(content),
         });
@@ -162,7 +162,7 @@ export function detectChaptersFromRawText(rawText: string): DetectedChapter[] {
   if (chapters.length === 0) {
     return [
       {
-        title: 'Bölüm 1',
+        title: 'Chapter 1',
         content: rawText.trim(),
         wordCount: calculateWordCount(rawText),
       },

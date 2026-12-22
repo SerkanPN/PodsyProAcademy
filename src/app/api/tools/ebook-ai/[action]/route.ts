@@ -17,7 +17,7 @@ export async function POST(
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
     return NextResponse.json(
-      { error: 'GEMINI_API_KEY ortam değişkeni tanımlı değil.' },
+      { error: 'GEMINI_API_KEY environment variable is not configured.' },
       { status: 503 }
     );
   }
@@ -35,32 +35,32 @@ export async function POST(
         chapterCount?: number;
       };
       if (!body.topic || !body.topic.trim()) {
-        return NextResponse.json({ error: 'Kitap konusu boş bırakılamaz.' }, { status: 400 });
+        return NextResponse.json({ error: 'Book topic cannot be empty.' }, { status: 400 });
       }
       const chapterCount = Math.min(8, Math.max(2, Number(body.chapterCount) || 4));
-      const language = body.language || 'tr';
-      const langName = language === 'tr' ? 'Türkçe' : language === 'en' ? 'English' : language;
+      const language = body.language || 'en';
+      const langName = language === 'tr' ? 'Turkish' : language === 'en' ? 'English' : language;
 
-      const prompt = `Sen profesyonel bir kitap editörü ve çok satan yazarsın. Aşağıdaki konu için bir e-kitap taslağı hazırla:
+      const prompt = `You are a professional book editor and bestselling author. Create an e-book outline for the following topic:
 
-Konu: ${body.topic.slice(0, 500)}
-Hedef Kitle: ${(body.targetAudience || 'Genel okuyucular ve profesyoneller').slice(0, 300)}
-Ton / Üslup: ${(body.tone || 'Pratik, ilham verici, akıcı ve bilgilendirici').slice(0, 200)}
-Bölüm Sayısı: ${chapterCount}
-Dil: ${langName}
+Topic: ${body.topic.slice(0, 500)}
+Target Audience: ${(body.targetAudience || 'General readers and professionals').slice(0, 300)}
+Tone / Style: ${(body.tone || 'Practical, inspiring, fluent, and informative').slice(0, 200)}
+Chapter Count: ${chapterCount}
+Language: ${langName}
 
-Lütfen yanıtını SADECE geçerli bir JSON nesnesi olarak döndür. JSON yapısı tam olarak şöyle olmalıdır:
+Return ONLY a valid JSON object matching this exact structure:
 {
-  "title": "Çarpıcı ve profesyonel kitap başlığı",
-  "subtitle": "Açıklayıcı alt başlık",
-  "description": "Kitabın 2-3 cümlelik arka kapak / tanıtım bülteni",
-  "suggestedAuthor": "Önerilen yazar adı veya unvanı",
-  "tagline": "Kısa çarpıcı slogan (maks 5 kelime)",
+  "title": "Compelling, professional book title",
+  "subtitle": "Descriptive subtitle",
+  "description": "2-3 sentence back-cover synopsis",
+  "suggestedAuthor": "Suggested author name or title",
+  "tagline": "Short punchy tagline (max 5 words)",
   "chapters": [
     {
-      "title": "Bölüm Başlığı",
-      "subtitle": "Bölüm alt başlığı",
-      "summary": "Bu bölümde ele alınacak ana fikirler ve hedefler (1-2 cümle)"
+      "title": "Chapter Title",
+      "subtitle": "Chapter subtitle",
+      "summary": "Core ideas and goals covered in this chapter (1-2 sentences)"
     }
   ]
 }`;
@@ -83,24 +83,24 @@ Lütfen yanıtını SADECE geçerli bir JSON nesnesi olarak döndür. JSON yapı
         language?: string;
         tone?: string;
       };
-      const langName = body.language === 'tr' || !body.language ? 'Türkçe' : 'English';
-      const prompt = `Sen alanında uzman bir yazarsın. Aşağıdaki kitap bölümünün tam içeriğini Markdown formatında yaz.
+      const langName = body.language === 'tr' ? 'Turkish' : 'English';
+      const prompt = `You are a subject-matter expert author. Write the full content of the following book chapter in Markdown format.
 
-Kitap Adı: ${(body.bookTitle || '').slice(0, 300)}
-Bölüm Adı: ${(body.chapterTitle || '').slice(0, 300)}
-Bölüm Alt Başlığı: ${(body.chapterSubtitle || '').slice(0, 300)}
-Bölüm Özeti/Kapsamı: ${(body.summary || '').slice(0, 800)}
-Hedef Dil: ${langName}
-Üslup: ${(body.tone || 'Akıcı, derinlikli, pratik ve öğretici').slice(0, 200)}
+Book Title: ${(body.bookTitle || '').slice(0, 300)}
+Chapter Title: ${(body.chapterTitle || '').slice(0, 300)}
+Chapter Subtitle: ${(body.chapterSubtitle || '').slice(0, 300)}
+Chapter Summary / Scope: ${(body.summary || '').slice(0, 800)}
+Target Language: ${langName}
+Tone: ${(body.tone || 'Fluent, insightful, practical, and instructive').slice(0, 200)}
 
-Biçimlendirme Kuralları:
-- Bölüm için güçlü bir giriş paragrafı yaz.
-- 2-3 adet mantıksal alt başlık (## Başlık) kullan.
-- Madde imleri (- Madde) ve önemli ipuçları ekle.
-- En az bir adet alıntı veya vurgu kutusu (> [!NOTE] Önemli bilgi...) ekle.
-- Bölüm sonunda pratik bir çıkarım veya kontrol listesi sun.
-- İçerik yaklaşık 350-500 kelime civarında, somut ve doyurucu olsun.
-- Başlangıçta Bölüm adını # ile tekrar yazma, doğrudan metne başla.`;
+Formatting rules:
+- Open with a strong introductory paragraph.
+- Include 2-3 logical subheadings (## Heading).
+- Add bullet points (- Item) and actionable tips.
+- Include at least one callout box (> [!NOTE] Key takeaway...).
+- End with a practical summary or checklist.
+- Aim for approximately 350-500 words of concrete, substantive content.
+- Do not repeat the chapter title with # at the top; start directly with the body text.`;
 
       const response = await ai.models.generateContent({
         model: 'gemini-4-hydrogen',
@@ -113,19 +113,21 @@ Biçimlendirme Kuralları:
       const body = (await req.json()) as {
         text?: string;
         action?: 'expand' | 'summarize' | 'polish' | 'actionable';
+        language?: string;
       };
       if (!body.text || !body.text.trim()) {
-        return NextResponse.json({ error: 'Geliştirilecek metin boş olamaz.' }, { status: 400 });
+        return NextResponse.json({ error: 'Text to enhance cannot be empty.' }, { status: 400 });
       }
-      let instruction = 'Metni daha akıcı ve profesyonel hale getir.';
+      const langName = body.language === 'tr' ? 'Turkish' : 'English';
+      let instruction = `Make the following text more fluent, clear, and professional. Respond in ${langName}.`;
       if (body.action === 'expand') {
-        instruction = 'Metni daha detaylandır, somut örnekler ve açıklamalar ekleyerek zenginleştir.';
+        instruction = `Expand and enrich the following text with concrete examples and deeper explanations. Respond in ${langName}.`;
       } else if (body.action === 'summarize') {
-        instruction = 'Metnin ana fikrini koruyarak daha kısa, öz ve net bir biçimde özetle.';
+        instruction = `Summarize the following text concisely while preserving its core message. Respond in ${langName}.`;
       } else if (body.action === 'actionable') {
-        instruction = 'Metni doğrudan uygulanabilir adımlara ve pratik kontrol listesine dönüştür.';
+        instruction = `Transform the following text into direct actionable steps and a practical checklist. Respond in ${langName}.`;
       }
-      const prompt = `${instruction}\n\nOrijinal Metin:\n${body.text.slice(0, 12000)}\n\nYanıtında sadece geliştirilmiş Markdown metnini döndür, ek açıklama ekleme.`;
+      const prompt = `${instruction}\n\nOriginal Text:\n${body.text.slice(0, 12000)}\n\nReturn only the enhanced Markdown text with no extra commentary.`;
       const response = await ai.models.generateContent({
         model: 'gemini-4-hydrogen',
         contents: prompt,
@@ -133,9 +135,9 @@ Biçimlendirme Kuralları:
       return NextResponse.json({ enhancedText: response.text || '' });
     }
 
-    return NextResponse.json({ error: 'Bilinmeyen endpoint' }, { status: 404 });
+    return NextResponse.json({ error: 'Unknown endpoint' }, { status: 404 });
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Bilinmeyen hata';
+    const message = err instanceof Error ? err.message : 'Unknown error';
     console.error('Ebook Gemini API Error:', message);
     return NextResponse.json({ error: message }, { status: 500 });
   }

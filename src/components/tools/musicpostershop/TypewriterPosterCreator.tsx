@@ -661,7 +661,7 @@ export default function TypewriterPosterCreator() {
             <input type="text" value={salutationText} onChange={(e) => setSalutationText(e.target.value)} />
           </div>
           <div className="form-row">
-            <label>Mektup / Şiir Body Text</label>
+            <label>Letter / Poem Body Text</label>
             <textarea 
               value={bodyText} 
               onChange={(e) => setBodyText(e.target.value)}

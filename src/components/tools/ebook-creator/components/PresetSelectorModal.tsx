@@ -114,10 +114,10 @@ Write your manuscript directly in this editor, import a .txt or .doc file with a
             </div>
             <div>
               <h2 className="text-base font-semibold text-white">
-                Kitap Şablonları & Presetler
+                Book Templates &amp; Presets
               </h2>
               <p className="text-xs text-slate-400">
-                Türe özel sayfa düzenleri, renk paletleri ve hazır içerik kartları seçin.
+                Choose genre-specific page layouts, color palettes, and starter content cards.
               </p>
             </div>
           </div>
@@ -150,7 +150,7 @@ Write your manuscript directly in this editor, import a .txt or .doc file with a
                       </h3>
                       {opt.type === 'recipe' && (
                         <span className="text-[10px] text-amber-400 font-semibold uppercase tracking-wider">
-                          Popüler · Özel Kartlar
+                          Popular · Custom Cards
                         </span>
                       )}
                     </div>
@@ -161,7 +161,7 @@ Write your manuscript directly in this editor, import a .txt or .doc file with a
                 </div>
 
                 <div className="mt-4 pt-3 border-t border-slate-900 flex items-center justify-between text-xs text-indigo-400 group-hover:text-indigo-300 font-medium">
-                  <span>Şablonu Uygula</span>
+                  <span>Apply Template</span>
                   <span>→</span>
                 </div>
               </div>
@@ -176,7 +176,7 @@ Write your manuscript directly in this editor, import a .txt or .doc file with a
             onClick={onClose}
             className="px-4 py-2 text-xs font-medium text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-750 rounded-lg transition-colors"
           >
-            Kapat
+            Close
           </button>
         </div>
       </div>

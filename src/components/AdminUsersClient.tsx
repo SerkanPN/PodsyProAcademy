@@ -172,7 +172,7 @@ export function AdminUsersClient({
     setEditWebsite(u.website_url || '');
     setEditTimezone(u.timezone || '');
     setEditBio(u.bio || '');
-    setEditLocale(u.preferred_locale || 'tr');
+    setEditLocale(u.preferred_locale || 'en');
     setEditRole(u.role === 'tools_only' ? 'level_1' : u.role);
     setEditStatus(u.account_status || (u.role === 'free' ? 'pending_payment' : 'active'));
     setEditNotes(u.admin_notes || '');

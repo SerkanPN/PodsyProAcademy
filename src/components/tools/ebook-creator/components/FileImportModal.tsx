@@ -18,7 +18,7 @@ export const FileImportModal: React.FC<FileImportModalProps> = ({
   const [pastedText, setPastedText] = useState('');
   const [fileName, setFileName] = useState<string | null>(null);
   const [detectedChapters, setDetectedChapters] = useState<DetectedChapter[]>([]);
-  const [suggestedTitle, setSuggestedTitle] = useState('İçe Aktarılan E-Kitap');
+  const [suggestedTitle, setSuggestedTitle] = useState('Imported E-Book');
   const [createNewBook, setCreateNewBook] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -27,13 +27,13 @@ export const FileImportModal: React.FC<FileImportModalProps> = ({
 
   const handleProcessText = (text: string, sourceName?: string) => {
     if (!text || !text.trim()) {
-      setError('İçerik boş görünüyor.');
+      setError('Content appears to be empty.');
       return;
     }
 
     const detected = detectChaptersFromRawText(text);
     if (detected.length === 0) {
-      setError('Metin içeriğinde bölüm bulunamadı.');
+      setError('No chapters could be detected in this text.');
       return;
     }
 
@@ -45,7 +45,7 @@ export const FileImportModal: React.FC<FileImportModalProps> = ({
         .replace(/\.[^/.]+$/, '')
         .replace(/[_-]/g, ' ')
         .trim();
-      setSuggestedTitle(cleanName || 'İçe Aktarılan E-Kitap');
+      setSuggestedTitle(cleanName || 'Imported E-Book');
     }
   };
 
@@ -62,7 +62,7 @@ export const FileImportModal: React.FC<FileImportModalProps> = ({
     };
 
     reader.onerror = () => {
-      setError('Dosya okunurken bir hata oluştu.');
+      setError('An error occurred while reading the file.');
     };
 
     reader.readAsText(file);
@@ -101,10 +101,10 @@ export const FileImportModal: React.FC<FileImportModalProps> = ({
             </div>
             <div>
               <h2 className="text-base font-semibold text-white">
-                Dosya İçe Aktarma & Otomatik Bölümlendirme
+                Import File &amp; Auto-Split Chapters
               </h2>
               <p className="text-xs text-slate-400">
-                .txt, .md, .doc veya kopyalanan metinden bölümleri otomatik olarak tanıyın.
+                Automatically detect chapters from .txt, .md, .doc, or pasted manuscript text.
               </p>
             </div>
           </div>
@@ -140,7 +140,7 @@ export const FileImportModal: React.FC<FileImportModalProps> = ({
                       : 'text-slate-400 hover:text-slate-200'
                   }`}
                 >
-                  Dosya Yükle (.txt, .md, .doc)
+                  Upload File (.txt, .md, .doc)
                 </button>
                 <button
                   type="button"
@@ -151,7 +151,7 @@ export const FileImportModal: React.FC<FileImportModalProps> = ({
                       : 'text-slate-400 hover:text-slate-200'
                   }`}
                 >
-                  Metin Yapıştır
+                  Paste Text
                 </button>
               </div>
 
@@ -174,36 +174,36 @@ export const FileImportModal: React.FC<FileImportModalProps> = ({
                     <FileText className="w-6 h-6" />
                   </div>
                   <div className="text-sm font-semibold text-white">
-                    Dosyanızı buraya sürükleyin veya seçin
+                    Drag and drop your file here, or browse
                   </div>
                   <p className="text-xs text-slate-400 mt-1">
-                    TXT, Markdown (.md), DOC metin dosyaları desteklenir
+                    Supports TXT, Markdown (.md), and DOC text files
                   </p>
                   <div className="mt-4 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-200 bg-slate-800 hover:bg-slate-700 rounded-lg border border-slate-700">
                     <Upload className="w-3.5 h-3.5" />
-                    <span>Cihazdan Dosya Seç</span>
+                    <span>Choose File from Device</span>
                   </div>
                 </div>
               ) : (
                 /* Textarea paste */
                 <div className="space-y-3">
                   <label className="block text-xs font-semibold text-slate-300">
-                    Kitap Metnini Buraya Yapıştırın:
+                    Paste Your Manuscript Text Here:
                   </label>
                   <textarea
                     rows={10}
                     value={pastedText}
                     onChange={(e) => setPastedText(e.target.value)}
-                    placeholder="Bölüm 1: Giriş...&#10;Metin içeriği...&#10;&#10;Bölüm 2: İkinci Bölüm...&#10;Metin içeriği..."
+                    placeholder="Chapter 1: Introduction...&#10;Body content...&#10;&#10;Chapter 2: Next Steps...&#10;Body content..."
                     className="w-full px-3 py-2 text-xs text-white bg-slate-950 border border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono leading-relaxed"
                   />
                   <button
                     type="button"
                     disabled={!pastedText.trim()}
-                    onClick={() => handleProcessText(pastedText, 'Yapıştırılan Metin')}
+                    onClick={() => handleProcessText(pastedText, 'Pasted Manuscript')}
                     className="w-full py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 rounded-lg transition-colors cursor-pointer"
                   >
-                    Bölümleri Otomatik Algıla ve Ayrıştır
+                    Detect &amp; Split Chapters Automatically
                   </button>
                 </div>
               )}
@@ -215,7 +215,7 @@ export const FileImportModal: React.FC<FileImportModalProps> = ({
                 <div className="flex items-center gap-2">
                   <Check className="w-4 h-4 text-emerald-400" />
                   <span>
-                    <strong>{detectedChapters.length} bölüm</strong> başarıyla algılandı (Toplam ~{totalWords.toLocaleString('tr-TR')} kelime).
+                    <strong>{detectedChapters.length} chapters</strong> detected (~{totalWords.toLocaleString('en-US')} words total).
                   </span>
                 </div>
                 <button
@@ -223,13 +223,13 @@ export const FileImportModal: React.FC<FileImportModalProps> = ({
                   onClick={() => setDetectedChapters([])}
                   className="text-emerald-400 hover:text-emerald-200 text-[11px] underline"
                 >
-                  Farklı Dosya Seç
+                  Choose Another File
                 </button>
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-slate-300 mb-1">
-                  Önerilen Kitap Başlığı
+                  Suggested Book Title
                 </label>
                 <input
                   type="text"
@@ -242,7 +242,7 @@ export const FileImportModal: React.FC<FileImportModalProps> = ({
               {/* Detected chapters list */}
               <div>
                 <div className="text-xs font-semibold text-slate-400 mb-2 uppercase tracking-wider">
-                  Algılanan Bölümler Listesi
+                  Detected Chapters
                 </div>
                 <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
                   {detectedChapters.map((ch, idx) => (
@@ -258,7 +258,7 @@ export const FileImportModal: React.FC<FileImportModalProps> = ({
                           <span className="truncate">{ch.title}</span>
                         </div>
                         <span className="text-[11px] text-slate-400 font-mono">
-                          {ch.wordCount} kelime
+                          {ch.wordCount} words
                         </span>
                       </div>
                       <p className="text-[11px] text-slate-400 mt-1 line-clamp-2 italic">
@@ -279,7 +279,7 @@ export const FileImportModal: React.FC<FileImportModalProps> = ({
                     onChange={() => setCreateNewBook(true)}
                     className="text-indigo-600 focus:ring-indigo-500"
                   />
-                  <span>Yeni bir e-kitap projesi olarak oluştur (Önerilen)</span>
+                  <span>Create as a new e-book project (Recommended)</span>
                 </label>
 
                 <label className="flex items-center gap-2 cursor-pointer text-slate-200">
@@ -290,7 +290,7 @@ export const FileImportModal: React.FC<FileImportModalProps> = ({
                     onChange={() => setCreateNewBook(false)}
                     className="text-indigo-600 focus:ring-indigo-500"
                   />
-                  <span>Mevcut açık olan kitaba bölüm olarak ekle</span>
+                  <span>Append as chapters to the current open book</span>
                 </label>
               </div>
             </div>
@@ -304,7 +304,7 @@ export const FileImportModal: React.FC<FileImportModalProps> = ({
             onClick={onClose}
             className="px-4 py-2 text-xs font-medium text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-750 rounded-lg transition-colors"
           >
-            Vazgeç
+            Cancel
           </button>
 
           {detectedChapters.length > 0 && (
@@ -314,7 +314,7 @@ export const FileImportModal: React.FC<FileImportModalProps> = ({
               className="flex items-center gap-2 px-5 py-2 text-xs sm:text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg shadow-md shadow-indigo-600/30 transition-all cursor-pointer"
             >
               <Check className="w-4 h-4" />
-              <span>İçeriği Stüdyoya Aktar</span>
+              <span>Import into Studio</span>
             </button>
           )}
         </div>

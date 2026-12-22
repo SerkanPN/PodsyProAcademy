@@ -2022,7 +2022,7 @@ export default function AlbumPosterBuilder() {
         </div>
         
         {/* TOAST NOTIFICATION */}
-        <div id="toast">✓ İşlem tamamlandı</div>
+        <div id="toast">✓ Done</div>
 
         {/* FONT SEÇİCİ DROPDOWN EKLENDİ */}
         {isFontDropdownOpen && (

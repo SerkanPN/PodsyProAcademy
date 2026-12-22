@@ -52,7 +52,7 @@ export const TopNav: React.FC<TopNavProps> = ({
             }`}
           >
             <FileText className="w-4 h-4 text-indigo-400" />
-            <span>Bölüm Editörü</span>
+            <span>Chapter Editor</span>
           </button>
 
           <button
@@ -65,7 +65,7 @@ export const TopNav: React.FC<TopNavProps> = ({
             }`}
           >
             <Palette className="w-4 h-4 text-sky-400" />
-            <span>Kapak &amp; Stil</span>
+            <span>Cover &amp; Style</span>
           </button>
 
           <button
@@ -78,7 +78,7 @@ export const TopNav: React.FC<TopNavProps> = ({
             }`}
           >
             <BookOpen className="w-4 h-4 text-emerald-400" />
-            <span>Sayfa Önizleme</span>
+            <span>Page Preview</span>
           </button>
         </nav>
 
@@ -87,40 +87,40 @@ export const TopNav: React.FC<TopNavProps> = ({
             type="button"
             onClick={onOpenFileImport}
             className="hidden xl:flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg transition-colors whitespace-nowrap"
-            title="TXT veya DOC dosyasından bölümleri otomatik ayrıştır"
+            title="Automatically parse chapters from a TXT or DOC file"
           >
             <Upload className="w-3.5 h-3.5 text-indigo-400" />
-            <span>Dosya Yükle</span>
+            <span>Upload File</span>
           </button>
 
           <button
             type="button"
             onClick={onOpenImageManager}
             className="hidden lg:flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-emerald-300 hover:text-white bg-emerald-950/60 hover:bg-emerald-900/60 border border-emerald-800/60 rounded-lg transition-colors whitespace-nowrap"
-            title="Görsel ekle, boyutlandır ve arka plan filigranı yerleştir"
+            title="Add images, resize, and place background watermarks"
           >
             <ImageIcon className="w-3.5 h-3.5 text-emerald-400" />
-            <span>Görseller</span>
+            <span>Images</span>
           </button>
 
           <button
             type="button"
             onClick={onOpenPresetModal}
             className="hidden md:flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-amber-300 hover:text-white bg-amber-950/60 hover:bg-amber-900/60 border border-amber-800/60 rounded-lg transition-colors whitespace-nowrap"
-            title="Yemek tarifleri kitabı ve diğer şablonlar"
+            title="Recipe book and other book templates"
           >
             <UtensilsCrossed className="w-3.5 h-3.5 text-amber-400" />
-            <span>Şablonlar</span>
+            <span>Templates</span>
           </button>
 
           <button
             type="button"
             onClick={onOpenAiWizard}
             className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-indigo-300 bg-indigo-950/60 hover:bg-indigo-900/80 border border-indigo-800/60 rounded-lg transition-colors whitespace-nowrap"
-            title="Yapay zekâ ile taslak üret"
+            title="Generate a book outline with AI"
           >
             <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
-            <span>AI Asistanı</span>
+            <span>AI Assistant</span>
           </button>
         </div>
       </div>

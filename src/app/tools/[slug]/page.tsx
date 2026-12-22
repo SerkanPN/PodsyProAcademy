@@ -113,7 +113,7 @@ export default async function ToolWorkspacePage({
               </span>
               {!tool.is_active && (
                 <span className="rounded bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold uppercase text-amber-300">
-                  Taslak / Gizli
+                  {locale === 'tr' ? 'Taslak / Gizli' : locale === 'id' ? 'Draf / Tersembunyi' : 'Draft / Hidden'}
                 </span>
               )}
             </div>
@@ -149,7 +149,11 @@ export default async function ToolWorkspacePage({
         </div>
       ) : (
         <div className="mx-auto max-w-xl px-4 py-16 text-center text-xs text-zinc-400">
-          Geçersiz araç bağlantısı yapılandırılmış. Lütfen yönetici ile iletişime geçin.
+          {locale === 'tr'
+            ? 'Geçersiz araç bağlantısı yapılandırılmış. Lütfen yönetici ile iletişime geçin.'
+            : locale === 'id'
+              ? 'Tautan alat tidak valid. Silakan hubungi administrator.'
+              : 'An invalid tool link is configured. Please contact an administrator.'}
         </div>
       )}
     </div>

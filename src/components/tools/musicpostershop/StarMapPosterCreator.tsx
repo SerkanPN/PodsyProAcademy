@@ -766,7 +766,7 @@ export default function StarMapPosterCreator() {
             </div>
           </div>
           <div className="form-row">
-            <label>Takımyıldız (Constellation) Color</label>
+            <label>Constellation Color</label>
             <div className="color-row">
               <input type="color" value={accentColor} onChange={(e) => setAccentColor(e.target.value)} />
               <input type="text" value={accentColor} onChange={(e) => setAccentColor(e.target.value)} />

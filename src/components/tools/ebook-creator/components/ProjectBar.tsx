@@ -57,7 +57,7 @@ export const ProjectBar: React.FC<ProjectBarProps> = ({
             >
               <Book className="w-4 h-4 text-indigo-400 shrink-0" />
               <span className="truncate max-w-[200px] sm:max-w-[280px]">
-                {currentProject.title || 'Başlıksız E-Kitap'}
+                {currentProject.title || 'Untitled E-Book'}
               </span>
               <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0" />
             </button>
@@ -71,7 +71,7 @@ export const ProjectBar: React.FC<ProjectBarProps> = ({
                 />
                 <div className="absolute left-0 top-full mt-1.5 w-80 bg-slate-900 border border-slate-700/80 rounded-xl shadow-2xl z-50 py-1.5 overflow-hidden">
                   <div className="px-3 py-1.5 text-xs font-semibold text-slate-400 border-b border-slate-800">
-                    Kayıtlı E-Kitaplar ({projects.length})
+                    Saved E-Books ({projects.length})
                   </div>
                   <div className="max-h-60 overflow-y-auto py-1">
                     {projects.map((proj) => {
@@ -93,8 +93,8 @@ export const ProjectBar: React.FC<ProjectBarProps> = ({
                           <div className="truncate pr-2">
                             <div className="font-medium truncate">{proj.title}</div>
                             <div className="text-[11px] text-slate-400">
-                              {proj.author} · {proj.chapters.length} Bölüm
-                              {proj.presetType === 'recipe' && ' · Yemek Kitabı'}
+                              {proj.author} · {proj.chapters.length} Chapters
+                              {proj.presetType === 'recipe' && ' · Cookbook'}
                             </div>
                           </div>
                           {isSelected && (
@@ -114,7 +114,7 @@ export const ProjectBar: React.FC<ProjectBarProps> = ({
                       className="flex-1 flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-200 hover:text-white bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors"
                     >
                       <Plus className="w-3.5 h-3.5" />
-                      <span>Yeni Kitap</span>
+                      <span>New Book</span>
                     </button>
                   </div>
                 </div>
@@ -126,52 +126,52 @@ export const ProjectBar: React.FC<ProjectBarProps> = ({
             type="button"
             onClick={onNewBook}
             className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-slate-300 hover:text-white bg-slate-900 hover:bg-slate-800 border border-slate-750 rounded-lg transition-colors"
-            title="Sıfırdan yeni bir e-kitap oluştur"
+            title="Create a new e-book from scratch"
           >
             <Plus className="w-3.5 h-3.5 text-slate-400" />
-            <span className="hidden sm:inline">Yeni</span>
+            <span className="hidden sm:inline">New</span>
           </button>
 
           <button
             type="button"
             onClick={onOpenFileImport}
             className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-indigo-300 hover:text-white bg-indigo-950/40 hover:bg-indigo-900/60 border border-indigo-800/60 rounded-lg transition-colors"
-            title="Dosya yükle (.txt / .doc) ve bölümleri otomatik ayrıştır"
+            title="Upload a file (.txt / .doc) and automatically parse chapters"
           >
             <Upload className="w-3.5 h-3.5 text-indigo-400" />
-            <span>Dosya İçe Aktar</span>
+            <span>Import File</span>
           </button>
 
           <button
             type="button"
             onClick={onOpenImageManager}
             className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-emerald-300 hover:text-white bg-emerald-950/40 hover:bg-emerald-900/60 border border-emerald-800/60 rounded-lg transition-colors"
-            title="Görsel ekle, boyutlandır ve arka plan filigranı yerleştir"
+            title="Add images, resize, and place background watermarks"
           >
             <ImageIcon className="w-3.5 h-3.5 text-emerald-400" />
-            <span>Görseller ({currentProject.images?.length || 0})</span>
+            <span>Images ({currentProject.images?.length || 0})</span>
           </button>
 
           <button
             type="button"
             onClick={onOpenPresetModal}
             className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-amber-300 hover:text-white bg-amber-950/40 hover:bg-amber-900/60 border border-amber-800/60 rounded-lg transition-colors"
-            title="Yemek tarifleri kitabı ve hazır presetler"
+            title="Recipe book and ready-made presets"
           >
             <UtensilsCrossed className="w-3.5 h-3.5 text-amber-400" />
-            <span>Şablonlar</span>
+            <span>Templates</span>
           </button>
         </div>
 
         {/* Clean Unboxed Metadata with Typographic Separators (Strict Zero-Pill Discipline) */}
         <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
-          <span>{currentProject.chapters.length} Bölüm</span>
+          <span>{currentProject.chapters.length} Chapters</span>
           <span aria-hidden="true">·</span>
-          <span>{totalWords.toLocaleString('tr-TR')} Kelime</span>
+          <span>{totalWords.toLocaleString('en-US')} Words</span>
           <span aria-hidden="true">·</span>
-          <span>~{estimatedPages} Sayfa</span>
+          <span>~{estimatedPages} Pages</span>
           <span aria-hidden="true">·</span>
-          <span>~{readingTime} dk Okuma</span>
+          <span>~{readingTime} min Read</span>
           <span aria-hidden="true">·</span>
           <button
             type="button"
@@ -179,7 +179,7 @@ export const ProjectBar: React.FC<ProjectBarProps> = ({
             className="inline-flex items-center gap-1 text-indigo-400 hover:text-indigo-300 transition-colors font-medium cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5" />
-            <span>AI ile Genişlet</span>
+            <span>Expand with AI</span>
           </button>
         </div>
       </div>

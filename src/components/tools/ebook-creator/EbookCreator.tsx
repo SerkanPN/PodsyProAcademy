@@ -137,7 +137,7 @@ Key points that orient your reader:
     setProjects((prev) => [newBook, ...prev]);
     setCurrentProjectId(newBook.id);
     setActiveTab('editor');
-    setToastMessage({ text: 'Yeni İngilizce e-kitap projesi oluşturuldu.', type: 'success' });
+    setToastMessage({ text: 'New e-book project created.', type: 'success' });
   };
 
   const handleApplyGeneratedProject = (newProject: EbookProject) => {
@@ -145,7 +145,7 @@ Key points that orient your reader:
     setCurrentProjectId(newProject.id);
     setActiveTab('editor');
     setToastMessage({
-      text: `"${newProject.title}" projesi başarıyla aktarıldı.`,
+      text: `"${newProject.title}" project imported successfully.`,
       type: 'success',
     });
   };
@@ -158,7 +158,7 @@ Key points that orient your reader:
     setCurrentProjectId(presetProject.id);
     setActiveTab('editor');
     setToastMessage({
-      text: `"${presetProject.title}" şablonu yüklendi.`,
+      text: `"${presetProject.title}" template loaded.`,
       type: 'success',
     });
   };
@@ -220,7 +220,7 @@ Key points that orient your reader:
       setCurrentProjectId(newBook.id);
       setActiveTab('editor');
       setToastMessage({
-        text: `${detected.length} bölüm başarıyla yeni kitaba aktarıldı.`,
+        text: `${detected.length} chapters imported into a new book.`,
         type: 'success',
       });
     } else {
@@ -230,7 +230,7 @@ Key points that orient your reader:
         chapters: updatedChapters,
       });
       setToastMessage({
-        text: `${detected.length} yeni bölüm mevcut kitaba eklendi.`,
+        text: `${detected.length} new chapters added to the current book.`,
         type: 'success',
       });
     }

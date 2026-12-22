@@ -978,7 +978,7 @@ export const ReaderPreview: React.FC<ReaderPreviewProps> = ({
               disabled={safeSpreadIndex <= 0}
               onClick={() => setCurrentSpreadIndex((s) => Math.max(0, s - 1))}
               className="p-1.5 text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-750 disabled:opacity-30 rounded-lg transition-colors cursor-pointer"
-              title="Önceki Açık Sayfa"
+              title="Previous Spread"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -992,7 +992,7 @@ export const ReaderPreview: React.FC<ReaderPreviewProps> = ({
               disabled={safeSpreadIndex >= totalSpreads - 1}
               onClick={() => setCurrentSpreadIndex((s) => Math.min(totalSpreads - 1, s + 1))}
               className="p-1.5 text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-750 disabled:opacity-30 rounded-lg transition-colors cursor-pointer"
-              title="Sonraki Açık Sayfa"
+              title="Next Spread"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
@@ -1004,13 +1004,13 @@ export const ReaderPreview: React.FC<ReaderPreviewProps> = ({
               disabled={currentPage <= 1}
               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
               className="p-1.5 text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-750 disabled:opacity-30 rounded-lg transition-colors cursor-pointer"
-              title="Önceki Sayfa"
+              title="Previous Page"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
 
             <span className="text-xs font-medium text-slate-200 whitespace-nowrap">
-              Sayfa {currentPage} / {totalPages}
+              Page {currentPage} / {totalPages}
             </span>
 
             <button
@@ -1018,7 +1018,7 @@ export const ReaderPreview: React.FC<ReaderPreviewProps> = ({
               disabled={currentPage >= totalPages}
               onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
               className="p-1.5 text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-750 disabled:opacity-30 rounded-lg transition-colors cursor-pointer"
-              title="Sonraki Sayfa"
+              title="Next Page"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
@@ -1046,7 +1046,7 @@ export const ReaderPreview: React.FC<ReaderPreviewProps> = ({
             }`}
           >
             <BookOpen className="w-3 h-3" />
-            <span>Çift Sayfa</span>
+            <span>Two-Page Spread</span>
           </button>
           <button
             type="button"
@@ -1057,7 +1057,7 @@ export const ReaderPreview: React.FC<ReaderPreviewProps> = ({
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
-            Tek Sayfa
+            Single Page
           </button>
           <button
             type="button"
@@ -1068,7 +1068,7 @@ export const ReaderPreview: React.FC<ReaderPreviewProps> = ({
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
-            Tüm Kitap
+            Full Book
           </button>
         </div>
 
@@ -1081,23 +1081,23 @@ export const ReaderPreview: React.FC<ReaderPreviewProps> = ({
                 value={project.layout.pageSize}
                 onChange={(e) => onChangePageSize(e.target.value as PageSize)}
                 className="px-2.5 py-1.5 text-xs font-medium text-amber-200 bg-slate-950 border border-amber-800/60 rounded-lg focus:outline-none focus:ring-1 focus:ring-amber-500 max-w-[235px]"
-                title="Poster oranını (≥ 40 inç, 300 DPI) veya Amazon Kindle KDP boyutunu seçin"
+                title="Choose a poster ratio (≥ 40 in, 300 DPI) or Amazon Kindle KDP book size"
               >
-                <optgroup label="Poster Oranları (≥ 40&quot; · 300 DPI)">
+                <optgroup label="Poster Ratios (≥ 40&quot; · 300 DPI)">
                   {PAGE_SIZE_SPECS.filter((s) => s.isPoster).map((s) => (
                     <option key={s.id} value={s.id}>
                       {s.shortLabel}
                     </option>
                   ))}
                 </optgroup>
-                <optgroup label="Amazon Kindle KDP Boyutları">
+                <optgroup label="Amazon Kindle KDP Sizes">
                   {PAGE_SIZE_SPECS.filter((s) => s.isKdp && s.id !== 'Trade').map((s) => (
                     <option key={s.id} value={s.id}>
                       {s.shortLabel}
                     </option>
                   ))}
                 </optgroup>
-                <optgroup label="Genel Baskı Boyutları">
+                <optgroup label="Standard Print Sizes">
                   {PAGE_SIZE_SPECS.filter((s) => !s.isPoster && (!s.isKdp || s.id === 'Trade')).map((s) => (
                     <option key={s.id} value={s.id}>
                       {s.shortLabel}
@@ -1107,7 +1107,7 @@ export const ReaderPreview: React.FC<ReaderPreviewProps> = ({
               </select>
               <span
                 className="hidden xl:inline-block px-2 py-1 text-[10px] font-mono text-emerald-300 bg-slate-950 border border-slate-800 rounded-md whitespace-nowrap"
-                title={`Baskı çözünürlüğü: ${pixelSpec.widthPx} × ${pixelSpec.heightPx} piksel @ ${PRINT_DPI} DPI`}
+                title={`Print resolution: ${pixelSpec.widthPx} × ${pixelSpec.heightPx} pixels @ ${PRINT_DPI} DPI`}
               >
                 {pixelSpec.widthPx}×{pixelSpec.heightPx}px · 300DPI
               </span>
@@ -1118,20 +1118,20 @@ export const ReaderPreview: React.FC<ReaderPreviewProps> = ({
             type="button"
             onClick={onOpenImageManager}
             className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-emerald-300 hover:text-white bg-emerald-950/60 hover:bg-emerald-900/60 border border-emerald-800/60 rounded-lg transition-colors"
-            title="Görsel ekle, boyutlandır ve arka plan filigranı ayarla"
+            title="Add images, resize, and configure background watermarks"
           >
             <ImageIcon className="w-3.5 h-3.5 text-emerald-400" />
-            <span className="hidden md:inline">Görseller</span>
+            <span className="hidden md:inline">Images</span>
           </button>
 
           <button
             type="button"
             onClick={onOpenPresetModal}
             className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-amber-300 hover:text-white bg-amber-950/60 hover:bg-amber-900/60 border border-amber-800/60 rounded-lg transition-colors"
-            title="Yemek kitabı ve diğer hazır şablonlar"
+            title="Cookbook and other ready-made templates"
           >
             <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-            <span className="hidden lg:inline">Şablonlar</span>
+            <span className="hidden lg:inline">Templates</span>
           </button>
         </div>
       </div>

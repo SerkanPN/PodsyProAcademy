@@ -26,8 +26,9 @@ const navItemsTr = [
 ];
 
 export function AppHeader({ active, profile }: AppHeaderProps) {
-  const isAdmin = active === 'admin';
-  const navItems = isAdmin ? navItemsTr : navItemsEn;
+  const isTr = profile?.preferred_locale === 'tr';
+  const navItems = isTr ? navItemsTr : navItemsEn;
+  const isAdmin = active === 'admin' && isTr;
 
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur dark:border-white/10 dark:bg-[#0E0E10]/90">
@@ -73,14 +74,14 @@ export function AppHeader({ active, profile }: AppHeaderProps) {
                   {isAdmin && profile.role === 'admin' ? 'YÖNETİCİ' : profile.role}
                 </span>
               </a>
-              <SignOutButton label={isAdmin ? 'Çıkış Yap' : 'Sign Out'} />
+              <SignOutButton label={isTr ? 'Çıkış Yap' : 'Sign Out'} />
             </>
           ) : (
             <Link
               href={getSubdomainUrl('root', '/login')}
               className="rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-700"
             >
-              {isAdmin ? 'Giriş Yap' : 'Sign In'}
+              {isTr ? 'Giriş Yap' : 'Sign In'}
             </Link>
           )}
         </div>

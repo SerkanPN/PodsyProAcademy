@@ -418,7 +418,7 @@ export default function SpotifyPosterBuilder() {
 
         if (!w.cachedSvgText) {
           if(svg) svg.innerHTML = `<text x="50%" y="50%" text-anchor="middle" fill="#ff4444" font-size="10" dy=".3em">Barcode error</text>`;
-          w.showToast('Barkod yüklenemedi');
+          w.showToast('Failed to load barcode');
           return;
         }
         w.renderBarcodeFromCache();
@@ -473,7 +473,7 @@ export default function SpotifyPosterBuilder() {
           if(spinner) spinner.style.display = 'none';
 
           if (!data.results || data.results.length === 0) {
-            w.showToast('Sonuç bulunamadı');
+            w.showToast('No results found');
             return;
           }
 
@@ -498,7 +498,7 @@ export default function SpotifyPosterBuilder() {
           }
         } catch(e: any) {
           if(spinner) spinner.style.display = 'none';
-          w.showToast('Arama hatası: ' + e.message);
+          w.showToast('Search error: ' + e.message);
         }
       };
 
@@ -525,7 +525,7 @@ export default function SpotifyPosterBuilder() {
 
         const artUrl = item.artworkUrl100.replace('100x100bb', '600x600bb');
         w.setCoverImage(artUrl);
-        w.showToast('✓ ' + item.trackName + ' yüklendi');
+        w.showToast('✓ ' + item.trackName + ' loaded');
       };
 
       w.getExportFilename = function(ext: string) {
@@ -1472,7 +1472,7 @@ export default function SpotifyPosterBuilder() {
         </div>
       </div>
 
-      <div id="toast">✓ İşlem tamamlandı</div>
+      <div id="toast">✓ Done</div>
     </div>
   );
 }

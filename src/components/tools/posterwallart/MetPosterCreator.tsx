@@ -19,15 +19,15 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 // cPanel'inizdeki PHP API URL'ini buraya yazın
 const API_BASE_URL = '/api/tools/met';
 
-// Poster boyutları (px) – gerçek print resolution'ı yüksek tutmak için
+// Poster sizes (px) – kept high-res for print quality
 const POSTER_SIZES = [
-  { label: '50×70 cm (Dikey)',  w: 1417, h: 1984 },
-  { label: '70×100 cm (Dikey)', w: 1984, h: 2835 },
-  { label: '30×40 cm (Dikey)',  w: 850,  h: 1134 },
-  { label: '40×50 cm (Dikey)',  w: 1134, h: 1417 },
-  { label: 'A4 Dikey',          w: 794,  h: 1123 },
-  { label: 'A3 Dikey',          w: 1123, h: 1587 },
-  { label: 'Kare 50×50',        w: 1417, h: 1417 },
+  { label: '50×70 cm (Portrait)',  w: 1417, h: 1984 },
+  { label: '70×100 cm (Portrait)', w: 1984, h: 2835 },
+  { label: '30×40 cm (Portrait)',  w: 850,  h: 1134 },
+  { label: '40×50 cm (Portrait)',  w: 1134, h: 1417 },
+  { label: 'A4 Portrait',          w: 794,  h: 1123 },
+  { label: 'A3 Portrait',          w: 1123, h: 1587 },
+  { label: 'Square 50×50 cm',      w: 1417, h: 1417 },
 ];
 
 const FONT_OPTIONS = [
@@ -133,7 +133,7 @@ export default function METPage() {
         // Varsayılan filtre sütunları
         setActiveFilterCols(['Title', 'Artist Display Name', 'Department', 'Object Date', 'Medium', 'Country']);
       })
-      .catch(() => setError('API\'ye bağlanılamadı. cPanel\'inizdeki met-api.php adresini kontrol edin.'))
+      .catch(() => setError('Could not connect to the MET API service. Please try again.'))
       .finally(() => setLoading(false));
   }, []);
 
@@ -157,7 +157,7 @@ export default function METPage() {
         setSearchTotal(data.total || 0);
         setSearchOffset(offset);
       })
-      .catch(() => setError('Arama başarısız'))
+      .catch(() => setError('Search failed'))
       .finally(() => setLoading(false));
   }, [filters, onlyWithImage]);
 
@@ -301,10 +301,10 @@ export default function METPage() {
   return (
     <div style={styles.page}>
       <header style={styles.header}>
-        <h1 style={styles.headerTitle}>MET Müzesi Poster Oluşturucu</h1>
-        <p style={styles.headerSub}>Metropolitan Museum of Art açık erişim koleksiyonundan poster tasarlayın</p>
+        <h1 style={styles.headerTitle}>MET Museum Poster Creator</h1>
+        <p style={styles.headerSub}>Design museum posters from The Metropolitan Museum of Art Open Access collection</p>
         <div style={styles.steps}>
-          {(['1. Filtrele', '2. Seç', '3. Tasarla'] as const).map((s, i) => (
+          {(['1. Filter', '2. Select', '3. Design'] as const).map((s, i) => (
             <div key={i} style={{
               ...styles.stepBtn,
               ...(step === i + 1 ? styles.stepBtnActive : {}),
@@ -323,15 +323,15 @@ export default function METPage() {
         {step === 1 && (
           <div style={styles.card}>
             <div style={styles.cardHeader}>
-              <h2>Eser Filtrele</h2>
+              <h2>Filter Artworks</h2>
               {totalRows > 0 && (
-                <span style={styles.badge}>{totalRows.toLocaleString()} eser mevcut</span>
+                <span style={styles.badge}>{totalRows.toLocaleString('en-US')} artworks available</span>
               )}
             </div>
 
-            {/* Aktif filtre sütunlarını seç */}
+            {/* Choose active filter columns */}
             <div style={styles.section}>
-              <label style={styles.label}>Filtre Sütunları Seç:</label>
+              <label style={styles.label}>Select Filter Fields:</label>
               <div style={styles.chipRow}>
                 {columns
                   .filter(c => !HIDDEN_COLUMNS_DEFAULT.includes(c))
@@ -362,7 +362,7 @@ export default function METPage() {
                   <label style={styles.label}>{col}</label>
                   <input
                     style={styles.input}
-                    placeholder={`${col} ile ara...`}
+                    placeholder={`Search by ${col}...`}
                     value={filters[col] || ''}
                     onChange={e => setFilters(prev => ({
                       ...prev, [col]: e.target.value,
@@ -379,7 +379,7 @@ export default function METPage() {
                   checked={onlyWithImage}
                   onChange={e => setOnlyWithImage(e.target.checked)}
                 />
-                &nbsp; Sadece görseli olan eserler
+                &nbsp; Only artworks with images
               </label>
 
               <button
@@ -387,14 +387,14 @@ export default function METPage() {
                 disabled={loading}
                 style={styles.btn}
               >
-                {loading ? 'Aranıyor...' : '🔍 Ara'}
+                {loading ? 'Searching...' : 'Search'}
               </button>
 
               <button
                 onClick={() => { setFilters({}); setSearchResults([]); }}
                 style={styles.btnSecondary}
               >
-                Temizle
+                Clear
               </button>
             </div>
 
@@ -402,7 +402,7 @@ export default function METPage() {
             {searchResults.length > 0 && (
               <div>
                 <p style={styles.resultCount}>
-                  {searchTotal.toLocaleString()} sonuç bulundu — {searchOffset + 1}–{Math.min(searchOffset + SEARCH_LIMIT, searchTotal)} gösteriliyor
+                  {searchTotal.toLocaleString('en-US')} results found — showing {searchOffset + 1}–{Math.min(searchOffset + SEARCH_LIMIT, searchTotal)}
                 </p>
                 <div style={styles.grid}>
                   {searchResults.map((rec, idx) => (
@@ -427,7 +427,7 @@ export default function METPage() {
                           <span style={styles.resultDept}>{rec['Department']}</span>
                         )}
                       </div>
-                      <button style={styles.selectBtn}>Seç →</button>
+                      <button style={styles.selectBtn}>Select →</button>
                     </div>
                   ))}
                 </div>
@@ -439,15 +439,15 @@ export default function METPage() {
                     onClick={() => doSearch(Math.max(0, searchOffset - SEARCH_LIMIT))}
                     style={styles.pageBtn}
                   >
-                    ← Önceki
+                    ← Previous
                   </button>
-                  <span>Sayfa {Math.floor(searchOffset / SEARCH_LIMIT) + 1} / {Math.ceil(searchTotal / SEARCH_LIMIT)}</span>
+                  <span>Page {Math.floor(searchOffset / SEARCH_LIMIT) + 1} / {Math.ceil(searchTotal / SEARCH_LIMIT)}</span>
                   <button
                     disabled={searchOffset + SEARCH_LIMIT >= searchTotal}
                     onClick={() => doSearch(searchOffset + SEARCH_LIMIT)}
                     style={styles.pageBtn}
                   >
-                    Sonraki →
+                    Next →
                   </button>
                 </div>
               </div>
@@ -455,9 +455,9 @@ export default function METPage() {
 
             {searchResults.length === 0 && !loading && (
               <div style={styles.emptyState}>
-                <p>Yukarıdaki filtrelerle arama yapın</p>
+                <p>Use the filters above to search artworks</p>
                 <p style={{ fontSize: 13, color: '#888' }}>
-                  Filtre bırakıp sadece "Ara"ya basarsanız tüm koleksiyondan sonuçlar gelir
+                  Leave filters blank and click &ldquo;Search&rdquo; to browse the entire collection
                 </p>
               </div>
             )}
@@ -468,18 +468,18 @@ export default function METPage() {
         {step === 2 && selectedRecord && (
           <div style={styles.card}>
             <div style={styles.cardHeader}>
-              <h2>Poster Alanlarını Seç</h2>
-              <button onClick={() => setStep(1)} style={styles.backBtn}>← Geri</button>
+              <h2>Select Poster Fields</h2>
+              <button onClick={() => setStep(1)} style={styles.backBtn}>← Back</button>
             </div>
 
             <div style={styles.twoCol}>
-              {/* Sol: Veri önizleme */}
+              {/* Left: Data preview */}
               <div>
-                <h3 style={styles.sectionTitle}>Seçilen Eser</h3>
+                <h3 style={styles.sectionTitle}>Selected Artwork</h3>
                 {(selectedRecord['Link Resource'] || selectedRecord['Image URL']) && (
                   <img
                     src={selectedRecord['Link Resource'] || selectedRecord['Image URL']}
-                    alt="Seçilen eser"
+                    alt="Selected artwork"
                     style={styles.previewImg}
                   />
                 )}
@@ -496,11 +496,11 @@ export default function METPage() {
                 </div>
               </div>
 
-              {/* Sağ: Alan seçici */}
+              {/* Right: Field selector */}
               <div>
-                <h3 style={styles.sectionTitle}>Postere Eklenecek Alanlar</h3>
+                <h3 style={styles.sectionTitle}>Fields to Include on Poster</h3>
                 <p style={{ fontSize: 13, color: '#666', marginBottom: 12 }}>
-                  Hangilerini göstermek istediğinizi seçin. Sırası Step 3'te ayarlanabilir.
+                  Choose which metadata fields to show. You can style them in Step 3.
                 </p>
                 <div style={styles.fieldList}>
                   {columns
@@ -553,7 +553,7 @@ export default function METPage() {
                     }}
                     style={styles.btnSecondary}
                   >
-                    Tümünü Seç
+                    Select All
                   </button>
                   <button
                     onClick={() => {
@@ -565,14 +565,14 @@ export default function METPage() {
                     }}
                     style={styles.btnSecondary}
                   >
-                    Temizle
+                    Clear
                   </button>
                   <button
                     onClick={() => setStep(3)}
                     disabled={visibleFields.length === 0}
                     style={styles.btn}
                   >
-                    Poster Tasarla →
+                    Design Poster →
                   </button>
                 </div>
               </div>
@@ -586,13 +586,13 @@ export default function METPage() {
             {/* Sol: Ayarlar paneli */}
             <aside style={styles.settingsPanel}>
               <div style={styles.cardHeader}>
-                <h2 style={{ fontSize: 18 }}>Poster Ayarları</h2>
-                <button onClick={() => setStep(2)} style={styles.backBtn}>← Geri</button>
+                <h2 style={{ fontSize: 18 }}>Poster Settings</h2>
+                <button onClick={() => setStep(2)} style={styles.backBtn}>← Back</button>
               </div>
 
-              {/* Boyut */}
+              {/* Size */}
               <div style={styles.section}>
-                <label style={styles.label}>Boyut</label>
+                <label style={styles.label}>Size</label>
                 <select
                   style={styles.select}
                   onChange={e => {
@@ -606,9 +606,9 @@ export default function METPage() {
                 </select>
               </div>
 
-              {/* Arka plan rengi */}
+              {/* Background Color */}
               <div style={styles.section}>
-                <label style={styles.label}>Arka Plan Rengi</label>
+                <label style={styles.label}>Background Color</label>
                 <div style={styles.colorRow}>
                   <input
                     type="color"
@@ -639,7 +639,7 @@ export default function METPage() {
 
               {/* Font */}
               <div style={styles.section}>
-                <label style={styles.label}>Yazı Tipi</label>
+                <label style={styles.label}>Font Family</label>
                 <select
                   style={styles.select}
                   value={config.font}
@@ -653,9 +653,9 @@ export default function METPage() {
                 </select>
               </div>
 
-              {/* Kenar boşluğu */}
+              {/* Padding */}
               <div style={styles.section}>
-                <label style={styles.label}>İç Kenar Boşluğu: {config.padding}px</label>
+                <label style={styles.label}>Inner Padding: {config.padding}px</label>
                 <input
                   type="range" min={20} max={200} step={5}
                   value={config.padding}
@@ -664,9 +664,9 @@ export default function METPage() {
                 />
               </div>
 
-              {/* Görsel yüzdesi */}
+              {/* Image Height */}
               <div style={styles.section}>
-                <label style={styles.label}>Görsel Yüksekliği: %{config.imageHeight}</label>
+                <label style={styles.label}>Image Height: {config.imageHeight}%</label>
                 <input
                   type="range" min={0} max={80} step={5}
                   value={config.imageHeight}
@@ -675,9 +675,9 @@ export default function METPage() {
                 />
               </div>
 
-              {/* Görsel sığdırma */}
+              {/* Image Fit */}
               <div style={styles.section}>
-                <label style={styles.label}>Görsel Sığdırma</label>
+                <label style={styles.label}>Image Fit</label>
                 <div style={styles.radioRow}>
                   {(['contain', 'cover'] as const).map(v => (
                     <label key={v} style={styles.radio}>
@@ -686,7 +686,7 @@ export default function METPage() {
                         checked={config.imageObjectFit === v}
                         onChange={() => setConfig(prev => ({ ...prev, imageObjectFit: v }))}
                       />
-                      {v === 'contain' ? 'Tam Görünür' : 'Alanı Doldur'}
+                      {v === 'contain' ? 'Contain' : 'Cover'}
                     </label>
                   ))}
                 </div>
@@ -700,7 +700,7 @@ export default function METPage() {
                     checked={config.showBorder}
                     onChange={e => setConfig(prev => ({ ...prev, showBorder: e.target.checked }))}
                   />
-                  &nbsp; Kenarlık Ekle
+                  &nbsp; Add Border
                 </label>
                 {config.showBorder && (
                   <div style={{ marginTop: 8 }}>
@@ -711,10 +711,10 @@ export default function METPage() {
                         onChange={e => setConfig(prev => ({ ...prev, borderColor: e.target.value }))}
                         style={styles.colorInput}
                       />
-                      <span style={{ fontSize: 13 }}>Kenarlık Rengi</span>
+                      <span style={{ fontSize: 13 }}>Border Color</span>
                     </div>
                     <label style={{ ...styles.label, marginTop: 8 }}>
-                      Kalınlık: {config.borderWidth}px
+                      Thickness: {config.borderWidth}px
                     </label>
                     <input
                       type="range" min={1} max={20}
@@ -726,7 +726,7 @@ export default function METPage() {
                 )}
               </div>
 
-              {/* Filigran */}
+              {/* Watermark */}
               <div style={styles.section}>
                 <label style={styles.checkLabel}>
                   <input
@@ -734,14 +734,14 @@ export default function METPage() {
                     checked={config.showWatermark}
                     onChange={e => setConfig(prev => ({ ...prev, showWatermark: e.target.checked }))}
                   />
-                  &nbsp; MET Filigranı
+                  &nbsp; MET Watermark
                 </label>
               </div>
 
-              {/* Alan ayarları */}
+              {/* Field Settings */}
               <div style={styles.section}>
-                <h3 style={styles.sectionTitle}>Metin Alanları</h3>
-                {config.fields.filter(f => f.visible).map((field, fi) => (
+                <h3 style={styles.sectionTitle}>Text Fields</h3>
+                {config.fields.filter(f => f.visible).map((field) => (
                   <div key={field.column} style={styles.fieldConfig}>
                     <div style={styles.fieldConfigHeader}>
                       <strong style={{ fontSize: 13 }}>{field.column}</strong>
@@ -758,7 +758,7 @@ export default function METPage() {
                       </button>
                     </div>
                     <div style={styles.miniRow}>
-                      <label style={styles.miniLabel}>Yazı Boyutu</label>
+                      <label style={styles.miniLabel}>Font Size</label>
                       <input
                         type="number" min={10} max={200}
                         value={field.fontSize}
@@ -773,7 +773,7 @@ export default function METPage() {
                           checked={field.bold}
                           onChange={e => updateField(field.column, 'bold', e.target.checked)}
                         />
-                        &nbsp;Kalın
+                        &nbsp;Bold
                       </label>
                       <label style={styles.checkLabel}>
                         <input
@@ -781,11 +781,11 @@ export default function METPage() {
                           checked={field.italic}
                           onChange={e => updateField(field.column, 'italic', e.target.checked)}
                         />
-                        &nbsp;İtalik
+                        &nbsp;Italic
                       </label>
                     </div>
                     <div style={styles.miniRow}>
-                      <label style={styles.miniLabel}>Renk</label>
+                      <label style={styles.miniLabel}>Color</label>
                       <input
                         type="color"
                         value={field.color}
@@ -794,15 +794,15 @@ export default function METPage() {
                       />
                     </div>
                     <div style={styles.miniRow}>
-                      <label style={styles.miniLabel}>Hizalama</label>
+                      <label style={styles.miniLabel}>Alignment</label>
                       <select
                         style={{ ...styles.select, height: 28, fontSize: 12 }}
                         value={field.align}
                         onChange={e => updateField(field.column, 'align', e.target.value as any)}
                       >
-                        <option value="left">Sol</option>
-                        <option value="center">Orta</option>
-                        <option value="right">Sağ</option>
+                        <option value="left">Left</option>
+                        <option value="center">Center</option>
+                        <option value="right">Right</option>
                       </select>
                     </div>
                   </div>
@@ -810,12 +810,12 @@ export default function METPage() {
               </div>
 
               <button onClick={renderPoster} style={{ ...styles.btn, width: '100%', marginTop: 12 }}>
-                🔄 Yenile
+                Refresh Preview
               </button>
               
             </aside>
 
-            {/* Sağ: Canvas önizleme */}
+            {/* Right: Canvas preview */}
             <div style={styles.previewArea} ref={previewRef}>
               <div style={styles.canvasWrapper}>
                 <canvas
@@ -824,7 +824,7 @@ export default function METPage() {
                 />
               </div>
               <p style={styles.canvasNote}>
-                Gerçek çözünürlük: {config.size.w} × {config.size.h}px &nbsp;|&nbsp; {config.size.label}
+                Full resolution: {config.size.w} × {config.size.h}px &nbsp;|&nbsp; {config.size.label}
               </p>
             </div>
           </div>
