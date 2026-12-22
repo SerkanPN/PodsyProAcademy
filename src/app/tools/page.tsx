@@ -1,7 +1,12 @@
 import Link from 'next/link';
 import {
+  Activity,
+  AudioLines,
+  Disc,
+  Disc3,
   ExternalLink,
   Film,
+  Landmark,
   Lock,
   Music,
   Plane,
@@ -88,6 +93,21 @@ function renderToolIcon(tool: ToolItem) {
   }
   if (key === 'sparkles' || tool.slug === 'special-ticket') {
     return <Sparkles className="h-5 w-5" />;
+  }
+  if (key === 'disc3' || tool.slug === 'album-poster') {
+    return <Disc3 className="h-5 w-5" />;
+  }
+  if (key === 'audio-lines' || tool.slug === 'spotify-poster') {
+    return <AudioLines className="h-5 w-5" />;
+  }
+  if (key === 'disc' || tool.slug === 'vinyl-poster') {
+    return <Disc className="h-5 w-5" />;
+  }
+  if (key === 'waveform' || tool.slug === 'soundwave-poster') {
+    return <Activity className="h-5 w-5" />;
+  }
+  if (key === 'landmark' || tool.slug === 'met-poster') {
+    return <Landmark className="h-5 w-5" />;
   }
   if (key === 'ticket') {
     return <Ticket className="h-5 w-5" />;
