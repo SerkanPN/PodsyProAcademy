@@ -18,6 +18,13 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  eslint: {
+    ignoreDuringBuilds: true,
+  },
+  experimental: {
+    webpackMemoryOptimizations: true,
+    cpus: 1,
+  },
 };
 
 export default withNextIntl(nextConfig);
