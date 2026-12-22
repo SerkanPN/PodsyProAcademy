@@ -107,6 +107,11 @@ const ToddlerPosterCreator = dynamic(
   { ssr: false, loading: () => <StudioLoader label="Loading Toddler Milestone Studio..." /> }
 );
 
+const CalendarCreator = dynamic(
+  () => import('@/components/tools/calendar/CalendarCreator'),
+  { ssr: false, loading: () => <StudioLoader label="Loading 2027 Calendar Studio..." /> }
+);
+
 const TICKET_TOOL_CONFIG: Record<
   string,
   { group: TemplateGroup; title: string }
@@ -175,6 +180,7 @@ export function NativeToolRunner({ slug }: NativeToolRunnerProps) {
   if (key === 'heart-poster') return <HeartPosterCreator />;
   if (key === 'airbnb-poster') return <AirbnbPosterCreator />;
   if (key === 'toddler-poster') return <ToddlerPosterCreator />;
+  if (key === 'minimalist-calendar' || key === 'calendar-creator') return <CalendarCreator />;
 
   return null;
 }

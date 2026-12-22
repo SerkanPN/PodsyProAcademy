@@ -24,6 +24,8 @@ export const BUILTIN_TOOL_SLUGS = new Set<string>([
   'heart-poster',
   'airbnb-poster',
   'toddler-poster',
+  'minimalist-calendar',
+  'calendar-creator',
 ]);
 
 export const DEFAULT_PAID_TOOL_ROLES: UserRole[] = [
@@ -517,6 +519,27 @@ export const BUILTIN_TOOLS: ToolItem[] = [
     icon: 'baby',
     is_active: true,
     sort_order: 23,
+  },
+  {
+    id: 'builtin-minimalist-calendar',
+    slug: 'minimalist-calendar',
+    name_i18n: {
+      en: 'Minimalist Calendar Creator 2027',
+      tr: '2027 Minimalist Takvim Oluşturucu',
+      id: 'Pembuat Kalender Minimalis 2027',
+    },
+    description_i18n: {
+      en: 'Design aesthetic 12-month and 1-page yearly printable calendars with custom layouts, typography, stickers, holidays, and color palettes.',
+      tr: '12 aylık ve tek sayfa yıllık minimalist duvar takvimleri, özel yazı tipleri, renk paletleri, özel günler ve çıkartmalarla tasarlayın.',
+      id: 'Rancang kalender dinding minimalis 12 bulan dan 1 halaman tahunan dengan tata letak kustom, tipografi, stiker, dan palet warna.',
+    },
+    url: '/tools/minimalist-calendar',
+    github_repo: 'https://github.com/SerkanPN/PodsyPro-2027-Minimalist-Calendar-',
+    required_role: DEFAULT_PAID_TOOL_ROLES,
+    embed_mode: 'iframe',
+    icon: 'calendar',
+    is_active: true,
+    sort_order: 24,
   },
 ];
 

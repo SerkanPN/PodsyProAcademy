@@ -3,6 +3,7 @@ import {
   Activity,
   AudioLines,
   Baby,
+  Calendar,
   Camera,
   CassetteTape,
   Compass,
@@ -160,6 +161,9 @@ function renderToolIcon(tool: ToolItem) {
   }
   if (key === 'baby' || tool.slug === 'toddler-poster') {
     return <Baby className="h-5 w-5" />;
+  }
+  if (key === 'calendar' || tool.slug === 'minimalist-calendar' || tool.slug === 'calendar-creator') {
+    return <Calendar className="h-5 w-5" />;
   }
   if (key === 'ticket') {
     return <Ticket className="h-5 w-5" />;
