@@ -3,9 +3,12 @@ import {
   Activity,
   AudioLines,
   Baby,
+  BookOpen,
   Calendar,
+  CalendarDays,
   Camera,
   CassetteTape,
+  Clapperboard,
   Compass,
   Disc,
   Disc3,
@@ -21,6 +24,7 @@ import {
   Music,
   Newspaper,
   Palette,
+  PawPrint,
   Plane,
   Play,
   Receipt,
@@ -164,6 +168,18 @@ function renderToolIcon(tool: ToolItem) {
   }
   if (key === 'calendar' || tool.slug === 'minimalist-calendar' || tool.slug === 'calendar-creator') {
     return <Calendar className="h-5 w-5" />;
+  }
+  if (key === 'clapperboard' || tool.slug === 'top-100-movies') {
+    return <Clapperboard className="h-5 w-5" />;
+  }
+  if (key === 'book-open' || tool.slug === 'ebook-creator') {
+    return <BookOpen className="h-5 w-5" />;
+  }
+  if (key === 'paw-print' || tool.slug === 'pet-passport') {
+    return <PawPrint className="h-5 w-5" />;
+  }
+  if (key === 'calendar-days' || tool.slug === 'aesthetic-calendar') {
+    return <CalendarDays className="h-5 w-5" />;
   }
   if (key === 'ticket') {
     return <Ticket className="h-5 w-5" />;

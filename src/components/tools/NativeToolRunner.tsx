@@ -112,6 +112,26 @@ const CalendarCreator = dynamic(
   { ssr: false, loading: () => <StudioLoader label="Loading 2027 Calendar Studio..." /> }
 );
 
+const TopMoviesCreator = dynamic(
+  () => import('@/components/tools/top-100-movies/TopMoviesCreator'),
+  { ssr: false, loading: () => <StudioLoader label="Loading Top 100 Movies Studio..." /> }
+);
+
+const EbookCreator = dynamic(
+  () => import('@/components/tools/ebook-creator/EbookCreator'),
+  { ssr: false, loading: () => <StudioLoader label="Loading E-Book Studio..." /> }
+);
+
+const PetPassportCreator = dynamic(
+  () => import('@/components/tools/pet-passport/PetPassportCreator'),
+  { ssr: false, loading: () => <StudioLoader label="Loading Pet Passport Studio..." /> }
+);
+
+const AestheticCalendarCreator = dynamic(
+  () => import('@/components/tools/aesthetic-calendar/AestheticCalendarCreator'),
+  { ssr: false, loading: () => <StudioLoader label="Loading Aesthetic Calendar Studio..." /> }
+);
+
 const TICKET_TOOL_CONFIG: Record<
   string,
   { group: TemplateGroup; title: string }
@@ -181,6 +201,10 @@ export function NativeToolRunner({ slug }: NativeToolRunnerProps) {
   if (key === 'airbnb-poster') return <AirbnbPosterCreator />;
   if (key === 'toddler-poster') return <ToddlerPosterCreator />;
   if (key === 'minimalist-calendar' || key === 'calendar-creator') return <CalendarCreator />;
+  if (key === 'top-100-movies') return <TopMoviesCreator />;
+  if (key === 'ebook-creator') return <EbookCreator />;
+  if (key === 'pet-passport') return <PetPassportCreator />;
+  if (key === 'aesthetic-calendar') return <AestheticCalendarCreator />;
 
   return null;
 }
