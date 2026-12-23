@@ -236,10 +236,29 @@ export interface UserStore {
   store_handle: string | null;
   niche: string | null;
   monthly_target_idr: number | null;
+  total_sales?: number | null;
+  total_revenue_usd?: number | null;
+  active_listings?: number | null;
+  show_on_leaderboard?: boolean | null;
   status: StoreStatus;
   notes: string | null;
   created_at: string;
   updated_at: string;
+}
+
+export interface LeaderboardEntry {
+  rank: number;
+  isCurrentUser: boolean;
+  maskedMemberName: string;
+  maskedStoreName: string;
+  platform: StorePlatform;
+  niche: string | null;
+  totalSales: number;
+  totalRevenueUsd: number;
+  activeListings: number;
+  assistantDaysCompleted: number;
+  storeStatus: StoreStatus;
+  memberRole: UserRole;
 }
 
 export function pickI18n(obj: I18nText | null | undefined, locale: string, fallback = ''): string {

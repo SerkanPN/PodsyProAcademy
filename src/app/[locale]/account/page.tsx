@@ -164,6 +164,39 @@ const ADVANCED_PROFILE_COPY: Record<string, AdvancedProfileCopy> = {
   },
 };
 
+const STORE_METRICS_COPY = {
+  en: {
+    totalSalesLabel: 'Total Orders / Sales',
+    totalRevenueLabel: 'Total Store Revenue ({currency})',
+    activeListingsLabel: 'Active Listings',
+    showOnLeaderboardLabel: 'Appear anonymously on Member Leaderboard',
+    showOnLeaderboardDesc:
+      'Your name and store name are automatically masked (e.g. Se*** · My***) when shown on the leaderboard.',
+    salesCol: 'Sales',
+    revenueCol: 'Revenue',
+  },
+  tr: {
+    totalSalesLabel: 'Toplam Satış Adedi',
+    totalRevenueLabel: 'Toplam Mağaza Cirosu ({currency})',
+    activeListingsLabel: 'Aktif Ürün Sayısı',
+    showOnLeaderboardLabel: 'Liderlik Tablosunda maskeli olarak yer al',
+    showOnLeaderboardDesc:
+      'Adınız ve mağaza adınız liderlik tablosunda otomatik olarak gizlenir (ör. Se*** · My***).',
+    salesCol: 'Satış',
+    revenueCol: 'Ciro',
+  },
+  id: {
+    totalSalesLabel: 'Total Pesanan / Penjualan',
+    totalRevenueLabel: 'Total Omzet Toko ({currency})',
+    activeListingsLabel: 'Listing Aktif',
+    showOnLeaderboardLabel: 'Tampil anonim di Papan Peringkat Anggota',
+    showOnLeaderboardDesc:
+      'Nama Anda dan nama toko otomatis disamarkan (mis. Se*** · My***) pada papan peringkat.',
+    salesCol: 'Penjualan',
+    revenueCol: 'Omzet',
+  },
+};
+
 export const dynamic = 'force-dynamic';
 
 export default async function AccountPage({
@@ -416,6 +449,17 @@ export default async function AccountPage({
     saveProfile: t('saveProfile'),
     profileSaved: t('profileSaved'),
     advancedProfile: ADVANCED_PROFILE_COPY[locale] || ADVANCED_PROFILE_COPY.en,
+    storeMetrics: (() => {
+      const m =
+        STORE_METRICS_COPY[locale as keyof typeof STORE_METRICS_COPY] ||
+        STORE_METRICS_COPY.en;
+      return {
+        ...m,
+        totalRevenueLabel: replaceTemplateTokens(m.totalRevenueLabel, {
+          currency: geoPricing.currency,
+        }),
+      };
+    })(),
   };
 
   return (

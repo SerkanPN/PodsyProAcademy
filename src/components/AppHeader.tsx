@@ -21,6 +21,7 @@ export function AppHeader({ active, profile, locale }: AppHeaderProps) {
     home: getSubdomainUrl('root', prefix || '/'),
     dashboard: getSubdomainUrl('root', `${prefix}/account`),
     assistant: getSubdomainUrl('root', `${prefix}/assistant`),
+    leaderboard: getSubdomainUrl('root', `${prefix}/leaderboard`),
     academy: getSubdomainUrl('academy', '/'),
     tools: getSubdomainUrl('tools', '/'),
     community: getSubdomainUrl('community', '/'),

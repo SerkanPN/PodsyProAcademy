@@ -90,6 +90,15 @@ export interface AccountCopy {
   saveProfile: string;
   profileSaved: string;
   advancedProfile: AdvancedProfileCopy;
+  storeMetrics: {
+    totalSalesLabel: string;
+    totalRevenueLabel: string;
+    activeListingsLabel: string;
+    showOnLeaderboardLabel: string;
+    showOnLeaderboardDesc: string;
+    salesCol: string;
+    revenueCol: string;
+  };
 }
 
 interface WorkspaceLinks {
@@ -160,6 +169,10 @@ interface StoreFormState {
   store_handle: string;
   niche: string;
   monthly_target_idr: string;
+  total_sales: string;
+  total_revenue: string;
+  active_listings: string;
+  show_on_leaderboard: boolean;
   status: StoreStatus;
   notes: string;
 }
@@ -171,6 +184,10 @@ const EMPTY_FORM: StoreFormState = {
   store_handle: '',
   niche: '',
   monthly_target_idr: '6500',
+  total_sales: '0',
+  total_revenue: '0',
+  active_listings: '0',
+  show_on_leaderboard: true,
   status: 'pending_setup',
   notes: '',
 };
@@ -224,6 +241,11 @@ export function AccountDashboardClient({
     return Math.round(usd * (geoPricing.idrRate || 16200));
   }
 
+  function visitorValueToUsd(val: number): number {
+    const rate = geoPricing.rate || 1;
+    return Math.round((val / rate) * 100) / 100;
+  }
+
   function openNewStoreForm() {
     setEditingStoreId(null);
     setStoreForm({
@@ -237,6 +259,7 @@ export function AccountDashboardClient({
 
   function openEditStoreForm(store: UserStore) {
     setEditingStoreId(store.id);
+    const revUsd = Number(store.total_revenue_usd ?? 0);
     setStoreForm({
       platform: store.platform,
       store_name: store.store_name,
@@ -247,6 +270,10 @@ export function AccountDashboardClient({
         store.monthly_target_idr !== null && store.monthly_target_idr !== undefined
           ? String(idrToVisitorValue(Number(store.monthly_target_idr)))
           : '',
+      total_sales: String(store.total_sales ?? 0),
+      total_revenue: String(convertFromUsd(revUsd, geoPricing.currency, geoPricing.rate)),
+      active_listings: String(store.active_listings ?? 0),
+      show_on_leaderboard: store.show_on_leaderboard ?? true,
       status: store.status,
       notes: store.notes || '',
     });
@@ -264,6 +291,10 @@ export function AccountDashboardClient({
         ? null
         : Number(storeForm.monthly_target_idr);
 
+    const parsedSales = Math.max(0, Math.floor(Number(storeForm.total_sales || 0) || 0));
+    const parsedRevLocal = Math.max(0, Number(storeForm.total_revenue || 0) || 0);
+    const parsedListings = Math.max(0, Math.floor(Number(storeForm.active_listings || 0) || 0));
+
     const payload = {
       platform: storeForm.platform,
       store_name: storeForm.store_name.trim(),
@@ -274,6 +305,10 @@ export function AccountDashboardClient({
         parsedTarget !== null && Number.isFinite(parsedTarget) && parsedTarget >= 0
           ? visitorValueToIdr(parsedTarget)
           : null,
+      total_sales: parsedSales,
+      total_revenue_usd: visitorValueToUsd(parsedRevLocal),
+      active_listings: parsedListings,
+      show_on_leaderboard: storeForm.show_on_leaderboard,
       status: storeForm.status,
       notes: storeForm.notes.trim() || null,
     };
@@ -482,6 +517,17 @@ export function AccountDashboardClient({
                           <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">
                             {platformLabel(store.platform)}
                             {store.niche ? ` · ${store.niche}` : ''}
+                            {typeof store.total_sales === 'number' && store.total_sales > 0
+                              ? ` · ${store.total_sales} ${copy.storeMetrics.salesCol}`
+                              : ''}
+                            {typeof store.total_revenue_usd === 'number' && Number(store.total_revenue_usd) > 0
+                              ? ` · ${formatMoneyFromUsd(
+                                  Number(store.total_revenue_usd),
+                                  geoPricing.currency,
+                                  geoPricing.rate,
+                                  locale
+                                )}`
+                              : ''}
                           </p>
                         </div>
                         <span className={`text-xs font-semibold whitespace-nowrap ${STORE_STATUS_STYLES[store.status]}`}>
@@ -706,6 +752,77 @@ export function AccountDashboardClient({
                     />
                   </div>
 
+                  <div>
+                    <label className="mb-1.5 block text-xs font-semibold text-[#212121] dark:text-neutral-200">
+                      {copy.storeMetrics.totalSalesLabel}
+                    </label>
+                    <input
+                      type="number"
+                      min={0}
+                      step={1}
+                      value={storeForm.total_sales}
+                      onChange={(e) =>
+                        setStoreForm((prev) => ({ ...prev, total_sales: e.target.value }))
+                      }
+                      className="w-full rounded-xl border border-neutral-300 bg-[#F5F5F5] px-3.5 py-2.5 font-mono text-sm tabular-nums text-[#212121] outline-none focus:border-[#F1641E] dark:border-white/15 dark:bg-[#0E0E10] dark:text-white"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="mb-1.5 block text-xs font-semibold text-[#212121] dark:text-neutral-200">
+                      {copy.storeMetrics.totalRevenueLabel}
+                    </label>
+                    <input
+                      type="number"
+                      min={0}
+                      step={geoPricing.currency === 'IDR' || geoPricing.currency === 'VND' ? 50000 : 10}
+                      value={storeForm.total_revenue}
+                      onChange={(e) =>
+                        setStoreForm((prev) => ({ ...prev, total_revenue: e.target.value }))
+                      }
+                      className="w-full rounded-xl border border-neutral-300 bg-[#F5F5F5] px-3.5 py-2.5 font-mono text-sm tabular-nums text-[#212121] outline-none focus:border-[#F1641E] dark:border-white/15 dark:bg-[#0E0E10] dark:text-white"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="mb-1.5 block text-xs font-semibold text-[#212121] dark:text-neutral-200">
+                      {copy.storeMetrics.activeListingsLabel}
+                    </label>
+                    <input
+                      type="number"
+                      min={0}
+                      step={1}
+                      value={storeForm.active_listings}
+                      onChange={(e) =>
+                        setStoreForm((prev) => ({ ...prev, active_listings: e.target.value }))
+                      }
+                      className="w-full rounded-xl border border-neutral-300 bg-[#F5F5F5] px-3.5 py-2.5 font-mono text-sm tabular-nums text-[#212121] outline-none focus:border-[#F1641E] dark:border-white/15 dark:bg-[#0E0E10] dark:text-white"
+                    />
+                  </div>
+
+                  <div className="flex items-start gap-3 rounded-xl border border-neutral-200 bg-[#F5F5F5]/60 p-3.5 dark:border-white/10 dark:bg-[#0E0E10]">
+                    <input
+                      id="show_on_leaderboard"
+                      type="checkbox"
+                      checked={storeForm.show_on_leaderboard}
+                      onChange={(e) =>
+                        setStoreForm((prev) => ({
+                          ...prev,
+                          show_on_leaderboard: e.target.checked,
+                        }))
+                      }
+                      className="mt-0.5 h-4 w-4 rounded border-neutral-300 text-[#F1641E] focus:ring-[#F1641E]"
+                    />
+                    <label htmlFor="show_on_leaderboard" className="text-xs leading-relaxed">
+                      <span className="block font-semibold text-[#212121] dark:text-white">
+                        {copy.storeMetrics.showOnLeaderboardLabel}
+                      </span>
+                      <span className="mt-0.5 block text-[11px] text-neutral-500 dark:text-neutral-400">
+                        {copy.storeMetrics.showOnLeaderboardDesc}
+                      </span>
+                    </label>
+                  </div>
+
                   <div className="sm:col-span-2">
                     <label className="mb-1.5 block text-xs font-semibold text-[#212121] dark:text-neutral-200">
                       {copy.storeNotes}
@@ -788,7 +905,8 @@ export function AccountDashboardClient({
                       <tr className="border-b border-neutral-200 text-neutral-500 dark:border-white/10 dark:text-neutral-400">
                         <th className="px-6 py-3 font-medium">{copy.storeName}</th>
                         <th className="px-4 py-3 font-medium">{copy.storePlatform}</th>
-                        <th className="px-4 py-3 font-medium">{copy.storeNiche}</th>
+                        <th className="px-4 py-3 text-right font-medium">{copy.storeMetrics.salesCol}</th>
+                        <th className="px-4 py-3 text-right font-medium">{copy.storeMetrics.revenueCol}</th>
                         <th className="px-4 py-3 text-right font-medium">{copy.storeTarget}</th>
                         <th className="px-4 py-3 font-medium">{copy.storeStatus}</th>
                         <th className="px-6 py-3 text-right font-medium" />
@@ -804,19 +922,25 @@ export function AccountDashboardClient({
                             <p className="font-semibold text-[#212121] dark:text-white">
                               {store.store_name}
                             </p>
-                            {store.store_handle && (
-                              <p className="mt-0.5 text-neutral-500 dark:text-neutral-400">
-                                {store.store_handle}
-                              </p>
-                            )}
+                            <p className="mt-0.5 text-neutral-500 dark:text-neutral-400">
+                              {store.niche || store.store_handle || '—'}
+                            </p>
                           </td>
                           <td className="px-4 py-4 text-neutral-700 dark:text-neutral-300">
                             {platformLabel(store.platform)}
                           </td>
-                          <td className="px-4 py-4 text-neutral-600 dark:text-neutral-400">
-                            {store.niche || '—'}
-                          </td>
                           <td className="px-4 py-4 text-right font-mono tabular-nums text-[#212121] dark:text-neutral-200">
+                            {Number(store.total_sales ?? 0).toLocaleString()}
+                          </td>
+                          <td className="px-4 py-4 text-right font-mono tabular-nums font-semibold text-[#212121] dark:text-white">
+                            {formatMoneyFromUsd(
+                              Number(store.total_revenue_usd ?? 0),
+                              geoPricing.currency,
+                              geoPricing.rate,
+                              locale
+                            )}
+                          </td>
+                          <td className="px-4 py-4 text-right font-mono tabular-nums text-neutral-600 dark:text-neutral-400">
                             {store.monthly_target_idr !== null
                               ? formatMoneyFromUsd(
                                   Number(store.monthly_target_idr) / (geoPricing.idrRate || 16200),

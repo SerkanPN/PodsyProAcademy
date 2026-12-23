@@ -12,9 +12,21 @@ const updateStoreSchema = z.object({
   store_handle: z.string().trim().max(80).optional().nullable(),
   niche: z.string().trim().max(120).optional().nullable(),
   monthly_target_idr: z.number().finite().min(0).max(99_999_999_999).optional().nullable(),
+  total_sales: z.number().int().min(0).max(10_000_000).optional(),
+  total_revenue_usd: z.number().finite().min(0).max(100_000_000).optional(),
+  active_listings: z.number().int().min(0).max(1_000_000).optional(),
+  show_on_leaderboard: z.boolean().optional(),
   status: z.enum(['pending_setup', 'active', 'paused', 'disconnected']).optional(),
   notes: z.string().trim().max(500).optional().nullable(),
 });
+
+function isMissingColumnError(code?: string, message?: string): boolean {
+  return (
+    code === '42703' ||
+    code === 'PGRST204' ||
+    Boolean(message && message.includes('column') && message.includes('does not exist'))
+  );
+}
 
 export async function PATCH(
   request: Request,
@@ -80,17 +92,42 @@ export async function PATCH(
     updates.store_url = cleanUrl;
   }
 
+  const baseUpdates: Record<string, unknown> = { ...updates };
+
+  if (parsed.data.total_sales !== undefined) updates.total_sales = parsed.data.total_sales;
+  if (parsed.data.total_revenue_usd !== undefined) {
+    updates.total_revenue_usd = parsed.data.total_revenue_usd;
+  }
+  if (parsed.data.active_listings !== undefined) {
+    updates.active_listings = parsed.data.active_listings;
+  }
+  if (parsed.data.show_on_leaderboard !== undefined) {
+    updates.show_on_leaderboard = parsed.data.show_on_leaderboard;
+  }
+
   if (Object.keys(updates).length === 0) {
     return NextResponse.json({ error: 'No fields to update' }, { status: 400 });
   }
 
-  const { data, error } = await supabase
+  let { data, error } = await supabase
     .from('user_stores')
     .update(updates)
     .eq('id', id)
     .eq('user_id', user.id)
     .select('*')
     .single();
+
+  if (error && isMissingColumnError(error.code, error.message) && Object.keys(baseUpdates).length > 0) {
+    const retry = await supabase
+      .from('user_stores')
+      .update(baseUpdates)
+      .eq('id', id)
+      .eq('user_id', user.id)
+      .select('*')
+      .single();
+    data = retry.data;
+    error = retry.error;
+  }
 
   if (error || !data) {
     return NextResponse.json({ error: 'Store not found or unable to update.' }, { status: 404 });

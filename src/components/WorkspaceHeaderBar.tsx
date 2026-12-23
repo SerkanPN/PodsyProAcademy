@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { CalendarCheck2, Layers } from 'lucide-react';
+import { CalendarCheck2, Layers, Trophy } from 'lucide-react';
 import { normalizeLocale, t3 } from '@/lib/i18n/locale';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { SignOutButton } from '@/components/SignOutButton';
@@ -11,6 +11,7 @@ import type { AppLocale, Profile } from '@/lib/types';
 export type WorkspaceNavKey =
   | 'dashboard'
   | 'assistant'
+  | 'leaderboard'
   | 'academy'
   | 'tools'
   | 'community'
@@ -22,6 +23,7 @@ export interface WorkspaceNavUrls {
   home: string;
   dashboard: string;
   assistant: string;
+  leaderboard: string;
   academy: string;
   tools: string;
   community: string;
@@ -48,6 +50,7 @@ const NAV_LABELS: Record<
   en: [
     { key: 'dashboard', label: 'Dashboard' },
     { key: 'assistant', label: '365-Day' },
+    { key: 'leaderboard', label: 'Leaderboard' },
     { key: 'academy', label: 'Academy' },
     { key: 'tools', label: 'Tools' },
     { key: 'community', label: 'Community' },
@@ -57,6 +60,7 @@ const NAV_LABELS: Record<
   tr: [
     { key: 'dashboard', label: 'Panel' },
     { key: 'assistant', label: '365 Gün' },
+    { key: 'leaderboard', label: 'Sıralama' },
     { key: 'academy', label: 'Akademi' },
     { key: 'tools', label: 'Araçlar' },
     { key: 'community', label: 'Topluluk' },
@@ -66,6 +70,7 @@ const NAV_LABELS: Record<
   id: [
     { key: 'dashboard', label: 'Dasbor' },
     { key: 'assistant', label: '365 Hari' },
+    { key: 'leaderboard', label: 'Peringkat' },
     { key: 'academy', label: 'Akademi' },
     { key: 'tools', label: 'Alat' },
     { key: 'community', label: 'Komunitas' },
@@ -90,6 +95,7 @@ export function WorkspaceHeaderBar({
   const hrefMap: Record<Exclude<WorkspaceNavKey, 'admin'>, string> = {
     dashboard: urls.dashboard,
     assistant: urls.assistant,
+    leaderboard: urls.leaderboard,
     academy: urls.academy,
     tools: urls.tools,
     community: urls.community,
@@ -100,10 +106,10 @@ export function WorkspaceHeaderBar({
   return (
     <header className="sticky top-0 z-40 border-b border-neutral-200/80 bg-white/90 backdrop-blur-xl dark:border-white/10 dark:bg-[#0E0E10]/90">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
-        <div className="flex min-w-0 items-center gap-4 lg:gap-6">
+        <div className="flex min-w-0 items-center gap-3 lg:gap-5">
           <a
             href={urls.home}
-            className="inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap group"
+            className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap group"
           >
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#F1641E] text-white shadow-[0_2px_10px_rgba(241,100,30,0.3)]">
               <Layers className="h-4 w-4" strokeWidth={2.25} />
@@ -133,6 +139,9 @@ export function WorkspaceHeaderBar({
                   {item.key === 'assistant' && (
                     <CalendarCheck2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   )}
+                  {item.key === 'leaderboard' && (
+                    <Trophy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  )}
                   <span>{item.label}</span>
                 </a>
               );
@@ -149,7 +158,7 @@ export function WorkspaceHeaderBar({
                 href={urls.dashboard}
                 className="hidden items-center gap-2 rounded-lg border border-neutral-200 bg-[#F5F5F5] px-2.5 py-1.5 text-xs font-medium text-[#212121] transition hover:border-neutral-300 dark:border-white/10 dark:bg-white/[0.06] dark:text-neutral-200 sm:flex whitespace-nowrap shrink-0"
               >
-                <span className="max-w-[140px] truncate">
+                <span className="max-w-[130px] truncate">
                   {profile.full_name || profile.email}
                 </span>
                 <span className="rounded bg-indigo-600 px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase text-white">
@@ -191,6 +200,9 @@ export function WorkspaceHeaderBar({
             >
               {item.key === 'assistant' && (
                 <CalendarCheck2 className="h-3 w-3 shrink-0" aria-hidden="true" />
+              )}
+              {item.key === 'leaderboard' && (
+                <Trophy className="h-3 w-3 shrink-0" aria-hidden="true" />
               )}
               <span>{item.label}</span>
             </a>
