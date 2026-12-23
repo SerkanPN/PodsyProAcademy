@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { CalendarCheck2, Layers, Trophy } from 'lucide-react';
+import { CalendarCheck2, Layers, Store, Trophy } from 'lucide-react';
 import { normalizeLocale, t3 } from '@/lib/i18n/locale';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { SignOutButton } from '@/components/SignOutButton';
@@ -10,6 +10,7 @@ import type { AppLocale, Profile } from '@/lib/types';
 
 export type WorkspaceNavKey =
   | 'dashboard'
+  | 'etsy'
   | 'assistant'
   | 'leaderboard'
   | 'academy'
@@ -22,6 +23,7 @@ export type WorkspaceNavKey =
 export interface WorkspaceNavUrls {
   home: string;
   dashboard: string;
+  etsy: string;
   assistant: string;
   leaderboard: string;
   academy: string;
@@ -49,6 +51,7 @@ const NAV_LABELS: Record<
 > = {
   en: [
     { key: 'dashboard', label: 'Dashboard' },
+    { key: 'etsy', label: 'Etsy Suite' },
     { key: 'assistant', label: '365-Day' },
     { key: 'leaderboard', label: 'Leaderboard' },
     { key: 'academy', label: 'Academy' },
@@ -59,6 +62,7 @@ const NAV_LABELS: Record<
   ],
   tr: [
     { key: 'dashboard', label: 'Panel' },
+    { key: 'etsy', label: 'Etsy Sistemi' },
     { key: 'assistant', label: '365 Gün' },
     { key: 'leaderboard', label: 'Sıralama' },
     { key: 'academy', label: 'Akademi' },
@@ -69,6 +73,7 @@ const NAV_LABELS: Record<
   ],
   id: [
     { key: 'dashboard', label: 'Dasbor' },
+    { key: 'etsy', label: 'Sistem Etsy' },
     { key: 'assistant', label: '365 Hari' },
     { key: 'leaderboard', label: 'Peringkat' },
     { key: 'academy', label: 'Akademi' },
@@ -94,6 +99,7 @@ export function WorkspaceHeaderBar({
 
   const hrefMap: Record<Exclude<WorkspaceNavKey, 'admin'>, string> = {
     dashboard: urls.dashboard,
+    etsy: urls.etsy,
     assistant: urls.assistant,
     leaderboard: urls.leaderboard,
     academy: urls.academy,
@@ -136,6 +142,9 @@ export function WorkspaceHeaderBar({
                       : 'text-neutral-600 hover:bg-neutral-100 hover:text-[#212121] dark:text-neutral-300 dark:hover:bg-white/10 dark:hover:text-white'
                   }`}
                 >
+                  {item.key === 'etsy' && (
+                    <Store className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  )}
                   {item.key === 'assistant' && (
                     <CalendarCheck2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   )}
@@ -198,6 +207,9 @@ export function WorkspaceHeaderBar({
                   : 'text-neutral-600 hover:bg-neutral-100 hover:text-[#212121] dark:text-neutral-300 dark:hover:bg-white/10 dark:hover:text-white'
               }`}
             >
+              {item.key === 'etsy' && (
+                <Store className="h-3 w-3 shrink-0" aria-hidden="true" />
+              )}
               {item.key === 'assistant' && (
                 <CalendarCheck2 className="h-3 w-3 shrink-0" aria-hidden="true" />
               )}

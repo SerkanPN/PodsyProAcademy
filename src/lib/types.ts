@@ -261,6 +261,69 @@ export interface LeaderboardEntry {
   memberRole: UserRole;
 }
 
+export interface EtsyConnectionSummary {
+  id: string;
+  etsy_user_id: string;
+  etsy_shop_id: number;
+  shop_name: string;
+  shop_url: string | null;
+  icon_url: string | null;
+  currency_code: string;
+  transaction_sold_count: number;
+  review_count: number;
+  review_average: number;
+  listing_active_count: number;
+  total_synced_revenue_usd: number;
+  etsy_connection_status: 'CONNECTED' | 'NEEDS_REAUTH' | 'DISCONNECTED';
+  last_synced_at: string | null;
+}
+
+export interface EtsyReceiptItem {
+  id: string;
+  etsy_receipt_id: number;
+  status: string;
+  grandtotal_amount: number;
+  currency: string;
+  is_paid: boolean;
+  is_shipped: boolean;
+  buyer_country_iso: string | null;
+  items_count: number;
+  items_json: Array<{
+    title?: string;
+    quantity?: number;
+    price?: number;
+    sku?: string | null;
+    listing_id?: number | null;
+  }>;
+  receipt_created_at: string;
+}
+
+export interface EtsyFavoriteItem {
+  id: string;
+  item_type: 'keyword' | 'listing' | 'shop';
+  item_key: string;
+  title: string;
+  metadata_json: Record<string, unknown>;
+  created_at: string;
+}
+
+export interface EtsyPodProviderItem {
+  id: string;
+  provider: 'printify' | 'printful' | 'gelato' | 'custom';
+  api_key_masked: string;
+  shop_label: string | null;
+  is_active: boolean;
+  connected_at: string;
+}
+
+export interface EtsyAiHistoryItem {
+  id: string;
+  studio_type: 'keyword' | 'listing' | 'shop' | 'idea' | 'clone' | 'report';
+  prompt: string;
+  result_json: Record<string, unknown>;
+  created_at: string;
+}
+
 export function pickI18n(obj: I18nText | null | undefined, locale: string, fallback = ''): string {
   if (!obj) return fallback;
   return obj[locale] || obj.en || obj.tr || obj.id || fallback;

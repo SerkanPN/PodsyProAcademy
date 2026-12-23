@@ -19,6 +19,7 @@ export async function MarketingHeader() {
   const workspaceUrls: WorkspaceNavUrls = {
     home: getSubdomainUrl('root', prefix || '/'),
     dashboard: getSubdomainUrl('root', `${prefix}/account`),
+    etsy: getSubdomainUrl('root', `${prefix}/etsy`),
     assistant: getSubdomainUrl('root', `${prefix}/assistant`),
     leaderboard: getSubdomainUrl('root', `${prefix}/leaderboard`),
     academy: getSubdomainUrl('academy', '/'),

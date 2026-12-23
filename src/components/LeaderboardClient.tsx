@@ -1,6 +1,6 @@
 'use client';
 
-import { Crown, Flame, ShieldCheck, ShoppingBag, Trophy } from 'lucide-react';
+import { Award, Crown, Flame, Medal, ShieldCheck, ShoppingBag, Trophy } from 'lucide-react';
 import type { LeaderboardEntry, StorePlatform } from '@/lib/types';
 import { formatMoneyFromUsd, getIntlLocale, type GeoPricing } from '@/lib/geo';
 import type { LeaderboardSummary } from '@/lib/leaderboard/server';
@@ -27,6 +27,11 @@ const COPY = {
     kpiSales: 'Top 10 Total Sales',
     kpiRevenue: 'Top 10 Combined Revenue',
     youBadge: 'You',
+    medals: {
+      1: 'Gold',
+      2: 'Silver',
+      3: 'Bronze',
+    },
     platforms: {
       etsy: 'Etsy',
       shopify: 'Shopify',
@@ -63,6 +68,11 @@ const COPY = {
     kpiSales: 'Top 10 Toplam Satış',
     kpiRevenue: 'Top 10 Toplam Ciro',
     youBadge: 'Sen',
+    medals: {
+      1: 'Altın',
+      2: 'Gümüş',
+      3: 'Bronz',
+    },
     platforms: {
       etsy: 'Etsy',
       shopify: 'Shopify',
@@ -99,6 +109,11 @@ const COPY = {
     kpiSales: 'Total Penjualan Top 10',
     kpiRevenue: 'Total Omzet Top 10',
     youBadge: 'Anda',
+    medals: {
+      1: 'Emas',
+      2: 'Perak',
+      3: 'Perunggu',
+    },
     platforms: {
       etsy: 'Etsy',
       shopify: 'Shopify',
@@ -221,7 +236,7 @@ export function LeaderboardClient({
               <table className="w-full min-w-[680px] text-left text-xs">
                 <thead>
                   <tr className="border-b border-neutral-200 bg-neutral-50/70 text-[11px] font-semibold tracking-wide text-neutral-500 uppercase dark:border-white/10 dark:bg-white/[0.02] dark:text-neutral-400">
-                    <th className="w-16 px-5 py-3.5">{c.cols.rank}</th>
+                    <th className="w-28 px-5 py-3.5">{c.cols.rank}</th>
                     <th className="px-4 py-3.5">{c.cols.member}</th>
                     <th className="px-4 py-3.5">{c.cols.store}</th>
                     <th className="px-4 py-3.5">{c.cols.platform}</th>
@@ -243,27 +258,37 @@ export function LeaderboardClient({
                         }
                       >
                         <td className="px-5 py-4 font-mono font-bold tabular-nums">
-                          {entry.rank <= 3 ? (
+                          {entry.rank === 1 ? (
                             <span
-                              className={`inline-flex h-6 w-6 items-center justify-center rounded-md text-[11px] ${
-                                isSelf
-                                  ? 'bg-emerald-600 text-white'
-                                  : entry.rank === 1
-                                    ? 'bg-[#F1641E] text-white'
-                                    : entry.rank === 2
-                                      ? 'bg-neutral-200 text-[#212121] dark:bg-white/15 dark:text-white'
-                                      : 'bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-200'
-                              }`}
+                              title={c.medals[1]}
+                              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-400/80 bg-gradient-to-br from-amber-200 via-yellow-400 to-amber-500 px-2.5 py-1 text-[11px] font-bold text-amber-950 shadow-sm shadow-amber-500/20"
                             >
-                              {entry.rank}
+                              <Crown className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                              <span>#1 · {c.medals[1]}</span>
+                            </span>
+                          ) : entry.rank === 2 ? (
+                            <span
+                              title={c.medals[2]}
+                              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-gradient-to-br from-slate-100 via-slate-200 to-slate-300 px-2.5 py-1 text-[11px] font-bold text-slate-900 shadow-sm shadow-slate-400/15 dark:border-slate-400/60 dark:from-slate-200 dark:via-slate-300 dark:to-slate-400 dark:text-slate-950"
+                            >
+                              <Medal className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                              <span>#2 · {c.medals[2]}</span>
+                            </span>
+                          ) : entry.rank === 3 ? (
+                            <span
+                              title={c.medals[3]}
+                              className="inline-flex items-center gap-1.5 rounded-lg border border-[#CD7F32]/70 bg-gradient-to-br from-[#F4C89A] via-[#DF9A57] to-[#B87333] px-2.5 py-1 text-[11px] font-bold text-[#3B1E08] shadow-sm shadow-[#B87333]/20"
+                            >
+                              <Award className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                              <span>#3 · {c.medals[3]}</span>
                             </span>
                           ) : (
                             <span
-                              className={
+                              className={`inline-block pl-1 ${
                                 isSelf
                                   ? 'text-emerald-700 dark:text-emerald-400'
                                   : 'text-neutral-700 dark:text-neutral-300'
-                              }
+                              }`}
                             >
                               #{entry.rank}
                             </span>

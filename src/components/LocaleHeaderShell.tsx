@@ -25,6 +25,8 @@ export function LocaleHeaderShell({
   const isWorkspaceRoute =
     pathname === '/account' ||
     pathname.startsWith('/account/') ||
+    pathname === '/etsy' ||
+    pathname.startsWith('/etsy/') ||
     pathname === '/assistant' ||
     pathname.startsWith('/assistant/') ||
     pathname === '/leaderboard' ||
@@ -38,11 +40,13 @@ export function LocaleHeaderShell({
         profile!.account_status !== 'pending_payment'));
 
   if (isWorkspaceRoute && isPaidMember) {
-    const active = pathname.startsWith('/assistant')
-      ? 'assistant'
-      : pathname.startsWith('/leaderboard')
-        ? 'leaderboard'
-        : 'dashboard';
+    const active = pathname.startsWith('/etsy')
+      ? 'etsy'
+      : pathname.startsWith('/assistant')
+        ? 'assistant'
+        : pathname.startsWith('/leaderboard')
+          ? 'leaderboard'
+          : 'dashboard';
     return (
       <WorkspaceHeaderBar
         active={active}
