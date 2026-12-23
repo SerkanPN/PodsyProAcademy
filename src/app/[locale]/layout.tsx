@@ -7,6 +7,7 @@ import { routing } from '@/i18n/routing';
 import { Link } from '@/i18n/navigation';
 import { MarketingHeader } from '@/components/MarketingHeader';
 import { SiteAnnouncementBanner } from '@/components/SiteAnnouncementBanner';
+import { LocaleFrameShell } from '@/components/LocaleFrameShell';
 import { ROOT_DOMAIN } from '@/lib/config/domains';
 import { buildPublicMetadata, getCanonicalBaseUrl } from '@/lib/seo';
 
@@ -84,12 +85,11 @@ export default async function LocaleLayout({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <div className="flex min-h-screen flex-col">
-        <SiteAnnouncementBanner locale={locale} />
-        <MarketingHeader />
-        <main className="flex-1">{children}</main>
-
-        <footer className="border-t border-neutral-800 bg-[#212121] text-neutral-300 dark:border-white/10 dark:bg-[#111114]">
+      <LocaleFrameShell
+        banner={<SiteAnnouncementBanner locale={locale} />}
+        header={<MarketingHeader />}
+        footer={
+          <footer className="border-t border-neutral-800 bg-[#212121] text-neutral-300 dark:border-white/10 dark:bg-[#111114]">
           <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
             <div className="grid gap-10 md:grid-cols-12">
               {/* Brand & Legal Entity */}
@@ -231,8 +231,11 @@ export default async function LocaleLayout({
               </div>
             </div>
           </div>
-        </footer>
-      </div>
+          </footer>
+        }
+      >
+        {children}
+      </LocaleFrameShell>
     </NextIntlClientProvider>
   );
 }

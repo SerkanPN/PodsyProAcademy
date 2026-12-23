@@ -2,7 +2,8 @@ import { setRequestLocale } from 'next-intl/server';
 import { Lock } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { SignOutButton } from '@/components/SignOutButton';
-import { EtsySuiteClient, type EtsyTabKey } from '@/components/etsy/EtsySuiteClient';
+import { EtsySuiteClient } from '@/components/etsy/EtsySuiteClient';
+import type { EtsyViewKey } from '@/components/etsy/EtsyShellTypes';
 import { requireAuth } from '@/lib/auth/guards';
 import { getSubdomainUrl } from '@/lib/config/domains';
 import { getVisitorGeoPricing } from '@/lib/currency.server';
@@ -10,29 +11,46 @@ import { loadEtsySuiteWorkspace } from '@/lib/etsy/server';
 
 export const dynamic = 'force-dynamic';
 
-const VALID_TABS = new Set<EtsyTabKey>([
-  'shop',
-  'research',
-  'ai',
-  'calculator',
+const VALID_VIEWS = new Set<EtsyViewKey>([
+  'dashboard',
+  'profile',
+  'my-favs',
+  'my-shop',
   'fulfillment',
-  'favorites',
+  'keyword-analysis',
+  'trend-analysis',
+  'listing-analysis',
+  'shop-analysis',
+  'competitor-analysis',
+  'market-analysis',
+  'ai-mockup',
+  'ai-idea',
+  'ai-clone',
+  'ai-report',
 ]);
+
+const LEGACY_TAB_TO_VIEW: Record<string, EtsyViewKey> = {
+  shop: 'my-shop',
+  research: 'keyword-analysis',
+  ai: 'ai-mockup',
+  calculator: 'listing-analysis',
+  fulfillment: 'fulfillment',
+  favorites: 'my-favs',
+};
 
 export default async function EtsySuitePage({
   params,
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ tab?: string; connected?: string; error?: string }>;
+  searchParams: Promise<{ view?: string; tab?: string; connected?: string; error?: string }>;
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
 
   const prefix = locale === 'en' ? '' : `/${locale}`;
-  const { profile } = await requireAuth(
-    getSubdomainUrl('root', `${prefix}/etsy`)
-  );
+  const academyUrl = getSubdomainUrl('root', `${prefix}/account`);
+  const { profile } = await requireAuth(getSubdomainUrl('root', `${prefix}/etsy`));
 
   const isSuspended = profile.account_status === 'suspended';
   const isUnpaid =
@@ -76,7 +94,7 @@ export default async function EtsySuitePage({
       blockedCopy[locale === 'tr' ? 'tr' : locale === 'id' ? 'id' : 'en'];
 
     return (
-      <div className="bg-[#F5F5F5] px-4 py-20 dark:bg-[#0E0E10]">
+      <div className="flex min-h-screen items-center justify-center bg-[#F5F5F5] px-4 py-20 dark:bg-[#0E0E10]">
         <div className="mx-auto max-w-lg rounded-2xl border border-neutral-200 bg-white p-8 text-center sm:p-10 dark:border-white/10 dark:bg-[#151518]">
           <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#FFF1EB] text-[#F1641E] dark:bg-[#F1641E]/15">
             <Lock className="h-6 w-6" />
@@ -104,9 +122,16 @@ export default async function EtsySuitePage({
   }
 
   const sp = await searchParams;
-  const requestedTab = sp.tab as EtsyTabKey | undefined;
-  const initialTab: EtsyTabKey =
-    requestedTab && VALID_TABS.has(requestedTab) ? requestedTab : 'shop';
+  const requestedView = sp.view as EtsyViewKey | undefined;
+  let initialView: EtsyViewKey = 'dashboard';
+  if (requestedView && VALID_VIEWS.has(requestedView)) {
+    initialView = requestedView;
+  } else if (sp.tab && LEGACY_TAB_TO_VIEW[sp.tab]) {
+    initialView = LEGACY_TAB_TO_VIEW[sp.tab];
+  } else if (sp.connected === '1') {
+    initialView = 'my-shop';
+  }
+
   const uiLocale = locale === 'tr' ? 'tr' : locale === 'id' ? 'id' : 'en';
 
   const [workspace, geoPricing] = await Promise.all([
@@ -119,7 +144,8 @@ export default async function EtsySuitePage({
       initialWorkspace={workspace}
       locale={uiLocale}
       geoPricing={geoPricing}
-      initialTab={initialTab}
+      academyUrl={academyUrl}
+      initialView={initialView}
       connectedNotice={sp.connected === '1'}
       oauthError={sp.error || null}
     />
