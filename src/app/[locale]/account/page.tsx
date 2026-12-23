@@ -11,6 +11,7 @@ import { AccountDashboardClient, type AccountCopy } from '@/components/AccountDa
 import { RetryPaymentProofForm } from '@/components/RetryPaymentProofForm';
 import { getVisitorGeoPricing } from '@/lib/currency.server';
 import { replaceTemplateTokens } from '@/lib/geo';
+import { loadAssistantProgress } from '@/lib/assistant/progress.server';
 import type { AdvancedProfileCopy } from '@/components/AdvancedProfileSection';
 
 const ADVANCED_PROFILE_COPY: Record<string, AdvancedProfileCopy> = {
@@ -307,6 +308,7 @@ export default async function AccountPage({
     { count: totalLessons },
     { count: completedLessons },
     certRes,
+    initialAssistantProgress,
   ] = await Promise.all([
     supabase
       .from('payment_requests')
@@ -332,6 +334,7 @@ export default async function AccountPage({
       .order('issued_at', { ascending: false })
       .limit(1)
       .maybeSingle(),
+    loadAssistantProgress(profile.id, profile.created_at),
   ]);
 
   const missingStoresTable =
@@ -438,6 +441,10 @@ export default async function AccountPage({
         community: getSubdomainUrl('community'),
         templates: getSubdomainUrl('templates'),
         partners: getSubdomainUrl('partners'),
+      }}
+      assistantData={{
+        initialProgress: initialAssistantProgress,
+        assistantHref: getSubdomainUrl('root', `${prefix}/assistant`),
       }}
       copy={copy}
     />

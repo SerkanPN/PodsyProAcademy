@@ -2,17 +2,33 @@ import { Link } from '@/i18n/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Layers } from 'lucide-react';
 import { getSessionProfile } from '@/lib/auth/guards';
+import { getSubdomainUrl } from '@/lib/config/domains';
 import { normalizeLocale } from '@/lib/i18n/locale';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import { LocaleHeaderShell } from '@/components/LocaleHeaderShell';
 import { SignOutButton } from '@/components/SignOutButton';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import type { WorkspaceNavUrls } from '@/components/WorkspaceHeaderBar';
 
 export async function MarketingHeader() {
   const t = await getTranslations('nav');
   const activeLocale = normalizeLocale(await getLocale());
   const session = await getSessionProfile();
+  const prefix = activeLocale === 'en' ? '' : `/${activeLocale}`;
 
-  return (
+  const workspaceUrls: WorkspaceNavUrls = {
+    home: getSubdomainUrl('root', prefix || '/'),
+    dashboard: getSubdomainUrl('root', `${prefix}/account`),
+    assistant: getSubdomainUrl('root', `${prefix}/assistant`),
+    academy: getSubdomainUrl('academy', '/'),
+    tools: getSubdomainUrl('tools', '/'),
+    community: getSubdomainUrl('community', '/'),
+    templates: getSubdomainUrl('templates', '/'),
+    partners: getSubdomainUrl('partners', '/'),
+    login: getSubdomainUrl('root', `${prefix}/login`),
+  };
+
+  const marketingBar = (
     <header className="sticky top-0 z-40 border-b border-neutral-200/80 bg-white/85 backdrop-blur-xl dark:border-white/10 dark:bg-[#0E0E10]/85">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link
@@ -65,5 +81,14 @@ export async function MarketingHeader() {
         </div>
       </div>
     </header>
+  );
+
+  return (
+    <LocaleHeaderShell
+      profile={session?.profile || null}
+      locale={activeLocale}
+      workspaceUrls={workspaceUrls}
+      marketingHeader={marketingBar}
+    />
   );
 }

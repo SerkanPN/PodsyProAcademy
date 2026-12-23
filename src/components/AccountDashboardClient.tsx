@@ -29,6 +29,8 @@ import {
   type AdvancedProfileCopy,
 } from '@/components/AdvancedProfileSection';
 import { CertificateCardClient } from '@/components/CertificateCardClient';
+import { DailyAssistantWidget } from '@/components/DailyAssistantWidget';
+import type { AssistantProgressState } from '@/lib/assistant/progress';
 
 export interface AccountCopy {
   title: string;
@@ -115,6 +117,10 @@ interface AccountDashboardClientProps {
     certificatesReady: boolean;
   };
   workspaceLinks: WorkspaceLinks;
+  assistantData: {
+    initialProgress: AssistantProgressState;
+    assistantHref: string;
+  };
   copy: AccountCopy;
 }
 
@@ -178,7 +184,7 @@ export function AccountDashboardClient({
   locale,
   geoPricing,
   certificateData,
-  workspaceLinks,
+  assistantData,
   copy,
 }: AccountDashboardClientProps) {
   const [activeTab, setActiveTab] = useState<'overview' | 'stores' | 'profile' | 'payments'>('overview');
@@ -337,14 +343,6 @@ export function AccountDashboardClient({
     { key: 'payments' as const, label: copy.tabPayments, icon: CreditCard },
   ];
 
-  const workspaceItems = [
-    { label: 'Academy', href: workspaceLinks.academy, primary: true },
-    { label: 'Tools Hub', href: workspaceLinks.tools, primary: false },
-    { label: 'Community', href: workspaceLinks.community, primary: false },
-    { label: 'Templates', href: workspaceLinks.templates, primary: false },
-    { label: 'Partners', href: workspaceLinks.partners, primary: false },
-  ];
-
   return (
     <div className="bg-[#F5F5F5] text-[#212121] dark:bg-[#0E0E10] dark:text-[#F5F5F5]">
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
@@ -430,6 +428,13 @@ export function AccountDashboardClient({
               </div>
             </div>
 
+            <DailyAssistantWidget
+              userId={profile.id}
+              locale={locale}
+              initialProgress={assistantData.initialProgress}
+              assistantHref={assistantData.assistantHref}
+            />
+
             <div className="grid gap-6 lg:grid-cols-12">
               {/* Connected Stores Summary */}
               <div className="rounded-2xl border border-neutral-200 bg-white p-6 lg:col-span-7 dark:border-white/10 dark:bg-[#151518]">
@@ -488,7 +493,7 @@ export function AccountDashboardClient({
                 )}
               </div>
 
-              {/* Referral & Workspace Launchpad */}
+              {/* Referral Link */}
               <div className="space-y-6 lg:col-span-5">
                 <div className="rounded-2xl border border-neutral-200 bg-white p-6 dark:border-white/10 dark:bg-[#151518]">
                   <p className="text-xs font-semibold text-neutral-500 dark:text-neutral-400">
@@ -515,27 +520,6 @@ export function AccountDashboardClient({
                         </>
                       )}
                     </button>
-                  </div>
-                </div>
-
-                <div className="rounded-2xl border border-neutral-200 bg-white p-6 dark:border-white/10 dark:bg-[#151518]">
-                  <h2 className="text-xs font-semibold text-neutral-500 dark:text-neutral-400">
-                    {copy.quickAccessTitle}
-                  </h2>
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    {workspaceItems.map((item) => (
-                      <a
-                        key={item.label}
-                        href={item.href}
-                        className={`rounded-lg px-4 py-2 text-xs font-semibold transition whitespace-nowrap ${
-                          item.primary
-                            ? 'bg-[#F1641E] text-white hover:bg-[#D95314]'
-                            : 'border border-neutral-200 bg-[#F5F5F5] text-[#212121] hover:border-[#212121] dark:border-white/10 dark:bg-white/[0.06] dark:text-neutral-200 dark:hover:border-white/30 dark:hover:text-white'
-                        }`}
-                      >
-                        {item.label}
-                      </a>
-                    ))}
                   </div>
                 </div>
               </div>
