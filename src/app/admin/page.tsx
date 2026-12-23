@@ -5,6 +5,7 @@ import { getFoundingSeatStats } from '@/lib/seats';
 import { pickI18n, type PaymentRequest } from '@/lib/types';
 import { LANDING_PRESETS } from '@/lib/settings/landing';
 import { getActiveLandingPreset } from '@/lib/settings/landing.server';
+import { getAdminPoolOverviewStats } from '@/lib/etsy/pool.server';
 import { ConversionFunnelWrapper } from '@/components/ConversionFunnelWrapper';
 
 export const dynamic = 'force-dynamic';
@@ -25,6 +26,7 @@ export default async function AdminOverviewPage() {
     latestPendingRes,
     seatStats,
     activeLandingPreset,
+    poolStats,
   ] = await Promise.all([
     admin
       .from('payment_requests')
@@ -54,6 +56,7 @@ export default async function AdminOverviewPage() {
       .limit(5),
     getFoundingSeatStats(),
     getActiveLandingPreset(),
+    getAdminPoolOverviewStats(),
   ]);
 
   const pendingPayments = pendingRes.count || 0;
@@ -90,6 +93,7 @@ export default async function AdminOverviewPage() {
     { label: 'Bağlı Mağaza', value: totalStores, href: '/users', accent: 'text-sky-600' },
     { label: 'Toplam Ders', value: lessonsRes.count || 0, href: '/academy', accent: 'text-emerald-600' },
     { label: 'Kayıtlı Araç', value: toolsRes.count || 0, href: '/tools', accent: 'text-purple-600' },
+    { label: 'Analiz Havuzu', value: poolStats.totalAnalyses, href: '/analyses', accent: 'text-[#F1641E]' },
   ];
 
   return (

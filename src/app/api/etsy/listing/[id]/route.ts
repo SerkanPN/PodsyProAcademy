@@ -2,6 +2,12 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { checkRateLimit } from '@/lib/security/validation';
 import { buildEtsyHeaders, isEtsyApiConfigured } from '@/lib/etsy/server';
+import {
+  computeAnalysisSummary,
+  normalizeListing,
+  type RawEtsyListing,
+} from '@/lib/etsy/normalize';
+import { saveAnalysisToPool } from '@/lib/etsy/pool.server';
 
 export async function GET(
   _request: NextRequest,
@@ -17,7 +23,7 @@ export async function GET(
     return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
   }
 
-  const rate = checkRateLimit(`etsy:listing:${user.id}`, 30, 60_000);
+  const rate = checkRateLimit(`etsy:listing:${user.id}`, 40, 60_000);
   if (!rate.allowed) {
     return NextResponse.json(
       { error: 'Too many requests' },
@@ -44,11 +50,28 @@ export async function GET(
 
   if (!res.ok) {
     return NextResponse.json(
-      { error: `Etsy API returned ${res.status}` },
+      { error: `Etsy lookup returned ${res.status}` },
       { status: res.status === 404 ? 404 : 502 }
     );
   }
 
-  const data = await res.json();
-  return NextResponse.json({ configured: true, listing: data });
+  const raw = (await res.json()) as RawEtsyListing;
+  const normalized = normalizeListing(raw);
+
+  const analysisId = await saveAnalysisToPool({
+    userId: user.id,
+    analysisType: 'listing',
+    query: String(normalized.listing_id || id),
+    filters: { lookup: 'detail' },
+    totalCount: 1,
+    listings: [normalized],
+    summary: computeAnalysisSummary([normalized]),
+    source: 'etsy_api',
+  });
+
+  return NextResponse.json({
+    configured: true,
+    listing: normalized,
+    analysisId,
+  });
 }

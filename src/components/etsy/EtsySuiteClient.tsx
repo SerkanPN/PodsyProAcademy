@@ -1,14 +1,14 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
+  ArrowLeft,
   ArrowRight,
   Bookmark,
   Check,
   Copy,
   Download,
   ExternalLink,
-  Eye,
   Heart,
   Image as ImageIcon,
   Key,
@@ -16,6 +16,7 @@ import {
   Package,
   PieChart,
   RefreshCw,
+  RotateCcw,
   Search,
   Settings,
   ShoppingBag,
@@ -32,6 +33,7 @@ import type { EtsySuiteWorkspaceData } from '@/lib/etsy/server';
 import type { UnifiedWorkspaceData } from '@/lib/workspace/hub.server';
 import { formatMoneyFromUsd, getIntlLocale, type GeoPricing } from '@/lib/geo';
 import { computeNextUncompletedDay } from '@/lib/assistant/progress';
+import { isDigitalListingType } from '@/lib/etsy/normalize';
 import type {
   EtsyAiHistoryItem,
   EtsyFavoriteItem,
@@ -48,9 +50,12 @@ import { EtsyToolsStudioView } from '@/components/etsy/EtsyToolsStudioView';
 import { EtsyMockupComposer } from '@/components/etsy/EtsyMockupComposer';
 import { EtsyListingPublishView } from '@/components/etsy/EtsyListingPublishView';
 import { EtsyAcademySections } from '@/components/etsy/EtsyAcademySections';
+import { EtsyListingDetailView } from '@/components/etsy/EtsyListingDetailView';
+import { EtsyHistoryPanel } from '@/components/etsy/EtsyHistoryPanel';
 import { AccountDashboardClient } from '@/components/AccountDashboardClient';
 import type {
   AiModeKey,
+  EtsyHistoryEntry,
   EtsySearchListing,
   EtsySearchShop,
   EtsyViewKey,
@@ -98,9 +103,32 @@ export function EtsySuiteClient({
   const intlLocale = getIntlLocale(locale);
 
   const [workspace, setWorkspace] = useState<EtsySuiteWorkspaceData>(initialWorkspace);
-  const [activeView, setActiveView] = useState<EtsyViewKey>(initialView);
+  const [activeView, setActiveViewState] = useState<EtsyViewKey>(initialView);
+  const [viewHistory, setViewHistory] = useState<EtsyViewKey[]>([]);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mockupSubTab, setMockupSubTab] = useState<'composer' | 'ai'>('composer');
+
+  function setActiveView(next: EtsyViewKey) {
+    setActiveViewState((curr) => {
+      if (curr !== next) {
+        setViewHistory((prev) => [...prev.slice(-15), curr]);
+      }
+      return next;
+    });
+  }
+
+  function handleGoBack() {
+    setViewHistory((prev) => {
+      if (prev.length === 0) {
+        setActiveViewState('dashboard');
+        return prev;
+      }
+      const nextStack = [...prev];
+      const previous = nextStack.pop()!;
+      setActiveViewState(previous);
+      return nextStack;
+    });
+  }
   const [pipelineDraft, setPipelineDraft] = useState<PipelineDraft>({
     niche: '',
     selectedToolSlug: null,
@@ -160,17 +188,26 @@ export function EtsySuiteClient({
   const [minPrice, setMinPrice] = useState('');
   const [maxPrice, setMaxPrice] = useState('');
   const [sortBy, setSortBy] = useState<
-    'relevant' | 'views' | 'favorites' | 'price_asc' | 'price_desc'
+    'relevant' | 'views' | 'favorites' | 'fav_rate' | 'price_asc' | 'price_desc' | 'newest'
   >('relevant');
   const [searching, setSearching] = useState(false);
   const [searchError, setSearchError] = useState<string | null>(null);
   const [searchListings, setSearchListings] = useState<EtsySearchListing[]>([]);
+  const [lastSearchedQuery, setLastSearchedQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
+
+  // User-scoped personal Analysis History
+  const [historyItems, setHistoryItems] = useState<EtsyHistoryEntry[]>([]);
+  const [historyLoading, setHistoryLoading] = useState(false);
 
   // Shop Analysis State
   const [shopLookupQuery, setShopLookupQuery] = useState('');
   const [shopResult, setShopResult] = useState<EtsySearchShop | null>(null);
   const [shopListings, setShopListings] = useState<EtsySearchListing[]>([]);
+  const [shopFilterType, setShopFilterType] = useState<'all' | 'digital' | 'physical'>('all');
+  const [shopSortBy, setShopSortBy] = useState<
+    'relevant' | 'views' | 'favorites' | 'fav_rate' | 'price_asc' | 'price_desc' | 'newest'
+  >('relevant');
   const [shopSearching, setShopSearching] = useState(false);
   const [shopError, setShopError] = useState<string | null>(null);
 
@@ -178,6 +215,7 @@ export function EtsySuiteClient({
   const [listingLookupInput, setListingLookupInput] = useState('');
   const [selectedListing, setSelectedListing] = useState<EtsySearchListing | null>(null);
   const [listingLoading, setListingLoading] = useState(false);
+  const [listingHydrating, setListingHydrating] = useState(false);
   const [listingError, setListingError] = useState<string | null>(null);
 
   // Favorites Folder Tab State
@@ -243,6 +281,93 @@ export function EtsySuiteClient({
     }
   }
 
+  async function refreshHistory() {
+    setHistoryLoading(true);
+    try {
+      const res = await fetch('/api/etsy/history', { cache: 'no-store' });
+      if (res.ok) {
+        const data = (await res.json()) as { items?: EtsyHistoryEntry[] };
+        setHistoryItems(data.items || []);
+      }
+    } catch {
+      // ignore non-fatal history load error
+    } finally {
+      setHistoryLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    refreshHistory();
+  }, []);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [productType, minPrice, maxPrice, sortBy]);
+
+  async function openHistoryEntry(entry: EtsyHistoryEntry) {
+    try {
+      const res = await fetch(`/api/etsy/history/${encodeURIComponent(entry.id)}`, {
+        cache: 'no-store',
+      });
+      if (!res.ok) {
+        setStatusMessage({ tone: 'error', text: c.research.noResultsTitle });
+        return;
+      }
+      const data = (await res.json()) as {
+        analysis?: {
+          analysis_type: EtsyHistoryEntry['analysis_type'];
+          query: string;
+          results_json: EtsySearchListing[];
+          shop_json: EtsySearchShop | null;
+        };
+      };
+      const a = data.analysis;
+      if (!a) return;
+
+      if (a.analysis_type === 'shop' && a.shop_json) {
+        setShopLookupQuery(a.shop_json.shop_name || a.query);
+        setShopResult(a.shop_json);
+        setShopListings(a.results_json || []);
+        setShopError(null);
+        setActiveView('shop-analysis');
+      } else if (a.analysis_type === 'listing' && a.results_json?.[0]) {
+        const item = a.results_json[0];
+        setSelectedListing(item);
+        setListingLookupInput(String(item.listing_id));
+        setListingError(null);
+        setActiveView('listing-analysis');
+      } else {
+        setSearchQuery(a.query);
+        setLastSearchedQuery(a.query);
+        setSearchListings(a.results_json || []);
+        setSearchError(null);
+        setCurrentPage(1);
+        const viewMap: Record<string, EtsyViewKey> = {
+          trend: 'trend-analysis',
+          competitor: 'competitor-analysis',
+          market: 'market-analysis',
+          keyword: 'keyword-analysis',
+        };
+        setActiveView(viewMap[a.analysis_type] || 'keyword-analysis');
+      }
+    } catch {
+      setStatusMessage({ tone: 'error', text: 'Could not open saved analysis.' });
+    }
+  }
+
+  async function deleteHistoryEntry(id: string) {
+    try {
+      const res = await fetch(`/api/etsy/history/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+      });
+      if (res.ok) {
+        setHistoryItems((prev) => prev.filter((item) => item.id !== id));
+      }
+    } catch {
+      // ignore
+    }
+  }
+
   async function handleSyncShop() {
     setSyncing(true);
     setStatusMessage(null);
@@ -290,6 +415,7 @@ export function EtsySuiteClient({
       const params = new URLSearchParams({
         q,
         type: 'all',
+        view: targetView,
         product_type: productType,
         sort: sortBy,
       });
@@ -312,6 +438,8 @@ export function EtsySuiteClient({
         setSearchListings([]);
       } else {
         setSearchListings(data.listings || []);
+        setLastSearchedQuery(q);
+        refreshHistory();
       }
     } catch {
       setSearchError('Network error during Etsy search.');
@@ -329,7 +457,7 @@ export function EtsySuiteClient({
     setShopError(null);
 
     try {
-      const res = await fetch(`/api/etsy/search?q=${encodeURIComponent(q)}&type=shop`, {
+      const res = await fetch(`/api/etsy/search?q=${encodeURIComponent(q)}&type=shop&view=shop`, {
         cache: 'no-store',
       });
       const data = (await res.json()) as {
@@ -344,6 +472,9 @@ export function EtsySuiteClient({
       } else {
         setShopResult(data.shop || null);
         setShopListings(data.listings || []);
+        setShopFilterType('all');
+        setShopSortBy('relevant');
+        refreshHistory();
       }
     } catch {
       setShopError('Network error inspecting shop.');
@@ -361,7 +492,7 @@ export function EtsySuiteClient({
     setListingError(null);
 
     try {
-      const res = await fetch(`/api/etsy/search?q=${encodeURIComponent(clean)}&type=all`, {
+      const res = await fetch(`/api/etsy/search?q=${encodeURIComponent(clean)}&type=all&view=listing`, {
         cache: 'no-store',
       });
       const data = (await res.json()) as {
@@ -374,6 +505,7 @@ export function EtsySuiteClient({
         );
       } else if (data.listings && data.listings.length > 0) {
         setSelectedListing(data.listings[0]);
+        refreshHistory();
       } else {
         setListingError(c.research.noResultsTitle);
       }
@@ -384,11 +516,32 @@ export function EtsySuiteClient({
     }
   }
 
-  function openListingDetail(item: EtsySearchListing) {
+  async function openListingDetail(item: EtsySearchListing) {
     setSelectedListing(item);
     setListingLookupInput(String(item.listing_id));
     setListingError(null);
     setActiveView('listing-analysis');
+
+    // Hydrate full listing details (all images, videos, full description, materials, shop stats) & save to pool
+    if (item.listing_id > 0) {
+      setListingHydrating(true);
+      try {
+        const res = await fetch(`/api/etsy/listing/${item.listing_id}`, { cache: 'no-store' });
+        if (res.ok) {
+          const data = (await res.json()) as { listing?: EtsySearchListing };
+          if (data.listing && data.listing.listing_id === item.listing_id) {
+            setSelectedListing((curr) =>
+              curr && curr.listing_id === item.listing_id ? { ...curr, ...data.listing } : curr
+            );
+            refreshHistory();
+          }
+        }
+      } catch {
+        // Keep base listing card data if detail enrichment fails
+      } finally {
+        setListingHydrating(false);
+      }
+    }
   }
 
   async function toggleFavorite(
@@ -398,52 +551,76 @@ export function EtsySuiteClient({
     metadata: Record<string, unknown> = {}
   ) {
     const composite = `${itemType}:${itemKey}`;
-    if (favoriteKeySet.has(composite)) {
-      const res = await fetch(
-        `/api/etsy/favorites?item_type=${encodeURIComponent(itemType)}&item_key=${encodeURIComponent(itemKey)}`,
-        { method: 'DELETE' }
-      );
-      if (res.ok) {
-        setWorkspace((prev) => ({
-          ...prev,
-          favorites: prev.favorites.filter(
-            (f) => !(f.item_type === itemType && f.item_key === itemKey)
-          ),
-        }));
+    try {
+      if (favoriteKeySet.has(composite)) {
+        const res = await fetch(
+          `/api/etsy/favorites?item_type=${encodeURIComponent(itemType)}&item_key=${encodeURIComponent(itemKey)}`,
+          { method: 'DELETE' }
+        );
+        if (res.ok) {
+          setWorkspace((prev) => ({
+            ...prev,
+            favorites: prev.favorites.filter(
+              (f) => !(f.item_type === itemType && f.item_key === itemKey)
+            ),
+          }));
+          setStatusMessage({ tone: 'success', text: c.research.favRemovedToast });
+        } else {
+          const err = (await res.json().catch(() => ({}))) as { error?: string };
+          setStatusMessage({ tone: 'error', text: err.error || c.research.favErrorToast });
+        }
+        return;
       }
-      return;
-    }
 
-    const res = await fetch('/api/etsy/favorites', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        item_type: itemType,
-        item_key: itemKey,
-        title,
-        metadata_json: metadata,
-      }),
-    });
-    if (res.ok) {
-      const json = (await res.json()) as { favorite?: EtsyFavoriteItem };
-      if (json.favorite) {
-        setWorkspace((prev) => ({
-          ...prev,
-          favorites: [json.favorite!, ...prev.favorites],
-        }));
+      const res = await fetch('/api/etsy/favorites', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          item_type: itemType,
+          item_key: itemKey,
+          title,
+          metadata_json: metadata,
+        }),
+      });
+      if (res.ok) {
+        const json = (await res.json()) as { favorite?: EtsyFavoriteItem };
+        if (json.favorite) {
+          setWorkspace((prev) => ({
+            ...prev,
+            favorites: [
+              json.favorite!,
+              ...prev.favorites.filter(
+                (f) => !(f.item_type === itemType && f.item_key === itemKey)
+              ),
+            ],
+          }));
+        }
+        setStatusMessage({ tone: 'success', text: c.research.favAddedToast });
+      } else {
+        const err = (await res.json().catch(() => ({}))) as { error?: string };
+        setStatusMessage({ tone: 'error', text: err.error || c.research.favErrorToast });
       }
+    } catch {
+      setStatusMessage({ tone: 'error', text: c.research.favErrorToast });
     }
   }
 
   async function removeFavoriteById(id: string) {
-    const res = await fetch(`/api/etsy/favorites?id=${encodeURIComponent(id)}`, {
-      method: 'DELETE',
-    });
-    if (res.ok) {
-      setWorkspace((prev) => ({
-        ...prev,
-        favorites: prev.favorites.filter((f) => f.id !== id),
-      }));
+    try {
+      const res = await fetch(`/api/etsy/favorites?id=${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+      });
+      if (res.ok) {
+        setWorkspace((prev) => ({
+          ...prev,
+          favorites: prev.favorites.filter((f) => f.id !== id),
+        }));
+        setStatusMessage({ tone: 'success', text: c.research.favRemovedToast });
+      } else {
+        setStatusMessage({ tone: 'error', text: c.research.favErrorToast });
+      }
+    } catch {
+      setStatusMessage({ tone: 'error', text: c.research.favErrorToast });
     }
   }
 
@@ -597,26 +774,96 @@ export function EtsySuiteClient({
     }
   }
 
+  // Instant live client-side filtering & sorting for searchListings
+  const filteredSearchListings = useMemo(() => {
+    let items = [...searchListings];
+    if (productType === 'digital') {
+      items = items.filter((l) => l.is_digital || isDigitalListingType(l.listing_type));
+    } else if (productType === 'physical') {
+      items = items.filter((l) => !(l.is_digital || isDigitalListingType(l.listing_type)));
+    }
+    const minP = Number(minPrice);
+    if (minPrice.trim() && Number.isFinite(minP) && minP >= 0) {
+      items = items.filter((l) => l.price >= minP);
+    }
+    const maxP = Number(maxPrice);
+    if (maxPrice.trim() && Number.isFinite(maxP) && maxP > 0) {
+      items = items.filter((l) => l.price <= maxP);
+    }
+    if (sortBy === 'views') items.sort((a, b) => b.views - a.views);
+    else if (sortBy === 'favorites') items.sort((a, b) => b.num_favorers - a.num_favorers);
+    else if (sortBy === 'fav_rate') {
+      items.sort((a, b) => {
+        const ra = a.views > 0 ? a.num_favorers / a.views : 0;
+        const rb = b.views > 0 ? b.num_favorers / b.views : 0;
+        return rb - ra;
+      });
+    } else if (sortBy === 'price_asc') items.sort((a, b) => a.price - b.price);
+    else if (sortBy === 'price_desc') items.sort((a, b) => b.price - a.price);
+    else if (sortBy === 'newest') {
+      items.sort((a, b) => (b.creation_timestamp || 0) - (a.creation_timestamp || 0));
+    }
+    return items;
+  }, [searchListings, productType, minPrice, maxPrice, sortBy]);
+
+  // Instant live client-side filtering & sorting for shopListings
+  const filteredShopListings = useMemo(() => {
+    let items = [...shopListings];
+    if (shopFilterType === 'digital') {
+      items = items.filter((l) => l.is_digital || isDigitalListingType(l.listing_type));
+    } else if (shopFilterType === 'physical') {
+      items = items.filter((l) => !(l.is_digital || isDigitalListingType(l.listing_type)));
+    }
+    if (shopSortBy === 'views') items.sort((a, b) => b.views - a.views);
+    else if (shopSortBy === 'favorites') items.sort((a, b) => b.num_favorers - a.num_favorers);
+    else if (shopSortBy === 'fav_rate') {
+      items.sort((a, b) => {
+        const ra = a.views > 0 ? a.num_favorers / a.views : 0;
+        const rb = b.views > 0 ? b.num_favorers / b.views : 0;
+        return rb - ra;
+      });
+    } else if (shopSortBy === 'price_asc') items.sort((a, b) => a.price - b.price);
+    else if (shopSortBy === 'price_desc') items.sort((a, b) => b.price - a.price);
+    else if (shopSortBy === 'newest') {
+      items.sort((a, b) => (b.creation_timestamp || 0) - (a.creation_timestamp || 0));
+    }
+    return items;
+  }, [shopListings, shopFilterType, shopSortBy]);
+
+  const hasActiveFilters =
+    productType !== 'all' || minPrice.trim() !== '' || maxPrice.trim() !== '' || sortBy !== 'relevant';
+
+  function resetSearchFilters() {
+    setProductType('all');
+    setMinPrice('');
+    setMaxPrice('');
+    setSortBy('relevant');
+    setCurrentPage(1);
+  }
+
   // Derived pagination for KeywordAnalysis 4-col grid
-  const totalPages = Math.max(1, Math.ceil(searchListings.length / ITEMS_PER_PAGE));
-  const pagedListings = searchListings.slice(
+  const totalPages = Math.max(1, Math.ceil(filteredSearchListings.length / ITEMS_PER_PAGE));
+  const pagedListings = filteredSearchListings.slice(
     (currentPage - 1) * ITEMS_PER_PAGE,
     currentPage * ITEMS_PER_PAGE
   );
 
   // Market aggregates
   const marketAvgPrice =
-    searchListings.length > 0
-      ? searchListings.reduce((sum, l) => sum + l.price, 0) / searchListings.length
+    filteredSearchListings.length > 0
+      ? filteredSearchListings.reduce((sum, l) => sum + l.price, 0) / filteredSearchListings.length
       : 0;
   const marketAvgViews =
-    searchListings.length > 0
-      ? Math.round(searchListings.reduce((sum, l) => sum + l.views, 0) / searchListings.length)
+    filteredSearchListings.length > 0
+      ? Math.round(
+          filteredSearchListings.reduce((sum, l) => sum + l.views, 0) / filteredSearchListings.length
+        )
       : 0;
   const marketAvgFavs =
-    searchListings.length > 0
+    filteredSearchListings.length > 0
       ? Math.round(
-          searchListings.reduce((sum, l) => sum + l.num_favorers, 0) / searchListings.length
+          filteredSearchListings.reduce((sum, l) => sum + l.num_favorers, 0) /
+            filteredSearchListings.length
         )
       : 0;
 
@@ -868,20 +1115,45 @@ export function EtsySuiteClient({
                       </p>
                     ) : (
                       <div className="divide-y divide-neutral-100 dark:divide-white/5">
-                        {favFolderItems.map((fav) => (
+                        {favFolderItems.map((fav) => {
+                          const meta = (fav.metadata_json || {}) as Record<string, unknown>;
+                          const imgUrl = typeof meta.image_url === 'string' ? meta.image_url : null;
+                          const priceNum = typeof meta.price === 'number' ? meta.price : null;
+                          const currency = typeof meta.currency === 'string' ? meta.currency : 'USD';
+                          const viewsNum = typeof meta.views === 'number' ? meta.views : null;
+                          const favsNum = typeof meta.num_favorers === 'number' ? meta.num_favorers : null;
+                          const salesNum = typeof meta.sales === 'number' ? meta.sales : null;
+                          return (
                           <div
                             key={fav.id}
                             className="flex flex-col justify-between gap-3 py-3 sm:flex-row sm:items-center"
                           >
-                            <div>
-                              <div className="text-xs font-bold text-[#212121] dark:text-white">
-                                {fav.title}
-                              </div>
-                              <div className="mt-0.5 font-mono text-[11px] text-neutral-500">
-                                {fav.item_key}
+                            <div className="flex min-w-0 items-center gap-3">
+                              {imgUrl && (
+                                <img
+                                  src={imgUrl}
+                                  alt={fav.title}
+                                  className="h-12 w-12 shrink-0 rounded-lg border border-neutral-200 object-cover dark:border-white/10"
+                                />
+                              )}
+                              <div className="min-w-0">
+                                <div className="truncate text-xs font-bold text-[#212121] dark:text-white">
+                                  {fav.title}
+                                </div>
+                                <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-neutral-500 tabular-nums">
+                                  <span className="font-mono">{fav.item_key}</span>
+                                  {priceNum !== null && (
+                                    <span className="font-mono font-semibold text-[#F1641E]">
+                                      · {currency} {priceNum.toFixed(2)}
+                                    </span>
+                                  )}
+                                  {viewsNum !== null && <span>· {fmtInt(viewsNum)} {c.research.views}</span>}
+                                  {favsNum !== null && <span>· {fmtInt(favsNum)} {c.research.favs}</span>}
+                                  {salesNum !== null && <span>· {fmtInt(salesNum)} {c.research.shopSales}</span>}
+                                </div>
                               </div>
                             </div>
-                            <div className="flex items-center gap-2">
+                            <div className="flex shrink-0 items-center gap-2">
                               <button
                                 type="button"
                                 onClick={() => {
@@ -909,7 +1181,8 @@ export function EtsySuiteClient({
                               </button>
                             </div>
                           </div>
-                        ))}
+                          );
+                        })}
                       </div>
                     )}
                   </div>
@@ -1303,40 +1576,86 @@ export function EtsySuiteClient({
               activeView === 'market-analysis') && (
               <div className="space-y-6">
                 <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-                  <div>
-                    <h1 className="flex items-center gap-2 font-display text-2xl font-bold text-[#212121] dark:text-white">
-                      {activeView === 'trend-analysis' ? (
-                        <TrendingUp className="h-6 w-6 text-[#F1641E]" />
-                      ) : activeView === 'competitor-analysis' ? (
-                        <Target className="h-6 w-6 text-[#F1641E]" />
-                      ) : activeView === 'market-analysis' ? (
-                        <PieChart className="h-6 w-6 text-[#F1641E]" />
-                      ) : (
-                        <Key className="h-6 w-6 text-[#F1641E]" />
-                      )}
-                      <span>
+                  <div className="space-y-2">
+                    <button
+                      type="button"
+                      onClick={handleGoBack}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-neutral-700 transition hover:border-[#F1641E] hover:text-[#F1641E] dark:border-white/10 dark:bg-[#151518] dark:text-neutral-200"
+                    >
+                      <ArrowLeft className="h-3.5 w-3.5" />
+                      <span>{c.research.backBtn}</span>
+                    </button>
+                    <div>
+                      <h1 className="flex items-center gap-2 font-display text-2xl font-bold text-[#212121] dark:text-white">
+                        {activeView === 'trend-analysis' ? (
+                          <TrendingUp className="h-6 w-6 text-[#F1641E]" />
+                        ) : activeView === 'competitor-analysis' ? (
+                          <Target className="h-6 w-6 text-[#F1641E]" />
+                        ) : activeView === 'market-analysis' ? (
+                          <PieChart className="h-6 w-6 text-[#F1641E]" />
+                        ) : (
+                          <Key className="h-6 w-6 text-[#F1641E]" />
+                        )}
+                        <span>
+                          {activeView === 'trend-analysis'
+                            ? c.research.trendTitle
+                            : activeView === 'competitor-analysis'
+                              ? c.research.competitorTitle
+                              : activeView === 'market-analysis'
+                                ? c.research.marketTitle
+                                : c.research.tagTitle}
+                        </span>
+                      </h1>
+                      <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
                         {activeView === 'trend-analysis'
-                          ? c.research.trendTitle
+                          ? c.research.trendSub
                           : activeView === 'competitor-analysis'
-                            ? c.research.competitorTitle
+                            ? c.research.competitorSub
                             : activeView === 'market-analysis'
-                              ? c.research.marketTitle
-                              : c.research.tagTitle}
-                      </span>
-                    </h1>
-                    <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
-                      {activeView === 'trend-analysis'
-                        ? c.research.trendSub
-                        : activeView === 'competitor-analysis'
-                          ? c.research.competitorSub
-                          : activeView === 'market-analysis'
-                            ? c.research.marketSub
-                            : c.research.tagSub}
-                    </p>
+                              ? c.research.marketSub
+                              : c.research.tagSub}
+                      </p>
+                    </div>
                   </div>
 
                   {searchQuery.trim() && (
                     <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const kw = (lastSearchedQuery || searchQuery).trim();
+                          toggleFavorite('keyword', kw.toLowerCase(), kw, {
+                            results_count: searchListings.length,
+                            avg_price: marketAvgPrice ? Math.round(marketAvgPrice * 100) / 100 : null,
+                            avg_views: marketAvgViews || null,
+                            avg_favs: marketAvgFavs || null,
+                          });
+                        }}
+                        className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-bold transition ${
+                          favoriteKeySet.has(
+                            `keyword:${(lastSearchedQuery || searchQuery).trim().toLowerCase()}`
+                          )
+                            ? 'border-[#F1641E] bg-[#F1641E] text-white'
+                            : 'border-neutral-300 bg-white text-[#212121] hover:border-[#F1641E] hover:text-[#F1641E] dark:border-white/15 dark:bg-[#151518] dark:text-neutral-200'
+                        }`}
+                      >
+                        <Heart
+                          className={`h-3.5 w-3.5 ${
+                            favoriteKeySet.has(
+                              `keyword:${(lastSearchedQuery || searchQuery).trim().toLowerCase()}`
+                            )
+                              ? 'fill-current'
+                              : ''
+                          }`}
+                        />
+                        <span>
+                          {favoriteKeySet.has(
+                            `keyword:${(lastSearchedQuery || searchQuery).trim().toLowerCase()}`
+                          )
+                            ? c.research.savedKeyword
+                            : c.research.saveKeyword}
+                        </span>
+                      </button>
                       <button
                         type="button"
                         onClick={() => useNicheInPipeline({ niche: searchQuery.trim() })}
@@ -1432,8 +1751,10 @@ export function EtsySuiteClient({
                             | 'relevant'
                             | 'views'
                             | 'favorites'
+                            | 'fav_rate'
                             | 'price_asc'
                             | 'price_desc'
+                            | 'newest'
                         )
                       }
                       className="rounded-lg border border-neutral-200 bg-[#F5F5F5] px-3 py-1.5 text-xs font-medium text-[#212121] dark:border-white/10 dark:bg-white/[0.04] dark:text-white"
@@ -1441,11 +1762,40 @@ export function EtsySuiteClient({
                       <option value="relevant">{c.research.sortRelevant}</option>
                       <option value="views">{c.research.sortViews}</option>
                       <option value="favorites">{c.research.sortFavorites}</option>
+                      <option value="fav_rate">{c.research.sortFavRate}</option>
                       <option value="price_asc">{c.research.sortPriceAsc}</option>
                       <option value="price_desc">{c.research.sortPriceDesc}</option>
+                      <option value="newest">{c.research.sortNewest}</option>
                     </select>
+
+                    {hasActiveFilters && (
+                      <button
+                        type="button"
+                        onClick={resetSearchFilters}
+                        className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 px-3 py-1.5 text-xs font-semibold text-neutral-600 transition hover:border-[#F1641E] hover:text-[#F1641E] dark:border-white/10 dark:text-neutral-300"
+                      >
+                        <RotateCcw className="h-3 w-3" />
+                        <span>{c.research.resetFilters}</span>
+                      </button>
+                    )}
+
+                    {searchListings.length > 0 && (
+                      <span className="ml-auto font-mono text-[11px] font-semibold text-neutral-500 tabular-nums">
+                        {c.research.showingCount}: {filteredSearchListings.length} / {searchListings.length}
+                      </span>
+                    )}
                   </div>
                 </form>
+
+                {/* Personal Recent Analyses */}
+                <EtsyHistoryPanel
+                  items={historyItems}
+                  loading={historyLoading}
+                  locale={locale}
+                  intlLocale={intlLocale}
+                  onOpen={openHistoryEntry}
+                  onDelete={deleteHistoryEntry}
+                />
 
                 {/* Trend Analysis Presets */}
                 {activeView === 'trend-analysis' && (
@@ -1504,7 +1854,7 @@ export function EtsySuiteClient({
                   </div>
                 )}
 
-                {/* 4-Column app.podsy.pro Listings Grid */}
+                {/* 4-Column Listings Grid */}
                 {pagedListings.length === 0 ? (
                   <div className="flex items-center justify-center p-8">
                     <div className="max-w-md rounded-xl border border-neutral-200 bg-white p-8 text-center dark:border-white/10 dark:bg-[#151518]">
@@ -1512,8 +1862,20 @@ export function EtsySuiteClient({
                         {c.research.noResultsTitle}
                       </p>
                       <p className="text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
-                        {c.research.noResultsDesc}
+                        {searchListings.length > 0 && hasActiveFilters
+                          ? c.research.noFilteredResultsDesc
+                          : c.research.noResultsDesc}
                       </p>
+                      {searchListings.length > 0 && hasActiveFilters && (
+                        <button
+                          type="button"
+                          onClick={resetSearchFilters}
+                          className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#F1641E] px-4 py-2 text-xs font-bold text-white"
+                        >
+                          <RotateCcw className="h-3.5 w-3.5" />
+                          <span>{c.research.resetFilters}</span>
+                        </button>
+                      )}
                     </div>
                   </div>
                 ) : (
@@ -1605,15 +1967,19 @@ export function EtsySuiteClient({
                                       price: item.price,
                                       currency: item.currency_code,
                                       url: item.url,
+                                      image_url: item.image_url,
+                                      views: item.views,
+                                      num_favorers: item.num_favorers,
                                     })
                                   }
-                                  className={`flex-1 rounded-full border py-1.5 text-xs font-bold transition ${
+                                  className={`flex flex-1 items-center justify-center gap-1 rounded-full border py-1.5 text-xs font-bold transition ${
                                     isFollowed
                                       ? 'border-[#F1641E] bg-[#F1641E] text-white'
-                                      : 'border-neutral-300 text-neutral-700 hover:border-[#212121] hover:text-[#212121] dark:border-white/15 dark:text-neutral-300 dark:hover:border-white dark:hover:text-white'
+                                      : 'border-neutral-300 text-neutral-700 hover:border-[#F1641E] hover:text-[#F1641E] dark:border-white/15 dark:text-neutral-300 dark:hover:border-white dark:hover:text-white'
                                   }`}
                                 >
-                                  {isFollowed ? `✓ ${c.research.following}` : c.research.followAdd}
+                                  <Heart className={`h-3 w-3 ${isFollowed ? 'fill-current' : ''}`} />
+                                  <span>{isFollowed ? c.research.following : c.research.followAdd}</span>
                                 </button>
                                 <button
                                   type="button"
@@ -1668,17 +2034,27 @@ export function EtsySuiteClient({
               </div>
             )}
 
-            {/* 7. LISTING ANALYSIS & EMBEDDED PROFIT CALCULATOR */}
+            {/* 7. LISTING ANALYSIS & RICH DETAIL VIEW */}
             {activeView === 'listing-analysis' && (
               <div className="space-y-6">
-                <div>
-                  <h1 className="flex items-center gap-2 font-display text-2xl font-bold text-[#212121] dark:text-white">
-                    <List className="h-6 w-6 text-[#F1641E]" />
-                    <span>{c.research.listingTitle}</span>
-                  </h1>
-                  <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
-                    {c.research.listingSub}
-                  </p>
+                <div className="space-y-2">
+                  <button
+                    type="button"
+                    onClick={handleGoBack}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-neutral-700 transition hover:border-[#F1641E] hover:text-[#F1641E] dark:border-white/10 dark:bg-[#151518] dark:text-neutral-200"
+                  >
+                    <ArrowLeft className="h-3.5 w-3.5" />
+                    <span>{c.research.backBtn}</span>
+                  </button>
+                  <div>
+                    <h1 className="flex items-center gap-2 font-display text-2xl font-bold text-[#212121] dark:text-white">
+                      <List className="h-6 w-6 text-[#F1641E]" />
+                      <span>{c.research.listingTitle}</span>
+                    </h1>
+                    <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+                      {c.research.listingSub}
+                    </p>
+                  </div>
                 </div>
 
                 <form
@@ -1710,172 +2086,116 @@ export function EtsySuiteClient({
                   </div>
                 )}
 
-                {selectedListing && (
-                  <div className="grid grid-cols-1 gap-6 rounded-xl border border-neutral-200 bg-white p-6 lg:grid-cols-12 dark:border-white/10 dark:bg-[#151518]">
-                    <div className="lg:col-span-4">
-                      {selectedListing.image_url ? (
-                        <img
-                          src={selectedListing.image_url}
-                          alt={selectedListing.title}
-                          className="aspect-square w-full rounded-xl border border-neutral-200 object-cover dark:border-white/10"
-                        />
-                      ) : (
-                        <div className="flex aspect-square items-center justify-center rounded-xl bg-neutral-100 text-xs text-neutral-400 dark:bg-white/[0.04]">
-                          {c.research.noImage}
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="space-y-4 lg:col-span-8">
-                      <div className="flex flex-wrap items-start justify-between gap-3">
-                        <div>
-                          <h2 className="font-display text-lg font-bold text-[#212121] dark:text-white">
-                            {selectedListing.title}
-                          </h2>
-                          <div className="mt-1.5 flex flex-wrap items-center gap-3 text-xs text-neutral-500 tabular-nums dark:text-neutral-400">
-                            {selectedListing.shop_name && (
-                              <button
-                                type="button"
-                                onClick={() => runShopLookup(selectedListing.shop_name!)}
-                                className="font-semibold text-[#212121] hover:text-[#F1641E] dark:text-neutral-200"
-                              >
-                                {selectedListing.shop_name}
-                              </button>
-                            )}
-                            <span>·</span>
-                            <span className="inline-flex items-center gap-1">
-                              <Eye className="h-3.5 w-3.5" />
-                              {fmtInt(selectedListing.views)} {c.research.views}
-                            </span>
-                            <span>·</span>
-                            <span className="inline-flex items-center gap-1">
-                              <Heart className="h-3.5 w-3.5" />
-                              {fmtInt(selectedListing.num_favorers)} {c.research.favs}
-                            </span>
-                          </div>
-                        </div>
-
-                        <div className="font-mono text-2xl font-bold text-[#F1641E] tabular-nums">
-                          {selectedListing.currency_code} {selectedListing.price.toFixed(2)}
-                        </div>
-                      </div>
-
-                      {selectedListing.tags.length > 0 && (
-                        <div className="space-y-2">
-                          <div className="flex items-center justify-between">
-                            <span className="text-[11px] font-semibold text-neutral-500 uppercase">
-                              Tags ({selectedListing.tags.length})
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                handleCopy('selectedTags', selectedListing.tags.join(', '))
-                              }
-                              className="inline-flex items-center gap-1 text-xs font-semibold text-[#F1641E]"
-                            >
-                              {copiedKey === 'selectedTags' ? (
-                                <Check className="h-3.5 w-3.5" />
-                              ) : (
-                                <Copy className="h-3.5 w-3.5" />
-                              )}
-                              <span>
-                                {copiedKey === 'selectedTags' ? c.ai.copied : c.ai.copy}
-                              </span>
-                            </button>
-                          </div>
-                          <div className="flex flex-wrap gap-1.5">
-                            {selectedListing.tags.map((tag) => (
-                              <button
-                                key={tag}
-                                type="button"
-                                onClick={() => toggleFavorite('keyword', tag.toLowerCase(), tag)}
-                                className="rounded-lg border border-neutral-200 bg-[#F5F5F5] px-2.5 py-1 text-[11px] font-medium text-[#212121] hover:border-[#F1641E] dark:border-white/10 dark:bg-white/[0.04] dark:text-neutral-200"
-                              >
-                                {tag}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-
-                      <div className="flex flex-wrap items-center gap-2 pt-2">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            useNicheInPipeline({
-                              niche: selectedListing.title,
-                              title: selectedListing.title,
-                              tags: selectedListing.tags,
-                              description: selectedListing.description.slice(0, 3000),
-                              priceUsd: selectedListing.price,
-                            })
-                          }
-                          className="inline-flex items-center gap-1.5 rounded-full bg-[#F1641E] px-4 py-2 text-xs font-bold text-white hover:bg-[#D95314]"
-                        >
-                          <span>{uc.pipeline.setNicheBtn}</span>
-                          <ArrowRight className="h-3.5 w-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            runAiStudio('clone', 'ai-clone', {
-                              title: selectedListing.title,
-                              tags: selectedListing.tags,
-                              description: selectedListing.description.slice(0, 3000),
-                            })
-                          }
-                          className="inline-flex items-center gap-1.5 rounded-full bg-[#212121] px-4 py-2 text-xs font-bold text-white dark:bg-white dark:text-[#111113]"
-                        >
-                          <Sparkles className="h-3.5 w-3.5 text-[#F1641E]" />
-                          <span>{c.research.cloneAi}</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setMockupSubTab('ai');
-                            runAiStudio('listing', 'ai-mockup', {
-                              title: selectedListing.title,
-                              tags: selectedListing.tags,
-                              description: selectedListing.description.slice(0, 3000),
-                            });
-                          }}
-                          className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 px-4 py-2 text-xs font-semibold text-neutral-700 hover:bg-neutral-100 dark:border-white/10 dark:text-neutral-200"
-                        >
-                          <span>{c.research.auditListingAi}</span>
-                        </button>
-                        <a
-                          href={selectedListing.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 px-4 py-2 text-xs font-semibold text-neutral-700 hover:bg-neutral-100 dark:border-white/10 dark:text-neutral-200"
-                        >
-                          <ExternalLink className="h-3.5 w-3.5" />
-                          <span>{c.research.openEtsy}</span>
-                        </a>
-                      </div>
-                    </div>
-                  </div>
+                {selectedListing ? (
+                  <EtsyListingDetailView
+                    listing={selectedListing}
+                    loadingFull={listingHydrating}
+                    locale={locale}
+                    intlLocale={intlLocale}
+                    isListingFavorited={favoriteKeySet.has(`listing:${selectedListing.listing_id}`)}
+                    isShopFavorited={Boolean(
+                      selectedListing.shop_id && favoriteKeySet.has(`shop:${selectedListing.shop_id}`)
+                    )}
+                    favoriteTagSet={favoriteKeySet}
+                    copiedKey={copiedKey}
+                    onCopy={handleCopy}
+                    onBack={handleGoBack}
+                    onToggleFavoriteListing={() =>
+                      toggleFavorite(
+                        'listing',
+                        String(selectedListing.listing_id),
+                        selectedListing.title,
+                        {
+                          price: selectedListing.price,
+                          currency: selectedListing.currency_code,
+                          url: selectedListing.url,
+                          image_url: selectedListing.image_url,
+                          views: selectedListing.views,
+                          num_favorers: selectedListing.num_favorers,
+                        }
+                      )
+                    }
+                    onToggleFavoriteShop={() => {
+                      if (!selectedListing.shop_id || !selectedListing.shop_name) return;
+                      toggleFavorite(
+                        'shop',
+                        String(selectedListing.shop_id),
+                        selectedListing.shop_name,
+                        {
+                          shop_name: selectedListing.shop_name,
+                          sales: selectedListing.shop_sales ?? null,
+                          image_url: selectedListing.shop_icon_url ?? null,
+                        }
+                      );
+                    }}
+                    onToggleFavoriteTag={(tag) =>
+                      toggleFavorite('keyword', tag.toLowerCase(), tag)
+                    }
+                    onSearchTag={(tag) => runKeywordSearch(tag, 'keyword-analysis')}
+                    onOpenShop={(shopName) => runShopLookup(shopName)}
+                    onSendToPipeline={() =>
+                      useNicheInPipeline({
+                        niche: selectedListing.title,
+                        title: selectedListing.title,
+                        tags: selectedListing.tags,
+                        description: selectedListing.description.slice(0, 3000),
+                        priceUsd: selectedListing.price,
+                      })
+                    }
+                    onCloneAi={() =>
+                      runAiStudio('clone', 'ai-clone', {
+                        title: selectedListing.title,
+                        tags: selectedListing.tags,
+                        description: selectedListing.description.slice(0, 3000),
+                      })
+                    }
+                    onAuditSeoAi={() => {
+                      setMockupSubTab('ai');
+                      runAiStudio('listing', 'ai-mockup', {
+                        title: selectedListing.title,
+                        tags: selectedListing.tags,
+                        description: selectedListing.description.slice(0, 3000),
+                      });
+                    }}
+                    pipelineBtnLabel={uc.pipeline.setNicheBtn}
+                  />
+                ) : (
+                  <>
+                    <EtsyHistoryPanel
+                      items={historyItems}
+                      loading={historyLoading}
+                      locale={locale}
+                      intlLocale={intlLocale}
+                      onOpen={openHistoryEntry}
+                      onDelete={deleteHistoryEntry}
+                    />
+                    <EtsyProfitCalculator locale={locale} />
+                  </>
                 )}
-
-                <EtsyProfitCalculator
-                  locale={locale}
-                  initialPriceUsd={selectedListing?.price}
-                  initialLabel={selectedListing?.title.slice(0, 60)}
-                />
               </div>
             )}
 
             {/* 8. SHOP ANALYSIS */}
             {activeView === 'shop-analysis' && (
               <div className="space-y-6">
-                <div>
-                  <h1 className="flex items-center gap-2 font-display text-2xl font-bold text-[#212121] dark:text-white">
-                    <Store className="h-6 w-6 text-[#F1641E]" />
-                    <span>{c.research.shopTitle}</span>
-                  </h1>
-                  <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
-                    {c.research.shopSub}
-                  </p>
+                <div className="space-y-2">
+                  <button
+                    type="button"
+                    onClick={handleGoBack}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-neutral-700 transition hover:border-[#F1641E] hover:text-[#F1641E] dark:border-white/10 dark:bg-[#151518] dark:text-neutral-200"
+                  >
+                    <ArrowLeft className="h-3.5 w-3.5" />
+                    <span>{c.research.backBtn}</span>
+                  </button>
+                  <div>
+                    <h1 className="flex items-center gap-2 font-display text-2xl font-bold text-[#212121] dark:text-white">
+                      <Store className="h-6 w-6 text-[#F1641E]" />
+                      <span>{c.research.shopTitle}</span>
+                    </h1>
+                    <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+                      {c.research.shopSub}
+                    </p>
+                  </div>
                 </div>
 
                 <form
@@ -1901,6 +2221,15 @@ export function EtsySuiteClient({
                   </button>
                 </form>
 
+                <EtsyHistoryPanel
+                  items={historyItems}
+                  loading={historyLoading}
+                  locale={locale}
+                  intlLocale={intlLocale}
+                  onOpen={openHistoryEntry}
+                  onDelete={deleteHistoryEntry}
+                />
+
                 {shopError && (
                   <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs font-medium text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
                     {shopError}
@@ -1922,11 +2251,17 @@ export function EtsySuiteClient({
                           <h2 className="font-display text-lg font-bold text-[#212121] dark:text-white">
                             {shopResult.shop_name}
                           </h2>
+                          {shopResult.title && (
+                            <p className="mt-0.5 text-xs text-neutral-600 dark:text-neutral-300">
+                              {shopResult.title}
+                            </p>
+                          )}
                           <p className="mt-0.5 text-xs text-neutral-500 tabular-nums dark:text-neutral-400">
                             {fmtInt(shopResult.transaction_sold_count)} {c.research.shopSales} ·{' '}
                             {fmtInt(shopResult.listing_active_count)} {c.research.shopListings} ·{' '}
                             {shopResult.review_average.toFixed(1)}★ (
                             {fmtInt(shopResult.review_count)})
+                            {shopResult.country_iso ? ` · ${shopResult.country_iso}` : ''}
                           </p>
                         </div>
                       </div>
@@ -1941,18 +2276,38 @@ export function EtsySuiteClient({
                               {
                                 shop_name: shopResult.shop_name,
                                 sales: shopResult.transaction_sold_count,
+                                image_url: shopResult.icon_url,
                               }
                             )
                           }
-                          className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 px-4 py-2 text-xs font-semibold text-neutral-700 hover:border-[#F1641E] dark:border-white/10 dark:text-neutral-200"
+                          className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-semibold transition ${
+                            favoriteKeySet.has(`shop:${shopResult.shop_id}`)
+                              ? 'border-[#F1641E] bg-[#F1641E] text-white'
+                              : 'border-neutral-200 text-neutral-700 hover:border-[#F1641E] dark:border-white/10 dark:text-neutral-200'
+                          }`}
                         >
-                          <Bookmark className="h-3.5 w-3.5" />
+                          <Bookmark
+                            className={`h-3.5 w-3.5 ${
+                              favoriteKeySet.has(`shop:${shopResult.shop_id}`) ? 'fill-current' : ''
+                            }`}
+                          />
                           <span>
                             {favoriteKeySet.has(`shop:${shopResult.shop_id}`)
                               ? c.research.following
                               : c.research.followShop}
                           </span>
                         </button>
+                        {shopResult.url && (
+                          <a
+                            href={shopResult.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 px-4 py-2 text-xs font-semibold text-neutral-700 hover:border-[#F1641E] dark:border-white/10 dark:text-neutral-200"
+                          >
+                            <ExternalLink className="h-3.5 w-3.5" />
+                            <span>{c.research.openEtsy}</span>
+                          </a>
+                        )}
                         <button
                           type="button"
                           onClick={() =>
@@ -1969,48 +2324,127 @@ export function EtsySuiteClient({
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                      {shopListings.map((item) => (
-                        <div
-                          key={item.listing_id}
-                          className="flex flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white dark:border-white/10 dark:bg-[#151518]"
+                    {/* Filter & Sort Bar for Shop Listings */}
+                    {shopListings.length > 0 && (
+                      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-neutral-200 bg-white px-4 py-3 dark:border-white/10 dark:bg-[#151518]">
+                        <select
+                          value={shopFilterType}
+                          onChange={(e) =>
+                            setShopFilterType(e.target.value as 'all' | 'digital' | 'physical')
+                          }
+                          className="rounded-lg border border-neutral-200 bg-[#F5F5F5] px-3 py-1.5 text-xs font-medium text-[#212121] dark:border-white/10 dark:bg-white/[0.04] dark:text-white"
                         >
-                          <button
-                            type="button"
-                            onClick={() => openListingDetail(item)}
-                            className="aspect-square w-full overflow-hidden bg-neutral-100 dark:bg-white/[0.04]"
+                          <option value="all">{c.research.productAll}</option>
+                          <option value="digital">{c.research.productDigital}</option>
+                          <option value="physical">{c.research.productPhysical}</option>
+                        </select>
+                        <select
+                          value={shopSortBy}
+                          onChange={(e) =>
+                            setShopSortBy(
+                              e.target.value as
+                                | 'relevant'
+                                | 'views'
+                                | 'favorites'
+                                | 'fav_rate'
+                                | 'price_asc'
+                                | 'price_desc'
+                                | 'newest'
+                            )
+                          }
+                          className="rounded-lg border border-neutral-200 bg-[#F5F5F5] px-3 py-1.5 text-xs font-medium text-[#212121] dark:border-white/10 dark:bg-white/[0.04] dark:text-white"
+                        >
+                          <option value="relevant">{c.research.sortRelevant}</option>
+                          <option value="views">{c.research.sortViews}</option>
+                          <option value="favorites">{c.research.sortFavorites}</option>
+                          <option value="fav_rate">{c.research.sortFavRate}</option>
+                          <option value="price_asc">{c.research.sortPriceAsc}</option>
+                          <option value="price_desc">{c.research.sortPriceDesc}</option>
+                          <option value="newest">{c.research.sortNewest}</option>
+                        </select>
+                        <span className="ml-auto font-mono text-[11px] font-semibold text-neutral-500 tabular-nums">
+                          {c.research.showingCount}: {filteredShopListings.length} / {shopListings.length}
+                        </span>
+                      </div>
+                    )}
+
+                    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                      {filteredShopListings.map((item) => {
+                        const isFollowed = favoriteKeySet.has(`listing:${item.listing_id}`);
+                        return (
+                          <div
+                            key={item.listing_id}
+                            className="group flex flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white transition hover:border-[#F1641E] dark:border-white/10 dark:bg-[#151518]"
                           >
-                            {item.image_url ? (
-                              <img
-                                src={item.image_url}
-                                alt={item.title}
-                                className="h-full w-full object-cover"
-                              />
-                            ) : (
-                              <div className="flex h-full items-center justify-center text-xs text-neutral-400">
-                                {c.research.noImage}
-                              </div>
-                            )}
-                          </button>
-                          <div className="flex flex-1 flex-col justify-between gap-2 p-4">
-                            <h3 className="line-clamp-2 text-xs font-bold text-[#212121] dark:text-white">
-                              {item.title}
-                            </h3>
-                            <div className="flex items-center justify-between pt-2">
-                              <span className="font-mono text-sm font-bold text-[#F1641E] tabular-nums">
-                                {item.currency_code} {item.price.toFixed(2)}
-                              </span>
+                            <button
+                              type="button"
+                              onClick={() => openListingDetail(item)}
+                              className="aspect-square w-full overflow-hidden bg-neutral-100 dark:bg-white/[0.04]"
+                            >
+                              {item.image_url ? (
+                                <img
+                                  src={item.image_url}
+                                  alt={item.title}
+                                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                                />
+                              ) : (
+                                <div className="flex h-full items-center justify-center text-xs text-neutral-400">
+                                  {c.research.noImage}
+                                </div>
+                              )}
+                            </button>
+                            <div className="flex flex-1 flex-col justify-between gap-2 p-4">
                               <button
                                 type="button"
                                 onClick={() => openListingDetail(item)}
-                                className="text-xs font-semibold text-neutral-600 hover:text-[#F1641E] dark:text-neutral-300"
+                                className="text-left hover:underline"
                               >
-                                {c.research.moreBtn} &rsaquo;
+                                <h3 className="line-clamp-2 text-xs font-bold text-[#212121] dark:text-white">
+                                  {item.title}
+                                </h3>
                               </button>
+                              <div className="flex items-center gap-2 text-[11px] text-neutral-500 tabular-nums">
+                                <span>{c.research.views}: {fmtInt(item.views)}</span>
+                                <span>·</span>
+                                <span>{c.research.favs}: {fmtInt(item.num_favorers)}</span>
+                              </div>
+                              <div className="font-mono text-sm font-bold text-[#F1641E] tabular-nums">
+                                {item.currency_code} {item.price.toFixed(2)}
+                              </div>
+                              <div className="mt-auto flex items-center justify-between gap-2 border-t border-neutral-100 pt-2.5 dark:border-white/10">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    toggleFavorite('listing', String(item.listing_id), item.title, {
+                                      price: item.price,
+                                      currency: item.currency_code,
+                                      url: item.url,
+                                      image_url: item.image_url,
+                                      views: item.views,
+                                      num_favorers: item.num_favorers,
+                                    })
+                                  }
+                                  className={`flex flex-1 items-center justify-center gap-1 rounded-full border py-1.5 text-[11px] font-bold transition ${
+                                    isFollowed
+                                      ? 'border-[#F1641E] bg-[#F1641E] text-white'
+                                      : 'border-neutral-300 text-neutral-700 hover:border-[#F1641E] hover:text-[#F1641E] dark:border-white/15 dark:text-neutral-300'
+                                  }`}
+                                >
+                                  <Heart className={`h-3 w-3 ${isFollowed ? 'fill-current' : ''}`} />
+                                  <span>{isFollowed ? c.research.following : c.research.followAdd}</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => openListingDetail(item)}
+                                  className="rounded-full border border-neutral-200 px-3 py-1.5 text-[11px] font-semibold text-neutral-600 hover:text-[#F1641E] dark:border-white/10 dark:text-neutral-300"
+                                >
+                                  {c.research.moreBtn} &rsaquo;
+                                </button>
+                              </div>
                             </div>
                           </div>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   </div>
                 )}

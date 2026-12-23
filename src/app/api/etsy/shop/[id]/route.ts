@@ -2,6 +2,15 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { checkRateLimit } from '@/lib/security/validation';
 import { buildEtsyHeaders, isEtsyApiConfigured } from '@/lib/etsy/server';
+import {
+  computeAnalysisSummary,
+  normalizeListing,
+  normalizeShop,
+  type RawEtsyListing,
+  type RawEtsyShop,
+} from '@/lib/etsy/normalize';
+import { saveAnalysisToPool } from '@/lib/etsy/pool.server';
+import type { EtsySearchListing } from '@/components/etsy/EtsyShellTypes';
 
 export async function GET(
   _request: NextRequest,
@@ -38,7 +47,7 @@ export async function GET(
   }
 
   const headers = buildEtsyHeaders();
-  let shopData: Record<string, unknown> | null = null;
+  let shopRaw: RawEtsyShop | null = null;
   let shopId: number | null = /^\d+$/.test(id) ? Number(id) : null;
 
   if (shopId) {
@@ -47,7 +56,7 @@ export async function GET(
       cache: 'no-store',
     });
     if (res.ok) {
-      shopData = (await res.json()) as Record<string, unknown>;
+      shopRaw = (await res.json()) as RawEtsyShop;
     }
   } else {
     const res = await fetch(
@@ -55,28 +64,49 @@ export async function GET(
       { headers, cache: 'no-store' }
     );
     if (res.ok) {
-      const json = (await res.json()) as { results?: Array<Record<string, unknown>> };
-      shopData = json.results?.[0] || null;
-      if (shopData && typeof shopData.shop_id === 'number') {
-        shopId = shopData.shop_id;
+      const json = (await res.json()) as { results?: RawEtsyShop[] };
+      shopRaw = json.results?.[0] || null;
+      if (shopRaw && typeof shopRaw.shop_id === 'number') {
+        shopId = shopRaw.shop_id;
       }
     }
   }
 
-  if (!shopData || !shopId) {
+  if (!shopRaw || !shopId) {
     return NextResponse.json({ error: 'Etsy shop not found' }, { status: 404 });
   }
 
+  const normalizedShop = normalizeShop(shopRaw);
+
   const listingsRes = await fetch(
-    `https://openapi.etsy.com/v3/application/shops/${shopId}/listings/active?limit=24&includes=Images`,
+    `https://openapi.etsy.com/v3/application/shops/${shopId}/listings/active?limit=48&includes=Images,Videos`,
     { headers, cache: 'no-store' }
   );
 
-  let listings: unknown[] = [];
+  let listings: EtsySearchListing[] = [];
   if (listingsRes.ok) {
-    const lJson = (await listingsRes.json()) as { results?: unknown[] };
-    listings = lJson.results || [];
+    const lJson = (await listingsRes.json()) as { results?: RawEtsyListing[] };
+    listings = (lJson.results || []).map((r) => normalizeListing(r, normalizedShop));
   }
 
-  return NextResponse.json({ configured: true, shop: shopData, listings });
+  const summary = computeAnalysisSummary(listings);
+  const analysisId = await saveAnalysisToPool({
+    userId: user.id,
+    analysisType: 'shop',
+    query: normalizedShop.shop_name || id,
+    filters: { lookup: 'shop_detail' },
+    totalCount: normalizedShop.listing_active_count || listings.length,
+    shop: normalizedShop,
+    listings,
+    summary,
+    source: 'etsy_api',
+  });
+
+  return NextResponse.json({
+    configured: true,
+    shop: normalizedShop,
+    listings,
+    summary,
+    analysisId,
+  });
 }

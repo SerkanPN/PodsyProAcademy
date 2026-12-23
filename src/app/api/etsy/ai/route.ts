@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { checkRateLimit } from '@/lib/security/validation';
+import { saveAnalysisToPool } from '@/lib/etsy/pool.server';
 
 const AiRequestSchema = z.object({
   mode: z.enum(['keyword', 'listing', 'shop', 'idea', 'clone', 'report']),
@@ -272,6 +273,22 @@ Rules:
     } catch {
       // Gracefully continue even if migration 0016 has not been executed yet
     }
+
+    await saveAnalysisToPool({
+      userId: user.id,
+      analysisType: 'ai',
+      query: promptSummary,
+      filters: { mode: data.mode, locale: data.locale },
+      totalCount: 1,
+      summary: { mode: data.mode, ai_result: resultJson },
+      rawPayload: {
+        mode: data.mode,
+        title: data.title,
+        tags: data.tags,
+        shopName: data.shopName,
+      },
+      source: 'ai',
+    });
 
     return NextResponse.json({
       ok: true,
