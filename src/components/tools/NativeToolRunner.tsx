@@ -2,6 +2,8 @@
 
 import dynamic from 'next/dynamic';
 import { Loader2 } from 'lucide-react';
+import { ToolLocaleProvider } from '@/lib/i18n/tool-i18n';
+import type { AppLocale } from '@/lib/types';
 
 import type { TemplateGroup } from '@/lib/tools/movie-ticket/types';
 
@@ -134,40 +136,63 @@ const AestheticCalendarCreator = dynamic(
 
 const TICKET_TOOL_CONFIG: Record<
   string,
-  { group: TemplateGroup; title: string }
+  { group: TemplateGroup; title: Record<AppLocale, string> }
 > = {
   'movie-ticket': {
     group: 'movie',
-    title: 'Movie Ticket Creator',
+    title: {
+      en: 'Movie Ticket Creator',
+      tr: 'Sinema Bileti Oluşturucu',
+      id: 'Pembuat Tiket Bioskop',
+    },
   },
   'concert-ticket': {
     group: 'concert',
-    title: 'Concert Pass Creator',
+    title: {
+      en: 'Concert Pass Creator',
+      tr: 'Konser Bileti Oluşturucu',
+      id: 'Pembuat Tiket Konser',
+    },
   },
   'flight-ticket': {
     group: 'flight',
-    title: 'Boarding Pass Creator',
+    title: {
+      en: 'Boarding Pass Creator',
+      tr: 'Biniş Kartı Oluşturucu',
+      id: 'Pembuat Boarding Pass',
+    },
   },
   'travel-tag': {
     group: 'travel',
-    title: 'Luggage Tag Creator',
+    title: {
+      en: 'Luggage Tag Creator',
+      tr: 'Valiz Etiketi Oluşturucu',
+      id: 'Pembuat Tag Bagasi',
+    },
   },
   'special-ticket': {
     group: 'special',
-    title: 'Special Event Creator',
+    title: {
+      en: 'Special Event Creator',
+      tr: 'Özel Gün Bileti Oluşturucu',
+      id: 'Pembuat Tiket Acara Spesial',
+    },
   },
 };
 
 interface NativeToolRunnerProps {
   slug: string;
+  locale?: AppLocale;
 }
 
-export function NativeToolRunner({ slug }: NativeToolRunnerProps) {
+export function NativeToolRunner({ slug, locale = 'en' }: NativeToolRunnerProps) {
   const key = slug.trim().toLowerCase();
   const ticketConfig = TICKET_TOOL_CONFIG[key];
 
+  let toolElement: React.ReactNode = null;
+
   if (ticketConfig) {
-    return (
+    toolElement = (
       <>
         <link
           rel="stylesheet"
@@ -176,35 +201,36 @@ export function NativeToolRunner({ slug }: NativeToolRunnerProps) {
         <MovieTicketApp
           key={ticketConfig.group}
           lockedGroup={ticketConfig.group}
-          toolTitle={ticketConfig.title}
+          toolTitle={ticketConfig.title[locale] || ticketConfig.title.en}
         />
       </>
     );
-  }
+  } else if (key === 'album-poster') toolElement = <AlbumPosterCreator />;
+  else if (key === 'spotify-poster') toolElement = <SpotifyPosterCreator />;
+  else if (key === 'vinyl-poster') toolElement = <VinylPosterCreator />;
+  else if (key === 'soundwave-poster') toolElement = <SoundwavePosterCreator />;
+  else if (key === 'met-poster') toolElement = <MetPosterCreator />;
+  else if (key === 'receipt-poster') toolElement = <ReceiptPosterCreator />;
+  else if (key === 'typography-poster') toolElement = <TypographyPosterCreator />;
+  else if (key === 'coordinates-poster') toolElement = <CoordinatesPosterCreator />;
+  else if (key === 'starmap-poster') toolElement = <StarMapPosterCreator />;
+  else if (key === 'cassette-poster') toolElement = <CassettePosterCreator />;
+  else if (key === 'typewriter-poster') toolElement = <TypewriterPosterCreator />;
+  else if (key === 'polaroid-poster') toolElement = <PolaroidPosterCreator />;
+  else if (key === 'patent-poster') toolElement = <PatentPosterCreator />;
+  else if (key === 'pantone-poster') toolElement = <PantonePosterCreator />;
+  else if (key === 'newspaper-poster') toolElement = <NewspaperPosterCreator />;
+  else if (key === 'heart-poster') toolElement = <HeartPosterCreator />;
+  else if (key === 'airbnb-poster') toolElement = <AirbnbPosterCreator />;
+  else if (key === 'toddler-poster') toolElement = <ToddlerPosterCreator />;
+  else if (key === 'minimalist-calendar' || key === 'calendar-creator')
+    toolElement = <CalendarCreator />;
+  else if (key === 'top-100-movies') toolElement = <TopMoviesCreator />;
+  else if (key === 'ebook-creator') toolElement = <EbookCreator />;
+  else if (key === 'pet-passport') toolElement = <PetPassportCreator />;
+  else if (key === 'aesthetic-calendar') toolElement = <AestheticCalendarCreator />;
 
-  if (key === 'album-poster') return <AlbumPosterCreator />;
-  if (key === 'spotify-poster') return <SpotifyPosterCreator />;
-  if (key === 'vinyl-poster') return <VinylPosterCreator />;
-  if (key === 'soundwave-poster') return <SoundwavePosterCreator />;
-  if (key === 'met-poster') return <MetPosterCreator />;
-  if (key === 'receipt-poster') return <ReceiptPosterCreator />;
-  if (key === 'typography-poster') return <TypographyPosterCreator />;
-  if (key === 'coordinates-poster') return <CoordinatesPosterCreator />;
-  if (key === 'starmap-poster') return <StarMapPosterCreator />;
-  if (key === 'cassette-poster') return <CassettePosterCreator />;
-  if (key === 'typewriter-poster') return <TypewriterPosterCreator />;
-  if (key === 'polaroid-poster') return <PolaroidPosterCreator />;
-  if (key === 'patent-poster') return <PatentPosterCreator />;
-  if (key === 'pantone-poster') return <PantonePosterCreator />;
-  if (key === 'newspaper-poster') return <NewspaperPosterCreator />;
-  if (key === 'heart-poster') return <HeartPosterCreator />;
-  if (key === 'airbnb-poster') return <AirbnbPosterCreator />;
-  if (key === 'toddler-poster') return <ToddlerPosterCreator />;
-  if (key === 'minimalist-calendar' || key === 'calendar-creator') return <CalendarCreator />;
-  if (key === 'top-100-movies') return <TopMoviesCreator />;
-  if (key === 'ebook-creator') return <EbookCreator />;
-  if (key === 'pet-passport') return <PetPassportCreator />;
-  if (key === 'aesthetic-calendar') return <AestheticCalendarCreator />;
+  if (!toolElement) return null;
 
-  return null;
+  return <ToolLocaleProvider locale={locale}>{toolElement}</ToolLocaleProvider>;
 }

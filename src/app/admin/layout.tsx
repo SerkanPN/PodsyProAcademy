@@ -2,22 +2,52 @@ import Link from 'next/link';
 import { requireRole } from '@/lib/auth/guards';
 import { AppHeader } from '@/components/AppHeader';
 import { getSubdomainUrl } from '@/lib/config/domains';
+import { resolveAppLocale } from '@/lib/i18n/server-locale';
+import type { AppLocale } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
 
-const adminLinks = [
-  { href: '/', label: 'Genel Bakış' },
-  { href: '/payments', label: 'Ödemeler' },
-  { href: '/users', label: 'Öğrenciler' },
-  { href: '/progress', label: 'İlerleme & Sertifika' },
-  { href: '/academy', label: 'Akademi' },
-  { href: '/content', label: 'Şablon & Partner' },
-  { href: '/tools', label: 'Araçlar' },
-  { href: '/plans', label: 'Paket & Fiyat' },
-  { href: '/blog', label: 'Blog' },
-  { href: '/affiliate', label: 'Affiliate' },
-  { href: '/settings', label: 'Ayarlar' },
-];
+const ADMIN_LINKS_BY_LOCALE: Record<AppLocale, Array<{ href: string; label: string }>> = {
+  en: [
+    { href: '/', label: 'Overview' },
+    { href: '/payments', label: 'Payments' },
+    { href: '/users', label: 'Students' },
+    { href: '/progress', label: 'Progress & Certificates' },
+    { href: '/academy', label: 'Academy' },
+    { href: '/content', label: 'Templates & Partners' },
+    { href: '/tools', label: 'Tools' },
+    { href: '/plans', label: 'Plans & Pricing' },
+    { href: '/blog', label: 'Blog' },
+    { href: '/affiliate', label: 'Affiliate' },
+    { href: '/settings', label: 'Settings' },
+  ],
+  tr: [
+    { href: '/', label: 'Genel Bakış' },
+    { href: '/payments', label: 'Ödemeler' },
+    { href: '/users', label: 'Öğrenciler' },
+    { href: '/progress', label: 'İlerleme & Sertifika' },
+    { href: '/academy', label: 'Akademi' },
+    { href: '/content', label: 'Şablon & Partner' },
+    { href: '/tools', label: 'Araçlar' },
+    { href: '/plans', label: 'Paket & Fiyat' },
+    { href: '/blog', label: 'Blog' },
+    { href: '/affiliate', label: 'Affiliate' },
+    { href: '/settings', label: 'Ayarlar' },
+  ],
+  id: [
+    { href: '/', label: 'Ringkasan' },
+    { href: '/payments', label: 'Pembayaran' },
+    { href: '/users', label: 'Siswa' },
+    { href: '/progress', label: 'Progres & Sertifikat' },
+    { href: '/academy', label: 'Akademi' },
+    { href: '/content', label: 'Template & Mitra' },
+    { href: '/tools', label: 'Alat' },
+    { href: '/plans', label: 'Paket & Harga' },
+    { href: '/blog', label: 'Blog' },
+    { href: '/affiliate', label: 'Afiliasi' },
+    { href: '/settings', label: 'Pengaturan' },
+  ],
+};
 
 export default async function AdminLayout({
   children,
@@ -25,10 +55,12 @@ export default async function AdminLayout({
   children: React.ReactNode;
 }) {
   const { profile } = await requireRole(['admin'], getSubdomainUrl('admin', '/'));
+  const locale = await resolveAppLocale(profile.preferred_locale);
+  const adminLinks = ADMIN_LINKS_BY_LOCALE[locale];
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
-      <AppHeader active="admin" profile={profile} />
+      <AppHeader active="admin" profile={profile} locale={locale} />
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
         <div className="mb-6 flex flex-wrap items-center gap-2 border-b border-slate-200 pb-4 dark:border-slate-800">
           {adminLinks.map((item) => (

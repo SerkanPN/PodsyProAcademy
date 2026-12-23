@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Sparkles, X, Loader2, BookOpen, Check, AlertCircle, ArrowRight, RefreshCw } from 'lucide-react';
+import { useToolLocale } from '@/lib/i18n/tool-i18n';
 import { EbookProject, GeneratedBookOutline } from '../types/ebook';
 
 interface AiWizardModalProps {
@@ -13,11 +14,12 @@ export const AiWizardModal: React.FC<AiWizardModalProps> = ({
   onClose,
   onApplyGeneratedProject,
 }) => {
+  const activeLocale = useToolLocale();
   const [topic, setTopic] = useState('');
   const [targetAudience, setTargetAudience] = useState('Professionals and Entrepreneurs');
   const [tone, setTone] = useState('Practical, authoritative, and actionable');
   const [chapterCount, setChapterCount] = useState(4);
-  const [language, setLanguage] = useState<'tr' | 'en'>('en');
+  const [language, setLanguage] = useState<'tr' | 'en'>(activeLocale === 'tr' ? 'tr' : 'en');
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);

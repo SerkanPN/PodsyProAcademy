@@ -2,6 +2,7 @@ import { requireAuth } from '@/lib/auth/guards';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { AppHeader } from '@/components/AppHeader';
 import { getSubdomainUrl } from '@/lib/config/domains';
+import { resolveAppLocale } from '@/lib/i18n/server-locale';
 import { SiteAnnouncementBanner } from '@/components/SiteAnnouncementBanner';
 import {
   PartnersDashboardClient,
@@ -36,7 +37,7 @@ function maskDisplayName(fullName: string | null | undefined, email: string | nu
 
 export default async function PartnersPage() {
   const { userId, profile } = await requireAuth(getSubdomainUrl('partners', '/'));
-  const locale = profile.preferred_locale || 'en';
+  const locale = await resolveAppLocale(profile.preferred_locale);
   const admin = createAdminClient();
 
   const [linksRes, eventsRes, invitedRes, settingsRes] = await Promise.all([
@@ -123,7 +124,7 @@ export default async function PartnersPage() {
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
       <SiteAnnouncementBanner locale={locale} />
-      <AppHeader active="partners" profile={profile} />
+      <AppHeader active="partners" profile={profile} locale={locale} />
       <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         <PartnersDashboardClient
           locale={locale}

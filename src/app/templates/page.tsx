@@ -2,6 +2,8 @@ import { createClient } from '@/lib/supabase/server';
 import { getSessionProfile, hasRoleAccess } from '@/lib/auth/guards';
 import { AppHeader } from '@/components/AppHeader';
 import { getSubdomainUrl } from '@/lib/config/domains';
+import { t3 } from '@/lib/i18n/locale';
+import { resolveAppLocale } from '@/lib/i18n/server-locale';
 import { pickI18n, type TemplateItem, type UserRole } from '@/lib/types';
 import { FileDown, Lock } from 'lucide-react';
 
@@ -10,7 +12,7 @@ export const dynamic = 'force-dynamic';
 export default async function TemplatesPage() {
   const session = await getSessionProfile();
   const profile = session?.profile || null;
-  const locale = profile?.preferred_locale || 'en';
+  const locale = await resolveAppLocale(profile?.preferred_locale);
   const supabase = await createClient();
 
   const { data: templates } = await supabase
@@ -21,14 +23,19 @@ export default async function TemplatesPage() {
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
-      <AppHeader active="templates" profile={profile} />
+      <AppHeader active="templates" profile={profile} locale={locale} />
       <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         <div className="mb-8">
           <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white">
-            Templates Library
+            {t3(locale, 'Templates Library', 'Şablon Kütüphanesi', 'Perpustakaan Template')}
           </h1>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Download PDF delivery cards, size guides, and bonus template packs.
+            {t3(
+              locale,
+              'Download PDF delivery cards, size guides, and bonus template packs.',
+              'PDF teslim kartları, boyut rehberleri ve bonus şablon paketlerini indirin.',
+              'Unduh kartu pengiriman PDF, panduan ukuran, dan paket template bonus.'
+            )}
           </p>
         </div>
 

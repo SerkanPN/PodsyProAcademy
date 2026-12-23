@@ -2,6 +2,9 @@
 
 import React, { useRef } from 'react';
 import * as fabric from 'fabric';
+import { t3 } from '@/lib/i18n/locale';
+import { useToolLocale } from '@/lib/i18n/tool-i18n';
+import type { AppLocale } from '@/lib/types';
 import PosterEngine from './PosterEngine';
 import { POSTER_PRESETS } from './presets';
 
@@ -609,8 +612,10 @@ function renderLeftPanels(
   state: ReceiptDesignState,
   updateState: (key: string, val: any) => void,
   openSections: Record<string, boolean>,
-  toggleSection: (k: string) => void
+  toggleSection: (k: string) => void,
+  locale: AppLocale
 ): React.ReactNode {
+  const L = (en: string, tr: string, id: string) => t3(locale, en, tr, id);
   const Accordion = (props: { id: string; title: string; children: React.ReactNode }) => (
     <>
       <button
@@ -625,43 +630,43 @@ function renderLeftPanels(
 
   return (
     <>
-      <Accordion id="receiptContent" title="&#128221; Fis Icerigi">
+      <Accordion id="receiptContent" title={`\u{1F4DD} ${L('Receipt Content', 'Fiş İçeriği', 'Isi Struk')}`}>
         <div className="form-row">
-          <label>Magaza / Basik Adi</label>
+          <label>{L('Store / Title Name', 'Mağaza / Başlık Adı', 'Nama Toko / Judul')}</label>
           <input type="text" value={state.storeName} onChange={(e) => updateState('storeName', e.target.value)} />
         </div>
         <div className="form-row">
-          <label>Alt Baslik</label>
+          <label>{L('Subtitle', 'Alt Başlık', 'Subjudul')}</label>
           <input type="text" value={state.storeSubtitle} onChange={(e) => updateState('storeSubtitle', e.target.value)} />
         </div>
         <div className="form-row">
-          <label>Fis Etiketi</label>
+          <label>{L('Receipt Label', 'Fiş Etiketi', 'Label Struk')}</label>
           <input type="text" value={state.receiptLabel} onChange={(e) => updateState('receiptLabel', e.target.value)} />
         </div>
         <div className="form-row">
-          <label>Tarih</label>
+          <label>{L('Date', 'Tarih', 'Tanggal')}</label>
           <input type="text" value={state.dateLabel} onChange={(e) => updateState('dateLabel', e.target.value)} />
         </div>
         <div className="form-row">
-          <label>Siparis No</label>
+          <label>{L('Order No', 'Sipariş No', 'No. Pesanan')}</label>
           <input type="text" value={state.orderNo} onChange={(e) => updateState('orderNo', e.target.value)} />
         </div>
         <div className="form-row">
-          <label>Alt Satir (cashier)</label>
+          <label>{L('Cashier Line', 'Alt Satır (Kasiyer)', 'Baris Kasir')}</label>
           <input type="text" value={state.cashierLine} onChange={(e) => updateState('cashierLine', e.target.value)} />
         </div>
       </Accordion>
 
-      <Accordion id="receiptItems" title="&#128203; Kalemler">
+      <Accordion id="receiptItems" title={`\u{1F4CB} ${L('Line Items', 'Kalemler', 'Daftar Item')}`}>
         {state.items.map((item) => (
           <div key={item.id} className="form-row" style={{ display: 'flex', gap: 6, paddingBottom: 8 }}>
             <input
-              type="text" value={item.name} placeholder="Kalem adi"
+              type="text" value={item.name} placeholder={L('Item name', 'Kalem adı', 'Nama item')}
               style={{ flex: 2 }}
               onChange={(e) => updateState('items', updateItem(state, item.id, 'name', e.target.value))}
             />
             <input
-              type="text" value={item.price} placeholder="Deger"
+              type="text" value={item.price} placeholder={L('Value', 'Değer', 'Nilai')}
               style={{ flex: 1 }}
               onChange={(e) => updateState('items', updateItem(state, item.id, 'price', e.target.value))}
             />
@@ -674,23 +679,23 @@ function renderLeftPanels(
         <div className="form-row">
           <button
             className="btn btn-secondary" style={{ width: '100%' }}
-            onClick={() => updateState('items', [...state.items, { id: `custom-${Date.now()}`, name: 'Yeni Kalem', price: '-' }])}
-          >+ Kalem Ekle</button>
+            onClick={() => updateState('items', [...state.items, { id: `custom-${Date.now()}`, name: L('New Item', 'Yeni Kalem', 'Item Baru'), price: '-' }])}
+          >{L('+ Add Item', '+ Kalem Ekle', '+ Tambah Item')}</button>
         </div>
       </Accordion>
 
-      <Accordion id="receiptFooter" title="&#128172; Alt Mesaj">
+      <Accordion id="receiptFooter" title={`\u{1F4AC} ${L('Footer Message', 'Alt Mesaj', 'Pesan Bawah')}`}>
         <div className="form-row">
-          <label>Ana Mesaj</label>
+          <label>{L('Main Message', 'Ana Mesaj', 'Pesan Utama')}</label>
           <input type="text" value={state.footerNote} onChange={(e) => updateState('footerNote', e.target.value)} />
         </div>
         <div className="form-row">
-          <label>Alt Not</label>
+          <label>{L('Sub Note', 'Alt Not', 'Catatan Kecil')}</label>
           <input type="text" value={state.footerSub} onChange={(e) => updateState('footerSub', e.target.value)} />
         </div>
       </Accordion>
 
-      <Accordion id="receiptStyle" title="&#127912; Stil">
+      <Accordion id="receiptStyle" title={`\u{1F3A8} ${L('Style', 'Stil', 'Gaya')}`}>
         <div className="color-row">
           <input type="color" value={state.paperColor} onChange={(e) => updateState('paperColor', e.target.value)} />
           <input type="text" value={state.paperColor} onChange={(e) => updateState('paperColor', e.target.value)} />
@@ -708,23 +713,23 @@ function renderLeftPanels(
           <input type="text" value={state.bgColor} onChange={(e) => updateState('bgColor', e.target.value)} />
         </div>
         <div className="form-row">
-          <label>Baslik Fontu</label>
+          <label>{L('Header Font', 'Başlık Fontu', 'Font Judul')}</label>
           <select value={state.headerFont} onChange={(e) => updateState('headerFont', e.target.value)}>
             {['Dancing Script','Bebas Neue','Oswald','VT323','Playfair Display','Josefin Sans','Cinzel','Nunito','Caveat','Abril Fatface','Merriweather','Bungee','Montserrat','Chewy'].map(f => <option key={f} value={f}>{f}</option>)}
           </select>
         </div>
         <div className="form-row">
-          <label>Govde Fontu</label>
+          <label>{L('Body Font', 'Gövde Fontu', 'Font Isi')}</label>
           <select value={state.bodyFont} onChange={(e) => updateState('bodyFont', e.target.value)}>
             {['Courier Prime','Space Mono','Share Tech Mono','VT323'].map(f => <option key={f} value={f}>{f}</option>)}
           </select>
         </div>
         <div className="form-row" style={{ display: 'flex', gap: 8 }}>
           <label style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 0 }}>
-            <input type="checkbox" checked={state.showBarcode} onChange={(e) => updateState('showBarcode', e.target.checked)} /> Barkod
+            <input type="checkbox" checked={state.showBarcode} onChange={(e) => updateState('showBarcode', e.target.checked)} /> {L('Barcode', 'Barkod', 'Kode Batang')}
           </label>
           <label style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 0 }}>
-            <input type="checkbox" checked={state.showPerforation} onChange={(e) => updateState('showPerforation', e.target.checked)} /> Perfore Kenar
+            <input type="checkbox" checked={state.showPerforation} onChange={(e) => updateState('showPerforation', e.target.checked)} /> {L('Perforated Edge', 'Perfore Kenar', 'Tepi Sobekan')}
           </label>
         </div>
       </Accordion>
@@ -733,28 +738,38 @@ function renderLeftPanels(
 }
 
 /* ============================================================================
-   RIGHT PANEL - secili ogeye ozel hizli ayarlar (font boyutu / renk)
+   RIGHT PANEL - quick settings for selected item (font size / color)
 ============================================================================ */
 
 function renderRightPanels(
   selectedType: string | null,
-  state: ReceiptDesignState,
-  updateState: (key: string, val: any) => void
+  _state: ReceiptDesignState,
+  _updateState: (key: string, val: any) => void,
+  locale: AppLocale
 ): React.ReactNode {
   if (!selectedType) return null;
+  const L = (en: string, tr: string, id: string) => t3(locale, en, tr, id);
 
   const labelFor: Record<string, string> = {
-    header: 'Baslik Ogesi', meta: 'Meta Bilgi', item: 'Kalem', footer: 'Alt Mesaj', paper: 'Kagit', text: 'Metin',
+    header: L('Header Item', 'Başlık Öğesi', 'Elemen Judul'),
+    meta: L('Meta Info', 'Meta Bilgi', 'Info Meta'),
+    item: L('Line Item', 'Kalem', 'Item'),
+    footer: L('Footer Message', 'Alt Mesaj', 'Pesan Bawah'),
+    paper: L('Paper', 'Kağıt', 'Kertas'),
+    text: L('Text', 'Metin', 'Teks'),
   };
 
   return (
     <div className="pf-section">
-      <div className="pf-section-title">{labelFor[selectedType] || 'Oge'}</div>
+      <div className="pf-section-title">{labelFor[selectedType] || L('Item', 'Öğe', 'Elemen')}</div>
       <div className="pf-row">
-        <label>Not</label>
+        <label>{L('Tip', 'Not', 'Catatan')}</label>
         <div style={{ fontSize: 11, color: 'var(--spotify-subtext)', lineHeight: 1.5 }}>
-          Metni degistirmek icin tuval uzerinde ogeye cift tiklayip dogrudan yazabilirsin. Genel renk ve font
-          ayarlari icin soldaki "Stil" bolumunu kullan.
+          {L(
+            'Double-click any element on the canvas to edit its text directly. Use the "Style" section on the left for global colors and fonts.',
+            'Metni değiştirmek için tuval üzerinde öğeye çift tıklayıp doğrudan yazabilirsiniz. Genel renk ve font ayarları için soldaki "Stil" bölümünü kullanın.',
+            'Klik dua kali elemen mana pun di kanvas untuk mengedit teks secara langsung. Gunakan bagian "Gaya" di sebelah kiri untuk warna dan font.'
+          )}
         </div>
       </div>
     </div>
@@ -766,6 +781,7 @@ function renderRightPanels(
 ============================================================================ */
 
 export default function ReceiptPosterCreator() {
+  const locale = useToolLocale();
   const builtObjectsRef = useRef<fabric.Object[]>([]);
   const lastSignatureRef = useRef<string>('');
 
@@ -831,16 +847,19 @@ export default function ReceiptPosterCreator() {
 
   return (
     <PosterEngine
-      title="Receipt Poster"
+      title={t3(locale, 'Receipt Poster', 'Fiş Posteri', 'Poster Struk')}
       defaultState={RECEIPT_DEFAULT_STATE}
       presets={RECEIPT_PRESETS_GROUPED}
       onApplyPreset={onApplyPreset}
       setupCanvas={setupCanvas}
       updateCanvas={updateCanvas}
       onLayoutChange={onLayoutChange}
-      renderLeftPanels={renderLeftPanels}
-      renderRightPanels={renderRightPanels}
-      
+      renderLeftPanels={(state, updateState, openSections, toggleSection) =>
+        renderLeftPanels(state, updateState, openSections, toggleSection, locale)
+      }
+      renderRightPanels={(selectedType, state, updateState) =>
+        renderRightPanels(selectedType, state, updateState, locale)
+      }
     />
   );
 }

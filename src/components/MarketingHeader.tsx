@@ -1,12 +1,15 @@
 import { Link } from '@/i18n/navigation';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { Layers } from 'lucide-react';
 import { getSessionProfile } from '@/lib/auth/guards';
+import { normalizeLocale } from '@/lib/i18n/locale';
+import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { SignOutButton } from '@/components/SignOutButton';
 import { ThemeToggle } from '@/components/ThemeToggle';
 
 export async function MarketingHeader() {
   const t = await getTranslations('nav');
+  const activeLocale = normalizeLocale(await getLocale());
   const session = await getSessionProfile();
 
   return (
@@ -31,6 +34,7 @@ export async function MarketingHeader() {
           >
             Blog
           </Link>
+          <LanguageSwitcher currentLocale={activeLocale} mode="marketing" />
           <ThemeToggle />
           {session ? (
             <>

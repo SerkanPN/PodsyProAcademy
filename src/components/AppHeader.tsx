@@ -1,34 +1,54 @@
 import Link from 'next/link';
 import { getSubdomainUrl } from '@/lib/config/domains';
+import { normalizeLocale, t3 } from '@/lib/i18n/locale';
+import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { SignOutButton } from '@/components/SignOutButton';
 import { ThemeToggle } from '@/components/ThemeToggle';
-import type { Profile } from '@/lib/types';
+import type { AppLocale, Profile } from '@/lib/types';
 
 interface AppHeaderProps {
   active?: 'academy' | 'tools' | 'community' | 'templates' | 'partners' | 'admin';
   profile: Profile | null;
+  locale?: AppLocale;
 }
 
-const navItemsEn = [
-  { key: 'academy', label: 'Academy', sub: 'academy' as const },
-  { key: 'tools', label: 'Tools', sub: 'tools' as const },
-  { key: 'community', label: 'Community', sub: 'community' as const },
-  { key: 'templates', label: 'Templates', sub: 'templates' as const },
-  { key: 'partners', label: 'Partners', sub: 'partners' as const },
-];
+const NAV_ITEMS_BY_LOCALE: Record<
+  AppLocale,
+  Array<{
+    key: 'academy' | 'tools' | 'community' | 'templates' | 'partners';
+    label: string;
+    sub: 'academy' | 'tools' | 'community' | 'templates' | 'partners';
+  }>
+> = {
+  en: [
+    { key: 'academy', label: 'Academy', sub: 'academy' },
+    { key: 'tools', label: 'Tools', sub: 'tools' },
+    { key: 'community', label: 'Community', sub: 'community' },
+    { key: 'templates', label: 'Templates', sub: 'templates' },
+    { key: 'partners', label: 'Partners', sub: 'partners' },
+  ],
+  tr: [
+    { key: 'academy', label: 'Akademi', sub: 'academy' },
+    { key: 'tools', label: 'Araçlar', sub: 'tools' },
+    { key: 'community', label: 'Topluluk', sub: 'community' },
+    { key: 'templates', label: 'Şablonlar', sub: 'templates' },
+    { key: 'partners', label: 'Ortaklar', sub: 'partners' },
+  ],
+  id: [
+    { key: 'academy', label: 'Akademi', sub: 'academy' },
+    { key: 'tools', label: 'Alat', sub: 'tools' },
+    { key: 'community', label: 'Komunitas', sub: 'community' },
+    { key: 'templates', label: 'Template', sub: 'templates' },
+    { key: 'partners', label: 'Mitra', sub: 'partners' },
+  ],
+};
 
-const navItemsTr = [
-  { key: 'academy', label: 'Akademi', sub: 'academy' as const },
-  { key: 'tools', label: 'Araçlar', sub: 'tools' as const },
-  { key: 'community', label: 'Topluluk', sub: 'community' as const },
-  { key: 'templates', label: 'Şablonlar', sub: 'templates' as const },
-  { key: 'partners', label: 'Ortaklar', sub: 'partners' as const },
-];
-
-export function AppHeader({ active, profile }: AppHeaderProps) {
-  const isTr = profile?.preferred_locale === 'tr';
-  const navItems = isTr ? navItemsTr : navItemsEn;
-  const isAdmin = active === 'admin' && isTr;
+export function AppHeader({ active, profile, locale }: AppHeaderProps) {
+  const activeLocale = locale ?? normalizeLocale(profile?.preferred_locale);
+  const navItems = NAV_ITEMS_BY_LOCALE[activeLocale];
+  const adminBadgeLabel = t3(activeLocale, 'ADMIN', 'YÖNETİCİ', 'ADMIN');
+  const signOutLabel = t3(activeLocale, 'Sign Out', 'Çıkış Yap', 'Keluar');
+  const signInLabel = t3(activeLocale, 'Sign In', 'Giriş Yap', 'Masuk');
 
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur dark:border-white/10 dark:bg-[#0E0E10]/90">
@@ -61,7 +81,8 @@ export function AppHeader({ active, profile }: AppHeaderProps) {
           </nav>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5 sm:gap-3">
+          <LanguageSwitcher currentLocale={activeLocale} mode="app" />
           <ThemeToggle />
           {profile ? (
             <>
@@ -71,17 +92,17 @@ export function AppHeader({ active, profile }: AppHeaderProps) {
               >
                 <span>{profile.full_name || profile.email}</span>
                 <span className="rounded bg-indigo-600 px-1.5 py-0.5 text-[10px] font-bold uppercase text-white">
-                  {isAdmin && profile.role === 'admin' ? 'YÖNETİCİ' : profile.role}
+                  {active === 'admin' && profile.role === 'admin' ? adminBadgeLabel : profile.role}
                 </span>
               </a>
-              <SignOutButton label={isTr ? 'Çıkış Yap' : 'Sign Out'} />
+              <SignOutButton label={signOutLabel} />
             </>
           ) : (
             <Link
               href={getSubdomainUrl('root', '/login')}
               className="rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-700"
             >
-              {isTr ? 'Giriş Yap' : 'Sign In'}
+              {signInLabel}
             </Link>
           )}
         </div>

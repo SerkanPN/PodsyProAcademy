@@ -6,6 +6,7 @@ import {
 } from '@/components/tools/ToolsHubClient';
 import { hasRoleAccess, requireAuth } from '@/lib/auth/guards';
 import { getSubdomainUrl } from '@/lib/config/domains';
+import { resolveAppLocale } from '@/lib/i18n/server-locale';
 import { hasNativeTool } from '@/lib/tools/registry';
 import { loadToolsRegistry } from '@/lib/tools/registry.server';
 import { pickI18n, type UserRole } from '@/lib/types';
@@ -83,7 +84,7 @@ const HUB_COPY: Record<string, ToolsHubCopy & { title: string; subtitle: string 
 
 export default async function ToolsHubPage() {
   const { profile } = await requireAuth(getSubdomainUrl('tools', '/'));
-  const locale = profile.preferred_locale || 'en';
+  const locale = await resolveAppLocale(profile.preferred_locale);
   const copy = HUB_COPY[locale] || HUB_COPY.en;
 
   const tools = await loadToolsRegistry({
@@ -115,7 +116,7 @@ export default async function ToolsHubPage() {
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
-      <AppHeader active="tools" profile={profile} />
+      <AppHeader active="tools" profile={profile} locale={locale} />
       <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         <div className="mb-8">
           <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white">

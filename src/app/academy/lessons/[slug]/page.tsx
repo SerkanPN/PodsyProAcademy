@@ -6,6 +6,8 @@ import { getSessionProfile, hasRoleAccess } from '@/lib/auth/guards';
 import { AppHeader } from '@/components/AppHeader';
 import { LessonPlayerClient } from '@/components/LessonPlayerClient';
 import { getSubdomainUrl } from '@/lib/config/domains';
+import { t3 } from '@/lib/i18n/locale';
+import { resolveAppLocale } from '@/lib/i18n/server-locale';
 import { pickI18n, type Lesson, type UserRole } from '@/lib/types';
 import { ArrowLeft, FileDown } from 'lucide-react';
 
@@ -19,7 +21,7 @@ export default async function LessonDetailPage({
   const { slug } = await params;
   const session = await getSessionProfile();
   const profile = session?.profile || null;
-  const locale = profile?.preferred_locale || 'en';
+  const locale = await resolveAppLocale(profile?.preferred_locale);
   const supabase = await createClient();
 
   const { data: lesson } = await supabase
@@ -73,14 +75,14 @@ export default async function LessonDetailPage({
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
-      <AppHeader active="academy" profile={profile} />
+      <AppHeader active="academy" profile={profile} locale={locale} />
       <main className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
         <Link
           href="/"
           className="mb-6 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-indigo-600"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          Back to Academy
+          {t3(locale, 'Back to Academy', 'Akademiye Dön', 'Kembali ke Akademi')}
         </Link>
 
         <div className="mb-6">

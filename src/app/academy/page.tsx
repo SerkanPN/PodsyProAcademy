@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server';
 import { getSessionProfile, hasRoleAccess } from '@/lib/auth/guards';
 import { AppHeader } from '@/components/AppHeader';
 import { getSubdomainUrl } from '@/lib/config/domains';
+import { resolveAppLocale } from '@/lib/i18n/server-locale';
 import { pickI18n, type Course, type Lesson, type UserRole } from '@/lib/types';
 import { CheckCircle2, Lock, PlayCircle } from 'lucide-react';
 
@@ -11,7 +12,7 @@ export const dynamic = 'force-dynamic';
 export default async function AcademyPage() {
   const session = await getSessionProfile();
   const profile = session?.profile || null;
-  const locale = profile?.preferred_locale || 'en';
+  const locale = await resolveAppLocale(profile?.preferred_locale);
   const supabase = await createClient();
 
   const [{ data: courses }, { data: lessons }, { data: progressRows }] = await Promise.all([
@@ -41,7 +42,7 @@ export default async function AcademyPage() {
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
-      <AppHeader active="academy" profile={profile} />
+      <AppHeader active="academy" profile={profile} locale={locale} />
       <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>

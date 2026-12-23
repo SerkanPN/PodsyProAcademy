@@ -151,11 +151,16 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  // Root marketing site: auto-detect visitor language from IP country (fallback: Accept-Language)
+  // Root marketing site: explicit cookie override first, else auto-detect from IP country / Accept-Language
+  const cookieLocale = request.cookies.get('podsy_locale')?.value;
+  const hasExplicitLocale =
+    cookieLocale === 'en' || cookieLocale === 'tr' || cookieLocale === 'id';
   const detectedCountry = detectCountryFromHeaders(request.headers);
-  const autoLocale = detectedCountry
-    ? countryToLocale(detectedCountry)
-    : acceptLanguageToLocale(request.headers.get('accept-language'));
+  const autoLocale = hasExplicitLocale
+    ? cookieLocale
+    : detectedCountry
+      ? countryToLocale(detectedCountry)
+      : acceptLanguageToLocale(request.headers.get('accept-language'));
   const hasLocalePrefix = /^\/(tr|id)(\/|$)/.test(pathname);
 
   if (!hasLocalePrefix && autoLocale !== 'en') {

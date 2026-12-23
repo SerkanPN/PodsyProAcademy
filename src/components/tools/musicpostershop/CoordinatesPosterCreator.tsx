@@ -724,11 +724,11 @@ export default function CoordinatesPosterCreator() {
         </button>
         <div className={`accordion-content${openSections.coords ? ' open' : ''}`}>
           <div className="form-row">
-            <label>Latitude (Enlem)</label>
+            <label>Latitude</label>
             <input type="number" step="0.0001" value={latitude} onChange={(e) => setLatitude(parseFloat(e.target.value) || 0)} />
           </div>
           <div className="form-row">
-            <label>Longitude (Boylam)</label>
+            <label>Longitude</label>
             <input type="number" step="0.0001" value={longitude} onChange={(e) => setLongitude(parseFloat(e.target.value) || 0)} />
           </div>
         </div>
