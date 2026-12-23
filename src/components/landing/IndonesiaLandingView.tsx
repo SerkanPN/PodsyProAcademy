@@ -9,8 +9,6 @@ import {
   ShieldCheck,
   Wallet,
 } from 'lucide-react';
-import creatorDeskImg from '@/assets/images/creator_desk_workspace_1798049860937.jpg';
-import heroStudioImg from '@/assets/images/hero_etsy_maker_studio_1798049860205.jpg';
 import {
   FaqAccordion,
   ProfitMarginCalculator,
@@ -299,7 +297,7 @@ export function IndonesiaLandingView({ locale, geoPricing }: IndonesiaLandingVie
             <div className="grid h-full gap-4 sm:grid-cols-12">
               <div className="relative min-h-[260px] overflow-hidden rounded-2xl border border-neutral-200 bg-gradient-to-br from-[#F5EFEA] to-[#EADFD5] sm:col-span-8 dark:border-white/10 dark:from-[#1A1A1E] dark:to-[#121216]">
                 <img
-                  src={creatorDeskImg.src}
+                  src="/images/creator-desk.jpg"
                   alt={c.imageAlt}
                   referrerPolicy="no-referrer"
                   className="h-full w-full object-cover"
@@ -311,7 +309,7 @@ export function IndonesiaLandingView({ locale, geoPricing }: IndonesiaLandingVie
               <div className="flex flex-col justify-between gap-4 sm:col-span-4">
                 <div className="relative min-h-[140px] flex-1 overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-100 dark:border-white/10 dark:bg-[#19191E]">
                   <img
-                    src={heroStudioImg.src}
+                    src="/images/hero-studio.jpg"
                     alt={c.imageAlt}
                     referrerPolicy="no-referrer"
                     className="h-full w-full object-cover"

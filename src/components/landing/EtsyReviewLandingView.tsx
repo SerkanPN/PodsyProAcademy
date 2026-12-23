@@ -8,7 +8,6 @@ import {
   Printer,
   ShieldCheck,
 } from 'lucide-react';
-import heroStudioImg from '@/assets/images/hero_etsy_maker_studio_1798049860205.jpg';
 import { FaqAccordion, type FaqItem } from '@/components/LandingInteractive';
 import { EtsyConsultationWidget } from '@/components/landing/EtsyConsultationWidget';
 
@@ -267,7 +266,7 @@ export function EtsyReviewLandingView({ locale }: EtsyReviewLandingViewProps) {
           <div className="lg:col-span-6">
             <div className="relative h-full min-h-[280px] overflow-hidden rounded-2xl border border-neutral-200 bg-gradient-to-br from-[#F5EFEA] to-[#EADFD5] dark:border-white/10 dark:from-[#1A1A1E] dark:to-[#121216]">
               <img
-                src={heroStudioImg.src}
+                src="/images/hero-studio.jpg"
                 alt={c.imageAlt}
                 referrerPolicy="no-referrer"
                 className="h-full w-full object-cover"

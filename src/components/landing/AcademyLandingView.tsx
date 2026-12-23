@@ -9,7 +9,6 @@ import {
   PlayCircle,
   Sparkles,
 } from 'lucide-react';
-import creatorDeskImg from '@/assets/images/creator_desk_workspace_1798049860937.jpg';
 import { CertificateShowcase } from '@/components/CertificateShowcase';
 import { FaqAccordion, type FaqItem } from '@/components/LandingInteractive';
 
@@ -285,7 +284,7 @@ export function AcademyLandingView({ locale }: AcademyLandingViewProps) {
           <div className="lg:col-span-6">
             <div className="relative h-full min-h-[290px] overflow-hidden rounded-2xl border border-neutral-200 bg-gradient-to-br from-[#F5EFEA] to-[#EADFD5] dark:border-white/10 dark:from-[#1A1A1E] dark:to-[#121216]">
               <img
-                src={creatorDeskImg.src}
+                src="/images/creator-desk.jpg"
                 alt={c.imageAlt}
                 referrerPolicy="no-referrer"
                 className="h-full w-full object-cover"
