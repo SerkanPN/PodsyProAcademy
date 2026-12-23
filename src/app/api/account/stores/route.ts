@@ -27,10 +27,6 @@ const createStoreSchema = z.object({
     .max(99_999_999_999)
     .optional()
     .nullable(),
-  total_sales: z.number().int().min(0).max(10_000_000).optional(),
-  total_revenue_usd: z.number().finite().min(0).max(100_000_000).optional(),
-  active_listings: z.number().int().min(0).max(1_000_000).optional(),
-  show_on_leaderboard: z.boolean().optional(),
   status: z.enum(['pending_setup', 'active', 'paused', 'disconnected']).default('pending_setup'),
   notes: z.string().trim().max(500).optional().or(z.literal('')),
 });
@@ -153,29 +149,11 @@ export async function POST(request: Request) {
     notes: parsed.data.notes?.trim() || null,
   };
 
-  const extendedPayload = {
-    ...basePayload,
-    total_sales: parsed.data.total_sales ?? 0,
-    total_revenue_usd: parsed.data.total_revenue_usd ?? 0,
-    active_listings: parsed.data.active_listings ?? 0,
-    show_on_leaderboard: parsed.data.show_on_leaderboard ?? true,
-  };
-
-  let { data, error } = await supabase
+  const { data, error } = await supabase
     .from('user_stores')
-    .insert(extendedPayload)
+    .insert(basePayload)
     .select('*')
     .single();
-
-  if (error && isMissingColumnError(error.code, error.message)) {
-    const retry = await supabase
-      .from('user_stores')
-      .insert(basePayload)
-      .select('*')
-      .single();
-    data = retry.data;
-    error = retry.error;
-  }
 
   if (error) {
     return NextResponse.json({ error: 'Unable to save store.' }, { status: 500 });

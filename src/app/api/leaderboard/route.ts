@@ -1,21 +1,9 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { checkRateLimit } from '@/lib/security/validation';
-import { loadLeaderboard, type LeaderboardSortKey } from '@/lib/leaderboard/server';
-import type { StorePlatform } from '@/lib/types';
+import { loadLeaderboard } from '@/lib/leaderboard/server';
 
-const VALID_SORTS = new Set<LeaderboardSortKey>(['revenue', 'sales', 'listings', 'days']);
-const VALID_PLATFORMS = new Set<StorePlatform | 'all'>([
-  'all',
-  'etsy',
-  'shopify',
-  'amazon',
-  'shopee',
-  'tiktok_shop',
-  'other',
-]);
-
-export async function GET(request: Request) {
+export async function GET() {
   const supabase = await createClient();
   const {
     data: { user },
@@ -34,19 +22,8 @@ export async function GET(request: Request) {
     );
   }
 
-  const url = new URL(request.url);
-  const sortParam = (url.searchParams.get('sort') || 'revenue') as LeaderboardSortKey;
-  const platformParam = (url.searchParams.get('platform') || 'all') as StorePlatform | 'all';
-
-  const sort: LeaderboardSortKey = VALID_SORTS.has(sortParam) ? sortParam : 'revenue';
-  const platform: StorePlatform | 'all' = VALID_PLATFORMS.has(platformParam)
-    ? platformParam
-    : 'all';
-
   const payload = await loadLeaderboard({
     viewerUserId: user.id,
-    sort,
-    platform,
   });
 
   return NextResponse.json(payload);

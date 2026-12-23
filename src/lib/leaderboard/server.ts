@@ -53,7 +53,7 @@ export async function loadLeaderboard(options: {
   sort?: LeaderboardSortKey;
   platform?: StorePlatform | 'all';
 }): Promise<LeaderboardPayload> {
-  const { viewerUserId = null, sort = 'revenue', platform = 'all' } = options;
+  const { viewerUserId = null } = options;
 
   try {
     const admin = createAdminClient();
@@ -108,10 +108,7 @@ export async function loadLeaderboard(options: {
       }
     }
 
-    const filtered: Omit<LeaderboardEntry, 'rank'>[] = [];
-    let totalCombinedSales = 0;
-    let totalCombinedRevenueUsd = 0;
-    let totalActiveListings = 0;
+    const candidates: Omit<LeaderboardEntry, 'rank'>[] = [];
 
     for (const store of stores) {
       if (store.show_on_leaderboard === false) continue;
@@ -122,61 +119,56 @@ export async function loadLeaderboard(options: {
       const sales = Math.max(0, Number(store.total_sales ?? 0) || 0);
       const revenueUsd = Math.max(0, Number(store.total_revenue_usd ?? 0) || 0);
       const listings = Math.max(0, Number(store.active_listings ?? 0) || 0);
-      const daysCompleted = assistantDaysMap.get(store.user_id) ?? 0;
 
-      totalCombinedSales += sales;
-      totalCombinedRevenueUsd += revenueUsd;
-      totalActiveListings += listings;
+      // Only successful selling stores appear in the Top 10 list
+      if (sales <= 0 && revenueUsd <= 0) continue;
 
-      if (platform !== 'all' && store.platform !== platform) {
-        continue;
-      }
+      const isCurrentUser = Boolean(viewerUserId && store.user_id === viewerUserId);
+      const fullOwnerName = owner?.full_name?.trim() || owner?.email?.split('@')[0] || 'Member';
+      const fullStoreName = store.store_name?.trim() || 'Store';
 
-      filtered.push({
-        isCurrentUser: Boolean(viewerUserId && store.user_id === viewerUserId),
-        maskedMemberName: maskPublicName(owner?.full_name, owner?.email),
-        maskedStoreName: maskStoreName(store.store_name),
+      candidates.push({
+        isCurrentUser,
+        maskedMemberName: isCurrentUser
+          ? fullOwnerName
+          : maskPublicName(owner?.full_name, owner?.email),
+        maskedStoreName: isCurrentUser
+          ? fullStoreName
+          : maskStoreName(store.store_name),
         platform: store.platform,
         niche: store.niche ? store.niche.slice(0, 60) : null,
         totalSales: sales,
         totalRevenueUsd: Math.round(revenueUsd * 100) / 100,
         activeListings: listings,
-        assistantDaysCompleted: daysCompleted,
+        assistantDaysCompleted: assistantDaysMap.get(store.user_id) ?? 0,
         storeStatus: store.status,
         memberRole: owner?.role || 'level_1',
       });
     }
 
-    filtered.sort((a, b) => {
-      if (sort === 'sales') {
-        if (b.totalSales !== a.totalSales) return b.totalSales - a.totalSales;
-        if (b.totalRevenueUsd !== a.totalRevenueUsd) return b.totalRevenueUsd - a.totalRevenueUsd;
-      } else if (sort === 'listings') {
-        if (b.activeListings !== a.activeListings) return b.activeListings - a.activeListings;
-        if (b.totalRevenueUsd !== a.totalRevenueUsd) return b.totalRevenueUsd - a.totalRevenueUsd;
-      } else if (sort === 'days') {
-        if (b.assistantDaysCompleted !== a.assistantDaysCompleted) {
-          return b.assistantDaysCompleted - a.assistantDaysCompleted;
-        }
-        if (b.totalRevenueUsd !== a.totalRevenueUsd) return b.totalRevenueUsd - a.totalRevenueUsd;
-      } else {
-        if (b.totalRevenueUsd !== a.totalRevenueUsd) return b.totalRevenueUsd - a.totalRevenueUsd;
-        if (b.totalSales !== a.totalSales) return b.totalSales - a.totalSales;
-      }
+    candidates.sort((a, b) => {
+      if (b.totalRevenueUsd !== a.totalRevenueUsd) return b.totalRevenueUsd - a.totalRevenueUsd;
+      if (b.totalSales !== a.totalSales) return b.totalSales - a.totalSales;
       return b.assistantDaysCompleted - a.assistantDaysCompleted;
     });
 
-    const ranked: LeaderboardEntry[] = filtered.map((item, idx) => ({
+    const top10 = candidates.slice(0, 10);
+    const ranked: LeaderboardEntry[] = top10.map((item, idx) => ({
       ...item,
       rank: idx + 1,
     }));
 
+    const totalCombinedSales = ranked.reduce((acc, item) => acc + item.totalSales, 0);
+    const totalCombinedRevenueUsd =
+      Math.round(ranked.reduce((acc, item) => acc + item.totalRevenueUsd, 0) * 100) / 100;
+    const totalActiveListings = ranked.reduce((acc, item) => acc + item.activeListings, 0);
+
     return {
       entries: ranked,
       summary: {
-        totalStores: filtered.length,
+        totalStores: ranked.length,
         totalCombinedSales,
-        totalCombinedRevenueUsd: Math.round(totalCombinedRevenueUsd * 100) / 100,
+        totalCombinedRevenueUsd,
         totalActiveListings,
         metricsReady,
       },

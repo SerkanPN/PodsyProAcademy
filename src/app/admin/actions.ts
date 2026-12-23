@@ -1483,4 +1483,60 @@ export async function runAiSeoBlogAgentAction(input: {
   });
 }
 
+// ======================================================
+// ADMIN TOP 10 LEADERBOARD STORE METRICS MANAGEMENT
+// ======================================================
+export async function updateStoreLeaderboardMetricsAction(input: {
+  storeId: string;
+  totalSales: number;
+  totalRevenueUsd: number;
+  activeListings: number;
+  showOnLeaderboard: boolean;
+}): Promise<{ ok: boolean; error?: string }> {
+  await requireRole(['admin']);
 
+  const storeId = String(input.storeId || '').trim();
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(storeId)) {
+    return { ok: false, error: 'Geçersiz mağaza ID.' };
+  }
+
+  const totalSales = Math.max(0, Math.min(10_000_000, Math.floor(Number(input.totalSales) || 0)));
+  const totalRevenueUsd = Math.max(
+    0,
+    Math.min(100_000_000, Math.round((Number(input.totalRevenueUsd) || 0) * 100) / 100)
+  );
+  const activeListings = Math.max(
+    0,
+    Math.min(1_000_000, Math.floor(Number(input.activeListings) || 0))
+  );
+  const showOnLeaderboard = Boolean(input.showOnLeaderboard);
+
+  const admin = createAdminClient();
+  const { error } = await admin
+    .from('user_stores')
+    .update({
+      total_sales: totalSales,
+      total_revenue_usd: totalRevenueUsd,
+      active_listings: activeListings,
+      show_on_leaderboard: showOnLeaderboard,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', storeId);
+
+  if (error) {
+    if (error.code === '42703' || error.code === 'PGRST204') {
+      return {
+        ok: false,
+        error:
+          'Mağaza metrik sütunları henüz eklenmemiş. Önce Supabase SQL Editor üzerinden 0015_store_metrics_and_leaderboard.sql dosyasını çalıştırın.',
+      };
+    }
+    return { ok: false, error: error.message };
+  }
+
+  revalidatePath('/admin/leaderboard');
+  revalidatePath('/en/leaderboard');
+  revalidatePath('/tr/leaderboard');
+  revalidatePath('/id/leaderboard');
+  return { ok: true };
+}

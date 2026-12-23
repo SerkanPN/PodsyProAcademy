@@ -107,7 +107,6 @@ export default async function LeaderboardPage({
       initialSummary={payload.summary}
       locale={locale}
       geoPricing={geoPricing}
-      accountHref={getSubdomainUrl('root', `${prefix}/account`)}
     />
   );
 }
