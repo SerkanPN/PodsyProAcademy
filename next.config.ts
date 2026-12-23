@@ -24,6 +24,7 @@ const nextConfig: NextConfig = {
   experimental: {
     webpackMemoryOptimizations: true,
     cpus: 1,
+    optimizePackageImports: ['lucide-react'],
   },
 };
 

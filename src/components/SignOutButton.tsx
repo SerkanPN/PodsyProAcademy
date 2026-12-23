@@ -1,7 +1,6 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { createClient } from '@/lib/supabase/client';
 import { LogOut } from 'lucide-react';
 import { getSubdomainUrl } from '@/lib/config/domains';
 
@@ -9,6 +8,7 @@ export function SignOutButton({ label = 'Sign Out' }: { label?: string }) {
   const router = useRouter();
 
   async function handleSignOut() {
+    const { createClient } = await import('@/lib/supabase/client');
     const supabase = createClient();
     await supabase.auth.signOut();
     window.location.href = getSubdomainUrl('root', '/');
