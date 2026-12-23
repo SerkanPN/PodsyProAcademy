@@ -182,7 +182,7 @@ export async function GET(request: NextRequest) {
       {
         configured: false,
         error: 'ETSY_API_KEY_MISSING',
-        message: 'ETSY_API_KEY server environment variable is not configured.',
+        message: 'Live Etsy search is temporarily unavailable.',
       },
       { status: 503 }
     );

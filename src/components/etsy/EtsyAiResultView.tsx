@@ -83,7 +83,7 @@ export function EtsyAiResultView({
           <div className="font-semibold text-neutral-700 dark:text-neutral-200">
             {typeof result.recommendedTagline === 'string'
               ? result.recommendedTagline
-              : 'Gemini AI Output'}
+              : 'PodsyPro AI'}
           </div>
         )}
         {score && (

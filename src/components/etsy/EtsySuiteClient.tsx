@@ -516,7 +516,7 @@ export function EtsySuiteClient({
         }));
       }
     } catch {
-      setAiError('Network error calling Gemini AI.');
+      setAiError('Network error calling PodsyPro AI.');
     } finally {
       setAiLoading(false);
     }

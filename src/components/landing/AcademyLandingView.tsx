@@ -40,9 +40,9 @@ const ACADEMY_COPY = {
       {
         num: '01.',
         duration: 'Weeks 1 – 2',
-        title: 'Storefront Foundations & Policy Literacy',
+        title: 'Storefront Foundations & Best Practices',
         desc: 'Understand Etsy buyer psychology, trademark & copyright safety, clean shop branding, and step-by-step account setup without guesswork.',
-        outcomes: ['Shop identity & banner checklist', 'IP & Creativity Standards guide', 'OAuth shop connection walkthrough'],
+        outcomes: ['Shop identity & banner checklist', 'Brand & copyright essentials', 'Shop connection walkthrough'],
       },
       {
         num: '02.',
@@ -115,9 +115,9 @@ const ACADEMY_COPY = {
       {
         num: '01.',
         duration: '1 – 2. Hafta',
-        title: 'Mağaza Temelleri ve Politika Okuryazarlığı',
+        title: 'Mağaza Temelleri ve Doğru Kurulum',
         desc: 'Etsy alıcı psikolojisini, marka/telif hakkı güvenliğini, doğru mağaza kimliği kurulumunu ve sıfırdan mağaza açılışını net adımlarla öğrenin.',
-        outcomes: ['Mağaza kimliği & banner kontrol listesi', 'Fikri mülkiyet & özgünlük rehberi', 'Resmi OAuth mağaza bağlantı eğitimi'],
+        outcomes: ['Mağaza kimliği & banner kontrol listesi', 'Marka ve telif hakkı temelleri', 'Adım adım mağaza bağlantı rehberi'],
       },
       {
         num: '02.',
@@ -190,9 +190,9 @@ const ACADEMY_COPY = {
       {
         num: '01.',
         duration: 'Minggu 1 – 2',
-        title: 'Fondasi Toko & Literasi Kebijakan Etsy',
+        title: 'Fondasi Toko & Persiapan Awal',
         desc: 'Pahami cara kerja Etsy, keamanan hak cipta & merek dagang, identitas toko yang rapi, dan persiapan akun dari nol.',
-        outcomes: ['Checklist identitas & banner toko', 'Panduan standar orisinalitas Etsy', 'Panduan koneksi OAuth resmi'],
+        outcomes: ['Checklist identitas & banner toko', 'Dasar merek & hak cipta', 'Panduan menghubungkan toko'],
       },
       {
         num: '02.',

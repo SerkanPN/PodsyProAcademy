@@ -19,7 +19,7 @@ const LOCALE_META: Record<string, { title: string; description: string }> = {
   en: {
     title: 'Podsy Pro – Etsy Seller Operations, Personalization Studios & Free Training',
     description:
-      'A compliant workspace for independent Etsy sellers featuring the 365-Day Seller App, buyer personalization design studios, upcoming Print-on-Demand fulfillment, and complimentary training.',
+      'A focused workspace for independent Etsy sellers featuring the 365-Day Seller App, buyer personalization design studios, upcoming Print-on-Demand fulfillment, and complimentary training.',
   },
   tr: {
     title: 'Podsy Pro – Etsy Satıcı Uygulaması, Kişiselleştirme Araçları ve Ücretsiz Eğitim',
@@ -29,7 +29,7 @@ const LOCALE_META: Record<string, { title: string; description: string }> = {
   id: {
     title: 'Podsy Pro – Aplikasi Operasional Penjual Etsy, Studio Personalisasi & Edukasi Gratis',
     description:
-      'Ruang kerja patuh kebijakan untuk penjual Etsy: Aplikasi 365 Hari, 28+ studio personalisasi pembeli, layanan Print-on-Demand segera hadir, serta edukasi & konsultasi gratis.',
+      'Ruang kerja praktis untuk penjual Etsy: Aplikasi 365 Hari, 28+ studio personalisasi pembeli, layanan Print-on-Demand segera hadir, serta edukasi & konsultasi gratis.',
   },
 };
 

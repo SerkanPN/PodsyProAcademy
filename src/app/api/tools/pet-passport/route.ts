@@ -57,7 +57,7 @@ export async function POST(req: NextRequest) {
     const apiKey = process.env.GEMINI_API_KEY || process.env.API_KEY;
     if (!apiKey) {
       return NextResponse.json(
-        { error: 'GEMINI_API_KEY is not configured on the server.' },
+        { error: 'PodsyPro AI is temporarily unavailable. Please try again shortly.' },
         { status: 503 }
       );
     }

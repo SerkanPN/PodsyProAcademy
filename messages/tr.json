@@ -287,7 +287,7 @@
     "connectFirstStore": "İlk mağazanızı bağlayın",
     "noStoresTitle": "Henüz bağlı mağaza yok",
     "noStoresDesc": "Etsy, Shopify, Gumroad veya diğer mağazalarınızı ekleyerek durum, niş ve aylık hedeflerinizi takip edin.",
-    "storesSetupNotice": "Mağaza tablosu veritabanında henüz oluşturulmamış. Kayıt özelliğini etkinleştirmek için Supabase SQL Editor'de 0007_user_stores.sql dosyasını çalıştırın.",
+    "storesSetupNotice": "Mağaza kaydetme özelliği geçici olarak kullanılamıyor. Lütfen kısa süre sonra tekrar deneyin.",
     "storePlatform": "Platform",
     "storeName": "Mağaza Adı",
     "storeNamePlaceholder": "Örn: Digital Craft Studio",

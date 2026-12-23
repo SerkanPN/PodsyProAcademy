@@ -95,8 +95,7 @@ export async function generateSeoBlogPostWithGemini(
   if (!apiKey) {
     return {
       ok: false,
-      error:
-        'GEMINI_API_KEY ortam değişkeni tanımlı değil. Lütfen Vercel / Settings > Secrets panelinden geçerli bir Gemini API anahtarı ekleyin.',
+      error: 'PodsyPro AI şu an yapılandırılmamış veya geçici olarak kullanılamıyor.',
     };
   }
 
@@ -206,15 +205,15 @@ REQUIRED JSON SHAPE:
       store: false,
     });
   } catch (err) {
-    const msg = err instanceof Error ? err.message : 'Gemini API çağrısı başarısız oldu.';
-    return { ok: false, error: `Gemini AI hatası: ${msg}` };
+    const msg = err instanceof Error ? err.message : 'PodsyPro AI çağrısı başarısız oldu.';
+    return { ok: false, error: `PodsyPro AI hatası: ${msg}` };
   }
 
   const rawOutput = (interaction.output_text || '').trim();
   if (!rawOutput) {
     return {
       ok: false,
-      error: 'Gemini API boş yanıt döndürdü. Lütfen tekrar deneyin.',
+      error: 'PodsyPro AI boş yanıt döndürdü. Lütfen tekrar deneyin.',
     };
   }
 

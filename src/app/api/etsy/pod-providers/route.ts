@@ -80,7 +80,7 @@ export async function POST(request: NextRequest) {
   if (error) {
     if (isMissingTableError(error.code, error.message)) {
       return NextResponse.json(
-        { error: 'Database migration 0016_etsy_suite.sql is required.' },
+        { error: 'POD provider settings are temporarily unavailable. Please try again later.' },
         { status: 503 }
       );
     }

@@ -221,7 +221,7 @@ export function CertificateCardClient({
           revokedNotice:
             'Bu sertifika iptal edilmiştir. Detaylar için support@podsy.pro ile iletişime geçin.',
           lockedHint: 'Sertifikanız, tüm yayınlanan dersleri tamamladığınızda aktif olacaktır.',
-          notReady: 'Sertifika sistemi veritabanı kurulumu bekleniyor.',
+          notReady: 'Sertifikanız şu an hazırlanıyor.',
           scanLabel: 'DOĞRULAMAK İÇİN TARA',
         }
       : locale === 'id'

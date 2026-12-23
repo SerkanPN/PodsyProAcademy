@@ -17,211 +17,217 @@ interface EtsyReviewLandingViewProps {
 
 const REVIEW_COPY = {
   en: {
-    metaLine: 'Etsy Seller Operations · Buyer Personalization Studios · Free Seller Training',
-    heroTitle: 'Daily tools, buyer personalization studios, and compliant workflows for Etsy sellers.',
+    metaLine: '365-Day Seller App · Personalization Studios · Free Training',
+    heroTitle: 'Daily tools, custom design studios, and calm workflows for Etsy sellers.',
     heroSubtitle:
-      'Podsy Pro equips independent Etsy shop owners with a structured 365-Day Seller Operations App, browser-based product personalization builders, upcoming Print-on-Demand fulfillment, and complimentary training and consultation.',
+      'Podsy Pro brings together a 365-Day guided seller app, browser-based personalization design studios, upcoming Print-on-Demand fulfillment, and free training with 1-on-1 consultations.',
     primaryCta: 'Request Free Consultation',
-    secondaryCta: 'Member Workspace Sign In',
-    imageAlt: 'Independent craft studio desk with framed botanical art prints and design workspace',
-    imageCaption: 'Original custom print preparation & shop operations studio',
-    pillarsKicker: 'Core Platform Capabilities',
-    pillarsTitle: 'Four compliant tools built for authentic Etsy shops',
+    secondaryCta: 'Sign In',
+    imageAlt: 'Studio desk with framed botanical art prints and laptop',
+    imageCaption: 'Original custom print preparation & daily shop workspace',
+    pillarsKicker: 'What’s Inside',
+    pillarsTitle: 'Four focused tools for independent Etsy shops',
     pillarsSubtitle:
-      'Every feature respects Etsy API Terms of Use, seller-owned shop isolation, and Creativity Standards.',
-    pillar1Num: '01. Store Operations',
-    pillar1Title: '365-Day Guided Etsy Seller App',
+      'Everything you need to plan your catalog, fulfill custom buyer requests, and grow steadily day by day.',
+    pillar1Num: '01. Daily Operations',
+    pillar1Title: '365-Day Etsy Seller App',
     pillar1Desc:
-      'A structured daily calendar of 20-minute routines covering shop policies, photo clarity checks, buyer communication SLAs, and seasonal catalog planning—without automation spam.',
-    pillar1Foot: 'Daily checklists · Progress tracking · Seller-confirmed actions',
-    pillar2Num: '02. Buyer Personalization',
-    pillar2Title: '28+ Product Personalization Design Studios',
+      'A structured daily calendar of 20-minute routines covering shop upkeep, listing quality checks, buyer messaging, and seasonal catalog planning.',
+    pillar1Foot: 'Daily checklists · Progress tracking · Calm cadence',
+    pillar2Num: '02. Custom Design',
+    pillar2Title: '28+ Personalization Design Studios',
     pillar2Desc:
-      'Interactive browser studios that help makers fulfill custom buyer requests—personalized name prints, pet travel keepsakes, minimalist calendars, event stationery, and printable planners in crisp 300 DPI.',
-    pillar2Foot: 'Made-to-order customization · High-res PNG & PDF · Original layouts',
-    pillar3Num: '03. Upcoming Fulfillment',
-    pillar3Title: 'Print-on-Demand (POD) Print Service — Coming Soon',
+      'Interactive browser studios to fulfill made-to-order buyer requests—custom name prints, pet travel keepsakes, minimalist calendars, event stationery, and printable planners in crisp 300 DPI.',
+    pillar2Foot: 'Made-to-order edits · 300 DPI PNG & PDF · Ready templates',
+    pillar3Num: '03. Upcoming Printing',
+    pillar3Title: 'Print-on-Demand (POD) Service — Coming Soon',
     pillar3Desc:
-      'Our dedicated archival fine-art printing and solid-wood framing fulfillment service is preparing to launch with transparent Etsy Production Partner disclosure and clean order routing.',
-    pillar3Foot: 'Archival matte papers · Real mockup framing · Production Partner ready',
-    pillar4Num: '04. Free Education & Advisory',
-    pillar4Title: 'Complimentary Etsy Seller Training & Consultation',
+      'Fine-art archival printing and solid-wood framing fulfillment is launching soon, letting physical shops route custom artwork straight to production with live tracking.',
+    pillar3Foot: 'Archival matte papers · Wood framing · Studio mock-ups',
+    pillar4Num: '04. Free Training & Support',
+    pillar4Title: 'Complimentary Seller Training & 1-on-1 Consultation',
     pillar4Desc:
-      'New and growing shop owners receive open educational guides on intellectual property awareness, clear buyer descriptions, pricing fundamentals, and free 1-on-1 store onboarding consultations.',
-    pillar4Foot: 'Free guides · 1-on-1 consultations · support@podsy.pro',
-    complianceKicker: 'Etsy API Security & Compliance',
-    complianceTitle: 'Explicit OAuth 2.0 Authorization & Seller Privacy',
-    complianceCards: [
+      'Practical starter guides on shop setup, brand safety, clear descriptions, and pricing fundamentals—plus complimentary 1-on-1 consultations with our team.',
+    pillar4Foot: 'Free guides · 1-on-1 calls · support@podsy.pro',
+    securityKicker: 'Security & Privacy',
+    securityTitle: 'Connect your shop safely and keep full control',
+    securityCards: [
       {
-        title: 'Strict Seller OAuth Permissions',
-        body: 'Shops connect exclusively via official Etsy OAuth 2.0 PKCE. We request only scopes needed by the seller (shops_r, listings_r, listings_w, transactions_r) and never scrape private data.',
+        title: 'Official Etsy Sign-In',
+        body: 'Connect directly through Etsy’s own authorization screen. You can disconnect your shop anytime in your Etsy Shop Manager settings.',
       },
       {
-        title: 'Per-Shop Account Isolation',
-        body: 'Every shop connection, receipt log, and draft listing belongs strictly to the authenticated member account. Zero cross-shop data sharing or unauthorized automation.',
+        title: 'Private Workspace',
+        body: 'Your shop metrics, orders, drafts, and PodsyPro AI outputs stay private inside your personal workspace.',
       },
       {
-        title: 'Official Etsy Trademark Notice',
-        body: 'The term "Etsy" is a trademark of Etsy, Inc. This application uses the Etsy API to help sellers manage their own shops and is not endorsed or certified by Etsy, Inc.',
+        title: 'Always in Your Control',
+        body: 'Listings save as drafts first so you review every image, price, and description before publishing live.',
       },
     ],
     faqTitle: 'Frequently Asked Questions',
     faqs: [
       {
-        q: 'How does Podsy Pro connect to my Etsy shop?',
-        a: 'Podsy Pro uses Etsy’s official OAuth 2.0 PKCE flow. You explicitly authorize your own shop inside Etsy and can revoke access at any time from your Etsy Shop Manager → Apps settings.',
+        q: 'How do I connect my Etsy shop?',
+        a: 'Click Connect Shop inside your dashboard to authorize directly through Etsy’s official login screen. You can revoke access anytime from Etsy Shop Manager → Apps.',
       },
       {
-        q: 'Do the personalization tools violate Etsy handmade or creativity standards?',
-        a: 'No. Our 28+ studios act as browser-based graphic design tools where sellers craft original or buyer-personalized digital artwork (custom names, dates, pet details, printable planners) rather than copying third-party listings.',
+        q: 'Do I need desktop design software for the personalization studios?',
+        a: 'No. All 28+ studios run directly in your browser and export crisp 300 DPI PNG and PDF files for names, dates, pet portraits, calendars, and printables.',
       },
       {
-        q: 'When will the Print-on-Demand (POD) fulfillment service launch?',
-        a: 'Our archival fine-art print and framing service is finalizing quality testing. Once launched, sellers can list Podsy Pro transparently as their Production Partner on Etsy.',
+        q: 'When will the Print-on-Demand (POD) printing service launch?',
+        a: 'Final print and packaging quality checks are underway. You can join early access using the consultation form above to be notified first.',
       },
       {
-        q: 'How do free Etsy training and seller consultations work?',
-        a: 'Any independent Etsy seller can submit the consultation form above or email support@podsy.pro to access complimentary policy checklists and schedule an onboarding call.',
+        q: 'How do I join the free training and consultation?',
+        a: 'Submit the form above or email support@podsy.pro and our team will share free starter guides and arrange a 1-on-1 call.',
       },
     ] satisfies FaqItem[],
+    trademarkNotice:
+      'The term "Etsy" is a trademark of Etsy, Inc. This application uses the Etsy API but is not endorsed or certified by Etsy, Inc.',
   },
   tr: {
-    metaLine: 'Etsy Satıcı Operasyonları · Kişiselleştirme Tasarım Stüdyoları · Ücretsiz Eğitim & Danışmanlık',
-    heroTitle: 'Etsy satıcıları için günlük yönetim uygulaması, kişiselleştirme araçları ve uyumlu iş akışı.',
+    metaLine: '365 Gün Satıcı Uygulaması · Kişiselleştirme Stüdyoları · Ücretsiz Eğitim',
+    heroTitle: 'Etsy satıcıları için günlük çalışma uygulaması, kişiselleştirme araçları ve sade iş akışı.',
     heroSubtitle:
-      'Podsy Pro; bağımsız Etsy mağaza sahiplerine 365 Gün Satıcı Uygulaması, müşteriye özel ürün kişiselleştirme stüdyoları, yakında devreye girecek Print-on-Demand baskı altyapısı ile ücretsiz eğitim ve danışmanlık sunar.',
+      'Podsy Pro; 365 Günlük Satıcı Uygulamasını, tarayıcı içi kişiselleştirme tasarım stüdyolarını, yakında açılacak Print-on-Demand baskı hizmetini ve ücretsiz eğitim & danışmanlık desteğini tek çatı altında sunar.',
     primaryCta: 'Ücretsiz Danışmanlık Talep Et',
-    secondaryCta: 'Üye Paneline Giriş Yap',
-    imageAlt: 'Çerçeveli botanik posterler ve ürün hazırlama masası içeren yaratıcı satıcı stüdyosu',
-    imageCaption: 'Özgün baskı hazırlığı ve mağaza operasyon stüdyosu',
-    pillarsKicker: 'Platform Yetenekleri',
-    pillarsTitle: 'Etsy kurallarıyla tam uyumlu dört temel modül',
+    secondaryCta: 'Giriş Yap',
+    imageAlt: 'Çerçeveli botanik posterler ve dizüstü bilgisayar bulunan yaratıcı çalışma masası',
+    imageCaption: 'Özgün baskı hazırlığı ve günlük mağaza çalışma alanı',
+    pillarsKicker: 'Platform İçeriği',
+    pillarsTitle: 'Etsy mağazanız için dört temel araç',
     pillarsSubtitle:
-      'Tüm araçlar Etsy API Kullanım Koşulları, mağaza veri izolasyonu ve Yaratıcılık Standartları gözetilerek tasarlanmıştır.',
-    pillar1Num: '01. Mağaza Operasyonları',
+      'Ürün kataloğunuzu planlamak, kişiye özel siparişleri hızla hazırlamak ve her gün düzenli ilerlemek için gereken her şey.',
+    pillar1Num: '01. Günlük Operasyon',
     pillar1Title: '365 Günlük Etsy Satıcı Uygulaması',
     pillar1Desc:
-      'Mağaza politikası uyumu, görsel netliği kontrolü, müşteri yanıt süresi disiplini ve sezonluk ürün takvimini günlük 20 dakikalık net adımlara bölen yardımcı uygulama.',
-    pillar1Foot: 'Günlük kontrol listeleri · İlerleme takibi · Satıcı onaylı adımlar',
+      'Mağaza bakımı, ürün görseli ve açıklama kontrolleri, müşteri iletişimi ve sezonluk ürün takvimini günlük 20 dakikalık net adımlara bölen rehber uygulama.',
+    pillar1Foot: 'Günlük kontrol listeleri · İlerleme takibi · Net plan',
     pillar2Num: '02. Kişiye Özel Tasarım',
-    pillar2Title: '28+ Kişiselleştirme ve Özgün Ürün Stüdyosu',
+    pillar2Title: '28+ Kişiselleştirme ve Tasarım Stüdyosu',
     pillar2Desc:
-      'Alıcı sipariş notlarına göre tarayıcı içinde özgün kişiselleştirilmiş tasarımlar üretin: isimli aile/evcil hayvan baskıları, minimalist takvimler, davetiye ve dijital planlayıcılar (300 DPI).',
-    pillar2Foot: 'Siparişe özel üretim · Yüksek çözünürlüklü PNG & PDF · Özgün şablonlar',
+      'Sipariş notlarına göre tarayıcı içinden hızlıca kişiselleştirilmiş tasarımlar üretin: isimli aile ve evcil hayvan baskıları, minimalist takvimler, davetiyeler ve 300 DPI dijital planlayıcılar.',
+    pillar2Foot: 'Siparişe özel düzenleme · 300 DPI PNG & PDF · Hazır şablonlar',
     pillar3Num: '03. Yaklaşan Baskı Hizmeti',
     pillar3Title: 'Print-on-Demand (POD) Baskı Hizmetimiz — Yakında',
     pillar3Desc:
-      'Fiziksel mağazalar için arşiv kalitesinde sanat baskısı ve ahşap çerçeveli kargo hizmetimiz yakında açılıyor. Etsy Production Partner şeffaflık kurallarıyla birebir uyumlu çalışır.',
-    pillar3Foot: 'Müze kalite kağıt · Birebir mock-up sahneleri · Şeffaf üretim partneri',
+      'Arşiv kalitesinde sanat baskısı ve ahşap çerçeveli kargo hizmetimiz yakında açılıyor. Tasarımlarınızı doğrudan baskıya gönderip kargo sürecini tek panelden takip edebileceksiniz.',
+    pillar3Foot: 'Müze kalite kağıt · Masif ahşap çerçeve · Stüdyo mock-up sahneleri',
     pillar4Num: '04. Ücretsiz Eğitim & Destek',
     pillar4Title: 'Ücretsiz Etsy Satıcı Eğitimi ve 1-e-1 Danışmanlık',
     pillar4Desc:
-      'Etsy politikaları, fikri mülkiyet farkındalığı, doğru ürün açıklamaları ve mağaza açılışı konularında herkese açık ücretsiz başlangıç rehberleri ve danışmanlık görüşmeleri sunuyoruz.',
+      'Mağaza açılışı, marka güvenliği, doğru ürün açıklamaları ve fiyatlandırma üzerine ücretsiz başlangıç rehberleri ve ekibimizle 1-e-1 danışmanlık görüşmeleri.',
     pillar4Foot: 'Ücretsiz rehberler · 1-e-1 görüşme · support@podsy.pro',
-    complianceKicker: 'Etsy API Güvenliği & Yasal Uyum',
-    complianceTitle: 'Açık OAuth 2.0 Yetkilendirmesi ve Veri İzolasyonu',
-    complianceCards: [
+    securityKicker: 'Güvenlik ve Gizlilik',
+    securityTitle: 'Mağazanızı güvenle bağlayın, kontrol sizde kalsın',
+    securityCards: [
       {
-        title: 'Yalnızca Satıcı Onaylı Yetkiler',
-        body: 'Mağazanız resmi Etsy OAuth 2.0 PKCE akışıyla bağlanır. Yalnızca satıcının kendi mağazası için gerekli izinler (shops_r, listings_r, listings_w, transactions_r) kullanılır.',
+        title: 'Resmi Etsy Girişi',
+        body: 'Mağazanızı doğrudan Etsy’nin kendi onay ekranı üzerinden bağlarsınız. İstediğiniz zaman Etsy mağaza ayarlarınızdan bağlantıyı kaldırabilirsiniz.',
       },
       {
-        title: 'Mağaza Bazlı İzolasyon',
-        body: 'Her kullanıcının mağaza bilgileri, sipariş kayıtları ve taslak ürünleri yalnızca kendi hesabına izole edilir. Hesaplar arası veri paylaşımı veya izinsiz veri kazıma yapılmaz.',
+        title: 'Size Özel Çalışma Alanı',
+        body: 'Mağaza metrikleriniz, siparişleriniz, taslaklarınız ve PodsyPro AI çıktılarınız yalnızca kendi hesabınızda görüntülenir.',
       },
       {
-        title: 'Resmi Etsy Marka Bildirimi',
-        body: '"Etsy" kelimesi Etsy, Inc. şirketinin tescilli markasıdır. Bu uygulama Etsy API altyapısını kullanır ancak Etsy, Inc. tarafından onaylanmamış veya sertifikalandırılmamıştır.',
+        title: 'Kontrol Her Zaman Sizde',
+        body: 'Oluşturduğunuz ilanlar önce taslak olarak kaydedilir; fiyat, görsel ve açıklamaları inceledikten sonra yayına alırsınız.',
       },
     ],
     faqTitle: 'Sık Sorulan Sorular',
     faqs: [
       {
-        q: 'Podsy Pro, Etsy mağazama nasıl bağlanır?',
-        a: 'Bağlantı tamamen Etsy’nin resmi OAuth 2.0 PKCE ekranı üzerinden satıcının açık izniyle gerçekleşir. Yetkiyi istediğiniz an Etsy Shop Manager → Apps menüsünden kaldırabilirsiniz.',
+        q: 'Etsy mağazamı nasıl bağlarım?',
+        a: 'Panel içindeki Mağaza Bağla butonuna tıklayarak doğrudan Etsy’nin resmi giriş ekranından onay verebilirsiniz. Yetkiyi istediğiniz an Etsy Shop Manager → Apps menüsünden kaldırabilirsiniz.',
       },
       {
-        q: 'Kişiselleştirme tasarım araçları Etsy kurallarına uygun mu?',
-        a: 'Evet. 28+ tasarım stüdyosu, satıcıların müşteriden gelen isim, tarih veya özel bilgi taleplerine göre sıfırdan özgün dijital veya baskı tasarımları hazırladığı yardımcı araçlardır.',
+        q: 'Tasarım stüdyoları için ek grafik programı gerekir mi?',
+        a: 'Hayır. 28+ tasarım stüdyosunun tamamı doğrudan tarayıcıda çalışır ve isim, tarih, evcil hayvan portresi, takvim ve planlayıcılar için 300 DPI PNG/PDF çıktısı verir.',
       },
       {
         q: 'Print-on-Demand (POD) baskı hizmeti ne zaman açılacak?',
-        a: 'Baskı ve paketleme partneri kalite testlerimiz tamamlanmak üzeredir. Açıldığında satıcılar Etsy üzerinde Podsy Pro’yu şeffaf Production Partner olarak gösterebilecektir.',
+        a: 'Baskı ve paketleme kalite testlerimiz tamamlanmak üzere. Yukarıdaki formdan ön kayıt bırakarak açılışta ilk haberdar olanlar arasına katılabilirsiniz.',
       },
       {
-        q: 'Ücretsiz eğitim ve danışmanlıktan nasıl yararlanabilirim?',
-        a: 'Yukarıdaki ücretsiz danışmanlık formunu doldurarak veya support@podsy.pro adresine yazarak mağaza kurulumunuz için ücretsiz rehber ve görüşme talep edebilirsiniz.',
+        q: 'Ücretsiz eğitim ve danışmanlıktan nasıl yararlanırım?',
+        a: 'Yukarıdaki formu doldurabilir veya support@podsy.pro adresine yazarak ücretsiz başlangıç rehberlerini ve 1-e-1 görüşme randevunuzu talep edebilirsiniz.',
       },
     ] satisfies FaqItem[],
+    trademarkNotice:
+      '"Etsy" kelimesi Etsy, Inc. şirketinin tescilli markasıdır. Bu uygulama Etsy API altyapısını kullanır ancak Etsy, Inc. tarafından onaylanmamış veya sertifikalandırılmamıştır.',
   },
   id: {
-    metaLine: 'Operasional Penjual Etsy · Studio Personalisasi Produk · Edukasi & Konsultasi Gratis',
-    heroTitle: 'Aplikasi harian, studio personalisasi pembeli, dan alur kerja patuh kebijakan untuk penjual Etsy.',
+    metaLine: 'Aplikasi Penjual 365 Hari · Studio Personalisasi · Edukasi Gratis',
+    heroTitle: 'Alat harian, studio desain kustom, dan alur kerja praktis untuk penjual Etsy.',
     heroSubtitle:
-      'Podsy Pro menyediakan Aplikasi Operasional 365 Hari, studio desain personalisasi berbasis browser, layanan cetak Print-on-Demand yang segera hadir, serta edukasi dan konsultasi gratis bagi pemilik toko Etsy.',
+      'Podsy Pro menghadirkan Aplikasi Penjual 365 Hari, studio desain personalisasi berbasis browser, layanan cetak Print-on-Demand yang segera hadir, serta edukasi dan konsultasi gratis 1-on-1.',
     primaryCta: 'Ajukan Konsultasi Gratis',
-    secondaryCta: 'Masuk ke Ruang Kerja',
-    imageAlt: 'Meja studio kreator dengan cetakan seni botani berbingkai dan ruang kerja desain',
-    imageCaption: 'Studio persiapan cetak orisinal & operasional toko',
-    pillarsKicker: 'Kemampuan Inti Platform',
-    pillarsTitle: 'Empat modul patuh aturan untuk toko Etsy autentik',
+    secondaryCta: 'Masuk',
+    imageAlt: 'Meja studio dengan cetakan seni botani berbingkai dan laptop',
+    imageCaption: 'Persiapan cetak orisinal & ruang kerja toko harian',
+    pillarsKicker: 'Fitur Utama',
+    pillarsTitle: 'Empat modul fokus untuk toko Etsy independen',
     pillarsSubtitle:
-      'Setiap fitur dirancang mengikuti Ketentuan Penggunaan Etsy API, isolasi data tiap toko, dan Standar Kreativitas Etsy.',
-    pillar1Num: '01. Operasional Toko',
-    pillar1Title: 'Aplikasi Penjual Etsy Terpandu 365 Hari',
+      'Semua kebutuhan Anda untuk merencanakan katalog, mengerjakan pesanan kustom pembeli, dan bertumbuh konsisten setiap hari.',
+    pillar1Num: '01. Operasional Harian',
+    pillar1Title: 'Aplikasi Penjual Etsy 365 Hari',
     pillar1Desc:
-      'Jadwal harian terstruktur berisi langkah 20 menit untuk kesiapan kebijakan toko, audit foto, kecepatan balasan pembeli, dan kalender musiman tanpa otomatisasi spam.',
-    pillar1Foot: 'Daftar periksa harian · Pelacakan progres · Kontrol penuh penjual',
-    pillar2Num: '02. Personalisasi Pembeli',
-    pillar2Title: '28+ Studio Desain Kustom & Personalisasi Produk',
+      'Jadwal harian terstruktur berdurasi 20 menit untuk perawatan toko, audit kualitas listing, komunikasi pembeli, dan perencanaan musiman.',
+    pillar1Foot: 'Checklist harian · Pelacakan progres · Ritme konsisten',
+    pillar2Num: '02. Desain Personalisasi',
+    pillar2Title: '28+ Studio Desain & Personalisasi Produk',
     pillar2Desc:
-      'Alat desain browser untuk memenuhi pesanan kustom pembeli: cetakan nama dan tanggal spesial, kartu paspor hewan peliharaan, kalender minimalis, undangan, dan planner 300 DPI.',
-    pillar2Foot: 'Produk made-to-order · Ekspor PNG & PDF 300 DPI · Karya orisinal',
-    pillar3Num: '03. Pemenuhan Cetak',
+      'Studio interaktif di browser untuk pesanan kustom pembeli—cetakan nama spesial, kartu hewan peliharaan, kalender minimalis, undangan, dan planner 300 DPI.',
+    pillar2Foot: 'Edit pesanan kustom · PNG & PDF 300 DPI · Template siap pakai',
+    pillar3Num: '03. Layanan Cetak Mendatang',
     pillar3Title: 'Layanan Print-on-Demand (POD) — Segera Hadir',
     pillar3Desc:
-      'Layanan cetak seni berkualitas arsip dan bingkai kayu solid kami segera diluncurkan dengan dukungan deklarasi Production Partner Etsy yang transparan.',
-    pillar3Foot: 'Kertas matte arsip · Mock-up ukuran nyata · Siap Production Partner',
-    pillar4Num: '04. Edukasi & Konsultasi Gratis',
-    pillar4Title: 'Pelatihan & Konsultasi Penjual Etsy Tanpa Biaya',
+      'Layanan cetak seni berkualitas arsip dan bingkai kayu solid segera diluncurkan agar pesanan cetak kustom langsung terhubung ke produksi.',
+    pillar3Foot: 'Kertas matte arsip · Bingkai kayu · Mock-up studio',
+    pillar4Num: '04. Edukasi & Dukungan Gratis',
+    pillar4Title: 'Pelatihan Penjual & Konsultasi 1-on-1 Gratis',
     pillar4Desc:
-      'Penjual baru dapat mengakses panduan gratis mengenai kesadaran hak cipta, deskripsi produk yang jujur, perhitungan harga, serta sesi konsultasi persiapan toko 1-on-1.',
+      'Panduan awal mengenai persiapan toko, keamanan merek, penulisan deskripsi, dan strategi harga—dilengkapi sesi konsultasi 1-on-1 tanpa biaya.',
     pillar4Foot: 'Panduan gratis · Sesi 1-on-1 · support@podsy.pro',
-    complianceKicker: 'Keamanan & Kepatuhan Etsy API',
-    complianceTitle: 'Otorisasi OAuth 2.0 Eksplisit & Privasi Toko',
-    complianceCards: [
+    securityKicker: 'Keamanan & Privasi',
+    securityTitle: 'Koneksi aman dengan kendali penuh di tangan Anda',
+    securityCards: [
       {
-        title: 'Izin Resmi OAuth 2.0 PKCE',
-        body: 'Koneksi toko dilakukan lewat otorisasi resmi Etsy OAuth 2.0 PKCE dengan izin yang diperlukan saja (shops_r, listings_r, listings_w, transactions_r).',
+        title: 'Otorisasi Resmi Etsy',
+        body: 'Hubungkan toko langsung lewat layar otorisasi resmi Etsy. Akses dapat dicabut kapan saja dari pengaturan Etsy Shop Manager Anda.',
       },
       {
-        title: 'Isolasi Data Per Toko',
-        body: 'Data toko, pesanan, dan draf listing hanya dapat diakses oleh pemilik akun terautentikasi. Tidak ada berbagi data antar pengguna.',
+        title: 'Ruang Kerja Pribadi',
+        body: 'Metrik toko, pesanan, draf listing, dan hasil PodsyPro AI tersimpan pribadi di dalam akun Anda.',
       },
       {
-        title: 'Pernyataan Merek Dagang Etsy',
-        body: 'Istilah "Etsy" adalah merek dagang Etsy, Inc. Aplikasi ini menggunakan Etsy API tetapi tidak didukung atau disertifikasi oleh Etsy, Inc.',
+        title: 'Kendali Penuh Sebelum Terbit',
+        body: 'Setiap listing disimpan sebagai draf terlebih dahulu agar Anda dapat meninjau harga, foto, dan deskripsi sebelum tayang.',
       },
     ],
     faqTitle: 'Pertanyaan Umum',
     faqs: [
       {
-        q: 'Bagaimana Podsy Pro terhubung ke toko Etsy saya?',
-        a: 'Melalui alur resmi OAuth 2.0 PKCE milik Etsy. Anda dapat mencabut izin kapan saja dari menu Etsy Shop Manager → Apps.',
+        q: 'Bagaimana cara menghubungkan toko Etsy saya?',
+        a: 'Klik tombol Hubungkan Toko di dashboard untuk memberikan izin langsung di halaman resmi Etsy. Akses dapat dicabut kapan saja melalui Etsy Shop Manager → Apps.',
       },
       {
-        q: 'Apakah studio personalisasi sesuai dengan standar kreativitas Etsy?',
-        a: 'Ya. Ke-28 studio desain kami membantu penjual membuat karya digital atau cetak orisinal sesuai pesanan personalisasi pembeli.',
+        q: 'Apakah perlu software desain berat untuk studio personalisasi?',
+        a: 'Tidak. Seluruh 28+ studio berjalan langsung di browser dan menghasilkan file PNG & PDF 300 DPI siap pakai.',
       },
       {
         q: 'Kapan layanan Print-on-Demand (POD) akan dibuka?',
-        a: 'Layanan cetak sedang dalam tahap uji kualitas akhir dan akan hadir dengan transparansi Production Partner resmi di Etsy.',
+        a: 'Tahap uji kualitas cetak dan kemasan hampir selesai. Daftar akses awal lewat formulir di atas untuk mendapat kabar pertama.',
       },
       {
-        q: 'Bagaimana cara mendapatkan edukasi dan konsultasi gratis?',
-        a: 'Isi formulir konsultasi di atas atau kirim email ke support@podsy.pro untuk mendapatkan panduan gratis dan jadwal pendampingan.',
+        q: 'Bagaimana cara mengikuti edukasi dan konsultasi gratis?',
+        a: 'Isi formulir konsultasi di atas atau kirim email ke support@podsy.pro untuk mendapatkan panduan gratis dan jadwal sesi 1-on-1.',
       },
     ] satisfies FaqItem[],
+    trademarkNotice:
+      'Istilah "Etsy" adalah merek dagang Etsy, Inc. Aplikasi ini menggunakan Etsy API tetapi tidak didukung atau disertifikasi oleh Etsy, Inc.',
   },
 } as const;
 
@@ -230,7 +236,7 @@ export function EtsyReviewLandingView({ locale }: EtsyReviewLandingViewProps) {
 
   return (
     <div className="bg-[#F5F5F5] text-[#212121] dark:bg-[#0E0E10] dark:text-[#F5F5F5]">
-      {/* 1. Editorial Hero Section (No Urgent Scarcity Banners or Income Claims) */}
+      {/* 1. Editorial Hero Section */}
       <section className="border-b border-neutral-200 bg-white dark:border-white/10 dark:bg-[#111114]">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:items-stretch lg:gap-12 lg:px-8 lg:py-20">
           <div className="flex flex-col justify-center lg:col-span-6">
@@ -279,7 +285,7 @@ export function EtsyReviewLandingView({ locale }: EtsyReviewLandingViewProps) {
         </div>
       </section>
 
-      {/* 2. Four Core Seller Capabilities */}
+      {/* 2. Four Core Tools */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
         <div className="max-w-2xl">
           <p className="text-xs font-semibold text-[#F1641E]">{c.pillarsKicker}</p>
@@ -292,7 +298,6 @@ export function EtsyReviewLandingView({ locale }: EtsyReviewLandingViewProps) {
         </div>
 
         <div className="mt-10 grid gap-5 lg:grid-cols-12">
-          {/* 01. 365-Day Seller App */}
           <div className="flex flex-col justify-between rounded-2xl border border-neutral-200 bg-white p-7 lg:col-span-7 dark:border-white/10 dark:bg-[#151518]">
             <div>
               <div className="flex items-center justify-between">
@@ -313,7 +318,6 @@ export function EtsyReviewLandingView({ locale }: EtsyReviewLandingViewProps) {
             </p>
           </div>
 
-          {/* 02. Personalization Design Studios */}
           <div className="flex flex-col justify-between rounded-2xl border border-neutral-200 bg-white p-7 lg:col-span-5 dark:border-white/10 dark:bg-[#151518]">
             <div>
               <div className="flex items-center justify-between">
@@ -334,7 +338,6 @@ export function EtsyReviewLandingView({ locale }: EtsyReviewLandingViewProps) {
             </p>
           </div>
 
-          {/* 03. Print-on-Demand Coming Soon */}
           <div className="flex flex-col justify-between rounded-2xl border border-neutral-200 bg-[#212121] p-7 text-white lg:col-span-6 dark:border-white/10 dark:bg-[#19191E]">
             <div>
               <div className="flex items-center justify-between">
@@ -349,7 +352,6 @@ export function EtsyReviewLandingView({ locale }: EtsyReviewLandingViewProps) {
             </p>
           </div>
 
-          {/* 04. Free Training & Seller Consultation */}
           <div className="flex flex-col justify-between rounded-2xl border border-neutral-200 bg-white p-7 lg:col-span-6 dark:border-white/10 dark:bg-[#151518]">
             <div>
               <div className="flex items-center justify-between">
@@ -377,18 +379,18 @@ export function EtsyReviewLandingView({ locale }: EtsyReviewLandingViewProps) {
         <EtsyConsultationWidget locale={locale} />
       </section>
 
-      {/* 4. Etsy API Privacy, OAuth Transparency & Official Trademark Disclaimer */}
+      {/* 4. Security & Privacy */}
       <section className="border-y border-neutral-200 bg-white dark:border-white/10 dark:bg-[#111114]">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
-            <p className="text-xs font-semibold text-[#F1641E]">{c.complianceKicker}</p>
+            <p className="text-xs font-semibold text-[#F1641E]">{c.securityKicker}</p>
             <h2 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-[#212121] sm:text-3xl dark:text-white">
-              {c.complianceTitle}
+              {c.securityTitle}
             </h2>
           </div>
 
           <div className="mt-8 grid gap-5 md:grid-cols-3">
-            {c.complianceCards.map((card, i) => (
+            {c.securityCards.map((card, i) => (
               <div
                 key={card.title}
                 className="rounded-xl border border-neutral-200 bg-[#F5F5F5] p-6 dark:border-white/10 dark:bg-[#151518]"
@@ -410,12 +412,15 @@ export function EtsyReviewLandingView({ locale }: EtsyReviewLandingViewProps) {
         </div>
       </section>
 
-      {/* 5. Policy-Safe FAQ */}
+      {/* 5. FAQ */}
       <section className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
         <h2 className="mb-8 text-center font-display text-2xl font-extrabold tracking-tight text-[#212121] sm:text-3xl dark:text-white">
           {c.faqTitle}
         </h2>
         <FaqAccordion faqs={[...c.faqs]} />
+        <p className="mt-10 text-center text-[11px] text-neutral-500 dark:text-neutral-500">
+          {c.trademarkNotice}
+        </p>
       </section>
     </div>
   );

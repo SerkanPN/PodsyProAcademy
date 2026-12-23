@@ -21,7 +21,7 @@ const PRESET_META: Record<
     en: {
       title: 'Podsy Pro – Etsy Seller Operations, Personalization Studios & Free Training',
       description:
-        'A compliant workspace for independent Etsy sellers featuring the 365-Day Seller App, 28+ buyer personalization design studios, upcoming Print-on-Demand fulfillment, and complimentary training.',
+        'A focused workspace for independent Etsy sellers featuring the 365-Day Seller App, 28+ buyer personalization design studios, upcoming Print-on-Demand fulfillment, and complimentary training.',
     },
     tr: {
       title: 'Podsy Pro – Etsy Satıcı Uygulaması, Kişiselleştirme Araçları ve Ücretsiz Eğitim',
@@ -31,7 +31,7 @@ const PRESET_META: Record<
     id: {
       title: 'Podsy Pro – Aplikasi Operasional Penjual Etsy, Studio Personalisasi & Edukasi Gratis',
       description:
-        'Ruang kerja patuh kebijakan untuk penjual Etsy: Aplikasi 365 Hari, 28+ studio personalisasi pembeli, layanan Print-on-Demand segera hadir, serta edukasi & konsultasi gratis.',
+        'Ruang kerja praktis untuk penjual Etsy: Aplikasi 365 Hari, 28+ studio personalisasi pembeli, layanan Print-on-Demand segera hadir, serta edukasi & konsultasi gratis.',
     },
   },
   aggressive: {
@@ -77,7 +77,7 @@ const PRESET_META: Record<
     tr: {
       title: 'Podsy Pro Endonezya – Evden Global Etsy Mağazası & IDR Ödeme',
       description:
-        'Endonezya pazarına özel 365 günlük asistan, tasarım stüdyoları, GoPay/ShopeePay/QRIS yerel ödeme ve Rupiah (IDR) kâr hesaplama.',
+        'Evden global Etsy mağazası kurmak için 365 günlük asistan, tasarım stüdyoları, GoPay/ShopeePay/QRIS yerel ödeme ve Rupiah (IDR) kâr hesaplama.',
     },
     id: {
       title: 'Podsy Pro Indonesia – Bangun Toko Etsy USD dari Rumah (GoPay & QRIS)',

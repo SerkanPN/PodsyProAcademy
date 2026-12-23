@@ -72,7 +72,7 @@ export async function POST(request: NextRequest) {
       {
         ok: false,
         code: 'ETSY_API_KEY_MISSING',
-        error: 'ETSY_API_KEY is not configured on the server.',
+        error: 'Etsy publishing is temporarily unavailable.',
       },
       { status: 503 }
     );
@@ -203,7 +203,7 @@ export async function POST(request: NextRequest) {
         ok: false,
         code: needsScope ? 'NEEDS_WRITE_SCOPE' : 'NEEDS_REAUTH',
         error: needsScope
-          ? 'Your Etsy connection needs write permission (listings_w) to create listings. Click Re-authorize Etsy below.'
+          ? 'Your Etsy connection needs publish permission to create listings. Please reconnect your Etsy shop below.'
           : 'Etsy authorization expired. Please reconnect your shop.',
       },
       { status: createRes.status }

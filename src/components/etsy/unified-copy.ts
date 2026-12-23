@@ -55,7 +55,7 @@ export const UNIFIED_COPY = {
     },
     mockupStudio: {
       tabComposer: 'Visual Mock-up Composer (Step 3)',
-      tabAiStudio: 'Gemini AI Angles & Copy',
+      tabAiStudio: 'PodsyPro AI Angles & Copy',
       sceneLabel: 'Studio Scene',
       aspectLabel: 'Aspect Ratio',
       artworkLabel: 'Design Artwork (from Step 2 or Upload)',
@@ -83,8 +83,8 @@ export const UNIFIED_COPY = {
     listingStudio: {
       title: 'Listing SEO & Auto-Publish on Etsy (Steps 4–5)',
       subtitle:
-        'Generate SEO title, 13 tags, and description with Gemini AI, inspect your mockup cover, and publish directly to your connected Etsy shop.',
-      generateWithAiBtn: 'Generate SEO with Gemini AI',
+        'Generate SEO title, 13 tags, and description with PodsyPro AI, inspect your mockup cover, and publish directly to your connected Etsy shop.',
+      generateWithAiBtn: 'Generate SEO with PodsyPro AI',
       generatingAiBtn: 'Generating SEO...',
       mockupPreviewTitle: 'Primary Etsy Photo (#1)',
       noMockupNotice: 'No mockup attached yet. You can create one in Mock-up Studio or publish metadata as draft.',
@@ -100,7 +100,7 @@ export const UNIFIED_COPY = {
       publishBtn: 'Publish Draft on Etsy',
       publishingBtn: 'Publishing to Etsy...',
       connectFirstBtn: 'Connect Etsy Shop with Write Permission',
-      reauthWriteBtn: 'Grant Etsy Write Access (listings_w)',
+      reauthWriteBtn: 'Reconnect Etsy Shop with Publish Access',
       publishedTitle: 'Listing created as draft on your Etsy shop!',
       viewOnEtsyBtn: 'Open Etsy Listing Editor',
       syncShopHint: 'Your listing is saved as a draft on Etsy so you can attach final digital files or verify shipping before making it live.',
@@ -176,7 +176,7 @@ export const UNIFIED_COPY = {
     },
     mockupStudio: {
       tabComposer: 'Görsel Mock-up Sahnesi (3. Adım)',
-      tabAiStudio: 'Gemini AI Fikir & Açıklamalar',
+      tabAiStudio: 'PodsyPro AI Fikir & Açıklamalar',
       sceneLabel: 'Mock-up Sahnesi',
       aspectLabel: 'Görsel Oranı',
       artworkLabel: 'Ürün Tasarımı (2. Adımdan Gelen veya Yükle)',
@@ -204,8 +204,8 @@ export const UNIFIED_COPY = {
     listingStudio: {
       title: 'Listing SEO & Etsy Otomatik Yayınlama (4–5. Adım)',
       subtitle:
-        'Gemini AI ile Etsy başlığı, 13 etiket ve açıklama oluşturun; mock-up görselini kontrol edip bağlı Etsy mağazanızda otomatik yayınlayın.',
-      generateWithAiBtn: 'Gemini AI ile SEO Oluştur',
+        'PodsyPro AI ile Etsy başlığı, 13 etiket ve açıklama oluşturun; mock-up görselini kontrol edip bağlı Etsy mağazanızda otomatik yayınlayın.',
+      generateWithAiBtn: 'PodsyPro AI ile SEO Oluştur',
       generatingAiBtn: 'SEO Üretiliyor...',
       mockupPreviewTitle: 'Ana Etsy Ürün Görseli (#1)',
       noMockupNotice:
@@ -222,7 +222,7 @@ export const UNIFIED_COPY = {
       publishBtn: 'Etsy Mağazamda Taslak Yayınla',
       publishingBtn: 'Etsy’ye Gönderiliyor...',
       connectFirstBtn: 'Yayın İzni ile Etsy Mağazasını Bağla',
-      reauthWriteBtn: 'Etsy Yayınlama İzni Ver (listings_w)',
+      reauthWriteBtn: 'Yayınlama İzniyle Etsy’yi Yeniden Bağla',
       publishedTitle: 'İlan Etsy mağazanızda taslak olarak oluşturuldu!',
       viewOnEtsyBtn: 'Etsy İlan Düzenleyiciyi Aç',
       syncShopHint:
@@ -299,7 +299,7 @@ export const UNIFIED_COPY = {
     },
     mockupStudio: {
       tabComposer: 'Komposer Mock-up Visual (Langkah 3)',
-      tabAiStudio: 'Sudut Mock-up Gemini AI',
+      tabAiStudio: 'Sudut Mock-up PodsyPro AI',
       sceneLabel: 'Adegan Studio',
       aspectLabel: 'Rasio Aspek',
       artworkLabel: 'Karya Desain (dari Langkah 2 atau Unggah)',
@@ -327,8 +327,8 @@ export const UNIFIED_COPY = {
     listingStudio: {
       title: 'Listing SEO & Terbit Otomatis di Etsy (Langkah 4–5)',
       subtitle:
-        'Hasilkan judul SEO, 13 tag, dan deskripsi dengan Gemini AI, lalu kirim draf listing beserta mock-up ke toko Etsy Anda.',
-      generateWithAiBtn: 'Buat SEO dengan Gemini AI',
+        'Hasilkan judul SEO, 13 tag, dan deskripsi dengan PodsyPro AI, lalu kirim draf listing beserta mock-up ke toko Etsy Anda.',
+      generateWithAiBtn: 'Buat SEO dengan PodsyPro AI',
       generatingAiBtn: 'Menghasilkan SEO...',
       mockupPreviewTitle: 'Foto Utama Etsy (#1)',
       noMockupNotice: 'Belum ada mock-up. Buat di Studio Mock-up atau terbitkan metadata sebagai draf.',
@@ -344,7 +344,7 @@ export const UNIFIED_COPY = {
       publishBtn: 'Terbitkan Draf ke Toko Etsy',
       publishingBtn: 'Mengirim ke Etsy...',
       connectFirstBtn: 'Hubungkan Toko Etsy dengan Izin Tulis',
-      reauthWriteBtn: 'Berikan Izin Tulis Etsy (listings_w)',
+      reauthWriteBtn: 'Hubungkan Ulang Etsy dengan Izin Terbit',
       publishedTitle: 'Draf listing berhasil dibuat di toko Etsy Anda!',
       viewOnEtsyBtn: 'Buka Editor Listing Etsy',
       syncShopHint:

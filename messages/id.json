@@ -287,7 +287,7 @@
     "connectFirstStore": "Hubungkan toko pertama Anda",
     "noStoresTitle": "Belum ada toko terhubung",
     "noStoresDesc": "Tambahkan toko Etsy, Shopify, Gumroad, atau lainnya untuk memantau status, niche, dan target bulanan.",
-    "storesSetupNotice": "Tabel toko belum dibuat di basis data. Jalankan migrasi 0007_user_stores.sql di Supabase SQL Editor untuk mulai menyimpan toko.",
+    "storesSetupNotice": "Fitur penyimpanan toko sementara tidak tersedia. Silakan coba beberapa saat lagi.",
     "storePlatform": "Platform",
     "storeName": "Nama Toko",
     "storeNamePlaceholder": "Mis. Digital Craft Studio",

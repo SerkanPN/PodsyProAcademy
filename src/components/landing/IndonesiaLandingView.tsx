@@ -54,7 +54,7 @@ const INDONESIA_COPY = {
       {
         num: '03. Segera Hadir Untuk Pasar Global',
         title: 'Layanan Print-on-Demand (POD) Terintegrasi',
-        desc: 'Kirim cetakan berbingkai ke pembeli di AS dan Eropa tanpa mengurus pengiriman luar negeri secara manual. Transparan sebagai Production Partner.',
+        desc: 'Kirim cetakan berbingkai ke pembeli di AS dan Eropa tanpa mengurus pengiriman luar negeri secara manual.',
       },
     ],
     calculator: {
@@ -100,27 +100,27 @@ const INDONESIA_COPY = {
     finalSecondaryCta: 'Masuk Akun',
   },
   tr: {
-    metaLine: 'Endonezya Pazarına Özel · USD Kazanç / IDR Hedef · GoPay, QRIS & Yerel Ödeme',
-    heroTitle: 'Endonezya pazarı için evden global Etsy mağazası kurma ve 365 gün rehber sistemi.',
+    metaLine: 'Global Etsy Satışı · 365 Gün Rehber · GoPay, QRIS & Yerel Ödeme',
+    heroTitle: 'Evden global Etsy mağazanızı kurun ve 365 gün boyunca adım adım büyütün.',
     heroSubtitle:
-      'Endonezya’daki üreticiler, öğrenciler ve evden çalışanlar için özel yerelleştirme: 365 Günlük Asistan, 28+ tasarım stüdyosu, yakında devreye girecek POD baskı ağı ve GoPay/ShopeePay/IDR fiyatlandırma deneyimi.',
-    primaryCta: 'IDR Planlarını Görüntüle',
-    secondaryCta: 'Üye Girişi',
+      '365 Günlük Asistan, 28+ tasarım stüdyosu, yakında açılacak Print-on-Demand baskı ağı ve yerel ödeme kolaylığıyla dijital ürün ve sanat baskısı satmaya bugün başlayın.',
+    primaryCta: 'Paketleri İncele',
+    secondaryCta: 'Giriş Yap',
     imageAlt: 'Ev stüdyosundan küresel dijital ürün ve sanat baskısı hazırlayan üretici',
-    imageCaption: 'Endonezya’dan ABD & Avrupa’ya USD satış · Tam yerel dil & IDR desteği',
+    imageCaption: 'Evden ABD & Avrupa’ya USD satış · Tek panelden yönetim',
     paymentStrip: [
       { label: 'GoPay & ShopeePay', sub: 'Anında Yerel Ödeme' },
       { label: 'QRIS & Banka Havalesi', sub: 'BCA, Mandiri, BNI, BRI' },
-      { label: '1 Yıllık Hedef (IDR)', sub: 'Rp Bazlı Kâr Takibi' },
-      { label: 'Tam Endonezce Desteği', sub: 'Kokpit & Stüdyolar' },
+      { label: '1 Yıllık Hedef (IDR)', sub: 'Rp Bazlı Takip' },
+      { label: 'Çoklu Dil Desteği', sub: 'EN · TR · ID' },
     ],
-    featuresKicker: 'Endonezya Pazarı Odaklı Yapı',
+    featuresKicker: 'Nasıl Çalışır?',
     featuresTitle: 'Fiziksel stok maliyeti olmadan global alıcılara ulaşın',
     features: [
       {
         num: '01. Günlük Rehber',
         title: '365 Günlük Mağaza Asistanı',
-        desc: 'Günde yalnızca 20 dakika ayırarak Endonezce kontrol listeleriyle mağaza kurulumu, sezonluk ürün takvimi ve SEO adımlarını tamamlayın.',
+        desc: 'Günde yalnızca 20 dakika ayırarak günlük kontrol listeleriyle mağaza kurulumu, sezonluk ürün takvimi ve SEO adımlarını tamamlayın.',
       },
       {
         num: '02. Tarayıcı İçi Üretim',
@@ -137,27 +137,27 @@ const INDONESIA_COPY = {
       tag: 'IDR Gelir Simülatörü',
       title: 'Aylık sipariş ve kâr marjınızı Rupiah (IDR) cinsinden hesaplayın',
       subtitle:
-        'Aylık sipariş adedini ve ortalama sepet tutarını kaydırarak Endonezya para birimi bazlı yıllık projeksiyonu inceleyin.',
+        'Aylık sipariş adedini ve ortalama sepet tutarını kaydırarak yıllık projeksiyonu inceleyin.',
       ordersLabel: 'Aylık Sipariş',
       aovLabel: 'Ortalama Sipariş Tutarı (USD)',
       marginLabel: 'Tahmini Kâr Marjı (%)',
       monthlyRevenue: 'Aylık Ciro',
       monthlyProfit: 'Aylık Kâr',
       yearlyProfit: '12 Aylık Projeksiyon',
-      goalLabel: '1 Yıllık Hedef İlerlemesi (100 Juta+)',
+      goalLabel: '1 Yıllık Hedef İlerlemesi',
       goalReached: 'Yıllık hedefe ulaşıldı!',
       disclaimer:
         'Hesaplama gösterge niteliğindedir; gerçekleşen sonuçlar mağaza tutarlılığına ve ürün kalitesine bağlıdır.',
     } satisfies CalculatorLabels,
-    faqTitle: 'Endonezya Pazarı Hakkında Sorular',
+    faqTitle: 'Sık Sorulan Sorular',
     faqs: [
       {
-        q: 'Endonezya’dan hangi ödeme yöntemleriyle kayıt olunabiliyor?',
-        a: 'Kredi kartına ihtiyaç duymadan GoPay, ShopeePay, QRIS ve Endonezya yerel banka transferleriyle (BCA, Mandiri, BNI, BRI) IDR üzerinden ödeme yapılabilir.',
+        q: 'Hangi ödeme yöntemleriyle kayıt olunabiliyor?',
+        a: 'GoPay, ShopeePay, QRIS ve yerel banka transferleriyle (BCA, Mandiri, BNI, BRI) IDR üzerinden kolayca ödeme yapılabilir.',
       },
       {
         q: 'İngilizce bilmeden kullanmak mümkün mü?',
-        a: 'Evet. Tüm panel, 365 günlük görevler ve tasarım stüdyoları tam Endonezce desteğine sahiptir.',
+        a: 'Evet. Tüm panel, 365 günlük görevler ve tasarım stüdyoları Türkçe, İngilizce ve Endonezce olarak kullanılabilir.',
       },
       {
         q: 'Fiziksel stok veya depo tutmak gerekiyor mu?',
@@ -165,20 +165,20 @@ const INDONESIA_COPY = {
       },
       {
         q: 'Destek ve danışmanlık hizmeti dahil mi?',
-        a: 'Evet. Başlangıç rehberleri ve ücretsiz danışmanlık desteği üye paneli içinden erişilebilir durumdadır.',
+        a: 'Evet. Başlangıç rehberleri ve danışmanlık desteği üye paneli içinden erişilebilir durumdadır.',
       },
     ] satisfies FaqItem[],
-    finalKicker: 'Endonezya’dan Küresel Pazara',
-    finalTitle: 'Yerel ödeme kolaylığıyla global Etsy mağazanızı başlatın.',
-    finalSubtitle: 'Endonezce kokpit, IDR fiyatlandırma ve 365 günlük rehberle bugünden başlayın.',
-    finalPrimaryCta: 'IDR Planlarını Gör',
+    finalKicker: 'Küresel Pazara Açılın',
+    finalTitle: 'Evden global Etsy mağazanızı başlatın.',
+    finalSubtitle: '365 günlük rehber ve 28+ tasarım stüdyosuyla bugünden başlayın.',
+    finalPrimaryCta: 'Paketleri Gör',
     finalSecondaryCta: 'Giriş Yap',
   },
   en: {
-    metaLine: 'Indonesia Creator Edition · Global USD Earnings in IDR · GoPay, QRIS & Local Banks',
-    heroTitle: 'Build a USD-earning Etsy shop from home in Indonesia—guided daily for 365 days.',
+    metaLine: 'Global Etsy Store · Earn in USD, Pay in IDR · GoPay, QRIS & Local Banks',
+    heroTitle: 'Build a USD-earning Etsy shop from home—guided daily for 365 days.',
     heroSubtitle:
-      'Tailored for Indonesian makers, students, and WFH creators: the 365-Day Daily Assistant, 28+ browser personalization studios, upcoming Print-on-Demand fulfillment, and effortless local payments via GoPay, ShopeePay, QRIS, and Indonesian bank transfers.',
+      'Built for makers, students, and home-based creators: the 365-Day Daily Assistant, 28+ browser personalization studios, upcoming Print-on-Demand fulfillment, and easy local payments via GoPay, ShopeePay, QRIS, and bank transfers.',
     primaryCta: 'View IDR Plans',
     secondaryCta: 'Member Workspace Sign In',
     imageAlt: 'Indonesian creator designing custom digital prints at a home studio desk',
@@ -189,7 +189,7 @@ const INDONESIA_COPY = {
       { label: '1-Year Target (IDR)', sub: 'Tracked in Rupiah' },
       { label: 'Full Bahasa Support', sub: 'Videos, Guides & Cockpit' },
     ],
-    featuresKicker: 'Built for Indonesian Makers',
+    featuresKicker: 'How It Works',
     featuresTitle: 'Reach global US & European buyers from your laptop with zero physical inventory',
     features: [
       {
@@ -224,7 +224,7 @@ const INDONESIA_COPY = {
       disclaimer:
         'Educational estimate only; actual results depend on creator effort, originality, and marketplace demand.',
     } satisfies CalculatorLabels,
-    faqTitle: 'Indonesia Edition FAQ',
+    faqTitle: 'Frequently Asked Questions',
     faqs: [
       {
         q: 'Which Indonesian payment methods are supported?',
@@ -316,7 +316,9 @@ export function IndonesiaLandingView({ locale, geoPricing }: IndonesiaLandingVie
                   />
                 </div>
                 <div className="rounded-2xl bg-[#212121] p-4 text-white dark:border dark:border-white/10 dark:bg-[#19191E]">
-                  <p className="text-[11px] font-medium text-neutral-400">Target 1 Tahun</p>
+                  <p className="text-[11px] font-medium text-neutral-400">
+                    {locale === 'tr' ? '1 Yıllık Hedef' : locale === 'id' ? 'Target 1 Tahun' : '1-Year Target'}
+                  </p>
                   <p className="mt-1 font-display text-lg font-extrabold text-[#F1641E] tabular-nums">
                     {formattedGoalIdr}
                   </p>

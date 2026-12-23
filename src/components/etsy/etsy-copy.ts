@@ -40,9 +40,9 @@ export const ETSY_COPY = {
     },
     banners: {
       migration:
-        'Database setup pending: Run migration 0016_etsy_suite.sql in Supabase SQL Editor to enable shop syncing, favorites, POD keys, and AI history.',
+        'Workspace setup is in progress. Some shop sync features may be temporarily unavailable.',
       etsyApi:
-        'Live Etsy API search & OAuth require ETSY_API_KEY and ETSY_SHARED_SECRET in server environment secrets. AI Studio, Profit Calculator, POD Config, and Favorites work immediately.',
+        'Live Etsy search and shop sync are temporarily unavailable. PodsyPro AI Studio, Profit Calculator, POD Settings, and Favorites are ready to use.',
       connectedToast: 'Etsy shop connected and synced successfully.',
     },
     dashboard: {
@@ -65,7 +65,7 @@ export const ETSY_COPY = {
     shop: {
       connectTitle: 'Connect Your Etsy Seller Account',
       connectDesc:
-        'Authorize read-only shop metrics and orders with official Etsy OAuth PKCE. Verified sales automatically stay in sync.',
+        'Securely connect your Etsy shop to track your metrics and orders in one place. Confirmed sales stay up to date automatically.',
       connectBtn: 'Connect Etsy Shop',
       reconnectBtn: 'Reconnect Etsy',
       syncBtn: 'Sync Shop Now',
@@ -114,7 +114,7 @@ export const ETSY_COPY = {
       tagTitle: 'Tag & Keyword Analysis',
       tagSub: 'Live Etsy marketplace listings, views, favorites, pricing, and SEO tags.',
       trendTitle: 'Trend Analysis',
-      trendSub: 'Explore fast-moving Etsy niches and validate demand with Gemini AI.',
+      trendSub: 'Explore fast-moving Etsy niches and validate demand with PodsyPro AI.',
       listingTitle: 'Listing Analysis',
       listingSub: 'Inspect any Etsy listing ID or URL, run an AI SEO audit, and calculate net profit.',
       shopTitle: 'Shop Analysis',
@@ -202,7 +202,7 @@ export const ETSY_COPY = {
       descPlaceholder: 'Paste listing description or shop context for deeper SEO optimization...',
       shopNameLabel: 'Shop Name',
       shopTitleLabel: 'Shop Tagline / Bio',
-      generateBtn: 'Run Gemini AI',
+      generateBtn: 'Run PodsyPro AI',
       generatingBtn: 'Generating...',
       copy: 'Copy',
       copied: 'Copied',
@@ -279,9 +279,9 @@ export const ETSY_COPY = {
     },
     banners: {
       migration:
-        'Veritabanı kurulumu bekleniyor: Mağaza senkronizasyonu, favoriler, POD anahtarları ve AI geçmişi için Supabase SQL Editor üzerinden 0016_etsy_suite.sql dosyasını çalıştırın.',
+        'Sistem hazırlığı devam ediyor. Bazı mağaza senkronizasyon özellikleri geçici olarak kullanılamayabilir.',
       etsyApi:
-        'Canlı Etsy API araması ve OAuth bağlantısı için sunucu ortam değişkenlerinde ETSY_API_KEY ve ETSY_SHARED_SECRET tanımlı olmalıdır. AI Stüdyo, Kâr Hesaplayıcı, POD Ayarları ve Favoriler hemen kullanılabilir.',
+        'Canlı Etsy araması ve mağaza senkronizasyonu şu an geçici olarak kullanılamıyor. PodsyPro AI Stüdyo, Kâr Hesaplayıcı, POD Ayarları ve Favoriler hemen kullanılabilir.',
       connectedToast: 'Etsy mağazanız başarıyla bağlandı ve senkronize edildi.',
     },
     dashboard: {
@@ -304,7 +304,7 @@ export const ETSY_COPY = {
     shop: {
       connectTitle: 'Etsy Satıcı Hesabınızı Bağlayın',
       connectDesc:
-        'Resmi Etsy OAuth PKCE ile mağaza verilerinizi ve siparişlerinizi güvenle bağlayın. Doğrulanan satışlar otomatik senkronize olur.',
+        'Mağaza verilerinizi ve siparişlerinizi tek panelden güvenle takip etmek için Etsy hesabınızı bağlayın. Satışlarınız otomatik güncellenir.',
       connectBtn: 'Etsy Mağazasını Bağla',
       reconnectBtn: 'Yeniden Bağla',
       syncBtn: 'Şimdi Senkronize Et',
@@ -353,7 +353,7 @@ export const ETSY_COPY = {
       tagTitle: 'Etiket ve Anahtar Kelime Analizi',
       tagSub: 'Canlı Etsy ilanları, görüntülenme, favori sayıları, fiyat ve SEO etiketleri.',
       trendTitle: 'Trend Analizi',
-      trendSub: 'Hızla yükselen Etsy nişlerini keşfedin ve Gemini AI ile talebi doğrulayın.',
+      trendSub: 'Hızla yükselen Etsy nişlerini keşfedin ve PodsyPro AI ile talebi doğrulayın.',
       listingTitle: 'İlan Analizi',
       listingSub: 'Herhangi bir Etsy ilan ID veya linkini inceleyin, AI SEO denetimi yapın ve net kârı hesaplayın.',
       shopTitle: 'Mağaza Analizi',
@@ -441,7 +441,7 @@ export const ETSY_COPY = {
       descPlaceholder: 'Daha derin SEO analizi için ürün açıklamasını veya notları yapıştırın...',
       shopNameLabel: 'Mağaza Adı',
       shopTitleLabel: 'Mağaza Sloganı',
-      generateBtn: 'Gemini AI Çalıştır',
+      generateBtn: 'PodsyPro AI Çalıştır',
       generatingBtn: 'Üretiliyor...',
       copy: 'Kopyala',
       copied: 'Kopyalandı',
@@ -518,9 +518,9 @@ export const ETSY_COPY = {
     },
     banners: {
       migration:
-        'Migrasi database tertunda: Jalankan 0016_etsy_suite.sql di Supabase SQL Editor untuk mengaktifkan sinkronisasi toko, favorit, POD, dan riwayat AI.',
+        'Penyiapan sistem sedang berlangsung. Beberapa fitur sinkronisasi toko mungkin sementara tidak tersedia.',
       etsyApi:
-        'Pencarian API Etsy langsung dan OAuth memerlukan ETSY_API_KEY dan ETSY_SHARED_SECRET di environment server. Studio AI, Kalkulator Profit, POD, dan Favorit langsung siap pakai.',
+        'Pencarian Etsy langsung dan sinkronisasi toko sementara tidak tersedia. PodsyPro AI Studio, Kalkulator Profit, POD, dan Favorit siap digunakan.',
       connectedToast: 'Toko Etsy berhasil terhubung dan disinkronkan.',
     },
     dashboard: {
@@ -543,7 +543,7 @@ export const ETSY_COPY = {
     shop: {
       connectTitle: 'Hubungkan Akun Penjual Etsy Anda',
       connectDesc:
-        'Otorisasi metrik toko dan pesanan secara aman melalui OAuth PKCE resmi Etsy.',
+        'Hubungkan toko Etsy Anda dengan aman untuk memantau metrik dan pesanan di satu tempat.',
       connectBtn: 'Hubungkan Toko Etsy',
       reconnectBtn: 'Hubungkan Ulang',
       syncBtn: 'Sinkronkan Sekarang',
@@ -592,7 +592,7 @@ export const ETSY_COPY = {
       tagTitle: 'Analisis Tag & Kata Kunci',
       tagSub: 'Data produk Etsy langsung, tayangan, favorit, harga, dan tag SEO.',
       trendTitle: 'Analisis Tren',
-      trendSub: 'Jelajahi niche yang sedang naik daun dan validasi peluang dengan Gemini AI.',
+      trendSub: 'Jelajahi niche yang sedang naik daun dan validasi peluang dengan PodsyPro AI.',
       listingTitle: 'Analisis Produk',
       listingSub: 'Periksa ID atau URL produk Etsy, jalankan audit SEO AI, dan hitung profit bersih.',
       shopTitle: 'Analisis Toko',
@@ -680,7 +680,7 @@ export const ETSY_COPY = {
       descPlaceholder: 'Tempel deskripsi produk atau konteks toko untuk audit SEO lebih dalam...',
       shopNameLabel: 'Nama Toko',
       shopTitleLabel: 'Slogan Toko',
-      generateBtn: 'Jalankan Gemini AI',
+      generateBtn: 'Jalankan PodsyPro AI',
       generatingBtn: 'Memproses...',
       copy: 'Salin',
       copied: 'Disalin',

@@ -11,13 +11,13 @@ export const metadata: Metadata = {
     template: '%s | Podsy Pro',
   },
   description:
-    'A compliant workspace for independent Etsy sellers featuring the 365-Day Seller App, buyer personalization design studios, upcoming Print-on-Demand fulfillment, and complimentary training.',
+    'A focused workspace for independent Etsy sellers featuring the 365-Day Seller App, buyer personalization design studios, upcoming Print-on-Demand fulfillment, and complimentary training.',
   openGraph: {
     type: 'website',
     siteName: SITE_NAME,
     title: 'Podsy Pro – Etsy Seller Operations, Personalization Studios & Free Training',
     description:
-      'A compliant workspace for independent Etsy sellers featuring the 365-Day Seller App, buyer personalization design studios, upcoming Print-on-Demand fulfillment, and complimentary training.',
+      'A focused workspace for independent Etsy sellers featuring the 365-Day Seller App, buyer personalization design studios, upcoming Print-on-Demand fulfillment, and complimentary training.',
     url: baseUrl,
     locale: 'en_US',
   },
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Podsy Pro – Etsy Seller Operations, Personalization Studios & Free Training',
     description:
-      'A compliant workspace for independent Etsy sellers featuring the 365-Day Seller App, buyer personalization design studios, upcoming Print-on-Demand fulfillment, and complimentary training.',
+      'A focused workspace for independent Etsy sellers featuring the 365-Day Seller App, buyer personalization design studios, upcoming Print-on-Demand fulfillment, and complimentary training.',
   },
 };
 

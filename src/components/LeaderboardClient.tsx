@@ -14,18 +14,17 @@ interface LeaderboardClientProps {
 
 const COPY = {
   en: {
-    eyebrow: 'TOP 10 VERIFIED SALES',
-    title: 'Top 10 Successful Selling Stores',
+    eyebrow: 'TOP 10 STORES',
+    title: 'Top 10 Selling Stores',
     subtitle:
-      'Real student stores actively generating sales, verified and maintained exclusively by administration so you can see the system working in practice.',
-    privacyNote:
-      'If your store is in the Top 10, your name and store appear in full and green. All other members remain masked (Se***).',
-    readOnlyNote: 'Admin-verified Top 10 list · Read-only',
+      'Active top-performing member stores ranked by total sales and revenue.',
+    privacyNote: '',
+    readOnlyNote: 'Live ranking',
     migrationBanner:
-      'Database setup pending: Run migration 0015_store_metrics_and_leaderboard.sql in Supabase so verified sales and revenue metrics can be displayed.',
-    kpiStores: 'Top Ranked Stores',
-    kpiSales: 'Top 10 Total Sales',
-    kpiRevenue: 'Top 10 Combined Revenue',
+      'Rankings are currently updating. Please check back shortly.',
+    kpiStores: 'Top Stores',
+    kpiSales: 'Total Sales',
+    kpiRevenue: 'Combined Revenue',
     youBadge: 'You',
     medals: {
       1: 'Gold',
@@ -50,23 +49,22 @@ const COPY = {
       revenue: 'Total Revenue',
     },
     noNiche: 'Digital / POD',
-    emptyTitle: 'Top 10 sales rankings will appear here soon',
+    emptyTitle: 'Rankings will appear here soon',
     emptyBody:
-      'Verified student store sales are reviewed and published exclusively by administration. Check back as new stores record their first confirmed orders.',
+      'Active member stores will be featured here as new sales milestones are recorded.',
   },
   tr: {
-    eyebrow: 'TOP 10 BAŞARILI SATICILAR',
-    title: 'En Başarılı İlk 10 Mağaza Sıralaması',
+    eyebrow: 'İLK 10 MAĞAZA',
+    title: 'En Başarılı İlk 10 Mağaza',
     subtitle:
-      'Sistemin gerçek satış ürettiğini görebilmeniz için yalnızca yönetici tarafından doğrulanan, aktif satış yapmış en başarılı 10 öğrenci mağazası.',
-    privacyNote:
-      'Kendi mağazanız Top 10 listesinde yer alıyorsa adınız ve mağaza adınız tam ve yeşil renkte, diğer tüm üyeler gizlilik gereği maskeli (Se***) görünür.',
-    readOnlyNote: 'Yönetici onaylı Top 10 listesi · Salt okunur',
+      'Toplam satış ve ciroya göre öne çıkan aktif mağaza sıralaması.',
+    privacyNote: '',
+    readOnlyNote: 'Güncel sıralama',
     migrationBanner:
-      'Veritabanı kurulumu bekleniyor: Satış ve ciro metriklerinin görüntülenebilmesi için Supabase üzerinde 0015_store_metrics_and_leaderboard.sql dosyasını çalıştırın.',
+      'Sıralama verileri güncelleniyor. Lütfen kısa süre sonra tekrar kontrol edin.',
     kpiStores: 'Top 10 Mağaza',
-    kpiSales: 'Top 10 Toplam Satış',
-    kpiRevenue: 'Top 10 Toplam Ciro',
+    kpiSales: 'Toplam Satış',
+    kpiRevenue: 'Toplam Ciro',
     youBadge: 'Sen',
     medals: {
       1: 'Altın',
@@ -91,23 +89,22 @@ const COPY = {
       revenue: 'Toplam Ciro',
     },
     noNiche: 'Dijital / POD',
-    emptyTitle: 'Top 10 satış sıralaması yakında burada yer alacak',
+    emptyTitle: 'Sıralama yakında burada yer alacak',
     emptyBody:
-      'Başarılı öğrenci mağazalarının satış verileri yalnızca yönetici tarafından doğrulanarak bu listeye eklenir.',
+      'Yeni satış kilometre taşları kaydedildikçe aktif mağazalar burada listelenecektir.',
   },
   id: {
-    eyebrow: 'TOP 10 PENJUALAN TERVERIFIKASI',
-    title: 'Peringkat Top 10 Toko Berpenjualan Sukses',
+    eyebrow: 'TOP 10 TOKO',
+    title: '10 Toko Berpenjualan Terbaik',
     subtitle:
-      '10 toko siswa paling sukses yang sudah menghasilkan penjualan nyata dan diverifikasi oleh admin sebagai bukti sistem berjalan.',
-    privacyNote:
-      'Jika toko Anda masuk Top 10, nama dan toko Anda tampil penuh berwarna hijau. Anggota lain tetap disamarkan (Se***).',
-    readOnlyNote: 'Daftar Top 10 terverifikasi admin · Hanya baca',
+      'Daftar toko aktif dengan performa penjualan dan omzet tertinggi.',
+    privacyNote: '',
+    readOnlyNote: 'Peringkat terbaru',
     migrationBanner:
-      'Migrasi database tertunda: Jalankan 0015_store_metrics_and_leaderboard.sql di Supabase agar data penjualan dapat ditampilkan.',
+      'Data peringkat sedang diperbarui. Silakan cek kembali sebentar lagi.',
     kpiStores: 'Toko Top 10',
-    kpiSales: 'Total Penjualan Top 10',
-    kpiRevenue: 'Total Omzet Top 10',
+    kpiSales: 'Total Penjualan',
+    kpiRevenue: 'Total Omzet',
     youBadge: 'Anda',
     medals: {
       1: 'Emas',
@@ -163,11 +160,15 @@ export function LeaderboardClient({
           <div className="flex flex-wrap items-center gap-2 text-xs font-semibold tracking-wider text-[#F1641E] uppercase">
             <Trophy className="h-3.5 w-3.5" />
             <span>{c.eyebrow}</span>
-            <span className="text-neutral-300 dark:text-neutral-700">·</span>
-            <span className="inline-flex items-center gap-1 font-medium tracking-normal text-neutral-600 normal-case dark:text-neutral-400">
-              <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-              {c.readOnlyNote}
-            </span>
+            {c.readOnlyNote && (
+              <>
+                <span className="text-neutral-300 dark:text-neutral-700">·</span>
+                <span className="inline-flex items-center gap-1 font-medium tracking-normal text-neutral-600 normal-case dark:text-neutral-400">
+                  <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                  {c.readOnlyNote}
+                </span>
+              </>
+            )}
           </div>
           <h1 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-[#212121] sm:text-3xl dark:text-white">
             {c.title}
@@ -175,9 +176,11 @@ export function LeaderboardClient({
           <p className="mt-2 max-w-3xl text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
             {c.subtitle}
           </p>
-          <p className="mt-2 text-xs font-medium text-emerald-700 dark:text-emerald-400">
-            {c.privacyNote}
-          </p>
+          {c.privacyNote && (
+            <p className="mt-2 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+              {c.privacyNote}
+            </p>
+          )}
         </div>
 
         {!initialSummary.metricsReady && (
