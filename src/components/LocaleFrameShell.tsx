@@ -16,10 +16,13 @@ export function LocaleFrameShell({
   children,
 }: LocaleFrameShellProps) {
   const pathname = usePathname() || '/';
-  const isStandaloneEtsy =
-    pathname === '/etsy' || pathname.startsWith('/etsy/');
+  const isStandaloneCockpit =
+    pathname === '/etsy' ||
+    pathname.startsWith('/etsy/') ||
+    pathname === '/account' ||
+    pathname.startsWith('/account/');
 
-  if (isStandaloneEtsy) {
+  if (isStandaloneCockpit) {
     return <>{children}</>;
   }
 

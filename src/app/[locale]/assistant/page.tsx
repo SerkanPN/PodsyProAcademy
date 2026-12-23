@@ -1,11 +1,10 @@
+import { redirect } from 'next/navigation';
 import { setRequestLocale } from 'next-intl/server';
 import { Lock } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { SignOutButton } from '@/components/SignOutButton';
-import { Assistant365Client } from '@/components/Assistant365Client';
 import { requireAuth } from '@/lib/auth/guards';
 import { getSubdomainUrl } from '@/lib/config/domains';
-import { loadAssistantProgress } from '@/lib/assistant/progress.server';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,7 +18,7 @@ export default async function Assistant365Page({
 
   const prefix = locale === 'en' ? '' : `/${locale}`;
   const { profile } = await requireAuth(
-    getSubdomainUrl('root', `${prefix}/assistant`)
+    getSubdomainUrl('root', `${prefix}/account?view=academy-assistant`)
   );
 
   const isSuspended = profile.account_status === 'suspended';
@@ -91,17 +90,5 @@ export default async function Assistant365Page({
     );
   }
 
-  const initialProgress = await loadAssistantProgress(
-    profile.id,
-    profile.created_at
-  );
-
-  return (
-    <Assistant365Client
-      userId={profile.id}
-      userName={profile.full_name || profile.email}
-      locale={locale}
-      initialProgress={initialProgress}
-    />
-  );
+  redirect(`${prefix}/account?view=academy-assistant`);
 }

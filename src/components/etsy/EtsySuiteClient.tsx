@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import {
+  ArrowRight,
   Bookmark,
   Check,
   Copy,
@@ -9,6 +10,7 @@ import {
   ExternalLink,
   Eye,
   Heart,
+  Image as ImageIcon,
   Key,
   List,
   Package,
@@ -27,30 +29,42 @@ import {
   User,
 } from 'lucide-react';
 import type { EtsySuiteWorkspaceData } from '@/lib/etsy/server';
+import type { UnifiedWorkspaceData } from '@/lib/workspace/hub.server';
 import { formatMoneyFromUsd, getIntlLocale, type GeoPricing } from '@/lib/geo';
+import { computeNextUncompletedDay } from '@/lib/assistant/progress';
 import type {
   EtsyAiHistoryItem,
   EtsyFavoriteItem,
   EtsyPodProviderItem,
 } from '@/lib/types';
 import { ETSY_COPY, type EtsyCopyLocale } from '@/components/etsy/etsy-copy';
+import { UNIFIED_COPY } from '@/components/etsy/unified-copy';
 import { EtsyProfitCalculator } from '@/components/etsy/EtsyProfitCalculator';
 import { EtsySidebar } from '@/components/etsy/EtsySidebar';
 import { EtsyHeader } from '@/components/etsy/EtsyHeader';
 import { EtsyDashboardView } from '@/components/etsy/EtsyDashboardView';
 import { EtsyAiResultView } from '@/components/etsy/EtsyAiResultView';
+import { EtsyToolsStudioView } from '@/components/etsy/EtsyToolsStudioView';
+import { EtsyMockupComposer } from '@/components/etsy/EtsyMockupComposer';
+import { EtsyListingPublishView } from '@/components/etsy/EtsyListingPublishView';
+import { EtsyAcademySections } from '@/components/etsy/EtsyAcademySections';
+import { AccountDashboardClient } from '@/components/AccountDashboardClient';
 import type {
   AiModeKey,
   EtsySearchListing,
   EtsySearchShop,
   EtsyViewKey,
+  PipelineDraft,
 } from '@/components/etsy/EtsyShellTypes';
 
 interface EtsySuiteClientProps {
   initialWorkspace: EtsySuiteWorkspaceData;
+  unifiedData?: UnifiedWorkspaceData;
   locale: EtsyCopyLocale;
   geoPricing: GeoPricing;
   academyUrl: string;
+  homeUrl?: string;
+  returnRoute?: 'account' | 'etsy';
   initialView?: EtsyViewKey;
   connectedNotice?: boolean;
   oauthError?: string | null;
@@ -69,19 +83,62 @@ const TREND_PRESETS = [
 
 export function EtsySuiteClient({
   initialWorkspace,
+  unifiedData,
   locale,
   geoPricing,
   academyUrl,
+  homeUrl = '/',
+  returnRoute = 'etsy',
   initialView = 'dashboard',
   connectedNotice = false,
   oauthError = null,
 }: EtsySuiteClientProps) {
   const c = ETSY_COPY[locale];
+  const uc = UNIFIED_COPY[locale];
   const intlLocale = getIntlLocale(locale);
 
   const [workspace, setWorkspace] = useState<EtsySuiteWorkspaceData>(initialWorkspace);
   const [activeView, setActiveView] = useState<EtsyViewKey>(initialView);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mockupSubTab, setMockupSubTab] = useState<'composer' | 'ai'>('composer');
+  const [pipelineDraft, setPipelineDraft] = useState<PipelineDraft>({
+    niche: '',
+    selectedToolSlug: null,
+    designImageDataUrl: null,
+    mockupImageDataUrl: null,
+    title: '',
+    tags: [],
+    description: '',
+    priceUsd: 9.9,
+    quantity: 99,
+    listingType: 'download',
+    publishedListingId: null,
+    publishedUrl: null,
+  });
+
+  function updatePipelineDraft(patch: Partial<PipelineDraft>) {
+    setPipelineDraft((prev) => ({ ...prev, ...patch }));
+  }
+
+  function useNicheInPipeline(opts: {
+    niche: string;
+    title?: string;
+    tags?: string[];
+    description?: string;
+    priceUsd?: number;
+  }) {
+    updatePipelineDraft({
+      niche: opts.niche,
+      title: opts.title ?? pipelineDraft.title,
+      tags: opts.tags ?? pipelineDraft.tags,
+      description: opts.description ?? pipelineDraft.description,
+      priceUsd: opts.priceUsd ?? pipelineDraft.priceUsd,
+    });
+    setAiPrompt(opts.niche);
+    if (opts.title) setAiTitle(opts.title);
+    if (opts.tags) setAiTagsText(opts.tags.join(', '));
+    setActiveView('tools-studio');
+  }
 
   const [statusMessage, setStatusMessage] = useState<{
     tone: 'success' | 'error';
@@ -569,8 +626,20 @@ export function EtsySuiteClient({
     activeView === 'ai-clone' ||
     activeView === 'ai-report';
 
+  const isAcademyView =
+    activeView === 'academy-assistant' ||
+    activeView === 'academy-courses' ||
+    activeView === 'academy-templates' ||
+    activeView === 'academy-leaderboard' ||
+    activeView === 'academy-community' ||
+    activeView === 'academy-partners';
+
   const currentAiMode = activeAiModeForView(activeView);
   const favFolderItems = workspace.favorites.filter((f) => f.item_type === favFolderTab);
+  const assistantProgress = unifiedData?.account.assistantData.initialProgress;
+  const assistantDay = assistantProgress
+    ? computeNextUncompletedDay(assistantProgress.completedDays)
+    : undefined;
 
   return (
     <div className="flex h-screen w-full overflow-hidden bg-[#F5F5F5] text-[#212121] dark:bg-[#0E0E10] dark:text-neutral-200">
@@ -578,7 +647,7 @@ export function EtsySuiteClient({
         activeView={activeView}
         onSelectView={setActiveView}
         locale={locale}
-        academyUrl={academyUrl}
+        homeUrl={homeUrl || academyUrl}
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
       />
@@ -586,10 +655,10 @@ export function EtsySuiteClient({
       <div className="flex min-w-0 flex-1 flex-col">
         <EtsyHeader
           locale={locale}
+          returnRoute={returnRoute}
           isConnected={Boolean(conn)}
           etsyApiConfigured={workspace.etsyApiConfigured}
           favoritesCount={workspace.favorites.length}
-          academyUrl={academyUrl}
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
           onSubmitSearch={(q) => runKeywordSearch(q, 'keyword-analysis')}
           onNavigateView={setActiveView}
@@ -624,10 +693,16 @@ export function EtsySuiteClient({
 
             {/* 1. DASHBOARD */}
             {activeView === 'dashboard' && (
-              <EtsyDashboardView locale={locale} onSelectView={setActiveView} />
+              <EtsyDashboardView
+                locale={locale}
+                pipelineDraft={pipelineDraft}
+                assistantDay={assistantDay}
+                assistantCompletedDays={assistantProgress?.completedDays.length}
+                onSelectView={setActiveView}
+              />
             )}
 
-            {/* 2. PROFILE */}
+            {/* 2. PROFILE & ACCOUNT */}
             {activeView === 'profile' && (
               <div className="space-y-6">
                 <div>
@@ -652,7 +727,7 @@ export function EtsySuiteClient({
                         </p>
                       </div>
                       <a
-                        href={`/api/etsy/auth?locale=${locale}`}
+                        href={`/api/etsy/auth?locale=${locale}&next=${returnRoute}`}
                         className={`inline-flex shrink-0 items-center gap-2 rounded-full px-6 py-2.5 text-xs font-bold text-white transition ${
                           workspace.etsyApiConfigured
                             ? 'bg-[#F1641E] hover:bg-[#D95314]'
@@ -728,6 +803,23 @@ export function EtsySuiteClient({
                       </div>
                     </dl>
                   </div>
+                )}
+
+                {unifiedData && (
+                  <AccountDashboardClient
+                    embedded
+                    initialProfile={unifiedData.account.profile}
+                    initialStores={unifiedData.account.initialStores}
+                    storesTableReady={unifiedData.account.storesTableReady}
+                    requests={unifiedData.account.requests}
+                    refLink={unifiedData.account.refLink}
+                    locale={locale}
+                    geoPricing={geoPricing}
+                    certificateData={unifiedData.account.certificateData}
+                    workspaceLinks={unifiedData.account.workspaceLinks}
+                    assistantData={unifiedData.account.assistantData}
+                    copy={unifiedData.account.copy}
+                  />
                 )}
               </div>
             )}
@@ -840,7 +932,7 @@ export function EtsySuiteClient({
                         </p>
                       </div>
                       <a
-                        href={`/api/etsy/auth?locale=${locale}`}
+                        href={`/api/etsy/auth?locale=${locale}&next=${returnRoute}`}
                         className={`inline-flex shrink-0 items-center gap-2 rounded-full px-6 py-2.5 text-xs font-bold text-white transition ${
                           workspace.etsyApiConfigured
                             ? 'bg-[#F1641E] hover:bg-[#D95314]'
@@ -1244,24 +1336,34 @@ export function EtsySuiteClient({
                   </div>
 
                   {searchQuery.trim() && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        runAiStudio(
-                          activeView === 'market-analysis' ? 'report' : 'keyword',
-                          activeView === 'market-analysis' ? 'ai-report' : 'ai-mockup',
-                          { prompt: searchQuery.trim() }
-                        )
-                      }
-                      className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#212121] px-4 py-2 text-xs font-bold text-white transition hover:bg-neutral-800 dark:bg-white dark:text-[#111113]"
-                    >
-                      <Sparkles className="h-3.5 w-3.5 text-[#F1641E]" />
-                      <span>
-                        {activeView === 'market-analysis'
-                          ? c.research.aiMarketBtn
-                          : c.research.aiKeywordBtn}
-                      </span>
-                    </button>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => useNicheInPipeline({ niche: searchQuery.trim() })}
+                        className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#F1641E] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#D95314]"
+                      >
+                        <span>{uc.pipeline.setNicheBtn}</span>
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          runAiStudio(
+                            activeView === 'market-analysis' ? 'report' : 'keyword',
+                            activeView === 'market-analysis' ? 'ai-report' : 'ai-mockup',
+                            { prompt: searchQuery.trim() }
+                          )
+                        }
+                        className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#212121] px-4 py-2 text-xs font-bold text-white transition hover:bg-neutral-800 dark:bg-white dark:text-[#111113]"
+                      >
+                        <Sparkles className="h-3.5 w-3.5 text-[#F1641E]" />
+                        <span>
+                          {activeView === 'market-analysis'
+                            ? c.research.aiMarketBtn
+                            : c.research.aiKeywordBtn}
+                        </span>
+                      </button>
+                    </div>
                   )}
                 </div>
 
@@ -1700,27 +1802,44 @@ export function EtsySuiteClient({
                         <button
                           type="button"
                           onClick={() =>
+                            useNicheInPipeline({
+                              niche: selectedListing.title,
+                              title: selectedListing.title,
+                              tags: selectedListing.tags,
+                              description: selectedListing.description.slice(0, 3000),
+                              priceUsd: selectedListing.price,
+                            })
+                          }
+                          className="inline-flex items-center gap-1.5 rounded-full bg-[#F1641E] px-4 py-2 text-xs font-bold text-white hover:bg-[#D95314]"
+                        >
+                          <span>{uc.pipeline.setNicheBtn}</span>
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
                             runAiStudio('clone', 'ai-clone', {
                               title: selectedListing.title,
                               tags: selectedListing.tags,
                               description: selectedListing.description.slice(0, 3000),
                             })
                           }
-                          className="inline-flex items-center gap-1.5 rounded-full bg-[#F1641E] px-4 py-2 text-xs font-bold text-white hover:bg-[#D95314]"
+                          className="inline-flex items-center gap-1.5 rounded-full bg-[#212121] px-4 py-2 text-xs font-bold text-white dark:bg-white dark:text-[#111113]"
                         >
-                          <Sparkles className="h-3.5 w-3.5" />
+                          <Sparkles className="h-3.5 w-3.5 text-[#F1641E]" />
                           <span>{c.research.cloneAi}</span>
                         </button>
                         <button
                           type="button"
-                          onClick={() =>
+                          onClick={() => {
+                            setMockupSubTab('ai');
                             runAiStudio('listing', 'ai-mockup', {
                               title: selectedListing.title,
                               tags: selectedListing.tags,
                               description: selectedListing.description.slice(0, 3000),
-                            })
-                          }
-                          className="inline-flex items-center gap-1.5 rounded-full bg-[#212121] px-4 py-2 text-xs font-bold text-white dark:bg-white dark:text-[#111113]"
+                            });
+                          }}
+                          className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 px-4 py-2 text-xs font-semibold text-neutral-700 hover:bg-neutral-100 dark:border-white/10 dark:text-neutral-200"
                         >
                           <span>{c.research.auditListingAi}</span>
                         </button>
@@ -1898,19 +2017,99 @@ export function EtsySuiteClient({
               </div>
             )}
 
-            {/* 9. PODSY AI STUDIO (Mock-up Studio, Idea Studio, Clone Studio, Report Studio) */}
+            {/* 9. DESIGN TOOLS STUDIO (28+ Built-in Tools) */}
+            {activeView === 'tools-studio' && unifiedData && (
+              <EtsyToolsStudioView
+                locale={locale}
+                tools={unifiedData.toolsData.tools}
+                toolsCopy={unifiedData.toolsData.copy}
+                activeNiche={pipelineDraft.niche}
+                selectedToolSlug={pipelineDraft.selectedToolSlug}
+                onSelectToolSlug={(slug) => updatePipelineDraft({ selectedToolSlug: slug })}
+                onNavigateView={setActiveView}
+                onSendArtworkToMockup={(dataUrl) => {
+                  updatePipelineDraft({ designImageDataUrl: dataUrl });
+                  setMockupSubTab('composer');
+                  setStatusMessage({ tone: 'success', text: uc.toolsStudio.capturedToast });
+                  setActiveView('ai-mockup');
+                }}
+              />
+            )}
+
+            {/* 10. LISTING SEO & ETSY AUTO-PUBLISH (Steps 4-5) */}
+            {activeView === 'ai-listing' && (
+              <EtsyListingPublishView
+                locale={locale}
+                returnRoute={returnRoute}
+                isConnected={Boolean(conn)}
+                etsyApiConfigured={workspace.etsyApiConfigured}
+                draft={pipelineDraft}
+                onUpdateDraft={updatePipelineDraft}
+                onNavigateView={setActiveView}
+              />
+            )}
+
+            {/* 11. PODSY AI STUDIO + MOCK-UP COMPOSER */}
             {isAiStudioView && (
               <div className="space-y-6">
-                <div>
-                  <h1 className="flex items-center gap-2 font-display text-2xl font-bold text-[#212121] dark:text-white">
-                    <Sparkles className="h-6 w-6 text-[#F1641E]" />
-                    <span>{c.ai.modes[currentAiMode].title}</span>
-                  </h1>
-                  <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
-                    {c.ai.modes[currentAiMode].sub}
-                  </p>
+                <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+                  <div>
+                    <h1 className="flex items-center gap-2 font-display text-2xl font-bold text-[#212121] dark:text-white">
+                      {activeView === 'ai-mockup' ? (
+                        <ImageIcon className="h-6 w-6 text-[#F1641E]" />
+                      ) : (
+                        <Sparkles className="h-6 w-6 text-[#F1641E]" />
+                      )}
+                      <span>{c.ai.modes[currentAiMode].title}</span>
+                    </h1>
+                    <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+                      {c.ai.modes[currentAiMode].sub}
+                    </p>
+                  </div>
+
+                  {activeView === 'ai-mockup' && (
+                    <div className="inline-flex rounded-full border border-neutral-200 bg-white p-1 dark:border-white/10 dark:bg-[#151518]">
+                      <button
+                        type="button"
+                        onClick={() => setMockupSubTab('composer')}
+                        className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
+                          mockupSubTab === 'composer'
+                            ? 'bg-[#F1641E] text-white'
+                            : 'text-neutral-600 hover:text-[#212121] dark:text-neutral-300 dark:hover:text-white'
+                        }`}
+                      >
+                        {uc.mockupStudio.tabComposer}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setMockupSubTab('ai')}
+                        className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
+                          mockupSubTab === 'ai'
+                            ? 'bg-[#F1641E] text-white'
+                            : 'text-neutral-600 hover:text-[#212121] dark:text-neutral-300 dark:hover:text-white'
+                        }`}
+                      >
+                        {uc.mockupStudio.tabAiStudio}
+                      </button>
+                    </div>
+                  )}
                 </div>
 
+                {activeView === 'ai-mockup' && mockupSubTab === 'composer' ? (
+                  <EtsyMockupComposer
+                    locale={locale}
+                    niche={pipelineDraft.niche}
+                    designImageDataUrl={pipelineDraft.designImageDataUrl}
+                    savedMockupDataUrl={pipelineDraft.mockupImageDataUrl}
+                    onUpdateDesignImage={(dataUrl) =>
+                      updatePipelineDraft({ designImageDataUrl: dataUrl })
+                    }
+                    onSaveMockupAndContinue={(mockupDataUrl) => {
+                      updatePipelineDraft({ mockupImageDataUrl: mockupDataUrl });
+                      setActiveView('ai-listing');
+                    }}
+                  />
+                ) : (
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
                   <div className="space-y-4 lg:col-span-5">
                     <form
@@ -2062,7 +2261,18 @@ export function EtsySuiteClient({
                     )}
                   </div>
                 </div>
+                )}
               </div>
+            )}
+
+            {/* 12. ACADEMY, ASSISTANT, TEMPLATES, LEADERBOARD, COMMUNITY & PARTNERS */}
+            {isAcademyView && unifiedData && (
+              <EtsyAcademySections
+                activeView={activeView}
+                locale={locale}
+                unifiedData={unifiedData}
+                onNavigateView={setActiveView}
+              />
             )}
           </div>
         </main>

@@ -3,34 +3,42 @@
 import { useState } from 'react';
 import {
   ArrowLeft,
+  CalendarCheck2,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   Copy,
   FileText,
+  GraduationCap,
+  Handshake,
   Heart,
   Image as ImageIcon,
   Key,
   LayoutDashboard,
   Lightbulb,
   List,
+  MessageSquare,
   Package,
+  Palette,
   PieChart,
+  Rocket,
   ShoppingBag,
   Store,
   Target,
   TrendingUp,
+  Trophy,
   User,
   X,
 } from 'lucide-react';
 import { ETSY_COPY, type EtsyCopyLocale } from '@/components/etsy/etsy-copy';
 import type { EtsyViewKey } from '@/components/etsy/EtsyShellTypes';
+import { UNIFIED_COPY } from '@/components/etsy/unified-copy';
 
 interface EtsySidebarProps {
   activeView: EtsyViewKey;
   onSelectView: (view: EtsyViewKey) => void;
   locale: EtsyCopyLocale;
-  academyUrl: string;
+  homeUrl: string;
   mobileOpen: boolean;
   onCloseMobile: () => void;
 }
@@ -39,15 +47,18 @@ export function EtsySidebar({
   activeView,
   onSelectView,
   locale,
-  academyUrl,
+  homeUrl,
   mobileOpen,
   onCloseMobile,
 }: EtsySidebarProps) {
   const c = ETSY_COPY[locale].sidebar;
+  const uc = UNIFIED_COPY[locale];
+
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [profileOpen, setProfileOpen] = useState(true);
   const [analyticsOpen, setAnalyticsOpen] = useState(true);
-  const [aiStudioOpen, setAiStudioOpen] = useState(true);
+  const [creationOpen, setCreationOpen] = useState(true);
+  const [academyOpen, setAcademyOpen] = useState(true);
 
   const handleNav = (view: EtsyViewKey) => {
     onSelectView(view);
@@ -128,14 +139,23 @@ export function EtsySidebar({
             {renderLink('competitor-analysis', <Target className="h-4 w-4" />, c.items.competitorAnalysis)}
             {renderLink('market-analysis', <PieChart className="h-4 w-4" />, c.items.marketAnalysis)}
             <div className="my-2 border-t border-neutral-200 dark:border-white/10" />
-            {renderLink('ai-mockup', <ImageIcon className="h-4 w-4" />, c.items.mockupStudio)}
+            {renderLink('tools-studio', <Palette className="h-4 w-4" />, uc.sidebarItems.toolsStudio)}
+            {renderLink('ai-mockup', <ImageIcon className="h-4 w-4" />, uc.sidebarItems.mockupStudio)}
+            {renderLink('ai-listing', <Rocket className="h-4 w-4" />, uc.sidebarItems.listingPublish)}
             {renderLink('ai-idea', <Lightbulb className="h-4 w-4" />, c.items.ideaStudio)}
             {renderLink('ai-clone', <Copy className="h-4 w-4" />, c.items.cloneStudio)}
             {renderLink('ai-report', <FileText className="h-4 w-4" />, c.items.reportStudio)}
+            <div className="my-2 border-t border-neutral-200 dark:border-white/10" />
+            {renderLink('academy-courses', <GraduationCap className="h-4 w-4" />, uc.sidebarItems.courses)}
+            {renderLink('academy-assistant', <CalendarCheck2 className="h-4 w-4" />, uc.sidebarItems.assistant365)}
+            {renderLink('academy-templates', <FileText className="h-4 w-4" />, uc.sidebarItems.templates)}
+            {renderLink('academy-leaderboard', <Trophy className="h-4 w-4" />, uc.sidebarItems.leaderboard)}
+            {renderLink('academy-community', <MessageSquare className="h-4 w-4" />, uc.sidebarItems.community)}
+            {renderLink('academy-partners', <Handshake className="h-4 w-4" />, uc.sidebarItems.partners)}
           </div>
         ) : (
           <div className="space-y-4">
-            {/* Profile Group */}
+            {/* 1. Profile & Shop */}
             <div>
               <button
                 type="button"
@@ -159,14 +179,14 @@ export function EtsySidebar({
               )}
             </div>
 
-            {/* Analysis Area Group */}
+            {/* 2. Niche & Market Analysis */}
             <div>
               <button
                 type="button"
                 onClick={() => setAnalyticsOpen(!analyticsOpen)}
                 className="flex w-full items-center justify-between px-4 py-1.5 text-sm font-semibold text-[#212121] transition-colors hover:text-[#F1641E] dark:text-neutral-200"
               >
-                <span>{c.groups.analytics}</span>
+                <span>{uc.sidebarGroups.analytics}</span>
                 {analyticsOpen ? (
                   <ChevronDown className="h-4 w-4 text-neutral-400" />
                 ) : (
@@ -185,26 +205,54 @@ export function EtsySidebar({
               )}
             </div>
 
-            {/* PODSY AI STUDIO Group */}
+            {/* 3. Creation, Mock-up & Auto-Publish */}
             <div>
               <button
                 type="button"
-                onClick={() => setAiStudioOpen(!aiStudioOpen)}
+                onClick={() => setCreationOpen(!creationOpen)}
                 className="flex w-full items-center justify-between px-4 py-1.5 text-sm font-semibold text-[#212121] transition-colors hover:text-[#F1641E] dark:text-neutral-200"
               >
-                <span>{c.groups.aiStudio}</span>
-                {aiStudioOpen ? (
+                <span>{uc.sidebarGroups.creation}</span>
+                {creationOpen ? (
                   <ChevronDown className="h-4 w-4 text-neutral-400" />
                 ) : (
                   <ChevronRight className="h-4 w-4 text-neutral-400" />
                 )}
               </button>
-              {aiStudioOpen && (
+              {creationOpen && (
                 <div className="mt-1 mr-2 ml-4 space-y-1 border-l border-neutral-200 px-2 dark:border-white/10">
-                  {renderLink('ai-mockup', <ImageIcon className="h-4 w-4" />, c.items.mockupStudio)}
+                  {renderLink('tools-studio', <Palette className="h-4 w-4" />, uc.sidebarItems.toolsStudio)}
+                  {renderLink('ai-mockup', <ImageIcon className="h-4 w-4" />, uc.sidebarItems.mockupStudio)}
+                  {renderLink('ai-listing', <Rocket className="h-4 w-4" />, uc.sidebarItems.listingPublish)}
                   {renderLink('ai-idea', <Lightbulb className="h-4 w-4" />, c.items.ideaStudio)}
                   {renderLink('ai-clone', <Copy className="h-4 w-4" />, c.items.cloneStudio)}
                   {renderLink('ai-report', <FileText className="h-4 w-4" />, c.items.reportStudio)}
+                </div>
+              )}
+            </div>
+
+            {/* 4. Academy, Assistant & Community */}
+            <div>
+              <button
+                type="button"
+                onClick={() => setAcademyOpen(!academyOpen)}
+                className="flex w-full items-center justify-between px-4 py-1.5 text-sm font-semibold text-[#212121] transition-colors hover:text-[#F1641E] dark:text-neutral-200"
+              >
+                <span>{uc.sidebarGroups.academy}</span>
+                {academyOpen ? (
+                  <ChevronDown className="h-4 w-4 text-neutral-400" />
+                ) : (
+                  <ChevronRight className="h-4 w-4 text-neutral-400" />
+                )}
+              </button>
+              {academyOpen && (
+                <div className="mt-1 mr-2 ml-4 space-y-1 border-l border-neutral-200 px-2 dark:border-white/10">
+                  {renderLink('academy-courses', <GraduationCap className="h-4 w-4" />, uc.sidebarItems.courses)}
+                  {renderLink('academy-assistant', <CalendarCheck2 className="h-4 w-4" />, uc.sidebarItems.assistant365)}
+                  {renderLink('academy-templates', <FileText className="h-4 w-4" />, uc.sidebarItems.templates)}
+                  {renderLink('academy-leaderboard', <Trophy className="h-4 w-4" />, uc.sidebarItems.leaderboard)}
+                  {renderLink('academy-community', <MessageSquare className="h-4 w-4" />, uc.sidebarItems.community)}
+                  {renderLink('academy-partners', <Handshake className="h-4 w-4" />, uc.sidebarItems.partners)}
                 </div>
               )}
             </div>
@@ -212,17 +260,17 @@ export function EtsySidebar({
         )}
       </nav>
 
-      {/* Clean Exit Back to Main Academy */}
+      {/* Clean Exit Back to Marketing Home */}
       <div className="shrink-0 border-t border-neutral-200 p-3 dark:border-white/10">
         <a
-          href={academyUrl}
-          title={collapsed ? c.backToAcademy : undefined}
+          href={homeUrl}
+          title={collapsed ? uc.sidebarItems.backHome : undefined}
           className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-semibold text-neutral-600 transition hover:bg-neutral-100 hover:text-[#212121] dark:text-neutral-400 dark:hover:bg-white/[0.06] dark:hover:text-white ${
             collapsed ? 'justify-center px-2' : ''
           }`}
         >
           <ArrowLeft className="h-4 w-4 shrink-0" />
-          {!collapsed && <span className="truncate">{c.backToAcademy}</span>}
+          {!collapsed && <span className="truncate">{uc.sidebarItems.backHome}</span>}
         </a>
       </div>
     </>
@@ -230,7 +278,6 @@ export function EtsySidebar({
 
   return (
     <>
-      {/* Desktop Collapsible Sidebar */}
       <aside
         className={`relative hidden shrink-0 flex-col border-r border-neutral-200 bg-white transition-all duration-300 ease-in-out md:flex dark:border-white/10 dark:bg-[#111114] ${
           isCollapsed ? 'w-16' : 'w-64'
@@ -239,7 +286,6 @@ export function EtsySidebar({
         {sidebarBody(isCollapsed)}
       </aside>
 
-      {/* Mobile Drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex md:hidden">
           <div

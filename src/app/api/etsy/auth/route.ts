@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { normalizeLocale } from '@/lib/i18n/locale';
+import { getCookieDomain, isProductionRootHost } from '@/lib/config/domains';
 import {
   getEtsyCallbackUrl,
   isEtsyApiConfigured,
@@ -10,6 +11,7 @@ import {
 
 const ETSY_SCOPES = [
   'listings_r',
+  'listings_w',
   'shops_r',
   'transactions_r',
   'profile_r',
@@ -29,11 +31,13 @@ export async function GET(request: Request) {
 
   const url = new URL(request.url);
   const locale = normalizeLocale(url.searchParams.get('locale'));
+  const returnTo: 'account' | 'etsy' =
+    url.searchParams.get('next') === 'etsy' ? 'etsy' : 'account';
   const prefix = locale === 'en' ? '' : `/${locale}`;
 
   if (!isEtsyApiConfigured()) {
     return NextResponse.redirect(
-      new URL(`${prefix}/etsy?error=etsy_api_missing`, url.origin)
+      new URL(`${prefix}/${returnTo}?error=etsy_api_missing`, url.origin)
     );
   }
 
@@ -50,6 +54,8 @@ export async function GET(request: Request) {
     codeVerifier,
     userId: user.id,
     locale,
+    returnTo,
+    origin: url.origin,
     exp: Date.now() + 10 * 60 * 1000,
   });
 
@@ -67,12 +73,19 @@ export async function GET(request: Request) {
     `https://www.etsy.com/oauth/connect?${authParams.toString()}`
   );
 
+  const cookieDomain = getCookieDomain();
+  const useRootDomain =
+    cookieDomain &&
+    isProductionRootHost(url.hostname) &&
+    url.hostname.toLowerCase().endsWith(cookieDomain.replace(/^\./, '').toLowerCase());
+
   response.cookies.set('podsy_etsy_pkce', signedCookie, {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
     path: '/api/etsy',
     maxAge: 600,
+    ...(useRootDomain ? { domain: cookieDomain } : {}),
   });
 
   return response;

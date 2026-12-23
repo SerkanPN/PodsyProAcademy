@@ -6,8 +6,7 @@ import { EtsySuiteClient } from '@/components/etsy/EtsySuiteClient';
 import type { EtsyViewKey } from '@/components/etsy/EtsyShellTypes';
 import { requireAuth } from '@/lib/auth/guards';
 import { getSubdomainUrl } from '@/lib/config/domains';
-import { getVisitorGeoPricing } from '@/lib/currency.server';
-import { loadEtsySuiteWorkspace } from '@/lib/etsy/server';
+import { loadUnifiedWorkspaceData } from '@/lib/workspace/hub.server';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,10 +22,18 @@ const VALID_VIEWS = new Set<EtsyViewKey>([
   'shop-analysis',
   'competitor-analysis',
   'market-analysis',
+  'tools-studio',
   'ai-mockup',
+  'ai-listing',
   'ai-idea',
   'ai-clone',
   'ai-report',
+  'academy-assistant',
+  'academy-courses',
+  'academy-templates',
+  'academy-leaderboard',
+  'academy-community',
+  'academy-partners',
 ]);
 
 const LEGACY_TAB_TO_VIEW: Record<string, EtsyViewKey> = {
@@ -49,7 +56,7 @@ export default async function EtsySuitePage({
   setRequestLocale(locale);
 
   const prefix = locale === 'en' ? '' : `/${locale}`;
-  const academyUrl = getSubdomainUrl('root', `${prefix}/account`);
+  const homeUrl = getSubdomainUrl('root', `${prefix}/`);
   const { profile } = await requireAuth(getSubdomainUrl('root', `${prefix}/etsy`));
 
   const isSuspended = profile.account_status === 'suspended';
@@ -133,18 +140,17 @@ export default async function EtsySuitePage({
   }
 
   const uiLocale = locale === 'tr' ? 'tr' : locale === 'id' ? 'id' : 'en';
-
-  const [workspace, geoPricing] = await Promise.all([
-    loadEtsySuiteWorkspace(profile.id),
-    getVisitorGeoPricing(locale),
-  ]);
+  const unifiedData = await loadUnifiedWorkspaceData(profile, locale);
 
   return (
     <EtsySuiteClient
-      initialWorkspace={workspace}
+      initialWorkspace={unifiedData.etsyWorkspace}
+      unifiedData={unifiedData}
       locale={uiLocale}
-      geoPricing={geoPricing}
-      academyUrl={academyUrl}
+      geoPricing={unifiedData.geoPricing}
+      academyUrl={homeUrl}
+      homeUrl={homeUrl}
+      returnRoute="etsy"
       initialView={initialView}
       connectedNotice={sp.connected === '1'}
       oauthError={sp.error || null}

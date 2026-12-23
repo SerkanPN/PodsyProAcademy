@@ -131,6 +131,7 @@ interface AccountDashboardClientProps {
     assistantHref: string;
   };
   copy: AccountCopy;
+  embedded?: boolean;
 }
 
 const PLATFORMS: { value: StorePlatform; label: string }[] = [
@@ -195,6 +196,7 @@ export function AccountDashboardClient({
   certificateData,
   assistantData,
   copy,
+  embedded = false,
 }: AccountDashboardClientProps) {
   const [activeTab, setActiveTab] = useState<'overview' | 'stores' | 'profile' | 'payments'>('overview');
   const [profile, setProfile] = useState<Profile>(initialProfile);
@@ -353,58 +355,83 @@ export function AccountDashboardClient({
   ];
 
   return (
-    <div className="bg-[#F5F5F5] text-[#212121] dark:bg-[#0E0E10] dark:text-[#F5F5F5]">
-      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
-        {/* Top Member Header */}
-        <div className="flex flex-col justify-between gap-4 border-b border-neutral-200 pb-6 sm:flex-row sm:items-end dark:border-white/10">
-          <div>
-            <p className="text-xs font-medium text-neutral-500 dark:text-neutral-400">
-              {profile.email} · {planDisplayName}
-            </p>
-            <h1 className="mt-1 font-display text-3xl font-extrabold tracking-tight text-[#212121] dark:text-white">
-              {profile.full_name || copy.title}
-            </h1>
-            <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
-              {copy.subtitle}
-            </p>
+    <div
+      className={
+        embedded
+          ? 'text-[#212121] dark:text-[#F5F5F5]'
+          : 'bg-[#F5F5F5] text-[#212121] dark:bg-[#0E0E10] dark:text-[#F5F5F5]'
+      }
+    >
+      <div className={embedded ? 'w-full' : 'mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14'}>
+        {/* Top Member Header (standalone) or Compact Tab + Add Store Strip (embedded in cockpit) */}
+        {!embedded && (
+          <div className="flex flex-col justify-between gap-4 border-b border-neutral-200 pb-6 sm:flex-row sm:items-end dark:border-white/10">
+            <div>
+              <p className="text-xs font-medium text-neutral-500 dark:text-neutral-400">
+                {profile.email} · {planDisplayName}
+              </p>
+              <h1 className="mt-1 font-display text-3xl font-extrabold tracking-tight text-[#212121] dark:text-white">
+                {profile.full_name || copy.title}
+              </h1>
+              <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
+                {copy.subtitle}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={openNewStoreForm}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#F1641E] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#D95314] whitespace-nowrap shrink-0"
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              {copy.addStoreBtn}
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={openNewStoreForm}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#F1641E] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#D95314] whitespace-nowrap shrink-0"
-          >
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            {copy.addStoreBtn}
-          </button>
-        </div>
+        )}
 
         {/* Segmented Navigation Tabs */}
         <div
-          className="mt-6 flex flex-wrap gap-1 rounded-xl border border-neutral-200 bg-white p-1 dark:border-white/10 dark:bg-[#151518]"
+          className={`${embedded ? 'flex flex-wrap items-center justify-between gap-2' : 'mt-6 flex flex-wrap gap-1'} rounded-xl border border-neutral-200 bg-white p-1.5 dark:border-white/10 dark:bg-[#151518]`}
           role="tablist"
           aria-label="Account sections"
         >
-          {tabs.map((tab) => {
-            const Icon = tab.icon;
-            const isActive = activeTab === tab.key;
-            return (
+          <div className="flex flex-wrap gap-1">
+            {tabs.map((tab) => {
+              const Icon = tab.icon;
+              const isActive = activeTab === tab.key;
+              return (
+                <button
+                  key={tab.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => setActiveTab(tab.key)}
+                  className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition whitespace-nowrap shrink-0 ${
+                    isActive
+                      ? 'bg-[#212121] text-white dark:bg-[#F1641E]'
+                      : 'text-neutral-600 hover:text-[#212121] dark:text-neutral-400 dark:hover:text-white'
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+          {embedded && (
+            <div className="flex items-center gap-3 px-2">
+              <span className="hidden text-xs font-medium text-neutral-500 sm:inline dark:text-neutral-400">
+                {profile.full_name || profile.email} · {planDisplayName}
+              </span>
               <button
-                key={tab.key}
                 type="button"
-                role="tab"
-                aria-selected={isActive}
-                onClick={() => setActiveTab(tab.key)}
-                className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition whitespace-nowrap shrink-0 ${
-                  isActive
-                    ? 'bg-[#212121] text-white dark:bg-[#F1641E]'
-                    : 'text-neutral-600 hover:text-[#212121] dark:text-neutral-400 dark:hover:text-white'
-                }`}
+                onClick={openNewStoreForm}
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#F1641E] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#D95314] whitespace-nowrap shrink-0"
               >
-                <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-                {tab.label}
+                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                {copy.addStoreBtn}
               </button>
-            );
-          })}
+            </div>
+          )}
         </div>
 
         {/* TAB: Overview */}
@@ -437,12 +464,14 @@ export function AccountDashboardClient({
               </div>
             </div>
 
-            <DailyAssistantWidget
-              userId={profile.id}
-              locale={locale}
-              initialProgress={assistantData.initialProgress}
-              assistantHref={assistantData.assistantHref}
-            />
+            {!embedded && (
+              <DailyAssistantWidget
+                userId={profile.id}
+                locale={locale}
+                initialProgress={assistantData.initialProgress}
+                assistantHref={assistantData.assistantHref}
+              />
+            )}
 
             <div className="grid gap-6 lg:grid-cols-12">
               {/* Connected Stores Summary */}

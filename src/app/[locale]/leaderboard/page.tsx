@@ -1,12 +1,10 @@
+import { redirect } from 'next/navigation';
 import { setRequestLocale } from 'next-intl/server';
 import { Lock } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { SignOutButton } from '@/components/SignOutButton';
-import { LeaderboardClient } from '@/components/LeaderboardClient';
 import { requireAuth } from '@/lib/auth/guards';
 import { getSubdomainUrl } from '@/lib/config/domains';
-import { getVisitorGeoPricing } from '@/lib/currency.server';
-import { loadLeaderboard } from '@/lib/leaderboard/server';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,7 +18,7 @@ export default async function LeaderboardPage({
 
   const prefix = locale === 'en' ? '' : `/${locale}`;
   const { profile } = await requireAuth(
-    getSubdomainUrl('root', `${prefix}/leaderboard`)
+    getSubdomainUrl('root', `${prefix}/account?view=academy-leaderboard`)
   );
 
   const isSuspended = profile.account_status === 'suspended';
@@ -92,21 +90,5 @@ export default async function LeaderboardPage({
     );
   }
 
-  const [payload, geoPricing] = await Promise.all([
-    loadLeaderboard({
-      viewerUserId: profile.id,
-      sort: 'revenue',
-      platform: 'all',
-    }),
-    getVisitorGeoPricing(locale),
-  ]);
-
-  return (
-    <LeaderboardClient
-      initialEntries={payload.entries}
-      initialSummary={payload.summary}
-      locale={locale}
-      geoPricing={geoPricing}
-    />
-  );
+  redirect(`${prefix}/account?view=academy-leaderboard`);
 }

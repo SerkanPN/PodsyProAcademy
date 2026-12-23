@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { getCookieDomain, isProductionRootHost } from '@/lib/config/domains';
 import {
   buildEtsyHeaders,
   getEtsyCallbackUrl,
@@ -20,13 +21,40 @@ export async function GET(request: Request) {
   const pkceRaw = cookieStore.get('podsy_etsy_pkce')?.value;
   const pkce = verifyPkcePayload(pkceRaw);
   const locale = pkce?.locale === 'tr' || pkce?.locale === 'id' ? pkce.locale : 'en';
+  const returnTo = pkce?.returnTo === 'etsy' ? 'etsy' : 'account';
   const prefix = locale === 'en' ? '' : `/${locale}`;
+
+  const cookieDomain = getCookieDomain();
+  const useRootDomain =
+    cookieDomain &&
+    isProductionRootHost(url.hostname) &&
+    url.hostname.toLowerCase().endsWith(cookieDomain.replace(/^\./, '').toLowerCase());
+
+  let targetOrigin = url.origin;
+  if (pkce?.origin) {
+    try {
+      const parsedOrigin = new URL(pkce.origin);
+      if (isProductionRootHost(parsedOrigin.hostname) && isProductionRootHost(url.hostname)) {
+        targetOrigin = parsedOrigin.origin;
+      }
+    } catch {
+      targetOrigin = url.origin;
+    }
+  }
+
+  const clearPkceCookie = (res: NextResponse) => {
+    res.cookies.delete({
+      name: 'podsy_etsy_pkce',
+      path: '/api/etsy',
+      ...(useRootDomain ? { domain: cookieDomain } : {}),
+    });
+  };
 
   const redirectWithError = (reason: string) => {
     const res = NextResponse.redirect(
-      new URL(`${prefix}/etsy?error=${encodeURIComponent(reason)}`, url.origin)
+      new URL(`${prefix}/${returnTo}?error=${encodeURIComponent(reason)}`, targetOrigin)
     );
-    res.cookies.delete({ name: 'podsy_etsy_pkce', path: '/api/etsy' });
+    clearPkceCookie(res);
     return res;
   };
 
@@ -140,9 +168,9 @@ export async function GET(request: Request) {
     await syncEtsyShopForUser(user.id, connRow.id);
 
     const res = NextResponse.redirect(
-      new URL(`${prefix}/etsy?connected=1`, url.origin)
+      new URL(`${prefix}/${returnTo}?connected=1`, targetOrigin)
     );
-    res.cookies.delete({ name: 'podsy_etsy_pkce', path: '/api/etsy' });
+    clearPkceCookie(res);
     return res;
   } catch {
     return redirectWithError('oauth_unexpected_error');

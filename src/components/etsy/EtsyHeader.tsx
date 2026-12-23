@@ -1,18 +1,20 @@
 'use client';
 
 import { useState } from 'react';
-import { ArrowLeft, Heart, Layers, Menu, Search } from 'lucide-react';
+import { Heart, Layers, Menu, Search } from 'lucide-react';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { SignOutButton } from '@/components/SignOutButton';
 import { ETSY_COPY, type EtsyCopyLocale } from '@/components/etsy/etsy-copy';
 import type { EtsyViewKey } from '@/components/etsy/EtsyShellTypes';
+import { UNIFIED_COPY } from '@/components/etsy/unified-copy';
 
 interface EtsyHeaderProps {
   locale: EtsyCopyLocale;
+  returnRoute: 'account' | 'etsy';
   isConnected: boolean;
   etsyApiConfigured: boolean;
   favoritesCount: number;
-  academyUrl: string;
   onOpenMobileMenu: () => void;
   onSubmitSearch: (query: string) => void;
   onNavigateView: (view: EtsyViewKey) => void;
@@ -20,15 +22,16 @@ interface EtsyHeaderProps {
 
 export function EtsyHeader({
   locale,
+  returnRoute,
   isConnected,
   etsyApiConfigured,
   favoritesCount,
-  academyUrl,
   onOpenMobileMenu,
   onSubmitSearch,
   onNavigateView,
 }: EtsyHeaderProps) {
   const c = ETSY_COPY[locale];
+  const uc = UNIFIED_COPY[locale];
   const [query, setQuery] = useState('');
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -71,7 +74,7 @@ export function EtsyHeader({
           </button>
         </div>
 
-        {/* Center: Global Search Pill Bar (app.podsy.pro signature) */}
+        {/* Center: Global Search Pill Bar */}
         <div className="hidden max-w-2xl flex-1 items-center md:flex">
           <form onSubmit={handleSubmit} className="relative flex-1">
             <input
@@ -91,8 +94,8 @@ export function EtsyHeader({
           </form>
         </div>
 
-        {/* Right: Controls, Shop Connect Status, Favorites */}
-        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+        {/* Right: Language, Theme, Shop Connect, Favorites, Sign Out */}
+        <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
           <LanguageSwitcher currentLocale={locale} mode="marketing" />
           <ThemeToggle />
 
@@ -100,14 +103,14 @@ export function EtsyHeader({
             <button
               type="button"
               onClick={() => onNavigateView('my-shop')}
-              className="hidden rounded-full px-3 py-1.5 text-xs font-semibold text-emerald-600 transition hover:bg-emerald-50 sm:inline-flex dark:text-emerald-400 dark:hover:bg-emerald-500/10"
+              className="hidden whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold text-emerald-600 transition hover:bg-emerald-50 sm:inline-flex dark:text-emerald-400 dark:hover:bg-emerald-500/10"
             >
               {c.header.connected}
             </button>
           ) : (
             <a
-              href={`/api/etsy/auth?locale=${locale}`}
-              className={`hidden rounded-full px-3.5 py-1.5 text-xs font-semibold transition sm:inline-flex ${
+              href={`/api/etsy/auth?locale=${locale}&next=${returnRoute}`}
+              className={`hidden whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition sm:inline-flex ${
                 etsyApiConfigured
                   ? 'bg-[#212121] text-white hover:bg-neutral-800 dark:bg-white dark:text-[#111113]'
                   : 'pointer-events-none bg-neutral-200 text-neutral-500 dark:bg-white/10 dark:text-neutral-500'
@@ -121,7 +124,7 @@ export function EtsyHeader({
             type="button"
             onClick={() => onNavigateView('my-favs')}
             title={c.sidebar.items.myFavs}
-            className="relative inline-flex items-center gap-1 rounded-full p-2 text-neutral-600 transition hover:bg-neutral-100 hover:text-[#F1641E] dark:text-neutral-300 dark:hover:bg-white/10"
+            className="relative inline-flex shrink-0 items-center gap-1 rounded-full p-2 text-neutral-600 transition hover:bg-neutral-100 hover:text-[#F1641E] dark:text-neutral-300 dark:hover:bg-white/10"
           >
             <Heart className="h-5 w-5" />
             {favoritesCount > 0 && (
@@ -131,13 +134,7 @@ export function EtsyHeader({
             )}
           </button>
 
-          <a
-            href={academyUrl}
-            className="hidden items-center gap-1 rounded-full border border-neutral-200 px-3 py-1.5 text-xs font-semibold text-neutral-600 transition hover:bg-neutral-100 hover:text-[#212121] lg:inline-flex dark:border-white/10 dark:text-neutral-300 dark:hover:bg-white/10 dark:hover:text-white"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            <span>{c.header.backAcademy}</span>
-          </a>
+          <SignOutButton label={uc.header.signOut} />
         </div>
       </div>
     </header>

@@ -2,25 +2,41 @@
 
 import {
   Activity,
+  CalendarCheck2,
+  CheckCircle2,
   Cpu,
+  Image as ImageIcon,
   Key,
   Layers,
   List,
-  PlusCircle,
+  Palette,
+  Rocket,
   ShoppingBag,
+  Sparkles,
   Store,
   TrendingUp,
 } from 'lucide-react';
 import { ETSY_COPY, type EtsyCopyLocale } from '@/components/etsy/etsy-copy';
-import type { EtsyViewKey } from '@/components/etsy/EtsyShellTypes';
+import type { EtsyViewKey, PipelineDraft } from '@/components/etsy/EtsyShellTypes';
+import { UNIFIED_COPY } from '@/components/etsy/unified-copy';
 
 interface EtsyDashboardViewProps {
   locale: EtsyCopyLocale;
+  pipelineDraft: PipelineDraft;
+  assistantDay?: number;
+  assistantCompletedDays?: number;
   onSelectView: (view: EtsyViewKey) => void;
 }
 
-export function EtsyDashboardView({ locale, onSelectView }: EtsyDashboardViewProps) {
+export function EtsyDashboardView({
+  locale,
+  pipelineDraft,
+  assistantDay,
+  assistantCompletedDays,
+  onSelectView,
+}: EtsyDashboardViewProps) {
   const c = ETSY_COPY[locale].dashboard;
+  const p = UNIFIED_COPY[locale].pipeline;
 
   const cards: Array<{
     view: EtsyViewKey;
@@ -69,19 +85,51 @@ export function EtsyDashboardView({ locale, onSelectView }: EtsyDashboardViewPro
       ),
     },
     {
-      view: 'ai-mockup',
+      view: 'tools-studio',
       title: c.cards.creation.title,
       subtitle: c.cards.creation.subtitle,
       icon: (
-        <PlusCircle className="mb-4 h-11 w-11 text-neutral-500 transition-colors group-hover:text-[#F1641E] dark:text-neutral-300" />
+        <Palette className="mb-4 h-11 w-11 text-neutral-500 transition-colors group-hover:text-[#F1641E] dark:text-neutral-300" />
       ),
     },
   ];
 
+  const stepTargets: Array<{
+    view: EtsyViewKey;
+    done: boolean;
+    icon: React.ReactNode;
+  }> = [
+    {
+      view: 'keyword-analysis',
+      done: Boolean(pipelineDraft.niche),
+      icon: <Key className="h-4 w-4" />,
+    },
+    {
+      view: 'tools-studio',
+      done: Boolean(pipelineDraft.designImageDataUrl || pipelineDraft.selectedToolSlug),
+      icon: <Palette className="h-4 w-4" />,
+    },
+    {
+      view: 'ai-mockup',
+      done: Boolean(pipelineDraft.mockupImageDataUrl),
+      icon: <ImageIcon className="h-4 w-4" />,
+    },
+    {
+      view: 'ai-listing',
+      done: Boolean(pipelineDraft.title && pipelineDraft.tags.length > 0),
+      icon: <Sparkles className="h-4 w-4" />,
+    },
+    {
+      view: 'ai-listing',
+      done: Boolean(pipelineDraft.publishedListingId),
+      icon: <Rocket className="h-4 w-4" />,
+    },
+  ];
+
   return (
-    <div className="flex w-full flex-col space-y-10 pb-10">
+    <div className="flex w-full flex-col space-y-8 pb-10">
       {/* Signature app.podsy.pro Split Hero Banner */}
-      <div className="group flex min-h-[320px] flex-col overflow-hidden rounded-xl bg-[#F1641E] md:flex-row">
+      <div className="group flex min-h-[300px] flex-col overflow-hidden rounded-xl bg-[#F1641E] md:flex-row">
         <div className="relative z-10 flex flex-1 flex-col items-center justify-center bg-[#F1641E] p-8 text-center md:p-12">
           <div className="mb-5 inline-flex items-center gap-3">
             <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#212121] text-white shadow-md">
@@ -134,11 +182,94 @@ export function EtsyDashboardView({ locale, onSelectView }: EtsyDashboardViewPro
         </div>
       </div>
 
+      {/* Connected 5-Step Product Creation & Auto-Publish Pipeline Strip */}
+      <section className="rounded-xl border border-neutral-200 bg-white p-5 dark:border-white/10 dark:bg-[#151518]">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="font-display text-base font-bold text-[#212121] dark:text-white">
+              {p.heading}
+            </h2>
+            <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">
+              {p.subheading}
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2 text-xs">
+            <span className="text-neutral-500 dark:text-neutral-400">{p.activeNicheLabel}:</span>
+            <span className="rounded-lg border border-neutral-200 bg-[#F5F5F5] px-2.5 py-1 font-semibold text-[#212121] dark:border-white/10 dark:bg-white/[0.05] dark:text-white">
+              {pipelineDraft.niche || p.noNicheYet}
+            </span>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
+          {p.steps.map((step, idx) => {
+            const target = stepTargets[idx];
+            return (
+              <button
+                key={step.key}
+                type="button"
+                onClick={() => onSelectView(target.view)}
+                className={`group flex items-start gap-3 rounded-xl border p-3.5 text-left transition ${
+                  target.done
+                    ? 'border-emerald-300/80 bg-emerald-50/50 dark:border-emerald-500/30 dark:bg-emerald-500/10'
+                    : 'border-neutral-200 bg-[#F5F5F5]/60 hover:border-[#F1641E] hover:bg-white dark:border-white/10 dark:bg-white/[0.03] dark:hover:border-[#F1641E]'
+                }`}
+              >
+                <span
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
+                    target.done
+                      ? 'bg-emerald-600 text-white'
+                      : 'bg-white text-[#F1641E] shadow-xs dark:bg-[#1E1E22]'
+                  }`}
+                >
+                  {target.done ? <CheckCircle2 className="h-4 w-4" /> : target.icon}
+                </span>
+                <div className="min-w-0">
+                  <div className="font-mono text-[10px] font-bold text-[#F1641E] tabular-nums">
+                    {step.num}
+                  </div>
+                  <div className="truncate text-xs font-bold text-[#212121] dark:text-white">
+                    {step.title}
+                  </div>
+                  <div className="truncate text-[11px] text-neutral-500 dark:text-neutral-400">
+                    {step.desc}
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
       {/* Explore Tools 6-Card Grid (Exact app.podsy.pro Home Grid) */}
       <div className="space-y-5">
-        <h2 className="font-display text-2xl font-bold text-[#212121] dark:text-white">
-          {c.exploreTools}
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-display text-2xl font-bold text-[#212121] dark:text-white">
+            {c.exploreTools}
+          </h2>
+
+          {assistantDay !== undefined && (
+            <button
+              type="button"
+              onClick={() => onSelectView('academy-assistant')}
+              className="inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-white px-4 py-2 text-xs font-semibold text-[#212121] transition hover:border-[#F1641E] hover:text-[#F1641E] dark:border-white/10 dark:bg-[#151518] dark:text-white"
+            >
+              <CalendarCheck2 className="h-4 w-4 text-[#F1641E]" />
+              <span>
+                {p.quickLaunchLabel}:{' '}
+                <strong className="font-mono tabular-nums">
+                  {assistantDay}/365
+                </strong>
+                {assistantCompletedDays !== undefined && (
+                  <span className="ml-1.5 text-neutral-500 dark:text-neutral-400 tabular-nums">
+                    ({assistantCompletedDays})
+                  </span>
+                )}
+              </span>
+            </button>
+          )}
+        </div>
 
         <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
           {cards.map((card) => (

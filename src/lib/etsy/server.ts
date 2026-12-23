@@ -67,6 +67,8 @@ export interface PkceStateCookiePayload {
   codeVerifier: string;
   userId: string;
   locale: string;
+  returnTo?: 'account' | 'etsy';
+  origin?: string;
   exp: number;
 }
 
@@ -445,7 +447,7 @@ export async function loadEtsySuiteWorkspace(
 
   try {
     const admin = createAdminClient();
-    const [connRes, recRes, favRes, podRes, aiRes] = await Promise.all([
+    const [connRes, favRes, podRes, aiRes] = await Promise.all([
       admin
         .from('etsy_connections')
         .select(
@@ -456,14 +458,6 @@ export async function loadEtsySuiteWorkspace(
         .order('updated_at', { ascending: false })
         .limit(1)
         .maybeSingle(),
-      admin
-        .from('etsy_receipts')
-        .select(
-          'id, etsy_receipt_id, status, grandtotal_amount, currency, is_paid, is_shipped, buyer_country_iso, items_count, items_json, receipt_created_at'
-        )
-        .eq('user_id', userId)
-        .order('receipt_created_at', { ascending: false })
-        .limit(50),
       admin
         .from('etsy_favorites')
         .select('id, item_type, item_key, title, metadata_json, created_at')
@@ -484,13 +478,30 @@ export async function loadEtsySuiteWorkspace(
     ]);
 
     const missing = isMissingTableError(connRes.error?.code, connRes.error?.message);
+    const activeConn = (!missing && connRes.data ? connRes.data : null) as
+      | EtsyConnectionSummary
+      | null;
+
+    let receipts: EtsyReceiptItem[] = [];
+    if (!missing && activeConn?.id) {
+      const recRes = await admin
+        .from('etsy_receipts')
+        .select(
+          'id, etsy_receipt_id, status, grandtotal_amount, currency, is_paid, is_shipped, buyer_country_iso, items_count, items_json, receipt_created_at'
+        )
+        .eq('user_id', userId)
+        .eq('etsy_connection_id', activeConn.id)
+        .order('receipt_created_at', { ascending: false })
+        .limit(50);
+      receipts = (recRes.data || []) as EtsyReceiptItem[];
+    }
 
     return {
       suiteReady: !missing,
       etsyApiConfigured,
       geminiConfigured,
-      connection: (!missing && connRes.data ? connRes.data : null) as EtsyConnectionSummary | null,
-      receipts: (!missing && recRes.data ? recRes.data : []) as EtsyReceiptItem[],
+      connection: activeConn,
+      receipts,
       favorites: (!missing && favRes.data ? favRes.data : []) as EtsyFavoriteItem[],
       podProviders: (!missing && podRes.data ? podRes.data : []) as EtsyPodProviderItem[],
       aiHistory: (!missing && aiRes.data ? aiRes.data : []) as EtsyAiHistoryItem[],
