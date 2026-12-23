@@ -73,7 +73,7 @@ export async function GET(request: Request) {
     `https://www.etsy.com/oauth/connect?${authParams.toString()}`
   );
 
-  const cookieDomain = getCookieDomain();
+  const cookieDomain = getCookieDomain(url.hostname);
   const useRootDomain =
     cookieDomain &&
     isProductionRootHost(url.hostname) &&

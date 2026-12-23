@@ -30,7 +30,7 @@ export async function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   const host = request.headers.get('host');
   const subdomain = parseSubdomain(host);
-  const cookieDomain = getCookieDomain();
+  const cookieDomain = getCookieDomain(host);
 
   // Always let Next internals, metadata images, and static assets pass
   if (

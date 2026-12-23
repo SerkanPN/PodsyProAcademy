@@ -57,8 +57,13 @@ export function buildEtsyHeaders(accessToken?: string | null): Record<string, st
 
 export function getEtsyCallbackUrl(requestUrl: string): string {
   const configured = (process.env.ETSY_CALLBACK_URL || '').trim();
-  if (configured) return configured;
+  if (configured) return configured.replace(/\/+$/, '');
   const u = new URL(requestUrl);
+  const rootDomain = (process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'podsy.pro').trim().toLowerCase();
+  const host = u.hostname.toLowerCase();
+  if (host === rootDomain || host.endsWith(`.${rootDomain}`)) {
+    return `https://${rootDomain}/api/etsy/callback`;
+  }
   return `${u.origin}/api/etsy/callback`;
 }
 

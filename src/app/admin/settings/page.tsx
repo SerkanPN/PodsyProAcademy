@@ -2,6 +2,9 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { requireRole } from '@/lib/auth/guards';
 import { updateSiteSettingsAction } from '@/app/admin/actions';
 import { AdminCommsClient } from '@/components/AdminCommsClient';
+import { AdminLandingPresetClient } from '@/components/AdminLandingPresetClient';
+import { getSubdomainUrl } from '@/lib/config/domains';
+import { normalizeLandingPreset } from '@/lib/settings/landing';
 import type { AnnouncementBanner } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
@@ -23,6 +26,9 @@ export default async function AdminSettingsPage() {
   const structured = getVal('payment_channels_structured');
   const rawBanner = (settings?.find((s) => s.key === 'announcement_banner')?.value ||
     {}) as Partial<AnnouncementBanner>;
+  const rawLandingPreset = (settings?.find((s) => s.key === 'landing_page_preset')?.value ||
+    {}) as { preset?: unknown };
+  const initialLandingPreset = normalizeLandingPreset(rawLandingPreset.preset);
 
   const initialBanner: AnnouncementBanner = {
     enabled: Boolean(rawBanner.enabled),
@@ -71,6 +77,11 @@ export default async function AdminSettingsPage() {
           <code className="font-mono">RESEND_API_KEY</code> tanımlı olmalıdır).
         </p>
       </div>
+
+      <AdminLandingPresetClient
+        initialPreset={initialLandingPreset}
+        rootBaseUrl={getSubdomainUrl('root', '')}
+      />
 
       <form
         action={updateSiteSettingsAction}

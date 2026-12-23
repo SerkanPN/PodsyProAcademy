@@ -24,7 +24,7 @@ export async function GET(request: Request) {
   const returnTo = pkce?.returnTo === 'etsy' ? 'etsy' : 'account';
   const prefix = locale === 'en' ? '' : `/${locale}`;
 
-  const cookieDomain = getCookieDomain();
+  const cookieDomain = getCookieDomain(url.hostname);
   const useRootDomain =
     cookieDomain &&
     isProductionRootHost(url.hostname) &&
@@ -95,6 +95,7 @@ export async function GET(request: Request) {
     });
 
     if (!tokenRes.ok) {
+      console.error('[etsy/callback] token exchange failed:', tokenRes.status);
       return redirectWithError('token_exchange_failed');
     }
 
@@ -116,6 +117,7 @@ export async function GET(request: Request) {
     );
 
     if (!shopsRes.ok) {
+      console.error('[etsy/callback] shop lookup failed:', shopsRes.status);
       return redirectWithError('shop_lookup_failed');
     }
 

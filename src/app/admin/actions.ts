@@ -18,6 +18,10 @@ import {
   type ReferralEventStatus,
   type UserRole,
 } from '@/lib/types';
+import {
+  normalizeLandingPreset,
+  type LandingPresetKey,
+} from '@/lib/settings/landing';
 
 export async function approvePaymentAction(formData: FormData) {
   await requireRole(['admin']);
@@ -1539,4 +1543,33 @@ export async function updateStoreLeaderboardMetricsAction(input: {
   revalidatePath('/tr/leaderboard');
   revalidatePath('/id/leaderboard');
   return { ok: true };
+}
+
+// ======================================================
+// LANDING PAGE PRESET SWITCHER (4 MODES)
+// ======================================================
+export async function saveLandingPresetAction(
+  rawPreset: LandingPresetKey
+): Promise<{ ok: boolean; preset?: LandingPresetKey; error?: string }> {
+  await requireRole(['admin']);
+  const preset = normalizeLandingPreset(rawPreset);
+  const admin = createAdminClient();
+
+  const { error } = await admin.from('site_settings').upsert({
+    key: 'landing_page_preset',
+    value: { preset },
+    updated_at: new Date().toISOString(),
+  });
+
+  if (error) {
+    return { ok: false, error: error.message };
+  }
+
+  revalidatePath('/', 'layout');
+  revalidatePath('/en');
+  revalidatePath('/tr');
+  revalidatePath('/id');
+  revalidatePath('/admin');
+  revalidatePath('/admin/settings');
+  return { ok: true, preset };
 }

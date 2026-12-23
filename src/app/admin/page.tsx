@@ -3,6 +3,8 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { requireRole } from '@/lib/auth/guards';
 import { getFoundingSeatStats } from '@/lib/seats';
 import { pickI18n, type PaymentRequest } from '@/lib/types';
+import { LANDING_PRESETS } from '@/lib/settings/landing';
+import { getActiveLandingPreset } from '@/lib/settings/landing.server';
 import { ConversionFunnelWrapper } from '@/components/ConversionFunnelWrapper';
 
 export const dynamic = 'force-dynamic';
@@ -22,6 +24,7 @@ export default async function AdminOverviewPage() {
     storesRes,
     latestPendingRes,
     seatStats,
+    activeLandingPreset,
   ] = await Promise.all([
     admin
       .from('payment_requests')
@@ -50,6 +53,7 @@ export default async function AdminOverviewPage() {
       .order('created_at', { ascending: false })
       .limit(5),
     getFoundingSeatStats(),
+    getActiveLandingPreset(),
   ]);
 
   const pendingPayments = pendingRes.count || 0;
@@ -105,6 +109,12 @@ export default async function AdminOverviewPage() {
             className="rounded-xl bg-[#F1641E] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#D95314]"
           >
             Bekleyen Ödemeleri İncele ({pendingPayments})
+          </Link>
+          <Link
+            href="/settings#landing-preset"
+            className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:border-[#F1641E] hover:text-[#F1641E] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+          >
+            Ana Sayfa Modu: {LANDING_PRESETS.find((p) => p.key === activeLandingPreset)?.titleTr}
           </Link>
           <Link
             href="/users"

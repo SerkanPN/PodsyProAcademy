@@ -17,19 +17,19 @@ export function generateStaticParams() {
 
 const LOCALE_META: Record<string, { title: string; description: string }> = {
   en: {
-    title: 'Podsy Pro – Automated Etsy Store System & 365-Day App',
+    title: 'Podsy Pro – Etsy Seller Operations, Personalization Studios & Free Training',
     description:
-      'Start from zero with the 365-Day Guided App, 10 product generators, 100 winning niches, and Listing Wizard. Founder pricing for 100 seats only.',
+      'A compliant workspace for independent Etsy sellers featuring the 365-Day Seller App, buyer personalization design studios, upcoming Print-on-Demand fulfillment, and complimentary training.',
   },
   tr: {
-    title: 'Podsy Pro – 365 Günlük Uygulama ve Dijital Mağaza Sistemi',
+    title: 'Podsy Pro – Etsy Satıcı Uygulaması, Kişiselleştirme Araçları ve Ücretsiz Eğitim',
     description:
-      'Sıfır bilgiyle 365 günlük rehber uygulama, 10 ürün üretici uygulama, 100 kazanan niş ve Listing Wizard ile başlayın. İlk 100 kurucu kontenjan.',
+      'Bağımsız Etsy satıcıları için 365 Gün Satıcı Uygulaması, kişiselleştirme tasarım stüdyoları, yakında açılacak Print-on-Demand baskı hizmeti ve ücretsiz eğitim & danışmanlık.',
   },
   id: {
-    title: 'Podsy Pro – Aplikasi 365 Hari & Sistem Toko Digital',
+    title: 'Podsy Pro – Aplikasi Operasional Penjual Etsy, Studio Personalisasi & Edukasi Gratis',
     description:
-      'Mulai dari nol dengan Aplikasi 365 Hari, 10 aplikasi pembuat produk, 100 niche terbukti, dan Listing Wizard. Khusus 100 kursi pendiri.',
+      'Ruang kerja patuh kebijakan untuk penjual Etsy: Aplikasi 365 Hari, 28+ studio personalisasi pembeli, layanan Print-on-Demand segera hadir, serta edukasi & konsultasi gratis.',
   },
 };
 

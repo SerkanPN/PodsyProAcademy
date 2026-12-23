@@ -28,9 +28,9 @@ export function isProductionRootHost(hostname?: string | null): boolean {
   return host === ROOT_DOMAIN || host.endsWith(`.${ROOT_DOMAIN}`);
 }
 
-export function getCookieDomain(): string | undefined {
+export function getCookieDomain(hostname?: string | null): string | undefined {
   if (process.env.COOKIE_DOMAIN) return process.env.COOKIE_DOMAIN;
-  if (process.env.NODE_ENV === 'production' && isProductionRootHost()) {
+  if (process.env.NODE_ENV === 'production' && isProductionRootHost(hostname)) {
     return `.${ROOT_DOMAIN}`;
   }
   return undefined;
