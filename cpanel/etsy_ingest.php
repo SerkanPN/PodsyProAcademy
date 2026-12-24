@@ -35,9 +35,17 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
     exit;
 }
 
-// Load config from private file outside public_html, falling back to env vars
-$configPath = dirname(__DIR__, 2) . '/podsy_config.php';
-$cfg = is_file($configPath) ? require $configPath : [];
+// Load config from private file outside web root (supports both /sub/etsy_ingest.php and /sub/api/etsy_ingest.php)
+$cfg = [];
+foreach ([dirname(__DIR__, 2) . '/podsy_config.php', dirname(__DIR__) . '/podsy_config.php'] as $candidate) {
+    if (is_file($candidate)) {
+        $loaded = require $candidate;
+        if (is_array($loaded)) {
+            $cfg = $loaded;
+            break;
+        }
+    }
+}
 
 $databaseUrl = trim((string)($cfg['DATABASE_URL'] ?? getenv('DATABASE_URL') ?: ''));
 $dbHost = (string)($cfg['DB_HOST'] ?? getenv('DB_HOST') ?: 'localhost');
