@@ -1,6 +1,8 @@
 import type { ToolItem, UserRole } from '@/lib/types';
 
 export const BUILTIN_TOOL_SLUGS = new Set<string>([
+  'movie-barcode',
+  'movie-mosaic',
   'movie-ticket',
   'concert-ticket',
   'flight-ticket',
@@ -626,8 +628,53 @@ export const BUILTIN_TOOLS: ToolItem[] = [
     required_role: DEFAULT_PAID_TOOL_ROLES,
     embed_mode: 'iframe',
     icon: 'calendar-days',
+    category: 'planners',
     is_active: true,
     sort_order: 28,
+  },
+  {
+    id: 'builtin-movie-barcode',
+    slug: 'movie-barcode',
+    name_i18n: {
+      en: 'Movie Barcode Poster Creator',
+      tr: 'Film Barkodu (Movie Barcode) Posteri',
+      id: 'Pembuat Poster Movie Barcode',
+    },
+    description_i18n: {
+      en: 'Turn every frame of any film or video into a chronological color barcode poster in horizontal or vertical museum layouts with full cast & director credits.',
+      tr: 'Herhangi bir filmin veya videonun tüm sahnelerini açılıştan jeneriğe dikey veya yatay renk barkodu posterine dönüştürün.',
+      id: 'Ubah setiap adegan film atau video menjadi poster barcode warna kronologis dalam tata letak horizontal atau vertikal bergaya galeri.',
+    },
+    url: '/tools/movie-barcode',
+    github_repo: null,
+    required_role: DEFAULT_PAID_TOOL_ROLES,
+    embed_mode: 'iframe',
+    icon: 'film-barcode',
+    category: 'movies',
+    is_active: true,
+    sort_order: 29,
+  },
+  {
+    id: 'builtin-movie-mosaic',
+    slug: 'movie-mosaic',
+    name_i18n: {
+      en: 'Movie Frame Mosaic Poster Creator',
+      tr: 'Film Kare Mozaik Posteri Oluşturucu',
+      id: 'Pembuat Poster Mosaik Frame Film',
+    },
+    description_i18n: {
+      en: 'Arrange hundreds of chronological movie frames into a tight contact-sheet mosaic poster with an editorial slate header for director, cast, writers, and runtime.',
+      tr: 'Seçtiğiniz filmin veya videonun yüzlerce sahne karesini baştan sona mozaik ızgara düzeninde, yönetmen, oyuncu, senarist ve süre başlığıyla postere dönüştürün.',
+      id: 'Susun ratusan frame film secara kronologis dalam grid mosaik ketat lengkap dengan header sutradara, pemeran, penulis, dan durasi.',
+    },
+    url: '/tools/movie-mosaic',
+    github_repo: null,
+    required_role: DEFAULT_PAID_TOOL_ROLES,
+    embed_mode: 'iframe',
+    icon: 'layout-grid',
+    category: 'movies',
+    is_active: true,
+    sort_order: 30,
   },
 ];
 

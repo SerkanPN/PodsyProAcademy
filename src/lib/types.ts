@@ -186,6 +186,15 @@ export interface Lesson {
   sort_order: number;
 }
 
+export type ToolCategory =
+  | 'music'
+  | 'movies'
+  | 'travel'
+  | 'gifts'
+  | 'art'
+  | 'planners'
+  | 'other';
+
 export interface ToolItem {
   id: string;
   slug: string;
@@ -196,6 +205,7 @@ export interface ToolItem {
   required_role: UserRole[];
   embed_mode: 'external_sso' | 'iframe';
   icon: string;
+  category?: ToolCategory;
   is_active: boolean;
   sort_order: number;
 }

@@ -134,6 +134,16 @@ const AestheticCalendarCreator = dynamic(
   { ssr: false, loading: () => <StudioLoader label="Loading Aesthetic Calendar Studio..." /> }
 );
 
+const MovieBarcodeCreator = dynamic(
+  () => import('@/components/tools/movie-barcode/MovieBarcodeCreator'),
+  { ssr: false, loading: () => <StudioLoader label="Loading Movie Barcode Studio..." /> }
+);
+
+const MovieMosaicCreator = dynamic(
+  () => import('@/components/tools/movie-mosaic/MovieMosaicCreator'),
+  { ssr: false, loading: () => <StudioLoader label="Loading Movie Frame Mosaic Studio..." /> }
+);
+
 const TICKET_TOOL_CONFIG: Record<
   string,
   { group: TemplateGroup; title: Record<AppLocale, string> }
@@ -229,6 +239,8 @@ export function NativeToolRunner({ slug, locale = 'en' }: NativeToolRunnerProps)
   else if (key === 'ebook-creator') toolElement = <EbookCreator />;
   else if (key === 'pet-passport') toolElement = <PetPassportCreator />;
   else if (key === 'aesthetic-calendar') toolElement = <AestheticCalendarCreator />;
+  else if (key === 'movie-barcode') toolElement = <MovieBarcodeCreator />;
+  else if (key === 'movie-mosaic') toolElement = <MovieMosaicCreator />;
 
   if (!toolElement) return null;
 

@@ -6,6 +6,7 @@ import {
   Activity,
   AudioLines,
   Baby,
+  Barcode,
   BookOpen,
   Calendar,
   CalendarDays,
@@ -21,6 +22,7 @@ import {
   Heart,
   Home,
   Landmark,
+  LayoutGrid,
   Lock,
   MapPin,
   Moon,
@@ -40,6 +42,13 @@ import {
   Wrench,
   X,
 } from 'lucide-react';
+import {
+  getToolCategory,
+  TOOL_ALL_LABELS,
+  TOOL_CATEGORY_LABELS,
+  TOOL_CATEGORY_ORDER,
+} from '@/lib/tools/categories';
+import type { AppLocale, ToolCategory } from '@/lib/types';
 
 const FAVORITES_STORAGE_KEY = 'podsypro_favorite_tools';
 
@@ -47,6 +56,8 @@ export interface ToolCardItem {
   id: string;
   slug: string;
   icon: string | null;
+  category?: ToolCategory;
+  categoryLabel?: string;
   title: string;
   description: string;
   allowed: boolean;
@@ -78,8 +89,14 @@ export interface ToolsHubCopy {
   showingCount: string;
 }
 
-function renderToolIcon(tool: Pick<ToolCardItem, 'icon' | 'slug' | 'isNative'>) {
+export function renderToolIcon(tool: Pick<ToolCardItem, 'icon' | 'slug' | 'isNative'>) {
   const key = (tool.icon || tool.slug || '').toLowerCase();
+  if (key === 'film-barcode' || tool.slug === 'movie-barcode') {
+    return <Barcode className="h-5 w-5" />;
+  }
+  if (key === 'layout-grid' || tool.slug === 'movie-mosaic') {
+    return <LayoutGrid className="h-5 w-5" />;
+  }
   if (key === 'film' || tool.slug === 'movie-ticket') {
     return <Film className="h-5 w-5" />;
   }
@@ -180,10 +197,12 @@ function renderToolIcon(tool: Pick<ToolCardItem, 'icon' | 'slug' | 'isNative'>) 
 interface ToolsHubClientProps {
   tools: ToolCardItem[];
   copy: ToolsHubCopy;
+  locale?: AppLocale;
 }
 
-export function ToolsHubClient({ tools, copy }: ToolsHubClientProps) {
+export function ToolsHubClient({ tools, copy, locale = 'en' }: ToolsHubClientProps) {
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState<ToolCategory | 'all'>('all');
   const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
   const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
 
@@ -215,6 +234,20 @@ export function ToolsHubClient({ tools, copy }: ToolsHubClientProps) {
     });
   }
 
+  const categoryCounts = useMemo(() => {
+    const counts = new Map<ToolCategory, number>();
+    for (const t of tools) {
+      const cat = getToolCategory(t.slug, t.category);
+      counts.set(cat, (counts.get(cat) || 0) + 1);
+    }
+    return counts;
+  }, [tools]);
+
+  const availableCategories = useMemo(
+    () => TOOL_CATEGORY_ORDER.filter((cat) => (categoryCounts.get(cat) || 0) > 0),
+    [categoryCounts]
+  );
+
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
   const filteredTools = useMemo(() => {
@@ -222,15 +255,21 @@ export function ToolsHubClient({ tools, copy }: ToolsHubClientProps) {
       if (showFavoritesOnly && !favoriteSet.has(tool.id)) {
         return false;
       }
+      const cat = getToolCategory(tool.slug, tool.category);
+      if (selectedCategory !== 'all' && cat !== selectedCategory) {
+        return false;
+      }
       if (!normalizedQuery) {
         return true;
       }
+      const catLabel = (tool.categoryLabel || TOOL_CATEGORY_LABELS[cat][locale]).toLowerCase();
       return (
         tool.title.toLowerCase().includes(normalizedQuery) ||
-        tool.description.toLowerCase().includes(normalizedQuery)
+        tool.description.toLowerCase().includes(normalizedQuery) ||
+        catLabel.includes(normalizedQuery)
       );
     });
-  }, [tools, showFavoritesOnly, favoriteSet, normalizedQuery]);
+  }, [tools, showFavoritesOnly, favoriteSet, selectedCategory, normalizedQuery, locale]);
 
   const activeFavoriteCount = useMemo(
     () => tools.filter((tool) => favoriteSet.has(tool.id)).length,
@@ -245,14 +284,14 @@ export function ToolsHubClient({ tools, copy }: ToolsHubClientProps) {
     );
   }
 
-  const hasFilters = Boolean(normalizedQuery) || showFavoritesOnly;
+  const hasFilters = Boolean(normalizedQuery) || showFavoritesOnly || selectedCategory !== 'all';
   const countLabel = copy.showingCount
     .replace('{shown}', String(filteredTools.length))
     .replace('{total}', String(tools.length));
 
   return (
     <div>
-      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative flex-1 sm:max-w-md">
           <Search
             aria-hidden="true"
@@ -284,7 +323,7 @@ export function ToolsHubClient({ tools, copy }: ToolsHubClientProps) {
             type="button"
             onClick={() => setShowFavoritesOnly((prev) => !prev)}
             aria-pressed={showFavoritesOnly}
-            className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition ${
+            className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition ${
               showFavoritesOnly
                 ? 'border-amber-400/70 bg-amber-50 text-amber-800 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-300'
                 : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-slate-700 dark:hover:bg-slate-800'
@@ -299,22 +338,68 @@ export function ToolsHubClient({ tools, copy }: ToolsHubClientProps) {
             />
             <span>{copy.favoritesOnly}</span>
             {activeFavoriteCount > 0 && (
-              <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800 dark:bg-amber-500/20 dark:text-amber-200">
+              <span className="font-mono text-[11px] font-bold tabular-nums">
                 {activeFavoriteCount}
               </span>
             )}
           </button>
 
-          <span className="whitespace-nowrap text-xs text-slate-500 dark:text-slate-400">
+          <span className="whitespace-nowrap font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400">
             {countLabel}
           </span>
         </div>
       </div>
 
+      {/* Category Filter Bar */}
+      <div
+        role="tablist"
+        aria-label="Tool categories"
+        className="mb-6 flex items-center gap-1.5 overflow-x-auto border-b border-slate-200 pb-3 dark:border-slate-800"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={selectedCategory === 'all'}
+          onClick={() => setSelectedCategory('all')}
+          className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+            selectedCategory === 'all'
+              ? 'bg-[#F1641E] text-white'
+              : 'border border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:text-white'
+          }`}
+        >
+          <span>{TOOL_ALL_LABELS[locale]}</span>
+          <span className="font-mono text-[11px] tabular-nums opacity-80">{tools.length}</span>
+        </button>
+
+        {availableCategories.map((cat) => {
+          const count = categoryCounts.get(cat) || 0;
+          const active = selectedCategory === cat;
+          return (
+            <button
+              key={cat}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setSelectedCategory(cat)}
+              className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                active
+                  ? 'bg-[#F1641E] text-white'
+                  : 'border border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:text-white'
+              }`}
+            >
+              <span>{TOOL_CATEGORY_LABELS[cat][locale]}</span>
+              <span className="font-mono text-[11px] tabular-nums opacity-80">{count}</span>
+            </button>
+          );
+        })}
+      </div>
+
       {filteredTools.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center dark:border-slate-700 dark:bg-slate-900">
           <p className="text-sm text-slate-500 dark:text-slate-400">
-            {showFavoritesOnly && !normalizedQuery ? copy.noFavorites : copy.noMatches}
+            {showFavoritesOnly && !normalizedQuery && selectedCategory === 'all'
+              ? copy.noFavorites
+              : copy.noMatches}
           </p>
           {hasFilters && (
             <button
@@ -322,6 +407,7 @@ export function ToolsHubClient({ tools, copy }: ToolsHubClientProps) {
               onClick={() => {
                 setSearchQuery('');
                 setShowFavoritesOnly(false);
+                setSelectedCategory('all');
               }}
               className="mt-4 inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
             >
@@ -333,38 +419,27 @@ export function ToolsHubClient({ tools, copy }: ToolsHubClientProps) {
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {filteredTools.map((tool) => {
             const isFavorite = favoriteSet.has(tool.id);
+            const cat = getToolCategory(tool.slug, tool.category);
+            const catLabel = tool.categoryLabel || TOOL_CATEGORY_LABELS[cat][locale];
 
             return (
               <div
                 key={tool.id}
-                className={`flex flex-col justify-between rounded-2xl border bg-white p-6 shadow-sm transition hover:border-[#F1641E]/40 dark:bg-slate-900 ${
+                className={`flex flex-col justify-between rounded-2xl border bg-white p-6 transition hover:border-[#F1641E]/40 dark:bg-slate-900 ${
                   isFavorite
                     ? 'border-amber-300/80 dark:border-amber-500/40'
                     : 'border-slate-200 dark:border-slate-800'
                 }`}
               >
                 <div>
-                  <div className="mb-4 flex items-center justify-between gap-2">
+                  <div className="mb-3 flex items-center justify-between gap-2">
                     <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFF1EB] text-[#F1641E] dark:bg-[#F1641E]/15 dark:text-[#FF9B6B]">
                       {renderToolIcon(tool)}
                     </span>
-                    <div className="flex items-center gap-1.5">
-                      {tool.isNative ? (
-                        <span className="rounded bg-emerald-100 px-2 py-0.5 text-[10px] font-bold uppercase text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300">
-                          {copy.nativeBadge}
-                        </span>
-                      ) : tool.isEmbedded ? (
-                        <span className="rounded bg-indigo-100 px-2 py-0.5 text-[10px] font-bold uppercase text-indigo-800 dark:bg-indigo-500/15 dark:text-indigo-300">
-                          {copy.embeddedBadge}
-                        </span>
-                      ) : null}
-                      {!tool.isActive && (
-                        <span className="rounded bg-slate-200 px-2 py-0.5 text-[10px] font-bold uppercase text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                          {copy.inactiveBadge}
-                        </span>
-                      )}
+
+                    <div className="flex items-center gap-2">
                       {!tool.allowed && (
-                        <span className="inline-flex items-center gap-1 rounded bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 dark:text-amber-300">
                           <Lock className="h-3 w-3" />
                           {copy.locked}
                         </span>
@@ -381,16 +456,25 @@ export function ToolsHubClient({ tools, copy }: ToolsHubClientProps) {
                             : 'border-transparent text-slate-400 hover:border-slate-200 hover:bg-slate-50 hover:text-amber-500 dark:hover:border-slate-700 dark:hover:bg-slate-800 dark:hover:text-amber-300'
                         }`}
                       >
-                        <Star
-                          className={`h-4 w-4 ${isFavorite ? 'fill-current' : ''}`}
-                        />
+                        <Star className={`h-4 w-4 ${isFavorite ? 'fill-current' : ''}`} />
                       </button>
                     </div>
                   </div>
 
-                  <h2 className="font-bold text-slate-900 dark:text-white">
-                    {tool.title}
-                  </h2>
+                  {/* Clean Unboxed Metadata */}
+                  <div className="mb-1.5 flex flex-wrap items-center gap-1.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                    <span>{catLabel}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{tool.isNative ? copy.nativeBadge : copy.embeddedBadge}</span>
+                    {!tool.isActive && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span>{copy.inactiveBadge}</span>
+                      </>
+                    )}
+                  </div>
+
+                  <h2 className="font-bold text-slate-900 dark:text-white">{tool.title}</h2>
                   <p className="mt-1.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
                     {tool.description}
                   </p>
@@ -401,7 +485,7 @@ export function ToolsHubClient({ tools, copy }: ToolsHubClientProps) {
                     tool.openInWorkspace ? (
                       <Link
                         href={tool.href}
-                        className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#F1641E] py-2.5 text-xs font-semibold text-white transition hover:bg-[#D95314]"
+                        className="inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#F1641E] py-2.5 text-xs font-semibold text-white transition hover:bg-[#D95314]"
                       >
                         <Play className="h-3.5 w-3.5" />
                         {copy.openInternal}
@@ -411,7 +495,7 @@ export function ToolsHubClient({ tools, copy }: ToolsHubClientProps) {
                         href={tool.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 py-2.5 text-xs font-semibold text-white transition hover:bg-indigo-700"
+                        className="inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-indigo-600 py-2.5 text-xs font-semibold text-white transition hover:bg-indigo-700"
                       >
                         {copy.openExternal}
                         <ExternalLink className="h-3.5 w-3.5" />
@@ -420,7 +504,7 @@ export function ToolsHubClient({ tools, copy }: ToolsHubClientProps) {
                   ) : (
                     <a
                       href={tool.upgradeHref}
-                      className="inline-flex w-full items-center justify-center rounded-lg border border-slate-300 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200"
+                      className="inline-flex w-full items-center justify-center whitespace-nowrap rounded-lg border border-slate-300 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200"
                     >
                       {copy.upgrade}
                     </a>

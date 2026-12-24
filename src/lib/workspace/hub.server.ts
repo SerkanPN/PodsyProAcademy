@@ -10,6 +10,7 @@ import { loadAssistantProgress } from '@/lib/assistant/progress.server';
 import type { AssistantProgressState } from '@/lib/assistant/progress';
 import { loadLeaderboard, type LeaderboardSummary } from '@/lib/leaderboard/server';
 import { hasNativeTool } from '@/lib/tools/registry';
+import { getToolCategory, TOOL_CATEGORY_LABELS } from '@/lib/tools/categories';
 import { loadToolsRegistry } from '@/lib/tools/registry.server';
 import { buildAccountCopy } from '@/lib/workspace/account-copy.server';
 import type { AccountCopy } from '@/components/AccountDashboardClient';
@@ -18,6 +19,7 @@ import type { PartnerInvitedRow } from '@/components/PartnersDashboardClient';
 import {
   pickI18n,
   type AffiliateLink,
+  type AppLocale,
   type CertificateRecord,
   type Course,
   type LeaderboardEntry,
@@ -289,11 +291,15 @@ export async function loadUnifiedWorkspaceData(
     const isNative = hasNativeTool(tool.slug);
     const openInWorkspace =
       isNative || tool.embed_mode === 'iframe' || tool.url.startsWith('/');
+    const category = getToolCategory(tool.slug, tool.category);
 
     return {
       id: tool.id,
       slug: tool.slug,
       icon: tool.icon ?? null,
+      category,
+      categoryLabel:
+        TOOL_CATEGORY_LABELS[category][locale as AppLocale] || TOOL_CATEGORY_LABELS[category].en,
       title: pickI18n(tool.name_i18n, locale, tool.slug),
       description: pickI18n(tool.description_i18n, locale),
       allowed,

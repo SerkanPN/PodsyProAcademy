@@ -11,14 +11,23 @@ import {
   Play,
   Save,
   Search,
-  Sparkles,
-  Wrench,
 } from 'lucide-react';
-import type { ToolCardItem, ToolsHubCopy } from '@/components/tools/ToolsHubClient';
+import {
+  renderToolIcon,
+  type ToolCardItem,
+  type ToolsHubCopy,
+} from '@/components/tools/ToolsHubClient';
 import { NativeToolRunner } from '@/components/tools/NativeToolRunner';
 import type { EtsyCopyLocale } from '@/components/etsy/etsy-copy';
 import type { EtsyViewKey } from '@/components/etsy/EtsyShellTypes';
 import { UNIFIED_COPY } from '@/components/etsy/unified-copy';
+import {
+  getToolCategory,
+  TOOL_ALL_LABELS,
+  TOOL_CATEGORY_LABELS,
+  TOOL_CATEGORY_ORDER,
+} from '@/lib/tools/categories';
+import type { ToolCategory } from '@/lib/types';
 
 interface EtsyToolsStudioViewProps {
   locale: EtsyCopyLocale;
@@ -52,6 +61,7 @@ export function EtsyToolsStudioView({
   const uploadInputRef = useRef<HTMLInputElement | null>(null);
 
   const [query, setQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState<ToolCategory | 'all'>('all');
   const [captureError, setCaptureError] = useState<string | null>(null);
 
   const activeTool = useMemo(
@@ -59,16 +69,35 @@ export function EtsyToolsStudioView({
     [tools, selectedToolSlug]
   );
 
+  const categoryCounts = useMemo(() => {
+    const counts = new Map<ToolCategory, number>();
+    for (const t of tools) {
+      const cat = getToolCategory(t.slug, t.category);
+      counts.set(cat, (counts.get(cat) || 0) + 1);
+    }
+    return counts;
+  }, [tools]);
+
+  const availableCategories = useMemo(
+    () => TOOL_CATEGORY_ORDER.filter((cat) => (categoryCounts.get(cat) || 0) > 0),
+    [categoryCounts]
+  );
+
   const filteredTools = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return tools;
-    return tools.filter(
-      (t) =>
+    return tools.filter((t) => {
+      const cat = getToolCategory(t.slug, t.category);
+      if (selectedCategory !== 'all' && cat !== selectedCategory) return false;
+      if (!q) return true;
+      const catLabel = (t.categoryLabel || TOOL_CATEGORY_LABELS[cat][locale]).toLowerCase();
+      return (
         t.title.toLowerCase().includes(q) ||
         t.description.toLowerCase().includes(q) ||
-        t.slug.toLowerCase().includes(q)
-    );
-  }, [tools, query]);
+        t.slug.toLowerCase().includes(q) ||
+        catLabel.includes(q)
+      );
+    });
+  }, [tools, query, selectedCategory, locale]);
 
   function captureBestCanvasDataUrl(): string | null {
     setCaptureError(null);
@@ -255,16 +284,61 @@ export function EtsyToolsStudioView({
         </div>
       </div>
 
-      {/* Quick Search Bar */}
-      <div className="relative max-w-md">
-        <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-neutral-400" />
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder={toolsCopy.searchPlaceholder}
-          className="w-full rounded-full border border-neutral-200 bg-white py-2.5 pr-4 pl-10 text-xs font-medium text-[#212121] focus:border-[#F1641E] focus:outline-none dark:border-white/10 dark:bg-[#151518] dark:text-white"
-        />
+      {/* Quick Search & Category Filter */}
+      <div className="space-y-3">
+        <div className="relative max-w-md">
+          <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-neutral-400" />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={toolsCopy.searchPlaceholder}
+            className="w-full rounded-xl border border-neutral-200 bg-white py-2.5 pr-4 pl-10 text-xs font-medium text-[#212121] focus:border-[#F1641E] focus:outline-none dark:border-white/10 dark:bg-[#151518] dark:text-white"
+          />
+        </div>
+
+        <div
+          role="tablist"
+          aria-label="Studio categories"
+          className="flex items-center gap-1.5 overflow-x-auto border-b border-neutral-200 pb-3 dark:border-white/10"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={selectedCategory === 'all'}
+            onClick={() => setSelectedCategory('all')}
+            className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+              selectedCategory === 'all'
+                ? 'bg-[#F1641E] text-white'
+                : 'border border-neutral-200 bg-white text-neutral-600 hover:border-neutral-300 hover:text-neutral-900 dark:border-white/10 dark:bg-[#151518] dark:text-neutral-300 dark:hover:text-white'
+            }`}
+          >
+            <span>{TOOL_ALL_LABELS[locale]}</span>
+            <span className="font-mono text-[11px] tabular-nums opacity-80">{tools.length}</span>
+          </button>
+
+          {availableCategories.map((cat) => {
+            const count = categoryCounts.get(cat) || 0;
+            const active = selectedCategory === cat;
+            return (
+              <button
+                key={cat}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setSelectedCategory(cat)}
+                className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                  active
+                    ? 'bg-[#F1641E] text-white'
+                    : 'border border-neutral-200 bg-white text-neutral-600 hover:border-neutral-300 hover:text-neutral-900 dark:border-white/10 dark:bg-[#151518] dark:text-neutral-300 dark:hover:text-white'
+                }`}
+              >
+                <span>{TOOL_CATEGORY_LABELS[cat][locale]}</span>
+                <span className="font-mono text-[11px] tabular-nums opacity-80">{count}</span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {filteredTools.length === 0 ? (
@@ -273,7 +347,10 @@ export function EtsyToolsStudioView({
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {filteredTools.map((tool) => (
+          {filteredTools.map((tool) => {
+            const cat = getToolCategory(tool.slug, tool.category);
+            const catLabel = tool.categoryLabel || TOOL_CATEGORY_LABELS[cat][locale];
+            return (
             <div
               key={tool.id}
               className="flex flex-col justify-between rounded-xl border border-neutral-200 bg-white p-5 transition hover:border-[#F1641E]/60 dark:border-white/10 dark:bg-[#151518]"
@@ -281,11 +358,13 @@ export function EtsyToolsStudioView({
               <div>
                 <div className="mb-3 flex items-center justify-between gap-2">
                   <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#FFF1EB] text-[#F1641E] dark:bg-[#F1641E]/15 dark:text-[#FF9B6B]">
-                    {tool.isNative ? <Sparkles className="h-4 w-4" /> : <Wrench className="h-4 w-4" />}
+                    {renderToolIcon(tool)}
                   </span>
-                  <span className="font-mono text-[10px] font-semibold tracking-wider text-neutral-500 uppercase dark:text-neutral-400">
-                    {tool.isNative ? toolsCopy.nativeBadge : toolsCopy.embeddedBadge}
-                  </span>
+                  <div className="flex items-center gap-1.5 text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
+                    <span>{catLabel}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{tool.isNative ? toolsCopy.nativeBadge : toolsCopy.embeddedBadge}</span>
+                  </div>
                 </div>
                 <h3 className="font-display text-sm font-bold text-[#212121] dark:text-white">
                   {tool.title}
@@ -326,7 +405,8 @@ export function EtsyToolsStudioView({
                 )}
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
 

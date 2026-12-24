@@ -8,6 +8,7 @@ import { hasRoleAccess, requireAuth } from '@/lib/auth/guards';
 import { getSubdomainUrl } from '@/lib/config/domains';
 import { resolveAppLocale } from '@/lib/i18n/server-locale';
 import { hasNativeTool } from '@/lib/tools/registry';
+import { getToolCategory, TOOL_CATEGORY_LABELS } from '@/lib/tools/categories';
 import { loadToolsRegistry } from '@/lib/tools/registry.server';
 import { pickI18n, type UserRole } from '@/lib/types';
 
@@ -97,11 +98,14 @@ export default async function ToolsHubPage() {
     const isNative = hasNativeTool(tool.slug);
     const openInWorkspace =
       isNative || tool.embed_mode === 'iframe' || tool.url.startsWith('/');
+    const category = getToolCategory(tool.slug, tool.category);
 
     return {
       id: tool.id,
       slug: tool.slug,
       icon: tool.icon ?? null,
+      category,
+      categoryLabel: TOOL_CATEGORY_LABELS[category][locale],
       title: pickI18n(tool.name_i18n, locale, tool.slug),
       description: pickI18n(tool.description_i18n, locale),
       allowed,
@@ -127,7 +131,7 @@ export default async function ToolsHubPage() {
           </p>
         </div>
 
-        <ToolsHubClient tools={toolItems} copy={copy} />
+        <ToolsHubClient tools={toolItems} copy={copy} locale={locale} />
       </main>
     </div>
   );
