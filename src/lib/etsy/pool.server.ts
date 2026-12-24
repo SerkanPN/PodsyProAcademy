@@ -1,5 +1,6 @@
 import { createAdminClient } from '@/lib/supabase/admin';
 import { isMissingTableError } from '@/lib/etsy/server';
+import { pushToCpanelIngest } from '@/lib/etsy/cpanel-sync.server';
 import {
   computeAnalysisSummary,
   isDigitalListingType,
@@ -93,6 +94,7 @@ export async function upsertListingsIntoPool(
 
     if (payload.length > 0) {
       await admin.from('etsy_listings_pool').upsert(payload, { onConflict: 'listing_id' });
+      void pushToCpanelIngest('listing', listings);
     }
   } catch {
     // Non-blocking intelligence pool persistence
@@ -134,6 +136,7 @@ export async function upsertShopIntoPool(
       },
       { onConflict: 'shop_id' }
     );
+    void pushToCpanelIngest('shop', shop);
   } catch {
     // Non-blocking intelligence pool persistence
   }
@@ -175,6 +178,20 @@ export async function saveAnalysisToPool(input: SavePoolAnalysisInput): Promise<
     await Promise.all([
       listings.length > 0 ? upsertListingsIntoPool(input.userId, listings) : Promise.resolve(),
       input.shop ? upsertShopIntoPool(input.userId, input.shop) : Promise.resolve(),
+      pushToCpanelIngest('analysis', {
+        id: data?.id || null,
+        user_id: input.userId,
+        analysis_type: input.analysisType,
+        query: input.query.trim().slice(0, 240),
+        normalized_query: normalizedQuery,
+        filters: input.filters || {},
+        total_count: Math.max(listings.length, Number(input.totalCount || 0)),
+        results_count: listings.length,
+        summary,
+        shop: input.shop || null,
+        listings,
+        source: input.source || 'etsy_api',
+      }),
     ]);
 
     return data?.id || null;

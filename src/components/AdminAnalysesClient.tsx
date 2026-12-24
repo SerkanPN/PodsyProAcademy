@@ -8,13 +8,17 @@ import {
   Eye,
   Heart,
   Package,
+  Palette,
   RefreshCw,
   Search,
+  ShoppingBag,
   Store,
   TrendingUp,
   User,
   X,
 } from 'lucide-react';
+import { AdminOrdersTab } from '@/components/admin/AdminOrdersTab';
+import { AdminDesignsTab } from '@/components/admin/AdminDesignsTab';
 import type { AdminPoolOverviewStats } from '@/lib/etsy/pool.server';
 import type {
   EtsyAnalysisType,
@@ -77,7 +81,7 @@ export interface AdminPoolShopRow {
   last_seen_at: string;
 }
 
-type PoolTab = 'analyses' | 'listings' | 'shops';
+type PoolTab = 'analyses' | 'listings' | 'shops' | 'orders' | 'designs';
 
 const TYPE_LABELS: Record<string, { label: string; badge: string }> = {
   keyword: {
@@ -432,8 +436,33 @@ export function AdminAnalysesClient({
               <Store className="h-3.5 w-3.5" />
               Mağaza Havuzu ({shops.length})
             </button>
+            <button
+              type="button"
+              onClick={() => setTab('orders')}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
+                tab === 'orders'
+                  ? 'bg-[#F1641E] text-white'
+                  : 'border border-slate-200 bg-slate-50 text-slate-700 hover:border-[#F1641E] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
+              }`}
+            >
+              <ShoppingBag className="h-3.5 w-3.5" />
+              Siparişler &amp; Müşteriler
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab('designs')}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
+                tab === 'designs'
+                  ? 'bg-[#F1641E] text-white'
+                  : 'border border-slate-200 bg-slate-50 text-slate-700 hover:border-[#F1641E] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
+              }`}
+            >
+              <Palette className="h-3.5 w-3.5" />
+              Tasarımlar
+            </button>
           </div>
 
+          {tab !== 'orders' && tab !== 'designs' && (
           <form onSubmit={handleFilterSubmit} className="flex flex-wrap items-center gap-2">
             {tab === 'analyses' && (
               <select
@@ -486,6 +515,7 @@ export function AdminAnalysesClient({
               Ara
             </button>
           </form>
+          )}
         </div>
 
         {errorMsg && (
@@ -774,6 +804,12 @@ export function AdminAnalysesClient({
             )}
           </div>
         )}
+
+        {/* TAB 4: FULL ORDERS, CUSTOMERS, VARIATIONS, REVIEWS, LEDGER & PAYMENTS */}
+        {tab === 'orders' && <AdminOrdersTab />}
+
+        {/* TAB 5: ALL USER-GENERATED DESIGNS & MODERATION */}
+        {tab === 'designs' && <AdminDesignsTab />}
       </section>
 
       {/* Detail Modal */}

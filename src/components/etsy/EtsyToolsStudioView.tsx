@@ -9,6 +9,7 @@ import {
   Lock,
   Palette,
   Play,
+  Save,
   Search,
   Sparkles,
   Wrench,
@@ -28,6 +29,9 @@ interface EtsyToolsStudioViewProps {
   onSelectToolSlug: (slug: string | null) => void;
   onNavigateView: (view: EtsyViewKey) => void;
   onSendArtworkToMockup: (imageDataUrl: string) => void;
+  onSaveArtwork?: (imageDataUrl: string) => void;
+  savingDesign?: boolean;
+  savedDesignsSlot?: React.ReactNode;
 }
 
 export function EtsyToolsStudioView({
@@ -39,6 +43,9 @@ export function EtsyToolsStudioView({
   onSelectToolSlug,
   onNavigateView,
   onSendArtworkToMockup,
+  onSaveArtwork,
+  savingDesign = false,
+  savedDesignsSlot,
 }: EtsyToolsStudioViewProps) {
   const c = UNIFIED_COPY[locale].toolsStudio;
   const studioWrapperRef = useRef<HTMLDivElement | null>(null);
@@ -63,12 +70,12 @@ export function EtsyToolsStudioView({
     );
   }, [tools, query]);
 
-  function handleCaptureCanvas() {
+  function captureBestCanvasDataUrl(): string | null {
     setCaptureError(null);
     const root = studioWrapperRef.current;
     if (!root) {
       setCaptureError(c.captureEmptyError);
-      return;
+      return null;
     }
 
     const canvases = Array.from(root.querySelectorAll('canvas'));
@@ -85,19 +92,31 @@ export function EtsyToolsStudioView({
 
     if (!bestCanvas) {
       setCaptureError(c.captureEmptyError);
-      return;
+      return null;
     }
 
     try {
       const dataUrl = bestCanvas.toDataURL('image/png');
       if (!dataUrl || dataUrl.length < 120) {
         setCaptureError(c.captureEmptyError);
-        return;
+        return null;
       }
-      onSendArtworkToMockup(dataUrl);
+      return dataUrl;
     } catch {
       setCaptureError(c.captureEmptyError);
+      return null;
     }
+  }
+
+  function handleCaptureCanvas() {
+    const dataUrl = captureBestCanvasDataUrl();
+    if (dataUrl) onSendArtworkToMockup(dataUrl);
+  }
+
+  function handleSaveCurrentCanvas() {
+    if (!onSaveArtwork) return;
+    const dataUrl = captureBestCanvasDataUrl();
+    if (dataUrl) onSaveArtwork(dataUrl);
   }
 
   function handleFileUpload(e: React.ChangeEvent<HTMLInputElement>) {
@@ -158,6 +177,29 @@ export function EtsyToolsStudioView({
               <ImagePlus className="h-3.5 w-3.5" />
               <span>{c.uploadArtworkBtn}</span>
             </button>
+            {onSaveArtwork && (
+              <button
+                type="button"
+                onClick={handleSaveCurrentCanvas}
+                disabled={savingDesign}
+                className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 px-3.5 py-2 text-xs font-semibold text-[#212121] hover:border-[#F1641E] hover:text-[#F1641E] disabled:opacity-60 dark:border-white/10 dark:text-neutral-200"
+              >
+                <Save className="h-3.5 w-3.5" />
+                <span>
+                  {locale === 'tr'
+                    ? savingDesign
+                      ? 'Kaydediliyor...'
+                      : 'Tasarımlarıma Kaydet'
+                    : locale === 'id'
+                      ? savingDesign
+                        ? 'Menyimpan...'
+                        : 'Simpan Desain'
+                      : savingDesign
+                        ? 'Saving...'
+                        : 'Save Design'}
+                </span>
+              </button>
+            )}
             <button
               type="button"
               onClick={handleCaptureCanvas}
@@ -287,6 +329,8 @@ export function EtsyToolsStudioView({
           ))}
         </div>
       )}
+
+      {savedDesignsSlot}
     </div>
   );
 }

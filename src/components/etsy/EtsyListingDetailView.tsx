@@ -11,16 +11,21 @@ import {
   Download,
   ExternalLink,
   Eye,
+  Globe,
   Heart,
+  Image as ImageIcon,
   Layers,
   Loader2,
+  MessageSquare,
   Package,
+  Palette,
   Play,
   Sparkles,
   Star,
   Store,
   Tag,
   TrendingUp,
+  Truck,
 } from 'lucide-react';
 import type { EtsyCopyLocale } from '@/components/etsy/etsy-copy';
 import type { EtsySearchListing } from '@/components/etsy/EtsyShellTypes';
@@ -99,6 +104,17 @@ const LABELS = {
     sales: 'Sales',
     activeListings: 'Active',
     reviews: 'reviews',
+    colorPalette: 'Image Palette & Specs',
+    altText: 'Alt Text',
+    watchVideo: 'Watch Listing Video',
+    propertiesTitle: 'Structured Attributes',
+    shippingTitle: 'Shipping Profile',
+    origin: 'Origin',
+    variationImages: 'Variation Images',
+    translationsTitle: 'Translations',
+    reviewsTitle: 'Customer Reviews',
+    withPhoto: 'with photo',
+    noReviews: 'No reviews retrieved for this listing yet.',
   },
   tr: {
     back: 'Sonuçlara Dön',
@@ -150,6 +166,17 @@ const LABELS = {
     sales: 'Satış',
     activeListings: 'Aktif İlan',
     reviews: 'yorum',
+    colorPalette: 'Görsel Renk Paleti ve Teknik Veri',
+    altText: 'Alt Metin',
+    watchVideo: 'Ürün Videosunu İzle',
+    propertiesTitle: 'Ürün Özellikleri (Attributes)',
+    shippingTitle: 'Kargo Profili',
+    origin: 'Çıkış Ülkesi',
+    variationImages: 'Varyasyon Görseli',
+    translationsTitle: 'Dil Çevirileri',
+    reviewsTitle: 'Müşteri Yorumları',
+    withPhoto: 'fotoğraflı',
+    noReviews: 'Bu ilan için henüz yorum bulunmuyor.',
   },
   id: {
     back: 'Kembali ke hasil',
@@ -201,6 +228,17 @@ const LABELS = {
     sales: 'Penjualan',
     activeListings: 'Aktif',
     reviews: 'ulasan',
+    colorPalette: 'Palet Warna & Spesifikasi Gambar',
+    altText: 'Teks Alt',
+    watchVideo: 'Tonton Video Produk',
+    propertiesTitle: 'Atribut Terstruktur',
+    shippingTitle: 'Profil Pengiriman',
+    origin: 'Asal',
+    variationImages: 'Gambar Variasi',
+    translationsTitle: 'Terjemahan',
+    reviewsTitle: 'Ulasan Pelanggan',
+    withPhoto: 'dengan foto',
+    noReviews: 'Belum ada ulasan untuk produk ini.',
   },
 } as const;
 
@@ -404,6 +442,62 @@ export function EtsyListingDetailView({
                 </button>
               ))}
             </div>
+          )}
+
+          {/* Active Image Specs + Dominant Color Palette */}
+          {(activeImage?.width || activeImage?.hex_code || activeImage?.alt_text || gallery.some((g) => g.hex_code)) && (
+            <div className="rounded-xl border border-neutral-200 bg-[#F5F5F5] p-3 text-[11px] dark:border-white/10 dark:bg-white/[0.03]">
+              <div className="mb-2 flex items-center justify-between gap-2 text-neutral-500">
+                <span className="inline-flex items-center gap-1 font-semibold uppercase">
+                  <Palette className="h-3.5 w-3.5 text-[#F1641E]" />
+                  <span>{t.colorPalette}</span>
+                </span>
+                {activeImage?.width && activeImage?.height && (
+                  <span className="font-mono text-[10px]">
+                    {activeImage.width}×{activeImage.height}px
+                  </span>
+                )}
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {gallery
+                  .filter((g) => Boolean(g.hex_code))
+                  .slice(0, 10)
+                  .map((g, i) => (
+                    <span
+                      key={`${g.hex_code}-${i}`}
+                      title={g.hex_code || ''}
+                      className="inline-flex items-center gap-1 rounded-md border border-neutral-200 bg-white px-1.5 py-0.5 font-mono text-[10px] text-neutral-700 dark:border-white/10 dark:bg-[#151518] dark:text-neutral-200"
+                    >
+                      <span
+                        className="h-2.5 w-2.5 rounded-sm border border-black/10"
+                        style={{ backgroundColor: g.hex_code || undefined }}
+                      />
+                      <span>{g.hex_code}</span>
+                    </span>
+                  ))}
+              </div>
+              {activeImage?.alt_text && (
+                <p className="mt-2 line-clamp-2 text-[11px] text-neutral-600 dark:text-neutral-400">
+                  <span className="font-semibold text-neutral-700 dark:text-neutral-300">
+                    {t.altText}:{' '}
+                  </span>
+                  {activeImage.alt_text}
+                </p>
+              )}
+            </div>
+          )}
+
+          {/* Direct Video Link when available */}
+          {listing.videos && listing.videos.some((v) => Boolean(v.video_url)) && (
+            <a
+              href={safeExternalUrl(listing.videos.find((v) => v.video_url)?.video_url)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-center gap-2 rounded-xl border border-[#F1641E]/40 bg-[#FFF1EB] px-3 py-2 text-xs font-semibold text-[#D95314] transition hover:bg-[#F1641E] hover:text-white dark:bg-[#F1641E]/10 dark:text-[#FF9B6B]"
+            >
+              <Play className="h-3.5 w-3.5 fill-current" />
+              <span>{t.watchVideo}</span>
+            </a>
           )}
         </div>
 
@@ -785,6 +879,200 @@ export function EtsyListingDetailView({
           )}
         </div>
       </div>
+
+      {/* Structured Attributes, Shipping Profile & Translations */}
+      {((listing.properties && listing.properties.length > 0) ||
+        listing.shipping ||
+        (listing.translations && listing.translations.length > 0) ||
+        (listing.variation_images && listing.variation_images.length > 0)) && (
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          {listing.properties && listing.properties.length > 0 && (
+            <div className="rounded-2xl border border-neutral-200 bg-white p-5 lg:col-span-6 dark:border-white/10 dark:bg-[#151518]">
+              <h3 className="mb-3 flex items-center gap-2 font-display text-sm font-bold text-[#212121] dark:text-white">
+                <Layers className="h-4 w-4 text-[#F1641E]" />
+                <span>{t.propertiesTitle}</span>
+              </h3>
+              <dl className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {listing.properties.map((prop) => (
+                  <div
+                    key={`${prop.property_id}-${prop.property_name}`}
+                    className="rounded-xl border border-neutral-200 bg-[#F5F5F5] px-3 py-2 text-xs dark:border-white/10 dark:bg-white/[0.03]"
+                  >
+                    <dt className="text-[11px] font-medium text-neutral-500">
+                      {prop.property_name}
+                      {prop.scale_name ? ` (${prop.scale_name})` : ''}
+                    </dt>
+                    <dd className="mt-0.5 font-semibold text-[#212121] dark:text-white">
+                      {prop.values.join(', ')}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          )}
+
+          {(listing.shipping ||
+            (listing.variation_images && listing.variation_images.length > 0) ||
+            (listing.translations && listing.translations.length > 0)) && (
+            <div
+              className={`space-y-4 rounded-2xl border border-neutral-200 bg-white p-5 dark:border-white/10 dark:bg-[#151518] ${
+                listing.properties && listing.properties.length > 0 ? 'lg:col-span-6' : 'lg:col-span-12'
+              }`}
+            >
+              {listing.shipping && (
+                <div>
+                  <h3 className="mb-2 flex items-center gap-2 font-display text-sm font-bold text-[#212121] dark:text-white">
+                    <Truck className="h-4 w-4 text-[#F1641E]" />
+                    <span>{t.shippingTitle}</span>
+                  </h3>
+                  <div className="flex flex-wrap gap-2 text-xs">
+                    {listing.shipping.title && (
+                      <span className="rounded-lg bg-[#F5F5F5] px-2.5 py-1 font-semibold text-[#212121] dark:bg-white/[0.05] dark:text-white">
+                        {listing.shipping.title}
+                      </span>
+                    )}
+                    {listing.shipping.origin_country_iso && (
+                      <span className="rounded-lg bg-[#F5F5F5] px-2.5 py-1 font-mono text-neutral-700 dark:bg-white/[0.05] dark:text-neutral-300">
+                        {t.origin}: {listing.shipping.origin_country_iso}
+                      </span>
+                    )}
+                    {listing.shipping.processing_days_display_label && (
+                      <span className="rounded-lg bg-[#F5F5F5] px-2.5 py-1 text-neutral-700 dark:bg-white/[0.05] dark:text-neutral-300">
+                        {listing.shipping.processing_days_display_label}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {listing.variation_images && listing.variation_images.length > 0 && (
+                <div className="flex items-center gap-2 text-xs text-neutral-600 dark:text-neutral-300">
+                  <ImageIcon className="h-4 w-4 text-[#F1641E]" />
+                  <span>
+                    <strong className="font-mono text-[#212121] dark:text-white">
+                      {listing.variation_images.length}
+                    </strong>{' '}
+                    {t.variationImages}
+                  </span>
+                </div>
+              )}
+
+              {listing.translations && listing.translations.length > 0 && (
+                <div>
+                  <h3 className="mb-2 flex items-center gap-2 font-display text-sm font-bold text-[#212121] dark:text-white">
+                    <Globe className="h-4 w-4 text-[#F1641E]" />
+                    <span>
+                      {t.translationsTitle} ({listing.translations.length})
+                    </span>
+                  </h3>
+                  <div className="space-y-2">
+                    {listing.translations.slice(0, 6).map((tr) => (
+                      <div
+                        key={tr.language}
+                        className="rounded-xl border border-neutral-200 bg-[#F5F5F5] px-3 py-2 text-xs dark:border-white/10 dark:bg-white/[0.03]"
+                      >
+                        <span className="font-mono text-[10px] font-bold text-[#F1641E] uppercase">
+                          {tr.language}
+                        </span>
+                        {tr.title && (
+                          <p className="mt-0.5 line-clamp-1 font-medium text-[#212121] dark:text-white">
+                            {tr.title}
+                          </p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Customer Reviews Breakdown & Feed */}
+      {listing.reviews && listing.reviews.length > 0 && listing.reviews_summary && (
+        <div className="rounded-2xl border border-neutral-200 bg-white p-5 sm:p-6 dark:border-white/10 dark:bg-[#151518]">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <h3 className="flex items-center gap-2 font-display text-sm font-bold text-[#212121] dark:text-white">
+              <MessageSquare className="h-4 w-4 text-[#F1641E]" />
+              <span>
+                {t.reviewsTitle} ({listing.reviews_summary.total})
+              </span>
+            </h3>
+            <div className="flex items-center gap-3 text-xs text-neutral-600 dark:text-neutral-300">
+              <span className="inline-flex items-center gap-1 font-mono font-bold text-[#212121] dark:text-white">
+                <Star className="h-3.5 w-3.5 fill-amber-500 text-amber-500" />
+                {listing.reviews_summary.average.toFixed(2)}
+              </span>
+              {listing.reviews_summary.with_photo > 0 && (
+                <span>
+                  · {listing.reviews_summary.with_photo} {t.withPhoto}
+                </span>
+              )}
+            </div>
+          </div>
+
+          <div className="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-12">
+            <div className="space-y-1.5 sm:col-span-5">
+              {(['5', '4', '3', '2', '1'] as const).map((starKey) => {
+                const count = listing.reviews_summary?.distribution[starKey] || 0;
+                const pct =
+                  listing.reviews_summary && listing.reviews_summary.total > 0
+                    ? Math.round((count / listing.reviews_summary.total) * 100)
+                    : 0;
+                return (
+                  <div key={starKey} className="flex items-center gap-2 text-[11px]">
+                    <span className="w-6 font-mono font-semibold text-neutral-600 dark:text-neutral-300">
+                      {starKey}★
+                    </span>
+                    <div className="h-2 flex-1 overflow-hidden rounded-full bg-neutral-200 dark:bg-white/10">
+                      <div
+                        className="h-full rounded-full bg-amber-500"
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                    <span className="w-8 text-right font-mono text-neutral-500 tabular-nums">
+                      {count}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 sm:col-span-7">
+              {listing.reviews.slice(0, 6).map((rev, idx) => (
+                <div
+                  key={`${rev.transaction_id || rev.created_timestamp || idx}-${idx}`}
+                  className="rounded-xl border border-neutral-200 bg-[#F5F5F5] p-3 text-xs dark:border-white/10 dark:bg-white/[0.03]"
+                >
+                  <div className="mb-1 flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-0.5 text-amber-500">
+                      {'★'.repeat(rev.rating)}
+                      <span className="text-neutral-300 dark:text-neutral-600">
+                        {'★'.repeat(5 - rev.rating)}
+                      </span>
+                    </span>
+                    <span className="font-mono text-[10px] text-neutral-500">
+                      {rev.language ? `${rev.language.toUpperCase()} · ` : ''}
+                      {fmtUnixDate(rev.created_timestamp)}
+                    </span>
+                  </div>
+                  {rev.review && (
+                    <p className="text-neutral-700 dark:text-neutral-300">{rev.review}</p>
+                  )}
+                  {rev.image_url_fullxfull && (
+                    <img
+                      src={safeExternalUrl(rev.image_url_fullxfull)}
+                      alt="Buyer review photo"
+                      className="mt-2 h-16 w-16 rounded-lg border border-neutral-200 object-cover dark:border-white/10"
+                    />
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Profit Calculator */}
       <EtsyProfitCalculator

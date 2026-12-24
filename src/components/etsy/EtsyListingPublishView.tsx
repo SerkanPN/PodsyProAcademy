@@ -6,6 +6,7 @@ import {
   ExternalLink,
   ImagePlus,
   Rocket,
+  Save,
   Sparkles,
   Store,
   Upload,
@@ -22,6 +23,8 @@ interface EtsyListingPublishViewProps {
   draft: PipelineDraft;
   onUpdateDraft: (patch: Partial<PipelineDraft>) => void;
   onNavigateView: (view: EtsyViewKey) => void;
+  onSaveDraft?: () => void;
+  savingDraft?: boolean;
 }
 
 export function EtsyListingPublishView({
@@ -32,6 +35,8 @@ export function EtsyListingPublishView({
   draft,
   onUpdateDraft,
   onNavigateView,
+  onSaveDraft,
+  savingDraft = false,
 }: EtsyListingPublishViewProps) {
   const c = UNIFIED_COPY[locale].listingStudio;
   const uploadCoverRef = useRef<HTMLInputElement | null>(null);
@@ -107,6 +112,10 @@ export function EtsyListingPublishView({
           tags: draft.tags.filter(Boolean).slice(0, 13),
           listing_type: draft.listingType,
           mockupImageBase64: draft.mockupImageDataUrl || undefined,
+          designImageBase64: draft.designImageDataUrl || undefined,
+          design_id: draft.designId || undefined,
+          niche: draft.niche || undefined,
+          tool_slug: draft.selectedToolSlug || undefined,
         }),
       });
 
@@ -114,6 +123,9 @@ export function EtsyListingPublishView({
         ok?: boolean;
         listing_id?: number;
         etsy_edit_url?: string;
+        manager_url?: string;
+        url?: string;
+        saved_design_id?: string | null;
         code?: string;
         error?: string;
       };
@@ -126,7 +138,8 @@ export function EtsyListingPublishView({
       } else {
         onUpdateDraft({
           publishedListingId: json.listing_id,
-          publishedUrl: json.etsy_edit_url || null,
+          publishedUrl: json.etsy_edit_url || json.manager_url || json.url || null,
+          ...(json.saved_design_id ? { designId: json.saved_design_id } : {}),
         });
       }
     } catch {
@@ -160,15 +173,46 @@ export function EtsyListingPublishView({
           <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">{c.subtitle}</p>
         </div>
 
-        <button
-          type="button"
-          onClick={handleGenerateSeo}
-          disabled={generatingSeo}
-          className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#212121] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-neutral-800 disabled:opacity-60 dark:bg-white dark:text-[#111113]"
-        >
-          <Sparkles className="h-3.5 w-3.5 text-[#F1641E]" />
-          <span>{generatingSeo ? c.generatingAiBtn : c.generateWithAiBtn}</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {onSaveDraft && (
+            <button
+              type="button"
+              onClick={onSaveDraft}
+              disabled={savingDraft}
+              className="inline-flex shrink-0 items-center gap-2 rounded-full border border-neutral-300 bg-white px-4 py-2.5 text-xs font-bold text-[#212121] transition hover:border-[#F1641E] hover:text-[#F1641E] disabled:opacity-60 dark:border-white/15 dark:bg-[#151518] dark:text-white"
+            >
+              <Save className="h-3.5 w-3.5" />
+              <span>
+                {locale === 'tr'
+                  ? savingDraft
+                    ? 'Kaydediliyor...'
+                    : draft.designId
+                      ? 'Taslağı Güncelle'
+                      : 'Taslağı Kaydet'
+                  : locale === 'id'
+                    ? savingDraft
+                      ? 'Menyimpan...'
+                      : draft.designId
+                        ? 'Perbarui Draf'
+                        : 'Simpan Draf'
+                    : savingDraft
+                      ? 'Saving...'
+                      : draft.designId
+                        ? 'Update Draft'
+                        : 'Save Draft'}
+              </span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={handleGenerateSeo}
+            disabled={generatingSeo}
+            className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#212121] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-neutral-800 disabled:opacity-60 dark:bg-white dark:text-[#111113]"
+          >
+            <Sparkles className="h-3.5 w-3.5 text-[#F1641E]" />
+            <span>{generatingSeo ? c.generatingAiBtn : c.generateWithAiBtn}</span>
+          </button>
+        </div>
       </div>
 
       {aiError && (

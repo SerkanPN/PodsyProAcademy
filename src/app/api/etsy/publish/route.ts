@@ -9,6 +9,13 @@ import {
   refreshEtsyTokenIfNeeded,
   type RawEtsyConnectionRow,
 } from '@/lib/etsy/server';
+import { pushToCpanelIngest } from '@/lib/etsy/cpanel-sync.server';
+import {
+  DESIGN_IMAGE_MAX_LEN,
+  DESIGN_UUID_RE,
+  sanitizeDesignExternalUrl,
+  sanitizeDesignImageUrl,
+} from '@/lib/etsy/designs';
 
 const PublishListingSchema = z.object({
   title: z.string().trim().min(3, 'Title must be at least 3 characters').max(140, 'Etsy title max 140 chars'),
@@ -33,7 +40,11 @@ const PublishListingSchema = z.object({
     .default('made_to_order'),
   taxonomy_id: z.number().int().positive().default(2078),
   is_supply: z.boolean().default(false),
-  mockupImageBase64: z.string().max(4_500_000).optional().nullable(),
+  mockupImageBase64: z.string().max(DESIGN_IMAGE_MAX_LEN).optional().nullable(),
+  designImageBase64: z.string().max(DESIGN_IMAGE_MAX_LEN).optional().nullable(),
+  design_id: z.string().regex(DESIGN_UUID_RE).optional().nullable(),
+  niche: z.string().trim().max(200).optional().nullable(),
+  tool_slug: z.string().trim().max(120).optional().nullable(),
 });
 
 function parseBase64Image(dataUrl: string): { buffer: Buffer; mime: 'image/png' | 'image/jpeg' } | null {
@@ -265,13 +276,105 @@ export async function POST(request: NextRequest) {
     }
   }
 
+  const managerUrl = `https://www.etsy.com/your/shops/${encodeURIComponent(
+    conn.shop_name
+  )}/listing-editor/edit/${listingId}`;
+
+  // Non-blocking persistent archive into user_designs (+ optional cPanel offload)
+  let savedDesignId: string | null = payload.design_id || null;
+  try {
+    const safeMockup = payload.mockupImageBase64
+      ? sanitizeDesignImageUrl(payload.mockupImageBase64)
+      : null;
+    const safeDesign = payload.designImageBase64
+      ? sanitizeDesignImageUrl(payload.designImageBase64)
+      : null;
+    const safeUrl = sanitizeDesignExternalUrl(listingUrl);
+
+    if (payload.design_id) {
+      const { data: existing } = await admin
+        .from('user_designs')
+        .select('id, revision_count, status')
+        .eq('id', payload.design_id)
+        .eq('user_id', user.id)
+        .maybeSingle();
+
+      if (existing) {
+        const updateData: Record<string, unknown> = {
+          title: payload.title,
+          niche: payload.niche?.trim() || null,
+          tool_slug: payload.tool_slug?.trim() || null,
+          source: 'publish',
+          listing_type: payload.listing_type,
+          description: payload.description,
+          tags: cleanTags,
+          price_usd: payload.price,
+          quantity: payload.quantity,
+          etsy_listing_id: listingId > 0 ? listingId : null,
+          etsy_listing_url: safeUrl,
+          revision_count: Number(existing.revision_count || 1) + 1,
+        };
+        if (existing.status !== 'flagged') updateData.status = 'published';
+        if (safeMockup) updateData.mockup_image_url = safeMockup;
+        if (safeDesign) updateData.design_image_url = safeDesign;
+
+        const { data: updated } = await admin
+          .from('user_designs')
+          .update(updateData)
+          .eq('id', existing.id)
+          .eq('user_id', user.id)
+          .select('*')
+          .maybeSingle();
+
+        if (updated) {
+          savedDesignId = String(updated.id);
+          void pushToCpanelIngest('user_design', updated);
+        }
+      } else {
+        savedDesignId = null;
+      }
+    }
+
+    if (!savedDesignId) {
+      const { data: inserted } = await admin
+        .from('user_designs')
+        .insert({
+          user_id: user.id,
+          title: payload.title,
+          niche: payload.niche?.trim() || null,
+          tool_slug: payload.tool_slug?.trim() || null,
+          source: 'publish',
+          status: 'published',
+          listing_type: payload.listing_type,
+          description: payload.description,
+          tags: cleanTags,
+          price_usd: payload.price,
+          quantity: payload.quantity,
+          design_image_url: safeDesign,
+          mockup_image_url: safeMockup,
+          etsy_listing_id: listingId > 0 ? listingId : null,
+          etsy_listing_url: safeUrl,
+          revision_count: 1,
+        })
+        .select('*')
+        .maybeSingle();
+
+      if (inserted) {
+        savedDesignId = String(inserted.id);
+        void pushToCpanelIngest('user_design', inserted);
+      }
+    }
+  } catch {
+    // Do not block Etsy draft response if archive migration is not yet applied
+  }
+
   return NextResponse.json({
     ok: true,
     listing_id: listingId,
     url: listingUrl,
-    manager_url: `https://www.etsy.com/your/shops/${encodeURIComponent(
-      conn.shop_name
-    )}/listing-editor/edit/${listingId}`,
+    manager_url: managerUrl,
+    etsy_edit_url: managerUrl,
+    saved_design_id: savedDesignId,
     state: created.state || 'draft',
     imageUploaded,
   });

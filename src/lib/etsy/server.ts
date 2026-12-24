@@ -1,6 +1,13 @@
 import crypto from 'node:crypto';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { FALLBACK_FX_RATES } from '@/lib/geo';
+import type { RawEtsyShop } from '@/lib/etsy/normalize';
+import {
+  runFullShopIntelSnapshot,
+  summarizeReceiptFinancials,
+  type FullShopSyncResult,
+} from '@/lib/etsy/full-sync.server';
+import { pushToCpanelIngest } from '@/lib/etsy/cpanel-sync.server';
 import type {
   EtsyAiHistoryItem,
   EtsyConnectionSummary,
@@ -195,6 +202,7 @@ export async function syncEtsyShopForUser(userId: string, connectionId?: string)
   ok: boolean;
   error?: string;
   syncedReceipts?: number;
+  snapshot?: FullShopSyncResult;
   connection?: EtsyConnectionSummary;
 }> {
   if (!isEtsyApiConfigured()) {
@@ -250,17 +258,10 @@ export async function syncEtsyShopForUser(userId: string, connectionId?: string)
   let reviewAverage = Number(conn.review_average || 0);
   let activeListings = conn.listing_active_count || 0;
 
+  let rawShopData: RawEtsyShop | null = null;
   if (shopRes.ok) {
-    const shopData = (await shopRes.json()) as {
-      shop_name?: string;
-      url?: string;
-      icon_url_fullxfull?: string;
-      currency_code?: string;
-      transaction_sold_count?: number;
-      review_count?: number;
-      review_average?: number;
-      listing_active_count?: number;
-    };
+    const shopData = (await shopRes.json()) as RawEtsyShop;
+    rawShopData = shopData;
     shopName = shopData.shop_name || shopName;
     shopUrl = shopData.url || shopUrl;
     iconUrl = shopData.icon_url_fullxfull || iconUrl;
@@ -271,85 +272,204 @@ export async function syncEtsyShopForUser(userId: string, connectionId?: string)
     activeListings = Number(shopData.listing_active_count ?? activeListings);
   }
 
-  // 2. Fetch latest Receipts / Orders
+  // 2. Fetch ALL Receipts / Orders (paginated up to 500 per sync) with COMPLETE unfiltered fields
   let syncedReceipts = 0;
   let totalRevenueUsd = Number(conn.total_synced_revenue_usd || 0);
+  let receiptFinancials = {
+    grossRevenueUsd: totalRevenueUsd,
+    shippingRevenueUsd: 0,
+    discountTotalUsd: 0,
+    taxTotalUsd: 0,
+  };
+
+  interface RawReceiptFull {
+    receipt_id: number;
+    receipt_type?: number;
+    seller_user_id?: number;
+    seller_email?: string;
+    buyer_user_id?: number;
+    buyer_email?: string;
+    name?: string;
+    first_line?: string;
+    second_line?: string;
+    city?: string;
+    state?: string;
+    zip?: string;
+    status?: string;
+    formatted_address?: string;
+    country_iso?: string;
+    payment_method?: string;
+    payment_email?: string;
+    message_from_seller?: string;
+    message_from_buyer?: string;
+    message_from_payment?: string;
+    is_paid?: boolean;
+    is_shipped?: boolean;
+    is_gift?: boolean;
+    gift_message?: string;
+    gift_sender?: string;
+    create_timestamp?: number;
+    created_timestamp?: number;
+    update_timestamp?: number;
+    updated_timestamp?: number;
+    grandtotal?: { amount: number; divisor: number; currency_code?: string };
+    subtotal?: { amount: number; divisor: number; currency_code?: string };
+    total_price?: { amount: number; divisor: number; currency_code?: string };
+    total_shipping_cost?: { amount: number; divisor: number; currency_code?: string };
+    total_tax_cost?: { amount: number; divisor: number; currency_code?: string };
+    total_vat_cost?: { amount: number; divisor: number; currency_code?: string };
+    discount_amt?: { amount: number; divisor: number; currency_code?: string };
+    gift_wrap_price?: { amount: number; divisor: number; currency_code?: string };
+    shipments?: unknown[];
+    refunds?: unknown[];
+    transactions?: Array<{
+      transaction_id?: number;
+      title?: string;
+      description?: string;
+      quantity?: number;
+      sku?: string;
+      listing_id?: number;
+      product_id?: number;
+      buyer_user_id?: number;
+      is_digital?: boolean;
+      price?: { amount: number; divisor: number; currency_code?: string };
+      shipping_cost?: { amount: number; divisor: number; currency_code?: string };
+      variations?: Array<{
+        property_id?: number;
+        value_id?: number;
+        formatted_name?: string;
+        formatted_value?: string;
+      }>;
+      product_data?: unknown[];
+      [key: string]: unknown;
+    }>;
+    [key: string]: unknown;
+  }
+
+  const toDec = (m?: { amount: number; divisor: number }) =>
+    m && typeof m.amount === 'number'
+      ? Math.round((m.amount / (m.divisor || 100)) * 100) / 100
+      : 0;
 
   try {
-    const recRes = await fetch(
-      `https://openapi.etsy.com/v3/application/shops/${conn.etsy_shop_id}/receipts?limit=100&includes=Transactions`,
-      { headers, cache: 'no-store' }
-    );
-    if (recRes.ok) {
-      const recJson = (await recRes.json()) as {
-        results?: Array<{
-          receipt_id: number;
-          status?: string;
-          is_paid?: boolean;
-          is_shipped?: boolean;
-          country_iso?: string;
-          create_timestamp?: number;
-          created_timestamp?: number;
-          grandtotal?: { amount: number; divisor: number; currency_code?: string };
-          transactions?: Array<{
-            title?: string;
-            quantity?: number;
-            sku?: string;
-            listing_id?: number;
-            price?: { amount: number; divisor: number };
-          }>;
-        }>;
-      };
+    const allReceipts: RawReceiptFull[] = [];
+    const maxPages = 5; // Up to 500 receipts per sync within serverless timeout
+    for (let page = 0; page < maxPages; page++) {
+      const offset = page * 100;
+      const recRes = await fetch(
+        `https://openapi.etsy.com/v3/application/shops/${conn.etsy_shop_id}/receipts?limit=100&offset=${offset}&includes=Transactions`,
+        { headers, cache: 'no-store' }
+      );
+      if (!recRes.ok) break;
+      const recJson = (await recRes.json()) as { count?: number; results?: RawReceiptFull[] };
+      const batch = recJson.results || [];
+      allReceipts.push(...batch);
+      if (batch.length < 100) break;
+    }
 
-      const receipts = recJson.results || [];
+    if (allReceipts.length > 0) {
+      receiptFinancials = summarizeReceiptFinancials(allReceipts, currencyCode);
       let computedRevenueUsd = 0;
+      const fullReceiptRowsForArchive: Array<Record<string, unknown>> = [];
 
-      for (const r of receipts) {
+      for (const r of allReceipts) {
         if (!r.receipt_id) continue;
-        const divisor = r.grandtotal?.divisor || 100;
-        const amount = r.grandtotal ? r.grandtotal.amount / divisor : 0;
+        const amount = toDec(r.grandtotal);
         const cur = r.grandtotal?.currency_code || currencyCode || 'USD';
         if (r.is_paid !== false) {
           computedRevenueUsd += toUsdAmount(amount, cur);
         }
 
         const txItems = Array.isArray(r.transactions)
-          ? r.transactions.slice(0, 10).map((t) => ({
+          ? r.transactions.map((t) => ({
+              transaction_id: t.transaction_id || null,
               title: t.title || 'Etsy Item',
               quantity: t.quantity || 1,
               sku: t.sku || null,
               listing_id: t.listing_id || null,
-              price: t.price ? t.price.amount / (t.price.divisor || 100) : 0,
+              product_id: t.product_id || null,
+              is_digital: Boolean(t.is_digital),
+              price: toDec(t.price),
+              shipping_cost: toDec(t.shipping_cost),
+              variations: Array.isArray(t.variations) ? t.variations : [],
             }))
           : [];
 
         const createdSec = r.create_timestamp || r.created_timestamp;
-        await admin.from('etsy_receipts').upsert(
-          {
-            user_id: userId,
-            etsy_connection_id: conn.id,
-            etsy_receipt_id: r.receipt_id,
-            status: r.status || (r.is_shipped ? 'SHIPPED' : 'PAID'),
-            grandtotal_amount: Math.round(amount * 100) / 100,
-            currency: cur,
-            is_paid: r.is_paid ?? true,
-            is_shipped: r.is_shipped ?? false,
-            buyer_country_iso: r.country_iso || null,
-            items_count: txItems.reduce((sum, item) => sum + (item.quantity || 1), 0) || 1,
-            items_json: txItems,
-            receipt_created_at: createdSec
-              ? new Date(createdSec * 1000).toISOString()
-              : new Date().toISOString(),
-            last_synced_at: new Date().toISOString(),
-          },
-          { onConflict: 'etsy_connection_id,etsy_receipt_id' }
-        );
+        const updatedSec = r.update_timestamp || r.updated_timestamp;
+        const baseRow = {
+          user_id: userId,
+          etsy_connection_id: conn.id,
+          etsy_receipt_id: r.receipt_id,
+          status: r.status || (r.is_shipped ? 'SHIPPED' : 'PAID'),
+          grandtotal_amount: amount,
+          currency: cur,
+          is_paid: r.is_paid ?? true,
+          is_shipped: r.is_shipped ?? false,
+          buyer_country_iso: r.country_iso || null,
+          items_count: txItems.reduce((sum, item) => sum + (item.quantity || 1), 0) || 1,
+          items_json: txItems,
+          receipt_created_at: createdSec
+            ? new Date(createdSec * 1000).toISOString()
+            : new Date().toISOString(),
+          last_synced_at: new Date().toISOString(),
+        };
+
+        const fullRow = {
+          ...baseRow,
+          etsy_shop_id: Number(conn.etsy_shop_id),
+          receipt_type: r.receipt_type ?? null,
+          seller_user_id: r.seller_user_id ?? null,
+          seller_email: r.seller_email ?? null,
+          buyer_user_id: r.buyer_user_id ?? null,
+          buyer_email: r.buyer_email ?? null,
+          buyer_name: r.name ?? null,
+          first_line: r.first_line ?? null,
+          second_line: r.second_line ?? null,
+          city: r.city ?? null,
+          state: r.state ?? null,
+          zip: r.zip ?? null,
+          formatted_address: r.formatted_address ?? null,
+          payment_method: r.payment_method ?? null,
+          payment_email: r.payment_email ?? null,
+          message_from_seller: r.message_from_seller ?? null,
+          message_from_buyer: r.message_from_buyer ?? null,
+          message_from_payment: r.message_from_payment ?? null,
+          is_gift: Boolean(r.is_gift),
+          gift_message: r.gift_message ?? null,
+          gift_sender: r.gift_sender ?? null,
+          gift_wrap_price: toDec(r.gift_wrap_price),
+          subtotal_amount: toDec(r.subtotal),
+          total_price_amount: toDec(r.total_price),
+          total_shipping_cost: toDec(r.total_shipping_cost),
+          total_tax_cost: toDec(r.total_tax_cost),
+          total_vat_cost: toDec(r.total_vat_cost),
+          discount_amount: toDec(r.discount_amt),
+          shipments_json: Array.isArray(r.shipments) ? r.shipments : [],
+          refunds_json: Array.isArray(r.refunds) ? r.refunds : [],
+          transactions_json: Array.isArray(r.transactions) ? r.transactions : [],
+          receipt_updated_at: updatedSec ? new Date(updatedSec * 1000).toISOString() : null,
+          raw_receipt_json: r,
+        };
+
+        const { error: upErr } = await admin
+          .from('etsy_receipts')
+          .upsert(fullRow, { onConflict: 'etsy_connection_id,etsy_receipt_id' });
+        if (upErr) {
+          // Graceful fallback if migration 0019 columns are not yet applied
+          await admin
+            .from('etsy_receipts')
+            .upsert(baseRow, { onConflict: 'etsy_connection_id,etsy_receipt_id' });
+        }
+
+        fullReceiptRowsForArchive.push(fullRow);
         syncedReceipts += 1;
       }
 
-      if (receipts.length > 0) {
-        totalRevenueUsd = Math.round(computedRevenueUsd * 100) / 100;
+      if (fullReceiptRowsForArchive.length > 0) {
+        void pushToCpanelIngest('receipts_full', fullReceiptRowsForArchive);
       }
+      totalRevenueUsd = Math.round(computedRevenueUsd * 100) / 100;
     }
   } catch {
     // Receipts permission optional or temporarily unavailable; keep shop stats synced
@@ -437,9 +557,32 @@ export async function syncEtsyShopForUser(userId: string, connectionId?: string)
     )
     .single();
 
+  // 4. Full Etsy Open API v3 Intelligence Snapshot (non-PII, daily delta tracking + optional cPanel offload)
+  let snapshot: FullShopSyncResult | undefined;
+  try {
+    snapshot = await runFullShopIntelSnapshot({
+      userId,
+      connectionId: conn.id,
+      etsyShopId: Number(conn.etsy_shop_id),
+      accessToken,
+      currencyCode,
+      shopData: rawShopData,
+      receiptsSummary: {
+        count: syncedReceipts,
+        grossRevenueUsd: receiptFinancials.grossRevenueUsd || totalRevenueUsd,
+        shippingRevenueUsd: receiptFinancials.shippingRevenueUsd,
+        discountTotalUsd: receiptFinancials.discountTotalUsd,
+        taxTotalUsd: receiptFinancials.taxTotalUsd,
+      },
+    });
+  } catch {
+    // Keep base shop sync successful even if optional snapshot endpoints fail
+  }
+
   return {
     ok: true,
     syncedReceipts,
+    snapshot,
     connection: (updatedConn || undefined) as EtsyConnectionSummary | undefined,
   };
 }

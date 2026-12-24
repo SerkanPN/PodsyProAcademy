@@ -52,12 +52,19 @@ import { EtsyListingPublishView } from '@/components/etsy/EtsyListingPublishView
 import { EtsyAcademySections } from '@/components/etsy/EtsyAcademySections';
 import { EtsyListingDetailView } from '@/components/etsy/EtsyListingDetailView';
 import { EtsyHistoryPanel } from '@/components/etsy/EtsyHistoryPanel';
+import { EtsyMyDesignsPanel } from '@/components/etsy/EtsyMyDesignsPanel';
 import { AccountDashboardClient } from '@/components/AccountDashboardClient';
+import {
+  EtsyDailySnapshotsCard,
+  EtsyShopIntelPanels,
+} from '@/components/etsy/EtsyShopIntelPanels';
+import type { UserDesignItem } from '@/lib/etsy/designs';
 import type {
   AiModeKey,
   EtsyHistoryEntry,
   EtsySearchListing,
   EtsySearchShop,
+  EtsyShopDailySnapshotItem,
   EtsyViewKey,
   PipelineDraft,
 } from '@/components/etsy/EtsyShellTypes';
@@ -130,6 +137,7 @@ export function EtsySuiteClient({
     });
   }
   const [pipelineDraft, setPipelineDraft] = useState<PipelineDraft>({
+    designId: null,
     niche: '',
     selectedToolSlug: null,
     designImageDataUrl: null,
@@ -143,9 +151,121 @@ export function EtsySuiteClient({
     publishedListingId: null,
     publishedUrl: null,
   });
+  const [savingDesign, setSavingDesign] = useState(false);
+  const [designsRefreshKey, setDesignsRefreshKey] = useState(0);
 
   function updatePipelineDraft(patch: Partial<PipelineDraft>) {
     setPipelineDraft((prev) => ({ ...prev, ...patch }));
+  }
+
+  async function savePipelineDesign(
+    override?: Partial<PipelineDraft>,
+    source: 'studio' | 'mockup' | 'ai' | 'publish' | 'manual' = 'manual',
+    silent = false
+  ) {
+    const merged: PipelineDraft = { ...pipelineDraft, ...(override || {}) };
+    setSavingDesign(true);
+    try {
+      const payload = {
+        title: merged.title.trim() || merged.niche.trim() || merged.selectedToolSlug || 'Adsız Tasarım',
+        niche: merged.niche.trim() || null,
+        tool_slug: merged.selectedToolSlug || null,
+        source,
+        status: merged.publishedListingId ? 'published' : 'draft',
+        listing_type: merged.listingType,
+        description: merged.description || '',
+        tags: merged.tags.filter(Boolean).slice(0, 20),
+        price_usd: Number(merged.priceUsd) || 0,
+        quantity: Math.max(0, Math.round(Number(merged.quantity) || 99)),
+        design_image_url: merged.designImageDataUrl || null,
+        mockup_image_url: merged.mockupImageDataUrl || null,
+        etsy_listing_id: merged.publishedListingId || null,
+        etsy_listing_url: merged.publishedUrl || null,
+      };
+
+      const isUpdate = Boolean(merged.designId);
+      const url = isUpdate
+        ? `/api/etsy/designs/${encodeURIComponent(merged.designId!)}`
+        : '/api/etsy/designs';
+      const method = isUpdate ? 'PATCH' : 'POST';
+
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const json = (await res.json()) as {
+        ok?: boolean;
+        ready?: boolean;
+        design?: UserDesignItem;
+        error?: string;
+      };
+
+      if (res.ok && json.design) {
+        updatePipelineDraft({ designId: json.design.id });
+        setDesignsRefreshKey((k) => k + 1);
+        if (!silent) {
+          setStatusMessage({
+            tone: 'success',
+            text:
+              locale === 'tr'
+                ? isUpdate
+                  ? 'Tasarımınız güncellendi.'
+                  : 'Tasarımınız hesabınıza kaydedildi.'
+                : locale === 'id'
+                  ? 'Desain berhasil disimpan.'
+                  : isUpdate
+                    ? 'Saved design updated.'
+                    : 'Design saved to your account.',
+          });
+        }
+      } else if (!silent && json.ready !== false) {
+        setStatusMessage({
+          tone: 'error',
+          text: json.error || 'Could not save design.',
+        });
+      }
+    } catch {
+      if (!silent) {
+        setStatusMessage({ tone: 'error', text: 'Could not save design.' });
+      }
+    } finally {
+      setSavingDesign(false);
+    }
+  }
+
+  function handleLoadSavedDesign(
+    design: UserDesignItem,
+    target: 'studio' | 'mockup' | 'listing'
+  ) {
+    updatePipelineDraft({
+      designId: design.id,
+      niche: design.niche || '',
+      selectedToolSlug: design.tool_slug || null,
+      designImageDataUrl: design.design_image_url || null,
+      mockupImageDataUrl: design.mockup_image_url || null,
+      title: design.title || '',
+      tags: Array.isArray(design.tags) ? design.tags : [],
+      description: design.description || '',
+      priceUsd: Number(design.price_usd) || 9.9,
+      quantity: Number(design.quantity) || 99,
+      listingType: design.listing_type === 'physical' ? 'physical' : 'download',
+      publishedListingId: design.etsy_listing_id || null,
+      publishedUrl: design.etsy_listing_url || null,
+    });
+    if (design.title) setAiTitle(design.title);
+    if (Array.isArray(design.tags) && design.tags.length > 0) {
+      setAiTagsText(design.tags.join(', '));
+    }
+    if (design.description) setAiDescription(design.description);
+    if (target === 'studio') {
+      setActiveView('tools-studio');
+    } else if (target === 'mockup') {
+      setMockupSubTab('composer');
+      setActiveView('ai-mockup');
+    } else {
+      setActiveView('ai-listing');
+    }
   }
 
   function useNicheInPipeline(opts: {
@@ -210,6 +330,7 @@ export function EtsySuiteClient({
   >('relevant');
   const [shopSearching, setShopSearching] = useState(false);
   const [shopError, setShopError] = useState<string | null>(null);
+  const [shopSnapshots, setShopSnapshots] = useState<EtsyShopDailySnapshotItem[]>([]);
 
   // Listing Analysis + Profit Calculator State
   const [listingLookupInput, setListingLookupInput] = useState('');
@@ -368,6 +489,24 @@ export function EtsySuiteClient({
     }
   }
 
+  async function loadShopSnapshots() {
+    try {
+      const res = await fetch('/api/etsy/shop-snapshots?days=30', { cache: 'no-store' });
+      if (res.ok) {
+        const data = (await res.json()) as { snapshots?: EtsyShopDailySnapshotItem[] };
+        setShopSnapshots(data.snapshots || []);
+      }
+    } catch {
+      // Non-blocking snapshot load
+    }
+  }
+
+  useEffect(() => {
+    if (activeView === 'my-shop' && workspace.connection) {
+      void loadShopSnapshots();
+    }
+  }, [activeView, workspace.connection?.id]);
+
   async function handleSyncShop() {
     setSyncing(true);
     setStatusMessage(null);
@@ -377,7 +516,7 @@ export function EtsySuiteClient({
       if (!res.ok || !data.ok) {
         setStatusMessage({ tone: 'error', text: data.error || 'Sync failed' });
       } else {
-        await refreshStatus();
+        await Promise.all([refreshStatus(), loadShopSnapshots()]);
         setStatusMessage({ tone: 'success', text: c.banners.connectedToast });
       }
     } catch {
@@ -457,7 +596,7 @@ export function EtsySuiteClient({
     setShopError(null);
 
     try {
-      const res = await fetch(`/api/etsy/search?q=${encodeURIComponent(q)}&type=shop&view=shop`, {
+      const res = await fetch(`/api/etsy/shop/${encodeURIComponent(q)}`, {
         cache: 'no-store',
       });
       const data = (await res.json()) as {
@@ -491,23 +630,44 @@ export function EtsySuiteClient({
     setListingLoading(true);
     setListingError(null);
 
+    const extractedId =
+      /^\d{5,20}$/.test(clean)
+        ? clean
+        : clean.match(/etsy\.com\/(?:[a-z]{2}\/)?listing\/(\d{5,20})/i)?.[1] || null;
+
     try {
-      const res = await fetch(`/api/etsy/search?q=${encodeURIComponent(clean)}&type=all&view=listing`, {
-        cache: 'no-store',
-      });
-      const data = (await res.json()) as {
-        error?: string;
-        listings?: EtsySearchListing[];
-      };
-      if (!res.ok) {
-        setListingError(
-          data.error === 'ETSY_API_KEY_MISSING' ? c.banners.etsyApi : data.error || 'Lookup failed'
-        );
-      } else if (data.listings && data.listings.length > 0) {
-        setSelectedListing(data.listings[0]);
-        refreshHistory();
+      if (extractedId) {
+        const res = await fetch(`/api/etsy/listing/${extractedId}`, { cache: 'no-store' });
+        const data = (await res.json()) as {
+          error?: string;
+          listing?: EtsySearchListing;
+        };
+        if (!res.ok || !data.listing) {
+          setListingError(
+            data.error === 'ETSY_API_KEY_MISSING' ? c.banners.etsyApi : data.error || c.research.noResultsTitle
+          );
+        } else {
+          setSelectedListing(data.listing);
+          refreshHistory();
+        }
       } else {
-        setListingError(c.research.noResultsTitle);
+        const res = await fetch(`/api/etsy/search?q=${encodeURIComponent(clean)}&type=all&view=listing`, {
+          cache: 'no-store',
+        });
+        const data = (await res.json()) as {
+          error?: string;
+          listings?: EtsySearchListing[];
+        };
+        if (!res.ok) {
+          setListingError(
+            data.error === 'ETSY_API_KEY_MISSING' ? c.banners.etsyApi : data.error || 'Lookup failed'
+          );
+        } else if (data.listings && data.listings.length > 0) {
+          void openListingDetail(data.listings[0]);
+          refreshHistory();
+        } else {
+          setListingError(c.research.noResultsTitle);
+        }
       }
     } catch {
       setListingError('Network error loading listing.');
@@ -1400,6 +1560,10 @@ export function EtsySuiteClient({
                     </div>
                   )}
                 </div>
+
+                {conn && (
+                  <EtsyDailySnapshotsCard snapshots={shopSnapshots} locale={locale} />
+                )}
               </div>
             )}
 
@@ -2448,6 +2612,15 @@ export function EtsySuiteClient({
                     </div>
                   </div>
                 )}
+
+                {shopResult && (
+                  <EtsyShopIntelPanels
+                    shop={shopResult}
+                    locale={locale}
+                    intlLocale={intlLocale}
+                    onOpenListing={openListingDetail}
+                  />
+                )}
               </div>
             )}
 
@@ -2461,12 +2634,26 @@ export function EtsySuiteClient({
                 selectedToolSlug={pipelineDraft.selectedToolSlug}
                 onSelectToolSlug={(slug) => updatePipelineDraft({ selectedToolSlug: slug })}
                 onNavigateView={setActiveView}
+                savingDesign={savingDesign}
+                onSaveArtwork={(dataUrl) => {
+                  updatePipelineDraft({ designImageDataUrl: dataUrl });
+                  void savePipelineDesign({ designImageDataUrl: dataUrl }, 'studio', false);
+                }}
                 onSendArtworkToMockup={(dataUrl) => {
                   updatePipelineDraft({ designImageDataUrl: dataUrl });
+                  void savePipelineDesign({ designImageDataUrl: dataUrl }, 'studio', true);
                   setMockupSubTab('composer');
                   setStatusMessage({ tone: 'success', text: uc.toolsStudio.capturedToast });
                   setActiveView('ai-mockup');
                 }}
+                savedDesignsSlot={
+                  <EtsyMyDesignsPanel
+                    locale={locale}
+                    refreshTrigger={designsRefreshKey}
+                    activeDesignId={pipelineDraft.designId}
+                    onLoadDesign={handleLoadSavedDesign}
+                  />
+                }
               />
             )}
 
@@ -2480,6 +2667,8 @@ export function EtsySuiteClient({
                 draft={pipelineDraft}
                 onUpdateDraft={updatePipelineDraft}
                 onNavigateView={setActiveView}
+                savingDraft={savingDesign}
+                onSaveDraft={() => void savePipelineDesign(undefined, 'manual', false)}
               />
             )}
 
@@ -2540,6 +2729,7 @@ export function EtsySuiteClient({
                     }
                     onSaveMockupAndContinue={(mockupDataUrl) => {
                       updatePipelineDraft({ mockupImageDataUrl: mockupDataUrl });
+                      void savePipelineDesign({ mockupImageDataUrl: mockupDataUrl }, 'mockup', true);
                       setActiveView('ai-listing');
                     }}
                   />
