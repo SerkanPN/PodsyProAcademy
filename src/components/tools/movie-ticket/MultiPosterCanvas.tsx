@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   Copy,
-  Maximize2,
+  Download,
+  Loader2,
   Printer,
   Save,
   ZoomIn,
@@ -18,6 +19,15 @@ import {
   MultiPosterDocument,
   TicketFilterId,
 } from '@/lib/tools/movie-ticket/types';
+import {
+  normalizeUnifiedRatioId,
+  resolvePosterDimensions,
+} from '@/lib/tools/poster-dimensions';
+import {
+  exportCanvasSourceAs300DpiPng,
+  exportCanvasSourceAsMockupJpeg72,
+  registerPosterMockupExporter,
+} from '@/lib/tools/poster-export';
 
 interface MultiPosterCanvasProps {
   doc: MultiPosterDocument;
@@ -42,6 +52,18 @@ export function MultiPosterCanvas({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [scale, setScale] = useState(1);
   const [boxes, setBoxes] = useState<SlotBoundingBox[]>([]);
+  const [exporting, setExporting] = useState(false);
+
+  const ratioId = normalizeUnifiedRatioId(doc.settings.ratioId || doc.settings.aspectRatio);
+  const orientation =
+    doc.settings.orientation ||
+    (ratioId === '1:1' ? 'square' : doc.settings.aspectRatio === '16:10' ? 'landscape' : 'portrait');
+  const posterDims = resolvePosterDimensions(
+    ratioId,
+    orientation,
+    doc.settings.customWidthIn ?? 40,
+    doc.settings.customHeightIn ?? 53.33
+  );
 
   useEffect(() => {
     let active = true;
@@ -58,6 +80,41 @@ export function MultiPosterCanvas({
       active = false;
     };
   }, [doc, selectedSlotIndex]);
+
+  useEffect(() => {
+    return registerPosterMockupExporter(async () => {
+      const off = document.createElement('canvas');
+      renderMultiPosterToCanvas(off, doc, 2, -1);
+      const dataUrl = await exportCanvasSourceAsMockupJpeg72(
+        off,
+        posterDims,
+        0.92,
+        doc.settings.backdropColor || '#ECE8DF'
+      );
+      off.width = 0;
+      off.height = 0;
+      return dataUrl;
+    });
+  }, [doc, posterDims]);
+
+  const handleDownload300Dpi = async () => {
+    setExporting(true);
+    try {
+      const off = document.createElement('canvas');
+      renderMultiPosterToCanvas(off, doc, 3, -1);
+      await exportCanvasSourceAs300DpiPng(
+        off,
+        off.width,
+        off.height,
+        posterDims,
+        `ticket-collage-${posterDims.widthIn}x${posterDims.heightIn}in-300dpi.png`
+      );
+      off.width = 0;
+      off.height = 0;
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const handleZoomIn = () => setScale((s) => Math.min(2, s + 0.15));
   const handleZoomOut = () => setScale((s) => Math.max(0.6, s - 0.15));
@@ -88,15 +145,17 @@ export function MultiPosterCanvas({
   return (
     <div className="flex flex-col h-full bg-[#131316] rounded-xl border border-zinc-800/80 overflow-hidden shadow-2xl">
       {/* Top stage toolbar */}
-      <div className="flex items-center justify-between px-4 py-2.5 border-b border-zinc-800/80 bg-[#151519] text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-zinc-800/80 bg-[#151519] text-xs">
         <div className="flex items-center gap-3">
           <span className="font-semibold text-zinc-300 uppercase tracking-wider text-[11px]">
             Multi-Poster Canvas
           </span>
           <span className="text-zinc-600">·</span>
           <span className="text-zinc-400">
-            {doc.slots.length} items on{' '}
-            <span className="text-zinc-200 font-mono">{doc.settings.aspectRatio}</span> frame
+            {doc.slots.length} items ·{' '}
+            <span className="text-zinc-200 font-mono tabular-nums">
+              {posterDims.widthIn}&quot; × {posterDims.heightIn}&quot; · 300 DPI
+            </span>
           </span>
         </div>
 
@@ -129,6 +188,17 @@ export function MultiPosterCanvas({
               <ZoomIn className="w-3.5 h-3.5" />
             </button>
           </div>
+
+          <button
+            type="button"
+            onClick={() => void handleDownload300Dpi()}
+            disabled={exporting}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 text-white bg-[#F1641E] hover:bg-[#D95314] rounded-md font-semibold transition-colors cursor-pointer disabled:opacity-60"
+            title="Download full-size 300 DPI PNG"
+          >
+            {exporting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
+            <span>{exporting ? '...' : '300 DPI'}</span>
+          </button>
 
           <button
             type="button"
@@ -174,6 +244,8 @@ export function MultiPosterCanvas({
           <canvas
             ref={canvasRef}
             onClick={handleCanvasClick}
+            data-poster-width-in={posterDims.widthIn}
+            data-poster-height-in={posterDims.heightIn}
             className="max-h-[68vh] w-auto max-w-full rounded shadow-2xl cursor-pointer ring-1 ring-zinc-800/50"
             title="Click on any ticket to edit it"
           />

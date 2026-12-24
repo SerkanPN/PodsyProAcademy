@@ -23,6 +23,11 @@ import {
   renderTicketToCanvas,
   rgba,
 } from './ticketRenderer';
+import {
+  computePreviewBox,
+  normalizeUnifiedRatioId,
+  resolvePosterDimensions,
+} from '@/lib/tools/poster-dimensions';
 
 export interface SlotBoundingBox {
   index: number;
@@ -656,7 +661,17 @@ export function renderMultiPosterToCanvas(
   exportScale = 1,
   selectedSlotIndex = -1
 ): SlotBoundingBox[] {
-  const { w, h } = getMultiPosterDimensions(doc.settings.aspectRatio);
+  const ratioId = normalizeUnifiedRatioId(doc.settings.ratioId || doc.settings.aspectRatio);
+  const orientation =
+    doc.settings.orientation ||
+    (ratioId === '1:1' ? 'square' : doc.settings.aspectRatio === '16:10' ? 'landscape' : 'portrait');
+  const dims = resolvePosterDimensions(
+    ratioId,
+    orientation,
+    doc.settings.customWidthIn ?? 40,
+    doc.settings.customHeightIn ?? 53.33
+  );
+  const { w, h } = computePreviewBox(dims.aspectRatio, 1600, 1600);
 
   canvas.width = Math.round(w * exportScale);
   canvas.height = Math.round(h * exportScale);

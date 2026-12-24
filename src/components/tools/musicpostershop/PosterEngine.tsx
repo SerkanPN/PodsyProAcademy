@@ -1,7 +1,22 @@
 'use client';
 
-import React, { useEffect, useRef, useState, useCallback } from 'react';
+import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import * as fabric from 'fabric';
+import { PosterSizeControls } from '@/components/tools/shared/PosterSizeControls';
+import { useToolLocale } from '@/lib/i18n/tool-i18n';
+import {
+  normalizeUnifiedRatioId,
+  resolvePosterDimensions,
+  type PosterOrientation,
+  type ResolvedPosterDimensions,
+  type UnifiedPosterRatioId,
+} from '@/lib/tools/poster-dimensions';
+import {
+  exportFabricAs300DpiJpeg,
+  exportFabricAs300DpiPng,
+  exportFabricAsMockupJpeg72,
+  registerPosterMockupExporter,
+} from '@/lib/tools/poster-export';
 
 export const GOOGLE_FONTS = [
   'Courier Prime', 'Inter', 'Montserrat', 'Roboto', 'Open Sans', 'Oswald', 'Lato',
@@ -52,12 +67,14 @@ export const PRINT_SIZES = [
 const BASE_MAX_W = 600;
 const BASE_MAX_H = 800;
 
-export function parseAndOrientSize(value: string, orientation: 'portrait' | 'landscape') {
-  const [w, h] = value.split('x').map(Number);
-  if (orientation === 'landscape') {
-    return { w: Math.max(w, h), h: Math.min(w, h) };
-  }
-  return { w: Math.min(w, h), h: Math.max(w, h) };
+export function parseAndOrientSize(
+  value: string,
+  orientation: PosterOrientation,
+  customWidthIn: number = 40,
+  customHeightIn: number = 60
+) {
+  const dims = resolvePosterDimensions(value, orientation, customWidthIn, customHeightIn);
+  return { w: dims.widthIn, h: dims.heightIn };
 }
 
 export function fitContain(wIn: number, hIn: number, maxW: number, maxH: number) {
@@ -148,6 +165,7 @@ export default function PosterEngine({
   renderLeftPanels,
   renderRightPanels,
 }: PosterEngineProps) {
+  const locale = useToolLocale();
   const canvasElRef = useRef<HTMLCanvasElement | null>(null);
   const fabricRef = useRef<fabric.Canvas | null>(null);
   const bgRectRef = useRef<fabric.Rect | null>(null);
@@ -157,6 +175,22 @@ export default function PosterEngine({
     presets: true,
     size: false,
   });
+
+  const [orientation, setOrientation] = useState<PosterOrientation>(
+    (defaultState?.orientation as PosterOrientation) || 'portrait'
+  );
+  const [ratioId, setRatioId] = useState<UnifiedPosterRatioId>(() =>
+    normalizeUnifiedRatioId(defaultState?.canvasSize || '2:3')
+  );
+  const [customWidthIn, setCustomWidthIn] = useState<number>(40);
+  const [customHeightIn, setCustomHeightIn] = useState<number>(60);
+  const [exporting, setExporting] = useState<boolean>(false);
+  const [exportProgress, setExportProgress] = useState<number | null>(null);
+
+  const posterDims = useMemo(
+    () => resolvePosterDimensions(ratioId, orientation, customWidthIn, customHeightIn),
+    [ratioId, orientation, customWidthIn, customHeightIn]
+  );
 
   const [activePreset, setActivePreset] = useState<string>('custom');
   const [zoom, setZoom] = useState<number>(1);
@@ -251,36 +285,112 @@ export default function PosterEngine({
     updateCanvas(canvas, designState);
   }, [designState, updateCanvas]);
 
-  const handleLayoutChange = (newSize: string, newOrient: 'portrait' | 'landscape') => {
-    updateState('canvasSize', newSize);
-    updateState('orientation', newOrient);
+  const applyUnifiedLayout = useCallback(
+    (
+      nextRatio: UnifiedPosterRatioId,
+      nextOrient: PosterOrientation,
+      nextWIn: number,
+      nextHIn: number
+    ) => {
+      const nextDims = resolvePosterDimensions(nextRatio, nextOrient, nextWIn, nextHIn);
+      const dims = fitContain(nextDims.widthIn, nextDims.heightIn, BASE_MAX_W, BASE_MAX_H);
 
-    const { w, h } = parseAndOrientSize(newSize, newOrient);
-    const dims = fitContain(w, h, BASE_MAX_W, BASE_MAX_H);
+      setRatioId(nextRatio);
+      setOrientation(nextOrient);
+      setCustomWidthIn(nextWIn);
+      setCustomHeightIn(nextHIn);
+      setDesignState((prev: any) => ({
+        ...prev,
+        canvasSize: nextRatio,
+        orientation: nextOrient,
+      }));
 
-    const canvas = fabricRef.current;
-    if (!canvas) return;
+      const canvas = fabricRef.current;
+      if (!canvas) return;
 
-    canvas.setDimensions({ width: dims.width * zoom, height: dims.height * zoom });
+      canvas.setDimensions({ width: dims.width * zoom, height: dims.height * zoom });
 
-    if (bgRectRef.current) {
-      bgRectRef.current.set({ width: dims.width, height: dims.height });
-      bgRectRef.current.set('dirty', true);
-    }
+      if (bgRectRef.current) {
+        bgRectRef.current.set({ width: dims.width, height: dims.height });
+        bgRectRef.current.set('dirty', true);
+      }
 
-    onLayoutChange(canvas, dims, { ...designState, canvasSize: newSize, orientation: newOrient });
-    canvas.requestRenderAll();
-  };
+      onLayoutChange(canvas, dims, {
+        ...designState,
+        canvasSize: nextRatio,
+        orientation: nextOrient,
+      });
+      canvas.requestRenderAll();
+    },
+    [designState, onLayoutChange, zoom]
+  );
 
   useEffect(() => {
     const canvas = fabricRef.current;
     if (!canvas) return;
-    const { w, h } = parseAndOrientSize(designState.canvasSize, designState.orientation);
-    const dims = fitContain(w, h, BASE_MAX_W, BASE_MAX_H);
+    const dims = fitContain(posterDims.widthIn, posterDims.heightIn, BASE_MAX_W, BASE_MAX_H);
     canvas.setZoom(zoom);
     canvas.setDimensions({ width: dims.width * zoom, height: dims.height * zoom });
     canvas.requestRenderAll();
-  }, [zoom, designState.canvasSize, designState.orientation]);
+  }, [zoom, posterDims.widthIn, posterDims.heightIn]);
+
+  // Register 72 DPI JPEG Mockup Studio exporter
+  useEffect(() => {
+    return registerPosterMockupExporter(async () => {
+      const canvas = fabricRef.current;
+      if (!canvas) return null;
+      const logical = fitContain(posterDims.widthIn, posterDims.heightIn, BASE_MAX_W, BASE_MAX_H);
+      return await exportFabricAsMockupJpeg72(
+        canvas,
+        logical.width,
+        logical.height,
+        posterDims,
+        designState.bgColor || '#ffffff'
+      );
+    });
+  }, [posterDims, designState.bgColor]);
+
+  const handleDownloadPng = async (dims: ResolvedPosterDimensions) => {
+    const canvas = fabricRef.current;
+    if (!canvas) return;
+    setExporting(true);
+    setExportProgress(0);
+    try {
+      const logical = fitContain(dims.widthIn, dims.heightIn, BASE_MAX_W, BASE_MAX_H);
+      const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'poster';
+      await exportFabricAs300DpiPng(
+        canvas,
+        logical.width,
+        logical.height,
+        dims,
+        `${slug}-${dims.widthIn}x${dims.heightIn}in-300dpi.png`,
+        (pct) => setExportProgress(pct)
+      );
+    } finally {
+      setExporting(false);
+      setExportProgress(null);
+    }
+  };
+
+  const handleDownloadJpeg = async (dims: ResolvedPosterDimensions) => {
+    const canvas = fabricRef.current;
+    if (!canvas) return;
+    setExporting(true);
+    try {
+      const logical = fitContain(dims.widthIn, dims.heightIn, BASE_MAX_W, BASE_MAX_H);
+      const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'poster';
+      await exportFabricAs300DpiJpeg(
+        canvas,
+        logical.width,
+        logical.height,
+        dims,
+        `${slug}-${dims.widthIn}x${dims.heightIn}in-300dpi.jpg`,
+        designState.bgColor || '#ffffff'
+      );
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const onSelection = (e: any) => {
     const obj = e.selected && e.selected.length === 1 ? e.selected[0] : null;
@@ -432,12 +542,7 @@ export default function PosterEngine({
     setSelectedType('multi');
   };
 
-  const dims = fitContain(
-    parseAndOrientSize(designState.canvasSize, designState.orientation).w,
-    parseAndOrientSize(designState.canvasSize, designState.orientation).h,
-    BASE_MAX_W,
-    BASE_MAX_H
-  );
+  const dims = fitContain(posterDims.widthIn, posterDims.heightIn, BASE_MAX_W, BASE_MAX_H);
 
   return (
     <div className="poster-engine-page">
@@ -564,29 +669,29 @@ export default function PosterEngine({
         </Accordion>
 
         <Accordion title="Canvas Size" isOpen={openSections.size} onToggle={() => toggleAccordion('size')}>
-          <div className="form-row">
-            <label>Print Size</label>
-            <select value={designState.canvasSize} onChange={(e) => handleLayoutChange(e.target.value, designState.orientation)}>
-              {PRINT_SIZES.map((s) => (
-                <option key={s.value} value={s.value}>
-                  {s.label}
-                </option>
-              ))}
-            </select>
-            <div className="orient-group">
-              <button
-                className={`btn ${designState.orientation === 'portrait' ? 'btn-primary' : 'btn-secondary'}`}
-                onClick={() => handleLayoutChange(designState.canvasSize, 'portrait')}
-              >
-                Portrait
-              </button>
-              <button
-                className={`btn ${designState.orientation === 'landscape' ? 'btn-primary' : 'btn-secondary'}`}
-                onClick={() => handleLayoutChange(designState.canvasSize, 'landscape')}
-              >
-                Landscape
-              </button>
-            </div>
+          <div style={{ padding: '0 12px' }}>
+            <PosterSizeControls
+              locale={locale}
+              theme="dark"
+              compact
+              orientation={orientation}
+              ratioId={ratioId}
+              customWidthIn={customWidthIn}
+              customHeightIn={customHeightIn}
+              onOrientationChange={(next) =>
+                applyUnifiedLayout(ratioId, next, customWidthIn, customHeightIn)
+              }
+              onRatioChange={(next) =>
+                applyUnifiedLayout(next, orientation, customWidthIn, customHeightIn)
+              }
+              onCustomSizeChange={(w, h) =>
+                applyUnifiedLayout(ratioId, orientation, w, h)
+              }
+              onDownloadPng={handleDownloadPng}
+              onDownloadJpeg={handleDownloadJpeg}
+              exporting={exporting}
+              exportProgress={exportProgress}
+            />
           </div>
         </Accordion>
 
@@ -596,7 +701,11 @@ export default function PosterEngine({
       <div id="canvas-area">
         <div id="poster-wrapper">
           <div id="poster-container" style={{ width: dims.width * zoom, height: dims.height * zoom }}>
-            <canvas ref={canvasElRef} />
+            <canvas
+              ref={canvasElRef}
+              data-poster-width-in={posterDims.widthIn}
+              data-poster-height-in={posterDims.heightIn}
+            />
           </div>
         </div>
       </div>

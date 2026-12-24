@@ -20,9 +20,21 @@ import {
   generateFilmStripesFromStops,
   type FilmBarcodePreset,
 } from './palettes';
+import { PosterSizeControls } from '@/components/tools/shared/PosterSizeControls';
+import {
+  computePreviewBox,
+  resolvePosterDimensions,
+  type PosterOrientation,
+  type ResolvedPosterDimensions,
+  type UnifiedPosterRatioId,
+} from '@/lib/tools/poster-dimensions';
+import {
+  exportCanvasSourceAs300DpiJpeg,
+  exportCanvasSourceAsMockupJpeg72,
+  exportProceduralPosterAs300DpiPng,
+  registerPosterMockupExporter,
+} from '@/lib/tools/poster-export';
 
-type Orientation = 'vertical' | 'horizontal';
-type AspectKey = '3:4' | '2:3' | '4:5' | '5:7' | 'a-series';
 type StripeStyle = 'slit' | 'solid' | 'gapped';
 
 interface PaperTheme {
@@ -64,17 +76,6 @@ const PAPER_THEMES: PaperTheme[] = [
   },
 ];
 
-const PRINT_RATIOS: Record<
-  AspectKey,
-  { label: string; short: number; long: number; exportShort: number; exportLong: number }
-> = {
-  '3:4': { label: '3:4 (18×24" / 12×16")', short: 1800, long: 2400, exportShort: 2700, exportLong: 3600 },
-  '2:3': { label: '2:3 (16×24" / 24×36")', short: 1600, long: 2400, exportShort: 2400, exportLong: 3600 },
-  '4:5': { label: '4:5 (16×20" / 8×10")', short: 1920, long: 2400, exportShort: 2400, exportLong: 3000 },
-  '5:7': { label: '5:7 (5×7" / 50×70 cm)', short: 1714, long: 2400, exportShort: 2500, exportLong: 3500 },
-  'a-series': { label: { toString: () => 'ISO A2/A3/A4' } as unknown as string, short: 1697, long: 2400, exportShort: 2480, exportLong: 3508 },
-};
-PRINT_RATIOS['a-series'].label = 'ISO A-Series (A2 / A3 / A4)';
 
 const FONTS = [
   { id: 'Playfair Display', label: 'Playfair Display (Editorial Serif)' },
@@ -391,14 +392,22 @@ export default function MovieBarcodeCreator() {
   const [seed, setSeed] = useState<number>(1);
   const [customStripes, setCustomStripes] = useState<string[][] | null>(null);
 
-  const [orientation, setOrientation] = useState<Orientation>('vertical');
-  const [aspectKey, setAspectKey] = useState<AspectKey>('3:4');
+  const [orientation, setOrientation] = useState<PosterOrientation>('portrait');
+  const [ratioId, setRatioId] = useState<UnifiedPosterRatioId>('3:4');
+  const [customWidthIn, setCustomWidthIn] = useState<number>(40);
+  const [customHeightIn, setCustomHeightIn] = useState<number>(53.33);
   const [stripeCount, setStripeCount] = useState<number>(220);
   const [stripeStyle, setStripeStyle] = useState<StripeStyle>('slit');
   const [saturation, setSaturation] = useState<number>(1.05);
   const [contrast, setContrast] = useState<number>(1.05);
   const [showFrame, setShowFrame] = useState<boolean>(true);
   const [showSprockets, setShowSprockets] = useState<boolean>(false);
+  const [exportProgress, setExportProgress] = useState<number | null>(null);
+
+  const posterDims = useMemo(
+    () => resolvePosterDimensions(ratioId, orientation, customWidthIn, customHeightIn),
+    [ratioId, orientation, customWidthIn, customHeightIn]
+  );
 
   const [titleText, setTitleText] = useState<string>(initialPreset.title);
   const [yearText, setYearText] = useState<string>(initialPreset.year);
@@ -470,17 +479,9 @@ export default function MovieBarcodeCreator() {
     );
   }, [rawStripes, saturation, contrast]);
 
-  const renderPosterToCanvas = useCallback(
-    (canvas: HTMLCanvasElement, targetWidth: number, targetHeight: number) => {
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
-
-      canvas.width = targetWidth;
-      canvas.height = targetHeight;
-
-      const W = targetWidth;
-      const H = targetHeight;
-      const isHoriz = orientation === 'horizontal';
+  const drawPosterContent = useCallback(
+    (ctx: CanvasRenderingContext2D, W: number, H: number) => {
+      const isHoriz = W > H * 1.08;
 
       // 1. Archival Paper Background
       ctx.fillStyle = paperColor;
@@ -667,7 +668,6 @@ export default function MovieBarcodeCreator() {
       }
     },
     [
-      orientation,
       paperColor,
       inkColor,
       mutedColor,
@@ -686,15 +686,36 @@ export default function MovieBarcodeCreator() {
     ]
   );
 
+  const renderPosterToCanvas = useCallback(
+    (canvas: HTMLCanvasElement, targetWidth: number, targetHeight: number) => {
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      canvas.width = targetWidth;
+      canvas.height = targetHeight;
+      drawPosterContent(ctx, targetWidth, targetHeight);
+    },
+    [drawPosterContent]
+  );
+
   // Re-render preview canvas cleanly whenever design state changes
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ratio = PRINT_RATIOS[aspectKey];
-    const w = orientation === 'horizontal' ? ratio.long : ratio.short;
-    const h = orientation === 'horizontal' ? ratio.short : ratio.long;
-    renderPosterToCanvas(canvas, w, h);
-  }, [aspectKey, orientation, renderPosterToCanvas]);
+    const box = computePreviewBox(posterDims.aspectRatio, 2400, 2400);
+    renderPosterToCanvas(canvas, box.w, box.h);
+  }, [posterDims.aspectRatio, renderPosterToCanvas]);
+
+  // Register 72 DPI JPEG Mockup Studio exporter
+  useEffect(() => {
+    return registerPosterMockupExporter(async () => {
+      const off = document.createElement('canvas');
+      renderPosterToCanvas(off, posterDims.px72.w, posterDims.px72.h);
+      const dataUrl = await exportCanvasSourceAsMockupJpeg72(off, posterDims, 0.92, paperColor);
+      off.width = 0;
+      off.height = 0;
+      return dataUrl;
+    });
+  }, [posterDims, renderPosterToCanvas, paperColor]);
 
   const applyPreset = (id: string) => {
     const preset = FILM_BARCODE_PRESETS.find((p) => p.id === id);
@@ -916,28 +937,49 @@ export default function MovieBarcodeCreator() {
     reader.readAsDataURL(file);
   }
 
-  async function handleExportPng() {
+  function buildBarcodeFilename(dims: ResolvedPosterDimensions, ext: string): string {
+    const cleanName =
+      (titleText || 'movie-barcode')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '') || 'movie-barcode';
+    return `${cleanName}-barcode-${dims.widthIn}x${dims.heightIn}in-300dpi.${ext}`;
+  }
+
+  async function handleExportPng(dims: ResolvedPosterDimensions = posterDims) {
+    setExporting(true);
+    setExportProgress(0);
+    try {
+      await exportProceduralPosterAs300DpiPng(
+        dims,
+        (ctx, totalW, totalH) => {
+          drawPosterContent(ctx, totalW, totalH);
+        },
+        buildBarcodeFilename(dims, 'png'),
+        (pct) => setExportProgress(pct)
+      );
+    } finally {
+      setExporting(false);
+      setExportProgress(null);
+    }
+  }
+
+  async function handleExportJpeg(dims: ResolvedPosterDimensions = posterDims) {
     setExporting(true);
     try {
-      const ratio = PRINT_RATIOS[aspectKey];
-      const exportW = orientation === 'horizontal' ? ratio.exportLong : ratio.exportShort;
-      const exportH = orientation === 'horizontal' ? ratio.exportShort : ratio.exportLong;
-
-      const exportCanvas = document.createElement('canvas');
-      renderPosterToCanvas(exportCanvas, exportW, exportH);
-
-      const url = exportCanvas.toDataURL('image/png', 1.0);
-      const a = document.createElement('a');
-      const cleanName =
-        (titleText || 'movie-barcode')
-          .toLowerCase()
-          .replace(/[^a-z0-9]+/g, '-')
-          .replace(/^-+|-+$/g, '') || 'movie-barcode';
-      a.href = url;
-      a.download = `${cleanName}-barcode-${orientation}.png`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
+      const renderW = Math.min(dims.px300.w, 10000);
+      const renderH = Math.round(renderW / dims.aspectRatio);
+      const off = document.createElement('canvas');
+      renderPosterToCanvas(off, renderW, renderH);
+      await exportCanvasSourceAs300DpiJpeg(
+        off,
+        dims,
+        buildBarcodeFilename(dims, 'jpg'),
+        0.94,
+        paperColor
+      );
+      off.width = 0;
+      off.height = 0;
     } finally {
       setExporting(false);
     }
@@ -1127,68 +1169,39 @@ export default function MovieBarcodeCreator() {
           <section className="space-y-3 px-5 py-4">
             <div className="text-xs font-semibold text-zinc-200">{c.layoutSection}</div>
 
+            <PosterSizeControls
+              locale={locale}
+              theme="dark"
+              compact
+              orientation={orientation}
+              ratioId={ratioId}
+              customWidthIn={customWidthIn}
+              customHeightIn={customHeightIn}
+              onOrientationChange={setOrientation}
+              onRatioChange={setRatioId}
+              onCustomSizeChange={(w, h) => {
+                setCustomWidthIn(w);
+                setCustomHeightIn(h);
+              }}
+              onDownloadPng={handleExportPng}
+              onDownloadJpeg={handleExportJpeg}
+              exporting={exporting}
+              exportProgress={exportProgress}
+            />
+
             <div>
-              <span className="mb-1.5 block text-[11px] font-medium text-zinc-400">
-                {c.orientationLabel}
-              </span>
-              <div className="grid grid-cols-2 gap-1 rounded-lg bg-[#0E0F12] p-1">
-                <button
-                  type="button"
-                  onClick={() => setOrientation('vertical')}
-                  className={`whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-semibold transition ${
-                    orientation === 'vertical'
-                      ? 'bg-zinc-800 text-white shadow-sm'
-                      : 'text-zinc-400 hover:text-zinc-200'
-                  }`}
-                >
-                  {c.vertical}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setOrientation('horizontal')}
-                  className={`whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-semibold transition ${
-                    orientation === 'horizontal'
-                      ? 'bg-zinc-800 text-white shadow-sm'
-                      : 'text-zinc-400 hover:text-zinc-200'
-                  }`}
-                >
-                  {c.horizontal}
-                </button>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-2">
-              <div>
-                <label className="mb-1 block text-[11px] font-medium text-zinc-400">
-                  {c.ratioLabel}
-                </label>
-                <select
-                  value={aspectKey}
-                  onChange={(e) => setAspectKey(e.target.value as AspectKey)}
-                  className="w-full rounded-lg border border-zinc-700/80 bg-[#0E0F12] px-2.5 py-2 text-xs text-zinc-100 outline-none focus:border-[#F1641E]"
-                >
-                  {(Object.keys(PRINT_RATIOS) as AspectKey[]).map((key) => (
-                    <option key={key} value={key}>
-                      {PRINT_RATIOS[key].label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="mb-1 block text-[11px] font-medium text-zinc-400">
-                  {c.stripeStyleLabel}
-                </label>
-                <select
-                  value={stripeStyle}
-                  onChange={(e) => setStripeStyle(e.target.value as StripeStyle)}
-                  className="w-full rounded-lg border border-zinc-700/80 bg-[#0E0F12] px-2.5 py-2 text-xs text-zinc-100 outline-none focus:border-[#F1641E]"
-                >
-                  <option value="slit">{c.styleSlit}</option>
-                  <option value="solid">{c.styleSolid}</option>
-                  <option value="gapped">{c.styleGapped}</option>
-                </select>
-              </div>
+              <label className="mb-1 block text-[11px] font-medium text-zinc-400">
+                {c.stripeStyleLabel}
+              </label>
+              <select
+                value={stripeStyle}
+                onChange={(e) => setStripeStyle(e.target.value as StripeStyle)}
+                className="w-full rounded-lg border border-zinc-700/80 bg-[#0E0F12] px-2.5 py-2 text-xs text-zinc-100 outline-none focus:border-[#F1641E]"
+              >
+                <option value="slit">{c.styleSlit}</option>
+                <option value="solid">{c.styleSolid}</option>
+                <option value="gapped">{c.styleGapped}</option>
+              </select>
             </div>
 
             <div>
@@ -1469,6 +1482,8 @@ export default function MovieBarcodeCreator() {
           >
             <canvas
               ref={canvasRef}
+              data-poster-width-in={posterDims.widthIn}
+              data-poster-height-in={posterDims.heightIn}
               className="block max-h-[72vh] max-w-full object-contain"
               style={{ width: 'auto', height: 'auto' }}
             />

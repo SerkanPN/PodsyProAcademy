@@ -39,10 +39,20 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
     const isLandscape = config.orientation === 'landscape';
     const isSquare = config.orientation === 'square';
 
-    // Calculate canvas aspect ratio
-    let aspectRatio = size.aspectRatio;
-    if (isLandscape && aspectRatio < 1) aspectRatio = 1 / aspectRatio;
-    if (isSquare) aspectRatio = 1;
+    // Calculate canvas aspect ratio (including custom inches)
+    const customW = config.sizeId === 'custom' ? Math.max(1, config.customWidthIn || size.widthIn) : size.widthIn;
+    const customH = config.sizeId === 'custom' ? Math.max(1, config.customHeightIn || size.heightIn) : size.heightIn;
+    let widthIn = Math.min(customW, customH);
+    let heightIn = Math.max(customW, customH);
+    if (isLandscape) {
+      widthIn = Math.max(customW, customH);
+      heightIn = Math.min(customW, customH);
+    } else if (isSquare) {
+      const side = Math.min(customW, customH);
+      widthIn = side;
+      heightIn = side;
+    }
+    const aspectRatio = widthIn / Math.max(0.1, heightIn);
 
     const artboardLocalRef = useRef<HTMLDivElement | null>(null);
     const safeBoundaryRef = useRef<HTMLDivElement>(null);
@@ -1630,6 +1640,8 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
       <div
         ref={setMergedArtboardRef}
         id="calendar-poster-artboard"
+        data-poster-width-in={Number(widthIn.toFixed(2))}
+        data-poster-height-in={Number(heightIn.toFixed(2))}
         className="poster-artboard group/artboard relative w-full overflow-hidden select-none transition-all duration-300 shadow-2xl"
         style={{
           aspectRatio: `${aspectRatio}`,

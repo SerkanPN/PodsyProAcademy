@@ -1,6 +1,20 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { PosterSizeControls } from '@/components/tools/shared/PosterSizeControls';
+import { useToolLocale } from '@/lib/i18n/tool-i18n';
+import {
+  resolvePosterDimensions,
+  type PosterOrientation,
+  type ResolvedPosterDimensions,
+  type UnifiedPosterRatioId,
+} from '@/lib/tools/poster-dimensions';
+import {
+  exportCanvasSourceAs300DpiJpeg,
+  exportCanvasSourceAs300DpiPng,
+  exportCanvasSourceAsMockupJpeg72,
+  registerPosterMockupExporter,
+} from '@/lib/tools/poster-export';
 
 const GOOGLE_FONTS =[
   "Inter", "Montserrat", "Roboto", "Open Sans", "Oswald", "Lato", "Poppins", 
@@ -19,8 +33,102 @@ export default function AlbumPosterBuilder() {
   const [isFontDropdownOpen, setIsFontDropdownOpen] = useState(false);
   const [activeFont, setActiveFont] = useState("Inter");
 
+  const locale = useToolLocale();
   const [selectedLayouts, setSelectedLayouts] = useState<string[]>([]);
   const [hasAlbumData, setHasAlbumData] = useState(false);
+
+  const [ratioId, setRatioId] = useState<UnifiedPosterRatioId>('iso-a');
+  const [orientation, setOrientation] = useState<PosterOrientation>('portrait');
+  const [customWidthIn, setCustomWidthIn] = useState<number>(40);
+  const [customHeightIn, setCustomHeightIn] = useState<number>(56.57);
+  const [exporting, setExporting] = useState(false);
+  const [exportProgress, setExportProgress] = useState<number | null>(null);
+
+  const posterDims = useMemo(
+    () => resolvePosterDimensions(ratioId, orientation, customWidthIn, customHeightIn),
+    [ratioId, orientation, customWidthIn, customHeightIn]
+  );
+
+  useEffect(() => {
+    const w = window as any;
+    w.albumPosterDims = posterDims;
+    if (w.updateFormat && w.canvas) {
+      w.updateFormat(`${posterDims.widthIn}x${posterDims.heightIn}`);
+    }
+  }, [posterDims]);
+
+  const captureAlbumCanvas = (targetW: number) => {
+    const w = window as any;
+    const c = w.canvas;
+    if (!c) return null;
+    try {
+      c.discardActiveObject?.();
+      c.renderAll?.();
+      const baseW = Math.max(1, c.getWidth?.() || 1);
+      const scale = Math.max(0.1, Math.min(8, targetW / baseW));
+      if (typeof c.toCanvasElement === 'function') {
+        return c.toCanvasElement(scale) as HTMLCanvasElement;
+      }
+      return c.lowerCanvasEl as HTMLCanvasElement | null;
+    } catch {
+      return null;
+    }
+  };
+
+  useEffect(() => {
+    return registerPosterMockupExporter(async () => {
+      const src = captureAlbumCanvas(Math.min(2000, posterDims.px72.w));
+      if (!src) return null;
+      return await exportCanvasSourceAsMockupJpeg72(src, posterDims, 0.92, '#121212');
+    });
+  }, [posterDims]);
+
+  const handleDownloadPng = async (dims: ResolvedPosterDimensions) => {
+    const src = captureAlbumCanvas(Math.min(4000, dims.px300.w));
+    if (!src) return;
+    setExporting(true);
+    setExportProgress(0);
+    try {
+      const slug = ((window as any).albumTitle || 'album-poster')
+        .toString()
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '') || 'album-poster';
+      await exportCanvasSourceAs300DpiPng(
+        src,
+        src.width,
+        src.height,
+        dims,
+        `${slug}-${dims.widthIn}x${dims.heightIn}in-300dpi.png`,
+        (pct) => setExportProgress(pct)
+      );
+    } finally {
+      setExporting(false);
+      setExportProgress(null);
+    }
+  };
+
+  const handleDownloadJpeg = async (dims: ResolvedPosterDimensions) => {
+    const src = captureAlbumCanvas(Math.min(4000, dims.px300.w));
+    if (!src) return;
+    setExporting(true);
+    try {
+      const slug = ((window as any).albumTitle || 'album-poster')
+        .toString()
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '') || 'album-poster';
+      await exportCanvasSourceAs300DpiJpeg(
+        src,
+        dims,
+        `${slug}-${dims.widthIn}x${dims.heightIn}in-300dpi.jpg`,
+        0.94,
+        '#121212'
+      );
+    } finally {
+      setExporting(false);
+    }
+  };
 
   useEffect(() => {
     if (isInitialized.current) return;
@@ -341,7 +449,16 @@ export default function AlbumPosterBuilder() {
     w.fabric.Object.prototype.set({ transparentCorners: false, cornerColor: 'var(--accent)', borderColor: 'var(--accent)', cornerSize: 10, padding: 0, cornerStrokeColor: '#fff', cornerStyle: 'circle' });
 
     w.getCurrentDimensions = function() {
-        return w.FORMAT_SIZES[w.currentFormat];
+        const d: ResolvedPosterDimensions | undefined = w.albumPosterDims;
+        if (d) {
+            const minSide = Math.max(0.1, Math.min(d.widthIn, d.heightIn));
+            const baseScale = 4961 / minSide;
+            return {
+                w: Math.round(d.widthIn * baseScale),
+                h: Math.round(d.heightIn * baseScale),
+            };
+        }
+        return w.FORMAT_SIZES[w.currentFormat] || { w: 4962, h: 7017 };
     };
 
     w.getLayoutMetrics = function() {
@@ -2104,26 +2221,29 @@ export default function AlbumPosterBuilder() {
                 <i className="fas fa-expand"></i> Format Selection <span className="arrow">▼</span>
             </button>
             <div className="accordion-content open">
-                <select id="formatSelect" className="sidebar-control" onChange={(e) => (window as any).updateFormat(e.target.value)}>
-                    <option value="5.83x8.27">A5 (5.83" x 8.27")</option>
-                    <option value="8.27x11.69">A4 (8.27" x 11.69")</option>
-                    <option value="11.69x16.54">A3 (11.69" x 16.54")</option>
-                    <option value="16.54x23.39" selected>A2 (16.54" x 23.39")</option>
-                    <option value="23.39x33.11">A1 (23.39" x 33.11")</option>
-                    <option value="5x7">5" x 7"</option>
-                    <option value="6x8">6" x 8"</option>
-                    <option value="8x10">8" x 10"</option>
-                    <option value="9x11">9" x 11"</option>
-                    <option value="11x14">11" x 14"</option>
-                    <option value="11x17">11" x 17"</option>
-                    <option value="12x16">12" x 16"</option>
-                    <option value="12x18">12" x 18"</option>
-                    <option value="16x20">16" x 20"</option>
-                    <option value="16x24">16" x 24"</option>
-                    <option value="18x24">18" x 24"</option>
-                    <option value="20x30">20" x 30"</option>
-                    <option value="24x36">24" x 36"</option>
-                </select>
+                <PosterSizeControls
+                    locale={locale}
+                    theme="dark"
+                    compact
+                    orientation={orientation}
+                    ratioId={ratioId}
+                    customWidthIn={customWidthIn}
+                    customHeightIn={customHeightIn}
+                    onOrientationChange={(nextOrient) => setOrientation(nextOrient)}
+                    onRatioChange={(nextRatio) => {
+                        setRatioId(nextRatio);
+                        if (nextRatio === '1:1') setOrientation('square');
+                        else if (nextRatio !== 'custom' && orientation === 'square') setOrientation('portrait');
+                    }}
+                    onCustomSizeChange={(w, h) => {
+                        setCustomWidthIn(w);
+                        setCustomHeightIn(h);
+                    }}
+                    onDownloadPng={handleDownloadPng}
+                    onDownloadJpeg={handleDownloadJpeg}
+                    exporting={exporting}
+                    exportProgress={exportProgress}
+                />
             </div>
 
             <button className="accordion-btn open" onClick={(e) => (window as any).toggleAccordion(e.currentTarget)}>
@@ -2251,7 +2371,11 @@ export default function AlbumPosterBuilder() {
             
             <div id="content-area">
                 <div id="poster-frame" style={{ display: "none" }}>
-                    <canvas id="poster-canvas"></canvas>
+                    <canvas
+                        id="poster-canvas"
+                        data-poster-width-in={posterDims.widthIn}
+                        data-poster-height-in={posterDims.heightIn}
+                    ></canvas>
                 </div>
 
                 <div id="variants-view" style={{ display: "flex", width: "100%", flexDirection: "column", paddingBottom: "50px" }}>

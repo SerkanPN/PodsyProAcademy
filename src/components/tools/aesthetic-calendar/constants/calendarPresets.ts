@@ -1,161 +1,29 @@
+import { UNIFIED_POSTER_RATIOS, resolvePosterDimensions } from '@/lib/tools/poster-dimensions';
 import { PosterConfig, PosterSize, ThemePreset } from '../types/calendar';
 
-export const POSTER_SIZES: PosterSize[] = [
-  {
-    id: 'ratio-1-1',
-    name: '1:1 Ratio (40 × 40 in)',
-    category: 'Social & Digital',
-    widthMm: 1016,
-    heightMm: 1016,
-    widthIn: 40,
-    heightIn: 40,
-    aspectRatio: 1,
-    description: '40 × 40 in'
-  },
-  {
-    id: 'ratio-5-6',
-    name: '5:6 Ratio (40 × 48 in)',
-    category: 'Imperial Print',
-    widthMm: 1016,
-    heightMm: 1219,
-    widthIn: 40,
-    heightIn: 48,
-    aspectRatio: 5 / 6,
-    description: '40 × 48 in'
-  },
-  {
-    id: 'ratio-9-11',
-    name: '9:11 Ratio (40 × 48.9 in)',
-    category: 'Imperial Print',
-    widthMm: 1016,
-    heightMm: 1242,
-    widthIn: 40,
-    heightIn: 48.89,
-    aspectRatio: 9 / 11,
-    description: '40 × 48.9 in'
-  },
-  {
-    id: 'ratio-4-5',
-    name: '4:5 Ratio (40 × 50 in)',
-    category: 'Imperial Print',
-    widthMm: 1016,
-    heightMm: 1270,
-    widthIn: 40,
-    heightIn: 50,
-    aspectRatio: 4 / 5,
-    description: '40 × 50 in'
-  },
-  {
-    id: 'ratio-11-14',
-    name: '11:14 Ratio (40 × 50.9 in)',
-    category: 'Imperial Print',
-    widthMm: 1016,
-    heightMm: 1293,
-    widthIn: 40,
-    heightIn: 50.91,
-    aspectRatio: 11 / 14,
-    description: '40 × 50.9 in'
-  },
-  {
-    id: 'ratio-3-4',
-    name: '3:4 Ratio (40 × 53.3 in)',
-    category: 'Imperial Print',
-    widthMm: 1016,
-    heightMm: 1355,
-    widthIn: 40,
-    heightIn: 53.33,
-    aspectRatio: 3 / 4,
-    description: '40 × 53.3 in'
-  },
-  {
-    id: 'ratio-11-15',
-    name: '11:15 Ratio (40 × 54.5 in)',
-    category: 'Imperial Print',
-    widthMm: 1016,
-    heightMm: 1385,
-    widthIn: 40,
-    heightIn: 54.55,
-    aspectRatio: 11 / 15,
-    description: '40 × 54.5 in'
-  },
-  {
-    id: 'ratio-5-7',
-    name: '5:7 Ratio (40 × 56 in)',
-    category: 'Imperial Print',
-    widthMm: 1016,
-    heightMm: 1422,
-    widthIn: 40,
-    heightIn: 56,
-    aspectRatio: 5 / 7,
-    description: '40 × 56 in'
-  },
-  {
-    id: 'ratio-a1',
-    name: 'A1 · ISO Ratio (40 × 56.6 in)',
-    category: 'ISO Metric',
-    widthMm: 1016,
-    heightMm: 1437,
-    widthIn: 40,
-    heightIn: 56.57,
-    aspectRatio: 594 / 841,
-    description: '40 × 56.6 in'
-  },
-  {
-    id: 'ratio-7-10',
-    name: '7:10 Ratio (40 × 57.1 in)',
-    category: 'Imperial Print',
-    widthMm: 1016,
-    heightMm: 1451,
-    widthIn: 40,
-    heightIn: 57.14,
-    aspectRatio: 7 / 10,
-    description: '40 × 57.1 in'
-  },
-  {
-    id: 'ratio-27-40',
-    name: '27:40 Ratio (40 × 59.3 in)',
-    category: 'Imperial Print',
-    widthMm: 1016,
-    heightMm: 1505,
-    widthIn: 40,
-    heightIn: 59.26,
-    aspectRatio: 27 / 40,
-    description: '40 × 59.3 in'
-  },
-  {
-    id: 'ratio-2-3',
-    name: '2:3 Ratio (40 × 60 in)',
-    category: 'Imperial Print',
-    widthMm: 1016,
-    heightMm: 1524,
-    widthIn: 40,
-    heightIn: 60,
-    aspectRatio: 2 / 3,
-    description: '40 × 60 in'
-  },
-  {
-    id: 'ratio-11-17',
-    name: '11:17 Ratio (40 × 61.8 in)',
-    category: 'Imperial Print',
-    widthMm: 1016,
-    heightMm: 1570,
-    widthIn: 40,
-    heightIn: 61.82,
-    aspectRatio: 11 / 17,
-    description: '40 × 61.8 in'
-  },
-  {
-    id: 'ratio-9-16',
-    name: '9:16 Ratio (40 × 71.1 in)',
-    category: 'Social & Digital',
-    widthMm: 1016,
-    heightMm: 1806,
-    widthIn: 40,
-    heightIn: 71.11,
-    aspectRatio: 9 / 16,
-    description: '40 × 71.1 in'
-  }
-];
+export const POSTER_SIZES: PosterSize[] = UNIFIED_POSTER_RATIOS.map((preset) => {
+  const d = resolvePosterDimensions(preset.id, 'portrait');
+  const id =
+    preset.id === 'iso-a'
+      ? 'ratio-a1'
+      : `ratio-${preset.id.replace(/:/g, '-')}`;
+  return {
+    id,
+    name: `${preset.label} (${d.widthIn} × ${d.heightIn} in)`,
+    category:
+      preset.id === 'iso-a'
+        ? 'ISO Metric'
+        : preset.id === '1:1' || preset.id === '9:16' || preset.id === '21:9'
+          ? 'Social & Digital'
+          : 'Imperial Print',
+    widthMm: Math.round(d.widthIn * 25.4),
+    heightMm: Math.round(d.heightIn * 25.4),
+    widthIn: d.widthIn,
+    heightIn: d.heightIn,
+    aspectRatio: preset.shortRatio / preset.longRatio,
+    description: `${d.widthIn} × ${d.heightIn} in`,
+  };
+});
 
 export const THEME_PRESETS: ThemePreset[] = [
   {

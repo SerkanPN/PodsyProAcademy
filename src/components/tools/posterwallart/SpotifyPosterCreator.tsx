@@ -1,10 +1,91 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { PosterSizeControls } from '@/components/tools/shared/PosterSizeControls';
+import { useToolLocale } from '@/lib/i18n/tool-i18n';
+import {
+  resolvePosterDimensions,
+  type PosterOrientation,
+  type ResolvedPosterDimensions,
+  type UnifiedPosterRatioId,
+} from '@/lib/tools/poster-dimensions';
+import {
+  captureDomElementToCanvas,
+  exportCanvasSourceAs300DpiJpeg,
+  exportCanvasSourceAs300DpiPng,
+  exportCanvasSourceAsMockupJpeg72,
+  registerPosterMockupExporter,
+} from '@/lib/tools/poster-export';
 
 
 export default function SpotifyPosterBuilder() {
   const isInitialized = useRef(false);
+  const locale = useToolLocale();
+  const [ratioId, setRatioId] = useState<UnifiedPosterRatioId>('3:4');
+  const [orientation, setOrientation] = useState<PosterOrientation>('portrait');
+  const [customWidthIn, setCustomWidthIn] = useState<number>(40);
+  const [customHeightIn, setCustomHeightIn] = useState<number>(53.33);
+  const [exporting, setExporting] = useState(false);
+  const [exportProgress, setExportProgress] = useState<number | null>(null);
+
+  const posterDims = useMemo(
+    () => resolvePosterDimensions(ratioId, orientation, customWidthIn, customHeightIn),
+    [ratioId, orientation, customWidthIn, customHeightIn]
+  );
+
+  useEffect(() => {
+    const w = window as any;
+    w.spotifyPosterDims = posterDims;
+    w.updateCanvasSize?.();
+  }, [posterDims]);
+
+  useEffect(() => {
+    return registerPosterMockupExporter(async () => {
+      const el = document.getElementById('poster-container');
+      if (!el) return null;
+      const src = await captureDomElementToCanvas(el, Math.min(2000, posterDims.px72.w));
+      return await exportCanvasSourceAsMockupJpeg72(src, posterDims, 0.92, '#121212');
+    });
+  }, [posterDims]);
+
+  const handleDownloadPng = async (dims: ResolvedPosterDimensions) => {
+    const el = document.getElementById('poster-container');
+    if (!el) return;
+    setExporting(true);
+    setExportProgress(0);
+    try {
+      const src = await captureDomElementToCanvas(el, Math.min(3600, dims.px300.w));
+      await exportCanvasSourceAs300DpiPng(
+        src,
+        src.width,
+        src.height,
+        dims,
+        `spotify-poster-${dims.widthIn}x${dims.heightIn}in-300dpi.png`,
+        (pct) => setExportProgress(pct)
+      );
+    } finally {
+      setExporting(false);
+      setExportProgress(null);
+    }
+  };
+
+  const handleDownloadJpeg = async (dims: ResolvedPosterDimensions) => {
+    const el = document.getElementById('poster-container');
+    if (!el) return;
+    setExporting(true);
+    try {
+      const src = await captureDomElementToCanvas(el, Math.min(3600, dims.px300.w));
+      await exportCanvasSourceAs300DpiJpeg(
+        src,
+        dims,
+        `spotify-poster-${dims.widthIn}x${dims.heightIn}in-300dpi.jpg`,
+        0.94,
+        '#121212'
+      );
+    } finally {
+      setExporting(false);
+    }
+  };
   
 
   useEffect(() => {
@@ -48,16 +129,13 @@ export default function SpotifyPosterBuilder() {
       };
 
       w.updateCanvasSize = function() {
-        const selectEl = document.getElementById('canvas-size') as HTMLSelectElement;
-        if(!selectEl) return;
-        const key = selectEl.value;
-        const[w_size, h_size] = w.CANVAS_SIZES[key];
-        const ratio = w_size / h_size;
+        const d: ResolvedPosterDimensions | undefined = w.spotifyPosterDims;
+        const ratio = d ? d.aspectRatio : 3 / 4;
 
         const area = document.getElementById('canvas-area');
-        if(!area) return;
-        const areaW = area.clientWidth - 80;
-        const areaH = area.clientHeight - 80;
+        if (!area) return;
+        const areaW = Math.max(120, area.clientWidth - 80);
+        const areaH = Math.max(120, area.clientHeight - 80);
 
         let pw, ph;
         if (areaW / ratio <= areaH) {
@@ -72,9 +150,9 @@ export default function SpotifyPosterBuilder() {
         ph = Math.floor(ph);
 
         const container = document.getElementById('poster-container');
-        if(container) {
-            container.style.width = pw + 'px';
-            container.style.height = ph + 'px';
+        if (container) {
+          container.style.width = pw + 'px';
+          container.style.height = ph + 'px';
         }
       };
 
@@ -1180,42 +1258,29 @@ export default function SpotifyPosterBuilder() {
 
         <button className="accordion-btn open" onClick={(e) => (window as any).toggleAccordion(e.currentTarget)}>📐 Canvas Size<span className="arrow">▼</span></button>
         <div className="accordion-content open">
-          <div className="form-row">
-            <label>Print Size</label>
-            <select id="canvas-size" defaultValue="30x40" onChange={() => (window as any).updateCanvasSize()}>
-              <option value="5.83x8.27">A5 (5.83" x 8.27")</option>
-              <option value="8.27x11.69">A4 (8.27" x 11.69")</option>
-              <option value="11.69x16.54">A3 (11.69" x 16.54")</option>
-              <option value="16.54x23.39">A2 (16.54" x 23.39")</option>
-              <option value="23.39x33.11">A1 (23.39" x 33.11")</option>
-              <option value="5x7">5" x 7"</option>
-              <option value="6x8">6" x 8"</option>
-              <option value="8x10">8" x 10"</option>
-              <option value="9x11">9" x 11"</option>
-              <option value="11x14">11" x 14"</option>
-              <option value="11x17">11" x 17"</option>
-              <option value="11.7x16.5">11.7" x 16.5"</option>
-              <option value="12x16">12" x 16"</option>
-              <option value="12x18">12" x 18"</option>
-              <option value="16x20">16" x 20"</option>
-              <option value="16x24">16" x 24"</option>
-              <option value="16.5x23.4">16.5" x 23.4"</option>
-              <option value="18x24">18" x 24"</option>
-              <option value="20x30">20" x 30"</option>
-              <option value="22x34">22" x 34"</option>
-              <option value="23.4x33.1">23.4" x 33.1"</option>
-              <option value="24x32">24" x 32"</option>
-              <option value="24x36">24" x 36"</option>
-              <option value="26x36">26" x 36"</option>
-              <option value="28x40">28" x 40"</option>
-              <option value="30x40">30" x 40"</option>
-              <option value="40x50">40" x 50"</option>
-              <option value="50x60">50" x 60"</option>
-              <option value="60x80">60" x 80"</option>
-              <option value="68x80">68" x 80"</option>
-              <option value="88x104">88" x 104"</option>
-            </select>
-          </div>
+          <PosterSizeControls
+            locale={locale}
+            theme="dark"
+            compact
+            orientation={orientation}
+            ratioId={ratioId}
+            customWidthIn={customWidthIn}
+            customHeightIn={customHeightIn}
+            onOrientationChange={(nextOrient) => setOrientation(nextOrient)}
+            onRatioChange={(nextRatio) => {
+              setRatioId(nextRatio);
+              if (nextRatio === '1:1') setOrientation('square');
+              else if (nextRatio !== 'custom' && orientation === 'square') setOrientation('portrait');
+            }}
+            onCustomSizeChange={(w, h) => {
+              setCustomWidthIn(w);
+              setCustomHeightIn(h);
+            }}
+            onDownloadPng={handleDownloadPng}
+            onDownloadJpeg={handleDownloadJpeg}
+            exporting={exporting}
+            exportProgress={exportProgress}
+          />
         </div>
 
         <button className="accordion-btn" onClick={(e) => (window as any).toggleAccordion(e.currentTarget)}>🎵 Spotify Barcode<span className="arrow">▼</span></button>
@@ -1392,7 +1457,12 @@ export default function SpotifyPosterBuilder() {
         </div>
         
         <div id="poster-wrapper">
-          <div id="poster-container" style={{ width: '420px', height: '525px' }}>
+          <div
+            id="poster-container"
+            data-poster-width-in={posterDims.widthIn}
+            data-poster-height-in={posterDims.heightIn}
+            style={{ width: '420px', height: '525px' }}
+          >
             <div id="poster">
               <div id="poster-bg">
                 <div id="poster-bg-img"></div>

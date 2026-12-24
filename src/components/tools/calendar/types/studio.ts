@@ -240,6 +240,8 @@ export interface StudioState {
   weekdayFormat: WeekdayFormat;
   holidayPreset: HolidayPreset;
   aspectRatio: AspectRatio;
+  customWidthIn?: number;
+  customHeightIn?: number;
   autoReflow: boolean;
   snapEnabled: boolean;
   showRulers?: boolean;

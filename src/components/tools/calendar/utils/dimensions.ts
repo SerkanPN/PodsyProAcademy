@@ -1,3 +1,4 @@
+import { UNIFIED_POSTER_RATIOS } from '@/lib/tools/poster-dimensions';
 import type { AspectRatio, PrintDimensions } from '../types/studio';
 
 export const SHORTEST_SIDE_INCHES = 40;
@@ -5,18 +6,19 @@ export const PRINT_DPI = 300;
 const INCH_TO_CM = 2.54;
 
 export const ASPECT_RATIO_PRESETS: AspectRatio[] = [
-  { id: 'retro-611-805', label: '611:805 Retro Poster', w: 611, h: 805, category: 'Classic' },
-  { id: 'iso-a', label: '1:1.414 ISO A-Series', w: 1000, h: 1414, category: 'Classic' },
-  { id: 'portrait-2-3', label: '2:3 Portrait Poster', w: 2, h: 3, category: 'Poster' },
-  { id: 'portrait-3-4', label: '3:4 Classic Poster', w: 3, h: 4, category: 'Poster' },
-  { id: 'portrait-4-5', label: '4:5 Gallery Print', w: 4, h: 5, category: 'Poster' },
-  { id: 'portrait-5-7', label: '5:7 Frame Print', w: 5, h: 7, category: 'Poster' },
-  { id: 'portrait-9-16', label: '9:16 Tall Banner', w: 9, h: 16, category: 'Square & Tall' },
-  { id: 'square-1-1', label: '1:1 Square Print', w: 1, h: 1, category: 'Square & Tall' },
-  { id: 'landscape-4-3', label: '4:3 Landscape', w: 4, h: 3, category: 'Wide' },
-  { id: 'landscape-3-2', label: '3:2 Wide Poster', w: 3, h: 2, category: 'Wide' },
-  { id: 'landscape-16-9', label: '16:9 Widescreen', w: 16, h: 9, category: 'Wide' },
-  { id: 'landscape-21-9', label: '21:9 Panorama', w: 21, h: 9, category: 'Wide' },
+  ...UNIFIED_POSTER_RATIOS.map((preset) => ({
+    id: preset.id,
+    label: preset.label,
+    w: preset.shortRatio,
+    h: preset.longRatio,
+    category: (preset.id === '1:1'
+      ? 'Square & Tall'
+      : preset.id === 'iso-a' || preset.id === '611:805'
+        ? 'Classic'
+        : preset.id === '9:16' || preset.id === '21:9'
+          ? 'Square & Tall'
+          : 'Poster') as AspectRatio['category'],
+  })),
 ];
 
 /**

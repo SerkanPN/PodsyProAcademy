@@ -1,6 +1,20 @@
 'use client';
 
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { PosterSizeControls } from '@/components/tools/shared/PosterSizeControls';
+import { useToolLocale } from '@/lib/i18n/tool-i18n';
+import {
+  resolvePosterDimensions,
+  type ResolvedPosterDimensions,
+  type UnifiedPosterRatioId,
+} from '@/lib/tools/poster-dimensions';
+import {
+  captureDomElementToCanvas,
+  exportCanvasSourceAs300DpiJpeg,
+  exportCanvasSourceAs300DpiPng,
+  exportCanvasSourceAsMockupJpeg72,
+  registerPosterMockupExporter,
+} from '@/lib/tools/poster-export';
 import {
   AlignCenter,
   AlignLeft,
@@ -438,9 +452,85 @@ export function TopMoviesCreator() {
     notifyStatus('Reset poster colors to template defaults');
   };
 
+  const locale = useToolLocale();
+  const [customWidthIn, setCustomWidthIn] = useState<number>(40);
+  const [customHeightIn, setCustomHeightIn] = useState<number>(60);
+  const [exporting, setExporting] = useState(false);
+  const [exportProgress, setExportProgress] = useState<number | null>(null);
+
+  const unifiedRatioId: UnifiedPosterRatioId =
+    ratioKey === 'A1' ? 'iso-a' : (ratioKey as UnifiedPosterRatioId);
+
+  const posterDims = useMemo(
+    () => resolvePosterDimensions(unifiedRatioId, orientationMode, customWidthIn, customHeightIn),
+    [unifiedRatioId, orientationMode, customWidthIn, customHeightIn]
+  );
+
+  useEffect(() => {
+    return registerPosterMockupExporter(async () => {
+      const el = document.getElementById('top-movies-poster-sheet');
+      if (!el) return null;
+      const src = await captureDomElementToCanvas(
+        el,
+        Math.min(2000, posterDims.px72.w)
+      );
+      return await exportCanvasSourceAsMockupJpeg72(
+        src,
+        posterDims,
+        0.92,
+        effectiveTheme.bg || '#ffffff'
+      );
+    });
+  }, [posterDims, effectiveTheme.bg]);
+
+  const handleDownloadPng = async (dims: ResolvedPosterDimensions) => {
+    const el = document.getElementById('top-movies-poster-sheet');
+    if (!el) return;
+    setExporting(true);
+    setExportProgress(0);
+    try {
+      const src = await captureDomElementToCanvas(
+        el,
+        Math.min(3600, dims.px300.w)
+      );
+      await exportCanvasSourceAs300DpiPng(
+        src,
+        src.width,
+        src.height,
+        dims,
+        `${activeTemplate.id}-${dims.widthIn}x${dims.heightIn}in-300dpi.png`,
+        (pct) => setExportProgress(pct)
+      );
+    } finally {
+      setExporting(false);
+      setExportProgress(null);
+    }
+  };
+
+  const handleDownloadJpeg = async (dims: ResolvedPosterDimensions) => {
+    const el = document.getElementById('top-movies-poster-sheet');
+    if (!el) return;
+    setExporting(true);
+    try {
+      const src = await captureDomElementToCanvas(
+        el,
+        Math.min(3600, dims.px300.w)
+      );
+      await exportCanvasSourceAs300DpiJpeg(
+        src,
+        dims,
+        `${activeTemplate.id}-${dims.widthIn}x${dims.heightIn}in-300dpi.jpg`,
+        0.94,
+        effectiveTheme.bg || '#ffffff'
+      );
+    } finally {
+      setExporting(false);
+    }
+  };
+
   const handleOrientationChange = (nextOrient: OrientationMode) => {
     setOrientationMode(nextOrient);
-    if (nextOrient === 'square' && ratioKey !== 'A1') {
+    if (nextOrient === 'square' && ratioKey !== 'A1' && ratioKey !== 'iso-a' && ratioKey !== 'custom') {
       setRatioKey('1:1');
     } else if (nextOrient !== 'square' && ratioKey === '1:1') {
       setRatioKey('3:4');
@@ -451,7 +541,7 @@ export function TopMoviesCreator() {
     setRatioKey(nextRatio);
     if (nextRatio === '1:1') {
       setOrientationMode('square');
-    } else if (orientationMode === 'square') {
+    } else if (nextRatio !== 'custom' && orientationMode === 'square') {
       setOrientationMode(
         activeTemplate.defaultOrientation === 'square' ? 'portrait' : activeTemplate.defaultOrientation
       );
@@ -741,48 +831,28 @@ export function TopMoviesCreator() {
                   </div>
                 )}
 
-                <div className="space-y-1.5">
-                  <span className="font-semibold text-[#141416] block">Orientation</span>
-                  <div className="grid grid-cols-3 gap-1 p-1 bg-[#EAE5DB] rounded-lg">
-                    {(
-                      [
-                        { id: 'portrait', label: 'Portrait' },
-                        { id: 'landscape', label: 'Landscape' },
-                        { id: 'square', label: 'Square' },
-                      ] as const
-                    ).map((opt) => (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() => handleOrientationChange(opt.id)}
-                        className={`py-1.5 text-[11px] font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
-                          orientationMode === opt.id
-                            ? 'bg-white text-[#141416] shadow-xs'
-                            : 'text-[#57534E]'
-                        }`}
-                      >
-                        {opt.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <label className="block space-y-1">
-                  <span className="font-semibold text-[#141416]">
-                    Print Size (A1 &amp; 40&quot; Formats)
-                  </span>
-                  <select
-                    value={ratioKey}
-                    onChange={(e) => handleRatioChange(e.target.value as PrintRatioKey)}
-                    className="w-full px-2.5 py-2 border border-[#DDD7CC] rounded-md bg-[#FAF8F4] text-[#141416] font-mono text-xs"
-                  >
-                    {PRINT_RATIOS.map((r) => (
-                      <option key={r.key} value={r.key}>
-                        {r.label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                <PosterSizeControls
+                  locale={locale}
+                  theme="light"
+                  compact
+                  orientation={orientationMode}
+                  ratioId={unifiedRatioId}
+                  customWidthIn={customWidthIn}
+                  customHeightIn={customHeightIn}
+                  onOrientationChange={(nextOrient) => handleOrientationChange(nextOrient)}
+                  onRatioChange={(nextRatio) => {
+                    handleRatioChange(nextRatio === 'iso-a' ? 'A1' : (nextRatio as PrintRatioKey));
+                  }}
+                  onCustomSizeChange={(w, h) => {
+                    setCustomWidthIn(w);
+                    setCustomHeightIn(h);
+                    setRatioKey('custom');
+                  }}
+                  onDownloadPng={handleDownloadPng}
+                  onDownloadJpeg={handleDownloadJpeg}
+                  exporting={exporting}
+                  exportProgress={exportProgress}
+                />
 
                 <label className="block space-y-1">
                   <span className="font-semibold text-[#141416]">Frame Preview</span>
@@ -1088,6 +1158,8 @@ export function TopMoviesCreator() {
                 movies={activeMovies}
                 ratioKey={ratioKey}
                 orientationMode={orientationMode}
+                customWidthIn={customWidthIn}
+                customHeightIn={customHeightIn}
                 frameMode={frameMode}
                 slotMode={slotMode}
                 zoomPercent={zoomPercent}

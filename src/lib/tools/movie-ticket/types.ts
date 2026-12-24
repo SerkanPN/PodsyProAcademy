@@ -312,6 +312,10 @@ export type MultiPosterFrameStyle = 'minimal-mat' | 'victorian-banner' | 'galler
 export interface MultiPosterSettings {
   layout: MultiPosterLayout;
   aspectRatio: PosterAspectRatio;
+  orientation?: 'portrait' | 'landscape' | 'square';
+  ratioId?: string;
+  customWidthIn?: number;
+  customHeightIn?: number;
   backdropColor: string;
   frameStyle: MultiPosterFrameStyle;
   showFrameBorder: boolean;

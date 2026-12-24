@@ -25,6 +25,8 @@ interface PosterCanvasProps {
   movies: MovieItem[];
   ratioKey: PrintRatioKey;
   orientationMode: OrientationMode;
+  customWidthIn?: number;
+  customHeightIn?: number;
   frameMode: FrameMockupMode;
   slotMode: SlotDisplayMode;
   zoomPercent: number;
@@ -197,6 +199,8 @@ export const PosterCanvas: React.FC<PosterCanvasProps> = ({
   movies,
   ratioKey,
   orientationMode,
+  customWidthIn = 40,
+  customHeightIn = 60,
   frameMode,
   slotMode,
   zoomPercent,
@@ -227,7 +231,7 @@ export const PosterCanvas: React.FC<PosterCanvasProps> = ({
   const scaleZ = zoomPercent / 100;
   const titleFontPx = Math.max(10, headerSettings.titleFontSizePt * 0.72 * scaleZ);
   const brandFontPx = Math.max(5.5, (headerSettings.brandFooterSizePt || 9) * 0.72 * scaleZ);
-  const pageSpec = resolvePageSpec(ratioKey, orientationMode);
+  const pageSpec = resolvePageSpec(ratioKey, orientationMode, customWidthIn, customHeightIn);
   const [edgeColors, setEdgeColors] = useState<Record<string, string>>({});
   const [isDraggingTitle, setIsDraggingTitle] = useState(false);
   const titleDragRef = useRef<{
@@ -523,6 +527,9 @@ export const PosterCanvas: React.FC<PosterCanvasProps> = ({
         {frameMode !== 'flat' ? (
           <div className="p-3 bg-[#F3F0E8] border border-black/10">
             <div
+              id="top-movies-poster-sheet"
+              data-poster-width-in={Math.round((pageSpec.widthMm / 25.4) * 100) / 100}
+              data-poster-height-in={Math.round((pageSpec.heightMm / 25.4) * 100) / 100}
               className="w-full relative overflow-hidden"
               style={{
                 aspectRatio: pageSpec.aspectCss,
@@ -539,6 +546,9 @@ export const PosterCanvas: React.FC<PosterCanvasProps> = ({
           </div>
         ) : (
           <div
+            id="top-movies-poster-sheet"
+            data-poster-width-in={Math.round((pageSpec.widthMm / 25.4) * 100) / 100}
+            data-poster-height-in={Math.round((pageSpec.heightMm / 25.4) * 100) / 100}
             className="w-full relative overflow-hidden"
             style={{
               aspectRatio: pageSpec.aspectCss,

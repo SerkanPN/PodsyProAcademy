@@ -665,6 +665,16 @@ export const InteractiveCanvasStage: React.FC<InteractiveCanvasStageProps> = ({
       <div
         ref={canvasRef}
         data-testid="studio-canvas"
+        data-poster-width-in={
+          state.aspectRatio.id === 'custom' && state.customWidthIn
+            ? state.customWidthIn
+            : computePrintDimensions(state.aspectRatio.w, state.aspectRatio.h, 40, 300).widthIn
+        }
+        data-poster-height-in={
+          state.aspectRatio.id === 'custom' && state.customHeightIn
+            ? state.customHeightIn
+            : computePrintDimensions(state.aspectRatio.w, state.aspectRatio.h, 40, 300).heightIn
+        }
         onClick={(e) => e.stopPropagation()}
         onPointerDown={startMarquee}
         className="relative shadow-[0_14px_48px_rgba(0,0,0,0.22)] shrink-0 overflow-hidden"

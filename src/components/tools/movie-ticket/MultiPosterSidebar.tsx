@@ -40,6 +40,12 @@ import {
   TemplateGroup,
   TicketTemplateId,
 } from '@/lib/tools/movie-ticket/types';
+import { PosterSizeControls } from '@/components/tools/shared/PosterSizeControls';
+import { useToolLocale } from '@/lib/i18n/tool-i18n';
+import {
+  normalizeUnifiedRatioId,
+  type PosterOrientation,
+} from '@/lib/tools/poster-dimensions';
 
 interface MultiPosterSidebarProps {
   doc: MultiPosterDocument;
@@ -63,6 +69,7 @@ export function MultiPosterSidebar({
   onUpdateSettings,
   onApplyCurated,
 }: MultiPosterSidebarProps) {
+  const locale = useToolLocale();
   const [activeTab, setActiveTab] = useState<SidebarTab>('slots');
   const [showTemplatePicker, setShowTemplatePicker] = useState(false);
   const [templateFilter, setTemplateFilter] = useState<'all' | TemplateGroup>('all');
@@ -901,6 +908,28 @@ export function MultiPosterSidebar({
         {/* TAB 2: MAT & BACKDROP */}
         {activeTab === 'mat' && (
           <div className="space-y-4">
+            <PosterSizeControls
+              locale={locale}
+              theme="dark"
+              compact
+              orientation={
+                (doc.settings.orientation as PosterOrientation) ||
+                (doc.settings.aspectRatio === '1:1'
+                  ? 'square'
+                  : doc.settings.aspectRatio === '16:10'
+                    ? 'landscape'
+                    : 'portrait')
+              }
+              ratioId={normalizeUnifiedRatioId(doc.settings.ratioId || doc.settings.aspectRatio)}
+              customWidthIn={doc.settings.customWidthIn ?? 40}
+              customHeightIn={doc.settings.customHeightIn ?? 53.33}
+              onOrientationChange={(next) => onUpdateSettings({ orientation: next })}
+              onRatioChange={(next) => onUpdateSettings({ ratioId: next })}
+              onCustomSizeChange={(w, h) =>
+                onUpdateSettings({ customWidthIn: w, customHeightIn: h })
+              }
+            />
+
             <div>
               <span className="block font-semibold text-zinc-200 uppercase tracking-wider text-[11px] mb-2">
                 Poster Paper Mat Color

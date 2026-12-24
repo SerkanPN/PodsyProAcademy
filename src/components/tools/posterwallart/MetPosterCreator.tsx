@@ -1,22 +1,29 @@
 'use client';
 
 /**
- * METPage.tsx
- * Met Müzesi verilerinden poster oluşturma sayfası
- * Vercel'e deploy edilecek React sayfası
- *
- * posterwallart.shop/met rotasına bağlayın
- *
- * Kurulum:
- *  1. Bu dosyayı src/pages/ altına ekleyin
- *  2. App.tsx'te route ekleyin: <Route path="/met" element={<METPage />} />
- *  3. API_BASE_URL'i kendi cPanel URL'inizle değiştirin
+ * MET Museum Poster Creator
+ * Generates museum-quality posters from The Metropolitan Museum of Art Open Access collection.
  */
 
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { PosterSizeControls } from '@/components/tools/shared/PosterSizeControls';
+import { useToolLocale } from '@/lib/i18n/tool-i18n';
+import {
+  computePreviewBox,
+  formatInches,
+  resolvePosterDimensions,
+  type PosterOrientation,
+  type ResolvedPosterDimensions,
+  type UnifiedPosterRatioId,
+} from '@/lib/tools/poster-dimensions';
+import {
+  exportCanvasSourceAs300DpiJpeg,
+  exportCanvasSourceAs300DpiPng,
+  exportCanvasSourceAsMockupJpeg72,
+  registerPosterMockupExporter,
+} from '@/lib/tools/poster-export';
 
 // ─── Config ──────────────────────────────────────────────────────────────────
-// cPanel'inizdeki PHP API URL'ini buraya yazın
 const API_BASE_URL = '/api/tools/met';
 
 // Poster sizes (px) – kept high-res for print quality
@@ -118,6 +125,23 @@ export default function METPage() {
     fields:         [],
   });
 
+  const locale = useToolLocale();
+  const [orientation, setOrientation] = useState<PosterOrientation>('portrait');
+  const [ratioId, setRatioId] = useState<UnifiedPosterRatioId>('5:7');
+  const [customWidthIn, setCustomWidthIn] = useState<number>(40);
+  const [customHeightIn, setCustomHeightIn] = useState<number>(56);
+  const [exporting, setExporting] = useState(false);
+  const [exportProgress, setExportProgress] = useState<number | null>(null);
+
+  const posterDims = useMemo(
+    () => resolvePosterDimensions(ratioId, orientation, customWidthIn, customHeightIn),
+    [ratioId, orientation, customWidthIn, customHeightIn]
+  );
+  const previewBox = useMemo(
+    () => computePreviewBox(posterDims.aspectRatio, 1800, 1800),
+    [posterDims.aspectRatio]
+  );
+
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const previewRef = useRef<HTMLDivElement>(null);
 
@@ -187,17 +211,19 @@ export default function METPage() {
     setStep(2);
   };
 
-  // ── Step 3: Poster render (Canvas) ───────────────────────────────────────
-  const renderPoster = useCallback(async () => {
-    if (!canvasRef.current || !selectedRecord) return;
-
-    const canvas = canvasRef.current;
-    const { w, h }   = config.size;
-    canvas.width  = w;
+  // ── Step 3: Proportional Canvas Render (used for preview & 300 DPI export) ─
+  const drawPosterToCanvas = useCallback(async (
+    canvas: HTMLCanvasElement,
+    w: number,
+    h: number
+  ) => {
+    if (!selectedRecord) return;
+    canvas.width = w;
     canvas.height = h;
 
     const ctx = canvas.getContext('2d')!;
-    const pad = config.padding;
+    const scale = Math.min(w, h) / 1417;
+    const pad = config.padding * scale;
 
     // Arka plan
     ctx.fillStyle = config.bgColor;
@@ -205,13 +231,14 @@ export default function METPage() {
 
     // Kenarlık
     if (config.showBorder) {
+      const borderW = config.borderWidth * scale;
       ctx.strokeStyle = config.borderColor;
-      ctx.lineWidth   = config.borderWidth;
+      ctx.lineWidth = borderW;
       ctx.strokeRect(
-        config.borderWidth / 2,
-        config.borderWidth / 2,
-        w - config.borderWidth,
-        h - config.borderWidth,
+        borderW / 2,
+        borderW / 2,
+        w - borderW,
+        h - borderW,
       );
     }
 
@@ -226,27 +253,27 @@ export default function METPage() {
 
         const img = await loadImage(imgUrl);
         if (config.imageObjectFit === 'contain') {
-          const scale = Math.min(imgW / img.width, imgH / img.height);
-          const dw    = img.width * scale;
-          const dh    = img.height * scale;
-          const dx    = pad + (imgW - dw) / 2;
+          const imgScale = Math.min(imgW / img.width, imgH / img.height);
+          const dw = img.width * imgScale;
+          const dh = img.height * imgScale;
+          const dx = pad + (imgW - dw) / 2;
           ctx.drawImage(img, dx, yPos, dw, dh);
-          yPos += dh + 32;
+          yPos += dh + 32 * scale;
         } else {
           ctx.save();
           ctx.rect(pad, yPos, imgW, imgH);
           ctx.clip();
-          const scale = Math.max(imgW / img.width, imgH / img.height);
-          const dw    = img.width * scale;
-          const dh    = img.height * scale;
-          const dx    = pad + (imgW - dw) / 2;
-          const dy    = yPos + (imgH - dh) / 2;
+          const imgScale = Math.max(imgW / img.width, imgH / img.height);
+          const dw = img.width * imgScale;
+          const dh = img.height * imgScale;
+          const dx = pad + (imgW - dw) / 2;
+          const dy = yPos + (imgH - dh) / 2;
           ctx.drawImage(img, dx, dy, dw, dh);
           ctx.restore();
-          yPos += imgH + 32;
+          yPos += imgH + 32 * scale;
         }
       } catch {
-        // Görsel yüklenemedi – devam et
+        // Image failed to load – continue rendering text
       }
     }
 
@@ -257,45 +284,109 @@ export default function METPage() {
       const text = selectedRecord[field.column];
       if (!text?.trim()) continue;
 
-      const weight = field.bold   ? 'bold '   : '';
-      const style  = field.italic ? 'italic ' : '';
-      ctx.font      = `${style}${weight}${field.fontSize}px ${config.font}`;
+      const fontSize = Math.max(8, field.fontSize * scale);
+      const weight = field.bold ? 'bold ' : '';
+      const style = field.italic ? 'italic ' : '';
+      ctx.font = `${style}${weight}${fontSize}px ${config.font}`;
       ctx.fillStyle = field.color;
 
       const maxW = w - pad * 2;
       const lines = wrapText(ctx, text, maxW);
 
       for (const line of lines) {
-        if (yPos + field.fontSize > h - pad) break;
+        if (yPos + fontSize > h - pad) break;
 
         if (field.align === 'center') {
           ctx.textAlign = 'center';
-          ctx.fillText(line, w / 2, yPos + field.fontSize);
+          ctx.fillText(line, w / 2, yPos + fontSize);
         } else if (field.align === 'right') {
           ctx.textAlign = 'right';
-          ctx.fillText(line, w - pad, yPos + field.fontSize);
+          ctx.fillText(line, w - pad, yPos + fontSize);
         } else {
           ctx.textAlign = 'left';
-          ctx.fillText(line, pad, yPos + field.fontSize);
+          ctx.fillText(line, pad, yPos + fontSize);
         }
-        yPos += field.fontSize + 6;
+        yPos += fontSize + 6 * scale;
       }
-      yPos += 16; // alan arası boşluk
+      yPos += 16 * scale;
     }
 
     // ── Filigran ─────────────────────────────────────────────────────────
     if (config.showWatermark) {
-      ctx.font      = `14px Arial, sans-serif`;
+      ctx.font = `${Math.max(10, Math.round(14 * scale))}px Arial, sans-serif`;
       ctx.fillStyle = 'rgba(100,100,100,0.4)';
       ctx.textAlign = 'center';
-      ctx.fillText('The Metropolitan Museum of Art | metmuseum.org', w / 2, h - 20);
+      ctx.fillText('The Metropolitan Museum of Art | metmuseum.org', w / 2, h - 20 * scale);
     }
-
   }, [selectedRecord, config]);
+
+  const renderPoster = useCallback(async () => {
+    if (!canvasRef.current || !selectedRecord) return;
+    await drawPosterToCanvas(canvasRef.current, previewBox.w, previewBox.h);
+  }, [selectedRecord, drawPosterToCanvas, previewBox.w, previewBox.h]);
 
   useEffect(() => {
     if (step === 3) renderPoster();
   }, [step, renderPoster]);
+
+  // Register 72 DPI JPEG Mockup Studio exporter
+  useEffect(() => {
+    if (step !== 3 || !selectedRecord) return;
+    return registerPosterMockupExporter(async () => {
+      const c = canvasRef.current;
+      if (!c) return null;
+      return await exportCanvasSourceAsMockupJpeg72(c, posterDims, 0.92, config.bgColor);
+    });
+  }, [step, selectedRecord, posterDims, config.bgColor]);
+
+  const handleDownloadPng = async (dims: ResolvedPosterDimensions) => {
+    if (!selectedRecord) return;
+    setExporting(true);
+    setExportProgress(0);
+    try {
+      const slug = (selectedRecord['Title'] || 'met-artwork')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '') || 'met-poster';
+      const hiRes = computePreviewBox(dims.aspectRatio, 4800, 4800);
+      const off = document.createElement('canvas');
+      await drawPosterToCanvas(off, hiRes.w, hiRes.h);
+      await exportCanvasSourceAs300DpiPng(
+        off,
+        off.width,
+        off.height,
+        dims,
+        `${slug}-${dims.widthIn}x${dims.heightIn}in-300dpi.png`,
+        (pct) => setExportProgress(pct)
+      );
+      off.width = 0;
+      off.height = 0;
+    } finally {
+      setExporting(false);
+      setExportProgress(null);
+    }
+  };
+
+  const handleDownloadJpeg = async (dims: ResolvedPosterDimensions) => {
+    const c = canvasRef.current;
+    if (!c || !selectedRecord) return;
+    setExporting(true);
+    try {
+      const slug = (selectedRecord['Title'] || 'met-artwork')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '') || 'met-poster';
+      await exportCanvasSourceAs300DpiJpeg(
+        c,
+        dims,
+        `${slug}-${dims.widthIn}x${dims.heightIn}in-300dpi.jpg`,
+        0.94,
+        config.bgColor
+      );
+    } finally {
+      setExporting(false);
+    }
+  };
 
     // ─── Render ───────────────────────────────────────────────────────────────
   return (
@@ -590,20 +681,31 @@ export default function METPage() {
                 <button onClick={() => setStep(2)} style={styles.backBtn}>← Back</button>
               </div>
 
-              {/* Size */}
+              {/* Size & Orientation */}
               <div style={styles.section}>
-                <label style={styles.label}>Size</label>
-                <select
-                  style={styles.select}
-                  onChange={e => {
-                    const sz = POSTER_SIZES[parseInt(e.target.value)];
-                    setConfig(prev => ({ ...prev, size: sz }));
+                <PosterSizeControls
+                  locale={locale}
+                  theme="light"
+                  compact
+                  orientation={orientation}
+                  ratioId={ratioId}
+                  customWidthIn={customWidthIn}
+                  customHeightIn={customHeightIn}
+                  onOrientationChange={(nextOrient) => setOrientation(nextOrient)}
+                  onRatioChange={(nextRatio) => {
+                    setRatioId(nextRatio);
+                    if (nextRatio === '1:1') setOrientation('square');
+                    else if (nextRatio !== 'custom' && orientation === 'square') setOrientation('portrait');
                   }}
-                >
-                  {POSTER_SIZES.map((sz, i) => (
-                    <option key={i} value={i}>{sz.label}</option>
-                  ))}
-                </select>
+                  onCustomSizeChange={(w, h) => {
+                    setCustomWidthIn(w);
+                    setCustomHeightIn(h);
+                  }}
+                  onDownloadPng={handleDownloadPng}
+                  onDownloadJpeg={handleDownloadJpeg}
+                  exporting={exporting}
+                  exportProgress={exportProgress}
+                />
               </div>
 
               {/* Background Color */}
@@ -820,11 +922,13 @@ export default function METPage() {
               <div style={styles.canvasWrapper}>
                 <canvas
                   ref={canvasRef}
+                  data-poster-width-in={posterDims.widthIn}
+                  data-poster-height-in={posterDims.heightIn}
                   style={styles.canvas}
                 />
               </div>
               <p style={styles.canvasNote}>
-                Full resolution: {config.size.w} × {config.size.h}px &nbsp;|&nbsp; {config.size.label}
+                {formatInches(posterDims.widthIn)} × {formatInches(posterDims.heightIn)} ({posterDims.widthCm} × {posterDims.heightCm} cm) &nbsp;|&nbsp; {posterDims.px300.w.toLocaleString()} × {posterDims.px300.h.toLocaleString()} px @ 300 DPI
               </p>
             </div>
           </div>

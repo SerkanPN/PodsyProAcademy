@@ -728,6 +728,8 @@ ${SHARED_DIGITAL_FOOTER}`,
   },
 ];
 
+import { UNIFIED_POSTER_RATIOS, resolvePosterDimensions } from '@/lib/tools/poster-dimensions';
+
 export const PRINT_RATIOS: {
   key: PrintRatioKey;
   label: string;
@@ -735,132 +737,58 @@ export const PRINT_RATIOS: {
   inchesLabel: string;
   sizesNote: string;
 }[] = [
+  ...UNIFIED_POSTER_RATIOS.map((preset) => {
+    const d = resolvePosterDimensions(preset.id, 'portrait');
+    const key: PrintRatioKey = preset.id === 'iso-a' ? 'A1' : (preset.id as PrintRatioKey);
+    const inchesLabel = `${d.widthIn} × ${d.heightIn}"`;
+    return {
+      key,
+      label: `${preset.label} (${inchesLabel})`,
+      mmPortrait: [Math.round(d.widthIn * 25.4 * 10) / 10, Math.round(d.heightIn * 25.4 * 10) / 10] as [number, number],
+      inchesLabel,
+      sizesNote: `Shortest edge 40" · ${preset.sizesNote}`,
+    };
+  }),
   {
-    key: 'A1',
-    label: 'A1 (594 × 841 mm)',
-    mmPortrait: [594, 841],
-    inchesLabel: '23.4 × 33.1"',
-    sizesNote: 'Sole ISO A-size · 594 × 841 mm (7016 × 9933 px @ 300 DPI)',
-  },
-  {
-    key: '2:3',
-    label: '2:3 Ratio (40 × 60" · Printify 12×18 / 24×36)',
+    key: 'custom',
+    label: 'Custom Size (inches)',
     mmPortrait: [1016, 1524],
-    inchesLabel: '40 × 60"',
-    sizesNote: 'Shortest edge 40" · 1016 × 1524 mm · Printify 8×12, 12×18, 16×24, 20×30, 24×36"',
-  },
-  {
-    key: '3:4',
-    label: '3:4 Ratio (40 × 53.3" · Printify 12×16 / 18×24)',
-    mmPortrait: [1016, 1354.7],
-    inchesLabel: '40 × 53.3"',
-    sizesNote: 'Shortest edge 40" · 1016 × 1355 mm · Printify 6×8, 9×12, 12×16, 18×24"',
-  },
-  {
-    key: '4:5',
-    label: '4:5 Ratio (40 × 50" · Printify 8×10 / 16×20)',
-    mmPortrait: [1016, 1270],
-    inchesLabel: '40 × 50"',
-    sizesNote: 'Shortest edge 40" · 1016 × 1270 mm · Printify 8×10, 16×20"',
-  },
-  {
-    key: '5:7',
-    label: '5:7 Ratio (40 × 56" · Printify 5×7 / 10×14)',
-    mmPortrait: [1016, 1422.4],
-    inchesLabel: '40 × 56"',
-    sizesNote: 'Shortest edge 40" · 1016 × 1422 mm · Printify 5×7, 10×14, 20×28"',
-  },
-  {
-    key: '11:14',
-    label: '11:14 Ratio (40 × 50.9" · Printify 11×14)',
-    mmPortrait: [1016, 1293.1],
-    inchesLabel: '40 × 50.9"',
-    sizesNote: 'Shortest edge 40" · 1016 × 1293 mm · Printify non-standard 11×14"',
-  },
-  {
-    key: '9:11',
-    label: '9:11 Ratio (40 × 48.9" · Printify 9×11)',
-    mmPortrait: [1016, 1241.8],
-    inchesLabel: '40 × 48.9"',
-    sizesNote: 'Shortest edge 40" · 1016 × 1242 mm · Printify non-standard 9×11"',
-  },
-  {
-    key: '10:13',
-    label: '10:13 Ratio (40 × 52" · Printify 10×13)',
-    mmPortrait: [1016, 1320.8],
-    inchesLabel: '40 × 52"',
-    sizesNote: 'Shortest edge 40" · 1016 × 1321 mm · Printify non-standard 10×13"',
-  },
-  {
-    key: '7:9',
-    label: '7:9 Ratio (40 × 51.4" · Printify 14×18)',
-    mmPortrait: [1016, 1306.3],
-    inchesLabel: '40 × 51.4"',
-    sizesNote: 'Shortest edge 40" · 1016 × 1306 mm · Printify non-standard 14×18 / 7×9"',
-  },
-  {
-    key: '5:6',
-    label: '5:6 Ratio (40 × 48" · Printify 10×12 / 20×24)',
-    mmPortrait: [1016, 1219.2],
-    inchesLabel: '40 × 48"',
-    sizesNote: 'Shortest edge 40" · 1016 × 1219 mm · Printify 10×12 / 20×24"',
-  },
-  {
-    key: '1:1',
-    label: '1:1 Square (40 × 40" · Printify 10×10 / 24×24)',
-    mmPortrait: [1016, 1016],
-    inchesLabel: '40 × 40"',
-    sizesNote: 'Square · Shortest edge 40" · 1016 × 1016 mm · Printify 8×8, 10×10, 12×12, 16×16, 24×24"',
+    inchesLabel: 'Custom',
+    sizesNote: 'Custom width × height in inches @ 300 DPI',
   },
 ];
 
 export function resolvePageSpec(
   ratioKey: PrintRatioKey,
-  orientation: OrientationMode
+  orientation: OrientationMode,
+  customWidthIn: number = 40,
+  customHeightIn: number = 60
 ): {
   widthMm: number;
   heightMm: number;
   aspectCss: string;
   displayLabel: string;
 } {
-  const spec = PRINT_RATIOS.find((r) => r.key === ratioKey) || PRINT_RATIOS[0];
-  const [shortMm, longMm] = spec.mmPortrait;
-
-  if (orientation === 'square') {
-    const sideMm = ratioKey === 'A1' ? shortMm : 1016;
-    const inchNote = ratioKey === 'A1' ? '23.4 × 23.4"' : '40 × 40"';
-    return {
-      widthMm: sideMm,
-      heightMm: sideMm,
-      aspectCss: '1 / 1',
-      displayLabel:
-        ratioKey === 'A1'
-          ? `A1 Square (${Math.round(sideMm)} × ${Math.round(sideMm)} mm)`
-          : `1:1 Square (${inchNote})`,
-    };
-  }
-
-  if (orientation === 'landscape') {
-    const labelSuffix =
-      ratioKey === 'A1'
-        ? 'A1 Landscape (841 × 594 mm)'
-        : `${ratioKey} Landscape (${spec.inchesLabel.split('×').reverse().join('×').trim()})`;
-    return {
-      widthMm: longMm,
-      heightMm: shortMm,
-      aspectCss: `${longMm} / ${shortMm}`,
-      displayLabel: labelSuffix,
-    };
-  }
+  const resolved = resolvePosterDimensions(
+    ratioKey === 'A1' ? 'iso-a' : ratioKey,
+    orientation,
+    customWidthIn,
+    customHeightIn
+  );
+  const widthMm = Math.round(resolved.widthIn * 25.4 * 10) / 10;
+  const heightMm = Math.round(resolved.heightIn * 25.4 * 10) / 10;
+  const orientText =
+    orientation === 'landscape'
+      ? 'Landscape'
+      : orientation === 'square'
+        ? 'Square'
+        : 'Portrait';
 
   return {
-    widthMm: shortMm,
-    heightMm: longMm,
-    aspectCss: `${shortMm} / ${longMm}`,
-    displayLabel:
-      ratioKey === 'A1'
-        ? 'A1 Portrait (594 × 841 mm)'
-        : `${ratioKey} Portrait (${spec.inchesLabel})`,
+    widthMm,
+    heightMm,
+    aspectCss: `${resolved.widthIn} / ${resolved.heightIn}`,
+    displayLabel: `${resolved.ratioLabel} ${orientText} (${resolved.widthIn} × ${resolved.heightIn}")`,
   };
 }
 

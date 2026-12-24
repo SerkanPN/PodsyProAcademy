@@ -1,14 +1,23 @@
 import React from 'react';
-import { Sparkles } from 'lucide-react';
+import { Download, Sparkles } from 'lucide-react';
 import { PosterConfig } from '../types/calendar';
 import { APP_NAME, PUBLISHER_NAME } from '../constants/calendarPresets';
 
 interface StudioHeaderProps {
   config: PosterConfig;
   onChangeConfig: (updater: (prev: PosterConfig) => PosterConfig) => void;
+  onDownloadPng?: () => void;
+  onDownloadJpeg?: () => void;
+  exporting?: boolean;
+  exportProgress?: number | null;
 }
 
-export const StudioHeader: React.FC<StudioHeaderProps> = () => {
+export const StudioHeader: React.FC<StudioHeaderProps> = ({
+  onDownloadPng,
+  onDownloadJpeg,
+  exporting = false,
+  exportProgress = null,
+}) => {
   return (
     <header className="h-14 border-b border-neutral-800 bg-neutral-900/90 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between shrink-0 select-none">
       <div className="flex items-center gap-3">
@@ -31,7 +40,33 @@ export const StudioHeader: React.FC<StudioHeaderProps> = () => {
         </div>
       </div>
 
-      <div className="flex items-center gap-2 sm:gap-3">
+      <div className="flex items-center gap-2 sm:gap-2.5">
+        {onDownloadPng && (
+          <button
+            type="button"
+            disabled={exporting}
+            onClick={onDownloadPng}
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-neutral-950 text-[11px] font-bold transition-colors cursor-pointer"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>
+              {exporting && exportProgress !== null
+                ? `${Math.round(exportProgress)}%`
+                : 'PNG 300 DPI'}
+            </span>
+          </button>
+        )}
+        {onDownloadJpeg && (
+          <button
+            type="button"
+            disabled={exporting}
+            onClick={onDownloadJpeg}
+            className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 disabled:opacity-50 border border-neutral-700 text-neutral-100 text-[11px] font-semibold transition-colors cursor-pointer"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>JPG 300 DPI</span>
+          </button>
+        )}
         <div className="flex items-center px-3 py-1 rounded-lg bg-neutral-800/90 border border-neutral-700/80 text-xs font-mono font-bold text-amber-300">
           <span>YEAR 2027</span>
         </div>

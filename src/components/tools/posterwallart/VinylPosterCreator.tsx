@@ -2,6 +2,13 @@
 
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import * as fabric from 'fabric';
+import { FabricPosterSizeSection } from '@/components/tools/shared/FabricPosterSizeSection';
+import {
+  resolvePosterDimensions,
+  type PosterOrientation,
+  type ResolvedPosterDimensions,
+  type UnifiedPosterRatioId,
+} from '@/lib/tools/poster-dimensions';
 
 const GOOGLE_FONTS = [
   "Inter", "Montserrat", "Roboto", "Open Sans", "Oswald", "Lato", "Poppins", 
@@ -203,8 +210,9 @@ export default function VinylPosterCreator() {
     background: false,
   });
 
-  const [canvasSize, setCanvasSize] = useState('30x40');
-  const [containerDims, setContainerDims] = useState(fitContain(30, 40, BASE_MAX_W, BASE_MAX_H));
+  const [canvasSize, setCanvasSize] = useState<string>('3:4');
+  const [orientation, setOrientation] = useState<PosterOrientation>('portrait');
+  const [containerDims, setContainerDims] = useState(fitContain(40, 53.33, BASE_MAX_W, BASE_MAX_H));
   const [zoom, setZoom] = useState(1);
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -548,10 +556,15 @@ export default function VinylPosterCreator() {
     buildVinylGroup(canvas, containerDims, vinylTextSize, vinylLyrics, vinylScale, vinylFontFamily, vinylTextColor, vinylLabelColor, vinylLabelSize, vinylLetterSpacing, vinylFontWeight, vinylFontStyle);
   }, [containerDims, vinylTextSize, vinylLyrics, vinylScale, vinylFontFamily, vinylTextColor, vinylLabelColor, vinylLabelSize, vinylLetterSpacing, vinylFontWeight, vinylFontStyle]);
 
-  const updateCanvasSize = (value: string) => {
+  const updateCanvasSize = (
+    value: UnifiedPosterRatioId | string,
+    nextOrient: PosterOrientation = orientation,
+    resolvedDims?: ResolvedPosterDimensions
+  ) => {
     setCanvasSize(value);
-    const { w, h } = parseSize(value);
-    const dims = fitContain(w, h, BASE_MAX_W, BASE_MAX_H);
+    setOrientation(nextOrient);
+    const d = resolvedDims ?? resolvePosterDimensions(value, nextOrient);
+    const dims = fitContain(d.widthIn, d.heightIn, BASE_MAX_W, BASE_MAX_H);
     setContainerDims(dims);
     const canvas = fabricRef.current;
     if (!canvas) return;
@@ -1272,14 +1285,18 @@ export default function VinylPosterCreator() {
           &#128208; Canvas Size<span className="arrow">&#9660;</span>
         </button>
         <div className={`accordion-content${openSections.size ? ' open' : ''}`}>
-          <div className="form-row">
-            <label>Print Size</label>
-            <select id="canvas-size" value={canvasSize} onChange={(e) => updateCanvasSize(e.target.value)}>
-              {PRINT_SIZES.map((s) => (
-                <option key={s.value} value={s.value}>{s.label}</option>
-              ))}
-            </select>
-          </div>
+          <FabricPosterSizeSection
+            filenamePrefix={`vinyl-${songTitleText || 'poster'}`}
+            fabricRef={fabricRef}
+            canvasSize={canvasSize}
+            orientation={orientation}
+            logicalDims={containerDims}
+            bgColor={bgColor}
+            theme="dark"
+            onChangeSize={(nextSizeId, nextOrient, _wIn, _hIn, nextDims) => {
+              updateCanvasSize(nextSizeId, nextOrient, nextDims);
+            }}
+          />
         </div>
 
         <button className={`accordion-btn${openSections.texts ? ' open' : ''}`} onClick={() => toggleAccordion('texts')}>

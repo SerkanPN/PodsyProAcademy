@@ -1,4 +1,18 @@
 import React, { useMemo, useRef, useState } from 'react';
+import { PosterSizeControls } from '@/components/tools/shared/PosterSizeControls';
+import { useToolLocale } from '@/lib/i18n/tool-i18n';
+import {
+  normalizeUnifiedRatioId,
+  resolvePosterDimensions,
+  type PosterOrientation,
+  type ResolvedPosterDimensions,
+  type UnifiedPosterRatioId,
+} from '@/lib/tools/poster-dimensions';
+import {
+  captureDomElementToCanvas,
+  exportCanvasSourceAs300DpiJpeg,
+  exportCanvasSourceAs300DpiPng,
+} from '@/lib/tools/poster-export';
 import {
   ArrowLeftRight,
   ImagePlus,
@@ -60,9 +74,65 @@ export const CanvasSettingsPanel: React.FC<CanvasSettingsPanelProps> = ({
   const [newDayColor, setNewDayColor] = useState<string>('#ef4444');
   const [newDayAnnual, setNewDayAnnual] = useState<boolean>(true);
 
+  const locale = useToolLocale();
+  const [exporting, setExporting] = useState(false);
+  const [exportProgress, setExportProgress] = useState<number | null>(null);
   const bgFileRef = useRef<HTMLInputElement>(null);
   const bg = state.months[state.selectedMonth].background;
   const dims = computePrintDimensions(state.aspectRatio.w, state.aspectRatio.h, 40, 300);
+
+  const currentOrientation: PosterOrientation =
+    Math.abs(state.aspectRatio.w / Math.max(0.1, state.aspectRatio.h) - 1) < 0.02
+      ? 'square'
+      : state.aspectRatio.w > state.aspectRatio.h
+        ? 'landscape'
+        : 'portrait';
+
+  const currentRatioId: UnifiedPosterRatioId =
+    state.aspectRatio.id === 'custom'
+      ? 'custom'
+      : normalizeUnifiedRatioId(state.aspectRatio.id.replace(/-swapped$/, ''));
+
+  const handleDownloadPng = async (d: ResolvedPosterDimensions) => {
+    const el = document.querySelector('[data-testid="studio-canvas"]') as HTMLElement | null;
+    if (!el) return;
+    setExporting(true);
+    setExportProgress(0);
+    try {
+      const bgHex = bg.color || state.months[state.selectedMonth].theme.bg || '#ffffff';
+      const src = await captureDomElementToCanvas(el, Math.min(3600, d.px300.w));
+      await exportCanvasSourceAs300DpiPng(
+        src,
+        src.width,
+        src.height,
+        d,
+        `calendar-${state.year}-${d.widthIn}x${d.heightIn}in-300dpi.png`,
+        (pct) => setExportProgress(pct)
+      );
+    } finally {
+      setExporting(false);
+      setExportProgress(null);
+    }
+  };
+
+  const handleDownloadJpeg = async (d: ResolvedPosterDimensions) => {
+    const el = document.querySelector('[data-testid="studio-canvas"]') as HTMLElement | null;
+    if (!el) return;
+    setExporting(true);
+    try {
+      const bgHex = bg.color || state.months[state.selectedMonth].theme.bg || '#ffffff';
+      const src = await captureDomElementToCanvas(el, Math.min(3600, d.px300.w));
+      await exportCanvasSourceAs300DpiJpeg(
+        src,
+        d,
+        `calendar-${state.year}-${d.widthIn}x${d.heightIn}in-300dpi.jpg`,
+        0.94,
+        bgHex
+      );
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const handleAddSpecialDay = () => {
     if (!newDayTitle.trim()) return;
@@ -475,139 +545,78 @@ export const CanvasSettingsPanel: React.FC<CanvasSettingsPanelProps> = ({
         )}
       </section>
 
-      {/* Aspect Ratio & 40-inch Print Dimensions */}
+      {/* Unified Poster Size, Orientation & Custom Inches */}
       <section className="pt-3 border-t border-neutral-200 dark:border-neutral-800 space-y-2.5">
-        <div className="flex items-center justify-between">
-          <h3 className="text-xs font-semibold text-neutral-800 dark:text-neutral-200">
-            Canvas Aspect Ratio
-          </h3>
-          <button
-            type="button"
-            onClick={() =>
-              onChangeAspectRatio({
-                id: 'custom',
-                label: `${state.aspectRatio.h}:${state.aspectRatio.w}`,
-                w: state.aspectRatio.h,
-                h: state.aspectRatio.w,
-                category: 'Custom',
-              })
-            }
-            title="Swap Portrait / Landscape"
-            className="flex items-center gap-1 px-2 py-1 rounded-md border border-neutral-200 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-[11px] font-medium text-neutral-700 dark:text-neutral-200"
-          >
-            <ArrowLeftRight className="w-3 h-3" />
-            Swap
-          </button>
-        </div>
-
-        <div className="grid grid-cols-4 gap-1 bg-neutral-950/70 p-1 rounded-lg border border-neutral-800">
-          {(['All', 'Portrait', 'Landscape', 'Square'] as const).map((tab) => (
-            <button
-              key={tab}
-              type="button"
-              onClick={() => setFormatTab(tab)}
-              className={`py-1 rounded-md text-[11px] font-medium transition-colors ${
-                formatTab === tab
-                  ? 'bg-blue-600 text-white'
-                  : 'text-neutral-400 hover:text-neutral-200'
-              }`}
-            >
-              {tab}
-            </button>
-          ))}
-        </div>
-
-        <div className="grid grid-cols-2 gap-1.5">
-          {filteredPresets.map((preset) => {
-            const active =
-              state.aspectRatio.w === preset.w && state.aspectRatio.h === preset.h;
-            return (
-              <button
-                key={preset.id}
-                type="button"
-                onClick={() => onChangeAspectRatio(preset)}
-                className={`px-2 py-1.5 rounded-lg border text-left transition-colors ${
-                  active
-                    ? 'border-blue-500 bg-blue-950/40 text-blue-300'
-                    : 'border-neutral-800 bg-neutral-900 hover:border-neutral-700 text-neutral-300'
-                }`}
-              >
-                <div className="text-[11px] font-semibold truncate">{preset.label}</div>
-                <div className="text-[10px] text-neutral-400 tabular-nums">
-                  {preset.w}:{preset.h} · {getAspectOrientation(preset.w, preset.h)}
-                </div>
-              </button>
+        <PosterSizeControls
+          locale={locale}
+          theme="dark"
+          compact
+          orientation={currentOrientation}
+          ratioId={currentRatioId}
+          customWidthIn={state.customWidthIn ?? dims.widthIn}
+          customHeightIn={state.customHeightIn ?? dims.heightIn}
+          onOrientationChange={(nextOrient) => {
+            const d = resolvePosterDimensions(
+              currentRatioId,
+              nextOrient,
+              state.customWidthIn ?? dims.widthIn,
+              state.customHeightIn ?? dims.heightIn
             );
-          })}
-        </div>
-
-        {/* Custom Ratio Inputs */}
-        <div className="grid grid-cols-2 gap-2">
-          <label className="block">
-            <span className="text-[11px] text-neutral-500 block mb-1">Custom Width Ratio</span>
-            <input
-              type="number"
-              min={1}
-              max={10000}
-              step="any"
-              value={state.aspectRatio.w}
-              onChange={(e) => {
-                const w = Math.max(0.1, Number(e.target.value) || 1);
-                onChangeAspectRatio({
-                  id: 'custom',
-                  label: `Custom (${w}:${state.aspectRatio.h})`,
-                  w,
-                  h: state.aspectRatio.h,
-                  category: 'Custom',
-                });
-              }}
-              className="w-full px-2.5 py-1.5 text-xs font-mono tabular-nums rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100"
-            />
-          </label>
-          <label className="block">
-            <span className="text-[11px] text-neutral-500 block mb-1">Custom Height Ratio</span>
-            <input
-              type="number"
-              min={1}
-              max={10000}
-              step="any"
-              value={state.aspectRatio.h}
-              onChange={(e) => {
-                const h = Math.max(0.1, Number(e.target.value) || 1);
-                onChangeAspectRatio({
-                  id: 'custom',
-                  label: `Custom (${state.aspectRatio.w}:${h})`,
-                  w: state.aspectRatio.w,
-                  h,
-                  category: 'Custom',
-                });
-              }}
-              className="w-full px-2.5 py-1.5 text-xs font-mono tabular-nums rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100"
-            />
-          </label>
-        </div>
-
-        {/* Physical Print Readout (40" shortest side @ 300 DPI) */}
-        <div className="p-2.5 rounded-lg bg-neutral-100 dark:bg-neutral-800/80 border border-neutral-200 dark:border-neutral-700 space-y-1 text-[11px] tabular-nums">
-          <div className="flex justify-between text-neutral-600 dark:text-neutral-300">
-            <span>Physical Size (Min 40&quot;):</span>
-            <strong className="text-neutral-900 dark:text-neutral-100">
-              {dims.widthIn}&quot; × {dims.heightIn}&quot;
-            </strong>
-          </div>
-          <div className="flex justify-between text-neutral-500 dark:text-neutral-400">
-            <span>Centimeters:</span>
-            <span>
-              {dims.widthCm} × {dims.heightCm} cm
-            </span>
-          </div>
-          <div className="flex justify-between text-neutral-500 dark:text-neutral-400">
-            <span>300 DPI Output:</span>
-            <span>
-              {dims.widthPx.toLocaleString()} × {dims.heightPx.toLocaleString()} px
-            </span>
-          </div>
-        </div>
+            onUpdateState({
+              customWidthIn: currentRatioId === 'custom' ? d.widthIn : undefined,
+              customHeightIn: currentRatioId === 'custom' ? d.heightIn : undefined,
+            });
+            onChangeAspectRatio({
+              id: currentRatioId,
+              label: d.ratioLabel,
+              w: d.widthIn,
+              h: d.heightIn,
+              category: currentRatioId === 'custom' ? 'Custom' : 'Poster',
+            });
+          }}
+          onRatioChange={(nextRatio) => {
+            const nextOrient: PosterOrientation =
+              nextRatio === '1:1'
+                ? 'square'
+                : nextRatio !== 'custom' && currentOrientation === 'square'
+                  ? 'portrait'
+                  : currentOrientation;
+            const d = resolvePosterDimensions(
+              nextRatio,
+              nextOrient,
+              state.customWidthIn ?? dims.widthIn,
+              state.customHeightIn ?? dims.heightIn
+            );
+            onUpdateState({
+              customWidthIn: nextRatio === 'custom' ? d.widthIn : undefined,
+              customHeightIn: nextRatio === 'custom' ? d.heightIn : undefined,
+            });
+            onChangeAspectRatio({
+              id: nextRatio,
+              label: d.ratioLabel,
+              w: d.widthIn,
+              h: d.heightIn,
+              category: nextRatio === 'custom' ? 'Custom' : 'Poster',
+            });
+          }}
+          onCustomSizeChange={(wIn, hIn) => {
+            onUpdateState({
+              customWidthIn: wIn,
+              customHeightIn: hIn,
+            });
+            onChangeAspectRatio({
+              id: 'custom',
+              label: `Custom (${wIn}"×${hIn}")`,
+              w: wIn,
+              h: hIn,
+              category: 'Custom',
+            });
+          }}
+          onDownloadPng={handleDownloadPng}
+          onDownloadJpeg={handleDownloadJpeg}
+          exporting={exporting}
+          exportProgress={exportProgress}
+        />
 
         <label className="flex items-center gap-2 text-xs text-neutral-700 dark:text-neutral-300 cursor-pointer">
           <input

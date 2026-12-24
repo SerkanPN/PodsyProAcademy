@@ -2,6 +2,8 @@
 
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import * as fabric from 'fabric';
+import { FabricPosterSizeSection } from '@/components/tools/shared/FabricPosterSizeSection';
+import { resolvePosterDimensions, type PosterOrientation } from '@/lib/tools/poster-dimensions';
 import { BookOpen, AlignLeft, Sparkles } from 'lucide-react';
 
 const GOOGLE_FONTS = [
@@ -178,12 +180,9 @@ const DPI = 300;
 const BASE_MAX_W = 600;
 const BASE_MAX_H = 800;
 
-function parseAndOrientSize(value: string, orientation: 'portrait' | 'landscape') {
-  const [w, h] = value.split('x').map(Number);
-  if (orientation === 'landscape') {
-    return { w: Math.max(w, h), h: Math.min(w, h) };
-  }
-  return { w: Math.min(w, h), h: Math.max(w, h) };
+function parseAndOrientSize(value: string, orientation: PosterOrientation, customW = 40, customH = 60) {
+  const dims = resolvePosterDimensions(value, orientation, customW, customH);
+  return { w: dims.widthIn, h: dims.heightIn };
 }
 
 function fitContain(wIn: number, hIn: number, maxW: number, maxH: number) {
@@ -205,7 +204,9 @@ export default function TypographyPosterCreator() {
   
   const [activePreset, setActivePreset] = useState<string>('dictionary-mom');
   const [canvasSize, setCanvasSize] = useState<string>('12x18');
-  const [orientation, setOrientation] = useState<'portrait' | 'landscape'>('portrait');
+  const [orientation, setOrientation] = useState<PosterOrientation>('portrait');
+  const [customWidthIn, setCustomWidthIn] = useState<number>(40);
+  const [customHeightIn, setCustomHeightIn] = useState<number>(60);
   const [zoom, setZoom] = useState<number>(1);
 
   // Content State
@@ -576,7 +577,7 @@ export default function TypographyPosterCreator() {
     renderCanvas();
   }, [renderCanvas]);
 
-  const { w, h } = parseAndOrientSize(canvasSize, orientation);
+  const { w, h } = parseAndOrientSize(canvasSize, orientation, customWidthIn, customHeightIn);
   const dims = fitContain(w, h, BASE_MAX_W, BASE_MAX_H);
 
   return (
@@ -680,15 +681,21 @@ export default function TypographyPosterCreator() {
           <span>&#128208; Canvas & Size</span> <span className="arrow">&#9660;</span>
         </button>
         <div className={`accordion-content ${openSections.size ? 'open' : ''}`}>
-          <div className="form-row">
-            <label>Print Dimensions</label>
-            <select value={canvasSize} onChange={(e) => setCanvasSize(e.target.value)}>
-              {PRINT_SIZES.map(s => <option key={s.value} value={s.value}>{s.label}</option>)}
-            </select>
-            <div className="flex gap-2 mt-2">
-              <button className={`btn ${orientation === 'portrait' ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setOrientation('portrait')}>Portrait</button>
-              <button className={`btn ${orientation === 'landscape' ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setOrientation('landscape')}>Landscape</button>
-            </div>
+          <div style={{ padding: '0 12px' }}>
+            <FabricPosterSizeSection
+              filenamePrefix={word || 'typography-poster'}
+              fabricRef={fabricRef}
+              canvasSize={canvasSize}
+              orientation={orientation}
+              logicalDims={dims}
+              bgColor={bgColor}
+              onChangeSize={(sizeId, orient, wIn, hIn) => {
+                setCanvasSize(sizeId);
+                setOrientation(orient);
+                setCustomWidthIn(wIn);
+                setCustomHeightIn(hIn);
+              }}
+            />
           </div>
         </div>
 

@@ -2,6 +2,12 @@ import React from 'react';
 import { POSTER_SIZES, THEME_PRESETS } from '../../constants/calendarPresets';
 import { CalendarPosition, CalendarZoneStyle, PosterConfig, ThemePreset } from '../../types/calendar';
 import { getArrangementOptions } from '../../utils/calendarEngine';
+import { PosterSizeControls } from '@/components/tools/shared/PosterSizeControls';
+import { useToolLocale } from '@/lib/i18n/tool-i18n';
+import {
+  normalizeUnifiedRatioId,
+  type UnifiedPosterRatioId,
+} from '@/lib/tools/poster-dimensions';
 import {
   Sparkles,
   Layers,
@@ -24,7 +30,16 @@ interface ThemePresetsTabProps {
 }
 
 export const ThemePresetsTab: React.FC<ThemePresetsTabProps> = ({ config, onChangeConfig }) => {
+  const locale = useToolLocale();
   const arrangementOptions = getArrangementOptions(config.selectedMonths.length);
+  const ratioId: UnifiedPosterRatioId =
+    config.sizeId === 'custom'
+      ? 'custom'
+      : normalizeUnifiedRatioId(
+          config.sizeId.replace(/^ratio-/, '').replace(/-/g, ':')
+        );
+  const mapRatioToSizeId = (r: UnifiedPosterRatioId) =>
+    r === 'custom' ? 'custom' : r === 'iso-a' ? 'ratio-a1' : `ratio-${r.replace(/:/g, '-')}`;
 
   const handleApplyPreset = (preset: ThemePreset) => {
     onChangeConfig((prev) => ({
@@ -111,53 +126,40 @@ export const ThemePresetsTab: React.FC<ThemePresetsTabProps> = ({ config, onChan
 
   return (
     <div className="space-y-6">
-      {/* SECTION 0: POSTER ASPECT RATIO & ORIENTATION */}
-      <div className="p-3.5 rounded-2xl bg-neutral-950/80 border border-neutral-800 space-y-3">
-        <div>
-          <label className="text-xs font-bold uppercase tracking-wider text-amber-300 block mb-1.5">
-            Aspect Ratio
-          </label>
-          <select
-            value={config.sizeId}
-            onChange={(e) => onChangeConfig((prev) => ({ ...prev, sizeId: e.target.value }))}
-            className="w-full bg-neutral-800/90 border border-neutral-700 text-neutral-200 text-xs rounded-xl p-2.5 outline-none focus:border-amber-500"
-          >
-            {POSTER_SIZES.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div>
-          <label className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400 block mb-1.5">
-            Canvas Orientation
-          </label>
-          <div className="grid grid-cols-3 gap-1.5">
-            {[
-              { id: 'portrait' as const, label: 'Portrait', icon: <RectangleVertical className="w-3.5 h-3.5" /> },
-              { id: 'landscape' as const, label: 'Landscape', icon: <RectangleHorizontal className="w-3.5 h-3.5" /> },
-              { id: 'square' as const, label: 'Square (1:1)', icon: <SquareIcon className="w-3.5 h-3.5" /> },
-            ].map((ori) => {
-              const isSelected = config.orientation === ori.id;
-              return (
-                <button
-                  key={ori.id}
-                  onClick={() => onChangeConfig((prev) => ({ ...prev, orientation: ori.id }))}
-                  className={`py-2 px-2 text-xs font-semibold rounded-xl border transition-all flex items-center justify-center gap-1.5 ${
-                    isSelected
-                      ? 'bg-amber-500/20 text-amber-300 border-amber-500/60'
-                      : 'bg-neutral-900 text-neutral-300 border-neutral-800 hover:border-neutral-700'
-                  }`}
-                >
-                  {ori.icon}
-                  <span>{ori.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
+      {/* SECTION 0: UNIFIED POSTER SIZE, ORIENTATION & CUSTOM INCHES */}
+      <div className="p-3.5 rounded-2xl bg-neutral-950/80 border border-neutral-800">
+        <PosterSizeControls
+          locale={locale}
+          theme="dark"
+          compact
+          orientation={config.orientation}
+          ratioId={ratioId}
+          customWidthIn={config.customWidthIn ?? 40}
+          customHeightIn={config.customHeightIn ?? 60}
+          onOrientationChange={(nextOrient) =>
+            onChangeConfig((prev) => ({ ...prev, orientation: nextOrient }))
+          }
+          onRatioChange={(nextRatio) => {
+            onChangeConfig((prev) => ({
+              ...prev,
+              sizeId: mapRatioToSizeId(nextRatio),
+              orientation:
+                nextRatio === '1:1'
+                  ? 'square'
+                  : nextRatio !== 'custom' && prev.orientation === 'square'
+                    ? 'portrait'
+                    : prev.orientation,
+            }));
+          }}
+          onCustomSizeChange={(w, h) =>
+            onChangeConfig((prev) => ({
+              ...prev,
+              sizeId: 'custom',
+              customWidthIn: w,
+              customHeightIn: h,
+            }))
+          }
+        />
       </div>
 
       {/* SECTION 1: CALENDAR FRAME SIZE & DIMENSIONS */}

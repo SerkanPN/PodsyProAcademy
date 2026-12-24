@@ -2,6 +2,8 @@
 
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import * as fabric from 'fabric';
+import { FabricPosterSizeSection } from '@/components/tools/shared/FabricPosterSizeSection';
+import { resolvePosterDimensions, type PosterOrientation } from '@/lib/tools/poster-dimensions';
 
 
 const GOOGLE_FONTS = [
@@ -118,12 +120,9 @@ interface OrientedSize {
   h: number;
 }
 
-function parseAndOrientSize(value: string, orientation: 'portrait' | 'landscape'): OrientedSize {
-  const [w, h] = value.split('x').map(Number);
-  if (orientation === 'landscape') {
-    return { w: Math.max(w, h), h: Math.min(w, h) };
-  }
-  return { w: Math.min(w, h), h: Math.max(w, h) };
+function parseAndOrientSize(value: string, orientation: PosterOrientation, customW = 40, customH = 60): OrientedSize {
+  const dims = resolvePosterDimensions(value, orientation, customW, customH);
+  return { w: dims.widthIn, h: dims.heightIn };
 }
 
 function fitContain(wIn: number, hIn: number, maxW: number, maxH: number) {
@@ -156,7 +155,7 @@ export default function PatentPosterCreator() {
   const [activePreset, setActivePreset] = useState<string>('vintage-guitar');
 
   const [canvasSize, setCanvasSize] = useState<string>('8.27x11.69');
-  const [orientation, setOrientation] = useState<'portrait' | 'landscape'>('portrait');
+  const [orientation, setOrientation] = useState<PosterOrientation>('portrait');
   const [containerDims, setContainerDims] = useState(() => {
     const { w, h } = parseAndOrientSize('8.27x11.69', 'portrait');
     return fitContain(w, h, BASE_MAX_W, BASE_MAX_H);
@@ -435,12 +434,16 @@ export default function PatentPosterCreator() {
     figLabel, footerText, bgColor, inkColor, gridColor, fontFamily, objectType, showGrid
   ]);
 
-  const handleSizeOrOrientationChange = (newSize: string, newOrient: 'portrait' | 'landscape') => {
-    
+  const handleSizeOrOrientationChange = (
+    newSize: string,
+    newOrient: PosterOrientation,
+    customW = 40,
+    customH = 60
+  ) => {
     setCanvasSize(newSize);
     setOrientation(newOrient);
 
-    const { w, h } = parseAndOrientSize(newSize, newOrient);
+    const { w, h } = parseAndOrientSize(newSize, newOrient, customW, customH);
     const dims = fitContain(w, h, BASE_MAX_W, BASE_MAX_H);
     setContainerDims(dims);
 
@@ -452,6 +455,7 @@ export default function PatentPosterCreator() {
       bgRectRef.current.set({ width: dims.width, height: dims.height });
       bgRectRef.current.set('dirty', true);
     }
+    canvas.requestRenderAll();
   };
 
   return (
@@ -681,27 +685,18 @@ export default function PatentPosterCreator() {
           &#128208; Canvas Size<span className="arrow">&#9660;</span>
         </button>
         <div className={`accordion-content${openSections.size ? ' open' : ''}`}>
-          <div className="form-row">
-            <label>Print Size</label>
-            <select value={canvasSize} onChange={(e) => handleSizeOrOrientationChange(e.target.value, orientation)}>
-              {PRINT_SIZES.map((s) => (
-                <option key={s.value} value={s.value}>{s.label}</option>
-              ))}
-            </select>
-            <div className="orient-group">
-              <button 
-                className={`btn ${orientation === 'portrait' ? 'btn-primary' : 'btn-secondary'}`} 
-                onClick={() => handleSizeOrOrientationChange(canvasSize, 'portrait')}
-              >
-                Portrait
-              </button>
-              <button 
-                className={`btn ${orientation === 'landscape' ? 'btn-primary' : 'btn-secondary'}`} 
-                onClick={() => handleSizeOrOrientationChange(canvasSize, 'landscape')}
-              >
-                Landscape
-              </button>
-            </div>
+          <div style={{ padding: '0 12px' }}>
+            <FabricPosterSizeSection
+              filenamePrefix="patent-poster"
+              fabricRef={fabricRef}
+              canvasSize={canvasSize}
+              orientation={orientation}
+              logicalDims={containerDims}
+              bgColor={bgColor}
+              onChangeSize={(sizeId, orient, wIn, hIn) =>
+                handleSizeOrOrientationChange(sizeId, orient, wIn, hIn)
+              }
+            />
           </div>
         </div>
 

@@ -15,6 +15,20 @@ import {
 } from 'lucide-react';
 import { useToolLocale } from '@/lib/i18n/tool-i18n';
 import type { AppLocale } from '@/lib/types';
+import { PosterSizeControls } from '@/components/tools/shared/PosterSizeControls';
+import {
+  computePreviewBox,
+  resolvePosterDimensions,
+  type PosterOrientation,
+  type ResolvedPosterDimensions,
+  type UnifiedPosterRatioId,
+} from '@/lib/tools/poster-dimensions';
+import {
+  exportCanvasSourceAs300DpiJpeg,
+  exportCanvasSourceAsMockupJpeg72,
+  exportProceduralPosterAs300DpiPng,
+  registerPosterMockupExporter,
+} from '@/lib/tools/poster-export';
 
 interface FilmMosaicPreset {
   id: string;
@@ -248,12 +262,6 @@ const GRID_DENSITIES = [
   { id: '24x34', cols: 24, rows: 34, label: '24 × 34 (816 frames)' },
 ];
 
-const PRINT_RATIOS = [
-  { id: '2:3', label: '2:3 (16×24" / 24×36")', w: 1800, h: 2700, exW: 2400, exH: 3600 },
-  { id: '3:4', label: '3:4 (18×24" / 12×16")', w: 1800, h: 2400, exW: 2700, exH: 3600 },
-  { id: '5:7', label: '5:7 (50×70 cm)', w: 1750, h: 2450, exW: 2500, exH: 3500 },
-  { id: 'a-series', label: 'ISO A2 / A3 / A4', w: 1697, h: 2400, exW: 2480, exH: 3508 },
-];
 
 interface ImdbSearchHit {
   imdbId: string;
@@ -558,10 +566,18 @@ export default function MovieMosaicCreator() {
   const [duration, setDuration] = useState<string>(initial.duration);
 
   const [densityId, setDensityId] = useState<string>('20x28');
-  const [ratioId, setRatioId] = useState<string>('2:3');
+  const [orientation, setOrientation] = useState<PosterOrientation>('portrait');
+  const [ratioId, setRatioId] = useState<UnifiedPosterRatioId>('2:3');
+  const [customWidthIn, setCustomWidthIn] = useState<number>(40);
+  const [customHeightIn, setCustomHeightIn] = useState<number>(60);
   const [tileGap, setTileGap] = useState<number>(1);
   const [showFrame, setShowFrame] = useState<boolean>(true);
   const [seed, setSeed] = useState<number>(1);
+
+  const posterDims = useMemo(
+    () => resolvePosterDimensions(ratioId, orientation, customWidthIn, customHeightIn),
+    [ratioId, orientation, customWidthIn, customHeightIn]
+  );
 
   const [themeId, setThemeId] = useState<string>(MOSAIC_THEMES[0].id);
   const [outerBg, setOuterBg] = useState<string>(MOSAIC_THEMES[0].outerBg);
@@ -582,6 +598,7 @@ export default function MovieMosaicCreator() {
   const [searchResults, setSearchResults] = useState<ImdbSearchHit[]>([]);
   const [searchFeedback, setSearchFeedback] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
+  const [exportProgress, setExportProgress] = useState<number | null>(null);
 
   // Load crisp geometric display/sans fonts for the Interstellar-style header
   useEffect(() => {
@@ -605,16 +622,8 @@ export default function MovieMosaicCreator() {
     [presetId]
   );
 
-  const renderPoster = useCallback(
-    (canvas: HTMLCanvasElement, targetW: number, targetH: number) => {
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
-      canvas.width = targetW;
-      canvas.height = targetH;
-
-      const W = targetW;
-      const H = targetH;
-
+  const drawPosterContent = useCallback(
+    (ctx: CanvasRenderingContext2D, W: number, H: number) => {
       // 1. White Outer Paper Border
       ctx.fillStyle = outerBg;
       ctx.fillRect(0, 0, W, H);
@@ -797,12 +806,35 @@ export default function MovieMosaicCreator() {
     ]
   );
 
+  const renderPoster = useCallback(
+    (canvas: HTMLCanvasElement, targetW: number, targetH: number) => {
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      canvas.width = targetW;
+      canvas.height = targetH;
+      drawPosterContent(ctx, targetW, targetH);
+    },
+    [drawPosterContent]
+  );
+
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ratio = PRINT_RATIOS.find((r) => r.id === ratioId) || PRINT_RATIOS[0];
-    renderPoster(canvas, ratio.w, ratio.h);
-  }, [ratioId, renderPoster]);
+    const box = computePreviewBox(posterDims.aspectRatio, 2400, 2400);
+    renderPoster(canvas, box.w, box.h);
+  }, [posterDims.aspectRatio, renderPoster]);
+
+  // Register 72 DPI JPEG Mockup Studio exporter
+  useEffect(() => {
+    return registerPosterMockupExporter(async () => {
+      const off = document.createElement('canvas');
+      renderPoster(off, posterDims.px72.w, posterDims.px72.h);
+      const dataUrl = await exportCanvasSourceAsMockupJpeg72(off, posterDims, 0.92, outerBg);
+      off.width = 0;
+      off.height = 0;
+      return dataUrl;
+    });
+  }, [posterDims, renderPoster, outerBg]);
 
   const applyPreset = (id: string) => {
     const preset = FILM_MOSAIC_PRESETS.find((p) => p.id === id);
@@ -998,24 +1030,49 @@ export default function MovieMosaicCreator() {
     }
   }
 
-  async function handleExportPng() {
+  function buildMosaicFilename(dims: ResolvedPosterDimensions, ext: string): string {
+    const slugName =
+      (titleText || 'movie-mosaic')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '') || 'movie-mosaic';
+    return `${slugName}-frame-mosaic-${dims.widthIn}x${dims.heightIn}in-300dpi.${ext}`;
+  }
+
+  async function handleExportPng(dims: ResolvedPosterDimensions = posterDims) {
+    setExporting(true);
+    setExportProgress(0);
+    try {
+      await exportProceduralPosterAs300DpiPng(
+        dims,
+        (ctx, totalW, totalH) => {
+          drawPosterContent(ctx, totalW, totalH);
+        },
+        buildMosaicFilename(dims, 'png'),
+        (pct) => setExportProgress(pct)
+      );
+    } finally {
+      setExporting(false);
+      setExportProgress(null);
+    }
+  }
+
+  async function handleExportJpeg(dims: ResolvedPosterDimensions = posterDims) {
     setExporting(true);
     try {
-      const ratio = PRINT_RATIOS.find((r) => r.id === ratioId) || PRINT_RATIOS[0];
-      const exportCanvas = document.createElement('canvas');
-      renderPoster(exportCanvas, ratio.exW, ratio.exH);
-      const url = exportCanvas.toDataURL('image/png', 1.0);
-      const a = document.createElement('a');
-      const slugName =
-        (titleText || 'movie-mosaic')
-          .toLowerCase()
-          .replace(/[^a-z0-9]+/g, '-')
-          .replace(/^-+|-+$/g, '') || 'movie-mosaic';
-      a.href = url;
-      a.download = `${slugName}-frame-mosaic.png`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
+      const renderW = Math.min(dims.px300.w, 10000);
+      const renderH = Math.round(renderW / dims.aspectRatio);
+      const off = document.createElement('canvas');
+      renderPoster(off, renderW, renderH);
+      await exportCanvasSourceAs300DpiJpeg(
+        off,
+        dims,
+        buildMosaicFilename(dims, 'jpg'),
+        0.94,
+        outerBg
+      );
+      off.width = 0;
+      off.height = 0;
     } finally {
       setExporting(false);
     }
@@ -1209,40 +1266,41 @@ export default function MovieMosaicCreator() {
           <section className="space-y-3 px-5 py-4">
             <div className="text-xs font-semibold text-zinc-200">{c.mosaicSection}</div>
 
-            <div className="grid grid-cols-2 gap-2">
-              <div>
-                <label className="mb-1 block text-[11px] font-medium text-zinc-400">
-                  {c.gridDensityLabel}
-                </label>
-                <select
-                  value={densityId}
-                  onChange={(e) => setDensityId(e.target.value)}
-                  className="w-full rounded-lg border border-zinc-700/80 bg-[#0E0F12] px-2.5 py-2 text-xs text-zinc-100 outline-none focus:border-[#F1641E]"
-                >
-                  {GRID_DENSITIES.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
+            <PosterSizeControls
+              locale={locale}
+              theme="dark"
+              compact
+              orientation={orientation}
+              ratioId={ratioId}
+              customWidthIn={customWidthIn}
+              customHeightIn={customHeightIn}
+              onOrientationChange={setOrientation}
+              onRatioChange={setRatioId}
+              onCustomSizeChange={(w, h) => {
+                setCustomWidthIn(w);
+                setCustomHeightIn(h);
+              }}
+              onDownloadPng={handleExportPng}
+              onDownloadJpeg={handleExportJpeg}
+              exporting={exporting}
+              exportProgress={exportProgress}
+            />
 
-              <div>
-                <label className="mb-1 block text-[11px] font-medium text-zinc-400">
-                  {c.ratioLabel}
-                </label>
-                <select
-                  value={ratioId}
-                  onChange={(e) => setRatioId(e.target.value)}
-                  className="w-full rounded-lg border border-zinc-700/80 bg-[#0E0F12] px-2.5 py-2 text-xs text-zinc-100 outline-none focus:border-[#F1641E]"
-                >
-                  {PRINT_RATIOS.map((r) => (
-                    <option key={r.id} value={r.id}>
-                      {r.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
+            <div>
+              <label className="mb-1 block text-[11px] font-medium text-zinc-400">
+                {c.gridDensityLabel}
+              </label>
+              <select
+                value={densityId}
+                onChange={(e) => setDensityId(e.target.value)}
+                className="w-full rounded-lg border border-zinc-700/80 bg-[#0E0F12] px-2.5 py-2 text-xs text-zinc-100 outline-none focus:border-[#F1641E]"
+              >
+                {GRID_DENSITIES.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.label}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <div>
@@ -1454,6 +1512,8 @@ export default function MovieMosaicCreator() {
           >
             <canvas
               ref={canvasRef}
+              data-poster-width-in={posterDims.widthIn}
+              data-poster-height-in={posterDims.heightIn}
               className="block max-h-[75vh] max-w-full object-contain"
               style={{ width: 'auto', height: 'auto' }}
             />

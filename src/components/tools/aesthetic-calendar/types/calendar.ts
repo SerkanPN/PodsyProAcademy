@@ -140,6 +140,8 @@ export interface PosterConfig {
   // Size & Orientation
   sizeId: string;
   orientation: 'portrait' | 'landscape' | 'square';
+  customWidthIn?: number;
+  customHeightIn?: number;
   
   // Layout & Calendar Zone Style
   layout: LayoutMode;

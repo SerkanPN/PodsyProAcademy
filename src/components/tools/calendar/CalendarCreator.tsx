@@ -2,6 +2,14 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  resolvePosterDimensions,
+} from '@/lib/tools/poster-dimensions';
+import {
+  captureDomElementToCanvas,
+  exportCanvasSourceAsMockupJpeg72,
+  registerPosterMockupExporter,
+} from '@/lib/tools/poster-export';
+import {
   ChevronDown,
   Download,
   FolderKanban,
@@ -317,7 +325,42 @@ export default function CalendarCreator() {
   }, [selectedLayerIds.length]);
 
   const currentMonth = state.months[state.selectedMonth];
-  const dims = computePrintDimensions(state.aspectRatio.w, state.aspectRatio.h, 40, 300);
+  const dims =
+    state.aspectRatio.id === 'custom' && state.customWidthIn && state.customHeightIn
+      ? {
+          wRatio: state.customWidthIn,
+          hRatio: state.customHeightIn,
+          widthIn: state.customWidthIn,
+          heightIn: state.customHeightIn,
+          widthCm: Math.round(state.customWidthIn * 2.54 * 10) / 10,
+          heightCm: Math.round(state.customHeightIn * 2.54 * 10) / 10,
+          widthPx: Math.round(state.customWidthIn * 300),
+          heightPx: Math.round(state.customHeightIn * 300),
+          dpi: 300,
+        }
+      : computePrintDimensions(state.aspectRatio.w, state.aspectRatio.h, 40, 300);
+
+  useEffect(() => {
+    const orient =
+      dims.widthIn > dims.heightIn
+        ? 'landscape'
+        : dims.widthIn < dims.heightIn
+          ? 'portrait'
+          : 'square';
+    const posterDims = resolvePosterDimensions(
+      'custom',
+      orient,
+      dims.widthIn,
+      dims.heightIn
+    );
+    return registerPosterMockupExporter(async () => {
+      const el = document.querySelector('[data-testid="studio-canvas"]') as HTMLElement | null;
+      if (!el) return null;
+      const bgHex = currentMonth.background.color || currentMonth.theme.bg || '#ffffff';
+      const src = await captureDomElementToCanvas(el, Math.min(2000, posterDims.px72.w));
+      return await exportCanvasSourceAsMockupJpeg72(src, posterDims, 0.92, bgHex);
+    });
+  }, [dims.widthIn, dims.heightIn, currentMonth.background.color, currentMonth.theme.bg]);
 
   // Systemic layout/typography/layer changes propagate across all 12 months
   const setSystemicLayers = useCallback(

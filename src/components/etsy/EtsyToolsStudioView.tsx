@@ -27,6 +27,7 @@ import {
   TOOL_CATEGORY_LABELS,
   TOOL_CATEGORY_ORDER,
 } from '@/lib/tools/categories';
+import { captureBestMockupJpeg72Dpi } from '@/lib/tools/poster-export';
 import type { ToolCategory } from '@/lib/types';
 
 interface EtsyToolsStudioViewProps {
@@ -63,6 +64,7 @@ export function EtsyToolsStudioView({
   const [query, setQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<ToolCategory | 'all'>('all');
   const [captureError, setCaptureError] = useState<string | null>(null);
+  const [capturing, setCapturing] = useState(false);
 
   const activeTool = useMemo(
     () => tools.find((t) => t.slug === selectedToolSlug && t.isNative && t.allowed) || null,
@@ -99,33 +101,11 @@ export function EtsyToolsStudioView({
     });
   }, [tools, query, selectedCategory, locale]);
 
-  function captureBestCanvasDataUrl(): string | null {
+  async function captureBestCanvasDataUrl(): Promise<string | null> {
     setCaptureError(null);
-    const root = studioWrapperRef.current;
-    if (!root) {
-      setCaptureError(c.captureEmptyError);
-      return null;
-    }
-
-    const canvases = Array.from(root.querySelectorAll('canvas'));
-    let bestCanvas: HTMLCanvasElement | null = null;
-    let bestArea = 0;
-
-    for (const canvas of canvases) {
-      const area = canvas.width * canvas.height;
-      if (area > bestArea && canvas.width > 0 && canvas.height > 0) {
-        bestArea = area;
-        bestCanvas = canvas;
-      }
-    }
-
-    if (!bestCanvas) {
-      setCaptureError(c.captureEmptyError);
-      return null;
-    }
-
+    setCapturing(true);
     try {
-      const dataUrl = bestCanvas.toDataURL('image/png');
+      const dataUrl = await captureBestMockupJpeg72Dpi(studioWrapperRef.current);
       if (!dataUrl || dataUrl.length < 120) {
         setCaptureError(c.captureEmptyError);
         return null;
@@ -134,17 +114,19 @@ export function EtsyToolsStudioView({
     } catch {
       setCaptureError(c.captureEmptyError);
       return null;
+    } finally {
+      setCapturing(false);
     }
   }
 
-  function handleCaptureCanvas() {
-    const dataUrl = captureBestCanvasDataUrl();
+  async function handleCaptureCanvas() {
+    const dataUrl = await captureBestCanvasDataUrl();
     if (dataUrl) onSendArtworkToMockup(dataUrl);
   }
 
-  function handleSaveCurrentCanvas() {
+  async function handleSaveCurrentCanvas() {
     if (!onSaveArtwork) return;
-    const dataUrl = captureBestCanvasDataUrl();
+    const dataUrl = await captureBestCanvasDataUrl();
     if (dataUrl) onSaveArtwork(dataUrl);
   }
 
@@ -210,7 +192,7 @@ export function EtsyToolsStudioView({
               <button
                 type="button"
                 onClick={handleSaveCurrentCanvas}
-                disabled={savingDesign}
+                disabled={savingDesign || capturing}
                 className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 px-3.5 py-2 text-xs font-semibold text-[#212121] hover:border-[#F1641E] hover:text-[#F1641E] disabled:opacity-60 dark:border-white/10 dark:text-neutral-200"
               >
                 <Save className="h-3.5 w-3.5" />
@@ -218,24 +200,39 @@ export function EtsyToolsStudioView({
                   {locale === 'tr'
                     ? savingDesign
                       ? 'Kaydediliyor...'
-                      : 'Tasarımlarıma Kaydet'
+                      : capturing
+                        ? 'Hazırlanıyor...'
+                        : 'Tasarımlarıma Kaydet'
                     : locale === 'id'
                       ? savingDesign
                         ? 'Menyimpan...'
-                        : 'Simpan Desain'
+                        : capturing
+                          ? 'Memproses...'
+                          : 'Simpan Desain'
                       : savingDesign
                         ? 'Saving...'
-                        : 'Save Design'}
+                        : capturing
+                          ? 'Preparing...'
+                          : 'Save Design'}
                 </span>
               </button>
             )}
             <button
               type="button"
               onClick={handleCaptureCanvas}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#F1641E] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#D95314]"
+              disabled={capturing}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#F1641E] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#D95314] disabled:opacity-60"
             >
               <Camera className="h-3.5 w-3.5" />
-              <span>{c.captureCanvasBtn}</span>
+              <span>
+                {capturing
+                  ? locale === 'tr'
+                    ? '72 DPI Hazırlanıyor...'
+                    : locale === 'id'
+                      ? 'Menyiapkan 72 DPI...'
+                      : 'Preparing 72 DPI...'
+                  : c.captureCanvasBtn}
+              </span>
             </button>
           </div>
         </div>

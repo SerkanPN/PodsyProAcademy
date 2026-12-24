@@ -1,8 +1,19 @@
 'use client';
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useMemo, useEffect } from 'react';
 import { DEFAULT_CONFIG, POSTER_SIZES } from './constants/calendarPresets';
 import { PosterConfig, TextLayer } from './types/calendar';
+import {
+  normalizeUnifiedRatioId,
+  resolvePosterDimensions,
+} from '@/lib/tools/poster-dimensions';
+import {
+  captureDomElementToCanvas,
+  exportCanvasSourceAs300DpiJpeg,
+  exportCanvasSourceAs300DpiPng,
+  exportCanvasSourceAsMockupJpeg72,
+  registerPosterMockupExporter,
+} from '@/lib/tools/poster-export';
 import { StudioHeader } from './components/StudioHeader';
 import { PosterArtboard } from './components/PosterArtboard';
 import { CanvasAlignmentBar } from './components/CanvasAlignmentBar';
@@ -40,17 +51,95 @@ export default function AestheticCalendarCreator() {
   const [cropTarget, setCropTarget] = useState<CropTarget | null>(null);
   const [isPlacingText, setIsPlacingText] = useState(false);
 
+  const [exporting, setExporting] = useState(false);
+  const [exportProgress, setExportProgress] = useState<number | null>(null);
+
   const artboardRef = useRef<HTMLDivElement>(null);
 
   const currentSize =
     POSTER_SIZES.find((s) => s.id === config.sizeId) || POSTER_SIZES[0];
 
-  let posterAspectRatio = currentSize.aspectRatio;
-  if (config.orientation === 'landscape' && posterAspectRatio < 1) {
-    posterAspectRatio = 1 / posterAspectRatio;
-  } else if (config.orientation === 'square') {
-    posterAspectRatio = 1;
-  }
+  const ratioId =
+    config.sizeId === 'custom'
+      ? 'custom'
+      : normalizeUnifiedRatioId(
+          config.sizeId.replace(/^ratio-/, '').replace(/-/g, ':')
+        );
+
+  const posterDims = useMemo(
+    () =>
+      resolvePosterDimensions(
+        ratioId,
+        config.orientation,
+        config.customWidthIn ?? 40,
+        config.customHeightIn ?? 60
+      ),
+    [ratioId, config.orientation, config.customWidthIn, config.customHeightIn]
+  );
+
+  const posterAspectRatio = posterDims.aspectRatio;
+
+  useEffect(() => {
+    return registerPosterMockupExporter(async () => {
+      const el = artboardRef.current;
+      if (!el) return null;
+      const src = await captureDomElementToCanvas(
+        el,
+        Math.min(2000, posterDims.px72.w)
+      );
+      return await exportCanvasSourceAsMockupJpeg72(
+        src,
+        posterDims,
+        0.92,
+        config.bgColor || '#ffffff'
+      );
+    });
+  }, [posterDims, config.bgColor]);
+
+  const handleDownloadPng = async () => {
+    const el = artboardRef.current;
+    if (!el) return;
+    setExporting(true);
+    setExportProgress(0);
+    try {
+      const src = await captureDomElementToCanvas(
+        el,
+        Math.min(3600, posterDims.px300.w)
+      );
+      await exportCanvasSourceAs300DpiPng(
+        src,
+        src.width,
+        src.height,
+        posterDims,
+        `aesthetic-calendar-${config.year}-${posterDims.widthIn}x${posterDims.heightIn}in-300dpi.png`,
+        (pct) => setExportProgress(pct)
+      );
+    } finally {
+      setExporting(false);
+      setExportProgress(null);
+    }
+  };
+
+  const handleDownloadJpeg = async () => {
+    const el = artboardRef.current;
+    if (!el) return;
+    setExporting(true);
+    try {
+      const src = await captureDomElementToCanvas(
+        el,
+        Math.min(3600, posterDims.px300.w)
+      );
+      await exportCanvasSourceAs300DpiJpeg(
+        src,
+        posterDims,
+        `aesthetic-calendar-${config.year}-${posterDims.widthIn}x${posterDims.heightIn}in-300dpi.jpg`,
+        0.94,
+        config.bgColor || '#ffffff'
+      );
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const handlePlaceTextAt = (xPct: number, yPct: number) => {
     const count = (config.layers || []).filter((l) => l.type === 'text').length + 1;
@@ -146,7 +235,11 @@ export default function AestheticCalendarCreator() {
         <StudioHeader
           config={config}
           onChangeConfig={setConfig}
-                  />
+          onDownloadPng={handleDownloadPng}
+          onDownloadJpeg={handleDownloadJpeg}
+          exporting={exporting}
+          exportProgress={exportProgress}
+        />
 
         {/* Mobile Tab/Preview Toggle */}
         <div className="lg:hidden flex border-b border-neutral-800 bg-neutral-900 px-4 py-2 justify-between items-center z-30">
@@ -243,9 +336,13 @@ export default function AestheticCalendarCreator() {
             <div className="shrink-0 w-full border-b border-neutral-800/80 bg-neutral-950/90 backdrop-blur-md px-3 sm:px-4 py-2 flex flex-col items-center gap-2 z-20">
               <div className="flex flex-wrap items-center justify-center gap-2 bg-neutral-900/90 px-3.5 py-1.5 rounded-full border border-neutral-800 text-xs text-neutral-300 shadow-lg">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                <span className="font-semibold text-neutral-200">{currentSize.name}</span>
+                <span className="font-semibold text-neutral-200">
+                  {posterDims.widthIn}&quot; × {posterDims.heightIn}&quot;
+                </span>
                 <span className="text-neutral-500">·</span>
-                <span className="text-amber-400 font-mono">300 DPI Print Ready</span>
+                <span className="text-amber-400 font-mono">
+                  {posterDims.px300.w.toLocaleString()} × {posterDims.px300.h.toLocaleString()} px · 300 DPI
+                </span>
 
                 {/* Quick Add & Click-to-Place Text Controls */}
                 <div className="flex items-center gap-1 ml-1 pl-2 border-l border-neutral-800">
