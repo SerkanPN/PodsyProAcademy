@@ -21,6 +21,7 @@ import {
   Package,
   Palette,
   PieChart,
+  Puzzle,
   Radar,
   Rocket,
   ShoppingBag,
@@ -132,6 +133,7 @@ export function EtsySidebar({
             {renderLink('my-favs', <Heart className="h-4 w-4" />, c.items.myFavs)}
             {renderLink('my-shop', <ShoppingBag className="h-4 w-4" />, c.items.myShop)}
             {renderLink('fulfillment', <Package className="h-4 w-4" />, c.items.fulfillment)}
+            {renderLink('chrome-extension', <Puzzle className="h-4 w-4" />, c.items.chromeExtension)}
             <div className="my-2 border-t border-neutral-200 dark:border-white/10" />
             {renderLink('keyword-analysis', <Key className="h-4 w-4" />, c.items.keywordAnalysis)}
             {renderLink('trend-analysis', <TrendingUp className="h-4 w-4" />, c.items.trendAnalysis)}
@@ -177,6 +179,7 @@ export function EtsySidebar({
                   {renderLink('my-favs', <Heart className="h-4 w-4" />, c.items.myFavs)}
                   {renderLink('my-shop', <ShoppingBag className="h-4 w-4" />, c.items.myShop)}
                   {renderLink('fulfillment', <Package className="h-4 w-4" />, c.items.fulfillment)}
+                  {renderLink('chrome-extension', <Puzzle className="h-4 w-4" />, c.items.chromeExtension)}
                 </div>
               )}
             </div>

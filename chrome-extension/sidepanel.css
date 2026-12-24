@@ -1,0 +1,289 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #111114;
+  color: #f4f4f5;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.psp-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.psp-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: #18181c;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.psp-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.psp-logo {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.psp-title {
+  font-weight: 800;
+  font-size: 14px;
+  letter-spacing: -0.01em;
+}
+
+.psp-status {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.psp-status--ok {
+  color: #34d399;
+}
+
+.psp-status--warn {
+  color: #fbbf24;
+}
+
+.psp-status--muted {
+  color: #a1a1aa;
+}
+
+.psp-icon-btn {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: #e4e4e7;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+.psp-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.psp-main {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.psp-card {
+  background: #18181c;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#psp-settings-panel {
+  margin: 12px 14px 0;
+}
+
+.psp-hidden {
+  display: none !important;
+}
+
+.psp-card-title {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #a1a1aa;
+}
+
+.psp-heading {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.psp-sub {
+  margin: 0;
+  font-size: 12px;
+  color: #a1a1aa;
+}
+
+.psp-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.psp-stat {
+  background: #111114;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 10px;
+  padding: 9px 10px;
+}
+
+.psp-stat-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #a1a1aa;
+}
+
+.psp-stat-val {
+  margin-top: 2px;
+  font-size: 16px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.psp-stat-delta {
+  font-size: 11px;
+  color: #34d399;
+  font-weight: 600;
+}
+
+.psp-label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #d4d4d8;
+}
+
+.psp-input {
+  width: 100%;
+  background: #111114;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+  color: #ffffff;
+  padding: 7px 9px;
+  font-size: 12px;
+  outline: none;
+}
+
+.psp-input:focus {
+  border-color: #f1641e;
+}
+
+.psp-row-gap {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.psp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 9px;
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  border: 1px solid transparent;
+  transition: opacity 0.15s ease, background 0.15s ease;
+}
+
+.psp-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.psp-btn--primary {
+  background: #f1641e;
+  color: #ffffff;
+}
+
+.psp-btn--primary:hover {
+  background: #d95314;
+}
+
+.psp-btn--secondary {
+  background: #27272a;
+  color: #f4f4f5;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.psp-btn--ghost {
+  background: transparent;
+  color: #e4e4e7;
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+.psp-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.psp-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #d4d4d8;
+}
+
+.psp-badge--ok {
+  background: rgba(16, 185, 129, 0.14);
+  color: #6ee7b7;
+}
+
+.psp-badge--warn {
+  background: rgba(245, 158, 11, 0.14);
+  color: #fcd34d;
+}
+
+.psp-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.psp-list-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #111114;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.psp-link {
+  color: #fb923c;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.psp-link:hover {
+  text-decoration: underline;
+}
+
+.psp-hint {
+  margin: 0;
+  font-size: 11px;
+  color: #a1a1aa;
+}

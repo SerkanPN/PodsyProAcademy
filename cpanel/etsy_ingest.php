@@ -1135,6 +1135,66 @@ try {
             }
             break;
 
+        case 'extension_scrape':
+            if (!is_array($payload)) break;
+            $rawAction = strtoupper((string)($payload['action_type'] ?? 'OTHER'));
+            $allowedPgActions = ['SALES_SCRAPE', 'ADS_SCRAPE', 'LISTING_EDIT', 'LISTING_DELETE', 'LISTING_CREATE', 'TRACKING_ENTRY', 'OTHER'];
+            $pgAction = in_array($rawAction, $allowedPgActions, true) ? $rawAction : 'OTHER';
+            $sid = (int)($payload['etsy_shop_id'] ?? 0);
+            $shopUuid = null;
+            if ($sid > 0) {
+                $shopUuid = ensureShopUuid($pdo, $sid);
+            } elseif (!empty($payload['shop_name'])) {
+                $findShopStmt = $pdo->prepare('SELECT id, etsy_shop_id FROM shops WHERE LOWER(shop_name) = LOWER(?) LIMIT 1');
+                $findShopStmt->execute([substr((string)$payload['shop_name'], 0, 160)]);
+                $foundShop = $findShopStmt->fetch(PDO::FETCH_ASSOC);
+                if (is_array($foundShop) && !empty($foundShop['id'])) {
+                    $shopUuid = (string)$foundShop['id'];
+                    if ($sid <= 0 && !empty($foundShop['etsy_shop_id'])) {
+                        $sid = (int)$foundShop['etsy_shop_id'];
+                    }
+                }
+            }
+
+            if ($shopUuid !== null) {
+                $extLogStmt = $pdo->prepare(
+                    'INSERT INTO extension_action_log
+                      (id, shop_id, user_id, action_type, target_listing_id, payload, status, created_at, processed_at)
+                     VALUES (?,?,?,?,?,?::jsonb,\'PROCESSED\',now(),now())'
+                );
+                $extLogStmt->execute([
+                    podsy_uuid_v4(),
+                    $shopUuid,
+                    null,
+                    $pgAction,
+                    null,
+                    jsonStr($payload, '{}'),
+                ]);
+
+                if ($rawAction === 'ADS_SCRAPE' && is_array($payload['ads'] ?? null)) {
+                    $ads = $payload['ads'];
+                    $snapDate = substr((string)($ads['snapshot_date'] ?? gmdate('Y-m-d')), 0, 10);
+                    $adsStmt = $pdo->prepare(
+                        'INSERT INTO ads_snapshots
+                          (id, shop_id, listing_id, snapshot_date, spend, clicks, views,
+                           orders_from_ads, revenue_from_ads, roas, source, captured_at)
+                         VALUES (?,?,NULL,?,?,?,?,?,?,?,\'extension_scrape\',now())'
+                    );
+                    $adsStmt->execute([
+                        podsy_uuid_v4(),
+                        $shopUuid,
+                        $snapDate,
+                        (float)($ads['spend'] ?? 0),
+                        (int)($ads['clicks'] ?? 0),
+                        (int)($ads['views'] ?? 0),
+                        (int)($ads['orders_from_ads'] ?? 0),
+                        (float)($ads['revenue_from_ads'] ?? 0),
+                        (float)($ads['roas'] ?? 0),
+                    ]);
+                }
+            }
+            break;
+
         case 'admin_analytics_query':
             $analytics = [
                 'warehouse_counts' => [],

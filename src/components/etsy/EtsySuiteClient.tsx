@@ -59,6 +59,7 @@ import {
   EtsyShopIntelPanels,
 } from '@/components/etsy/EtsyShopIntelPanels';
 import { EtsyWinnerRadarView } from '@/components/etsy/EtsyWinnerRadarView';
+import { EtsyExtensionView } from '@/components/etsy/EtsyExtensionView';
 import type { UserDesignItem } from '@/lib/etsy/designs';
 import type {
   AiModeKey,
@@ -2277,6 +2278,11 @@ export function EtsySuiteClient({
                   }
                 }}
               />
+            )}
+
+            {/* 5c. CHROME EXTENSION BRIDGE */}
+            {activeView === 'chrome-extension' && (
+              <EtsyExtensionView locale={locale} />
             )}
 
             {/* 7. LISTING ANALYSIS & RICH DETAIL VIEW */}

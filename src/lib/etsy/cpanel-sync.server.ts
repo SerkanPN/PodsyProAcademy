@@ -26,6 +26,7 @@ export type CpanelIngestKind =
   | 'competitor_snapshot'
   | 'tracked_listings'
   | 'tracked_shops'
+  | 'extension_scrape'
   | 'admin_analytics_query';
 
 export function isCpanelIngestConfigured(): boolean {

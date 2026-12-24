@@ -23,6 +23,7 @@ const VALID_VIEWS = new Set<EtsyViewKey>([
   'competitor-analysis',
   'market-analysis',
   'winner-radar',
+  'chrome-extension',
   'tools-studio',
   'ai-mockup',
   'ai-listing',

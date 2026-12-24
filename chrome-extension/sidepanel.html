@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PodsyPro Analyzer</title>
+    <link rel="stylesheet" href="sidepanel.css" />
+  </head>
+  <body>
+    <div id="app" class="psp-shell">
+      <header class="psp-header">
+        <div class="psp-brand">
+          <img src="logo.png" alt="PodsyPro" class="psp-logo" />
+          <div>
+            <div class="psp-title">PodsyPro Analyzer</div>
+            <div id="psp-conn-status" class="psp-status psp-status--muted">Bağlantı kontrol ediliyor...</div>
+          </div>
+        </div>
+        <button id="psp-toggle-settings" type="button" class="psp-icon-btn" title="Ayarlar">⚙</button>
+      </header>
+
+      <section id="psp-settings-panel" class="psp-card psp-hidden">
+        <div class="psp-card-title">Uzantı Bağlantı Ayarları</div>
+        <label class="psp-label">Sunucu Adresi
+          <input id="psp-api-base" type="url" class="psp-input" placeholder="https://app.podsy.pro" />
+        </label>
+        <label class="psp-label">PodsyPro Extension Token
+          <input id="psp-token-input" type="password" class="psp-input" placeholder="psp_ext_..." />
+        </label>
+        <div class="psp-row-gap">
+          <button id="psp-save-settings" type="button" class="psp-btn psp-btn--primary">Kaydet</button>
+          <a id="psp-open-token-page" href="#" target="_blank" rel="noreferrer" class="psp-btn psp-btn--ghost">Token Al</a>
+        </div>
+        <p id="psp-settings-feedback" class="psp-hint"></p>
+      </section>
+
+      <main id="psp-main" class="psp-main"></main>
+    </div>
+    <script src="sidepanel.js"></script>
+  </body>
+</html>

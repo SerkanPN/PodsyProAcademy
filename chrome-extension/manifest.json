@@ -1,0 +1,46 @@
+{
+  "manifest_version": 3,
+  "name": "PodsyPro Etsy Analyzer",
+  "version": "2.0.0",
+  "description": "Analyze Etsy listings, shops, sold pages, search niches, and Etsy Ads directly from Chrome's Side Panel and sync with PodsyPro.",
+  "permissions": [
+    "sidePanel",
+    "activeTab",
+    "tabs",
+    "storage"
+  ],
+  "host_permissions": [
+    "*://*.etsy.com/*",
+    "*://*.podsy.pro/*",
+    "http://localhost:3000/*"
+  ],
+  "icons": {
+    "48": "logo.png",
+    "128": "logo.png"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "js": [
+        "content.js"
+      ],
+      "matches": [
+        "*://*.etsy.com/*",
+        "*://*.podsy.pro/*",
+        "http://localhost/*"
+      ]
+    }
+  ],
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "action": {
+    "default_title": "Open PodsyPro Analyzer",
+    "default_icon": {
+      "48": "logo.png",
+      "128": "logo.png"
+    }
+  }
+}

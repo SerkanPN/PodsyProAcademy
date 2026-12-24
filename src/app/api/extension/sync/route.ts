@@ -1,0 +1,476 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { createAdminClient } from '@/lib/supabase/admin';
+import { checkRateLimit } from '@/lib/security/validation';
+import { isMissingTableError } from '@/lib/etsy/server';
+import { pushToCpanelIngest } from '@/lib/etsy/cpanel-sync.server';
+import { upsertListingsIntoPool } from '@/lib/etsy/pool.server';
+import { normalizeKeywordText } from '@/lib/etsy/intel-automation.server';
+import {
+  authenticateExtensionRequest,
+  buildExtensionCorsHeaders,
+} from '@/lib/etsy/extension-auth.server';
+import type { EtsySearchListing } from '@/components/etsy/EtsyShellTypes';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+export const maxDuration = 30;
+
+function safeHttpUrl(raw: unknown, fallback: string): string {
+  if (typeof raw !== 'string') return fallback;
+  const trimmed = raw.trim();
+  if (!trimmed) return fallback;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.toString();
+    }
+  } catch {
+    return fallback;
+  }
+  return fallback;
+}
+
+function toPosInt(val: unknown, max = 1_000_000_000): number {
+  const n = Number(val);
+  if (!Number.isFinite(n) || n < 0) return 0;
+  return Math.min(max, Math.round(n));
+}
+
+function toPosMoney(val: unknown, max = 10_000_000): number {
+  const n = Number(val);
+  if (!Number.isFinite(n) || n < 0) return 0;
+  return Math.min(max, Math.round(n * 100) / 100);
+}
+
+async function logExtensionAction(params: {
+  userId: string;
+  actionType:
+    | 'SALES_SCRAPE'
+    | 'ADS_SCRAPE'
+    | 'LISTING_SCRAPE'
+    | 'SHOP_SCRAPE'
+    | 'SEARCH_SCRAPE'
+    | 'WATCHLIST_ADD'
+    | 'OTHER';
+  shopName?: string | null;
+  etsyShopId?: number | null;
+  etsyListingId?: number | null;
+  payload: Record<string, unknown>;
+}) {
+  const admin = createAdminClient();
+  const { error } = await admin.from('etsy_extension_actions').insert({
+    user_id: params.userId,
+    shop_name: params.shopName ? params.shopName.slice(0, 160) : null,
+    etsy_shop_id: params.etsyShopId ?? null,
+    etsy_listing_id: params.etsyListingId ?? null,
+    action_type: params.actionType,
+    payload: params.payload,
+    status: 'PROCESSED',
+  });
+  if (error && !isMissingTableError(error.code, error.message)) {
+    // Non-blocking audit log
+  }
+}
+
+export async function OPTIONS(request: NextRequest) {
+  return new NextResponse(null, {
+    status: 204,
+    headers: buildExtensionCorsHeaders(request),
+  });
+}
+
+export async function POST(request: NextRequest) {
+  const corsHeaders = buildExtensionCorsHeaders(request);
+  const auth = await authenticateExtensionRequest(request);
+  if (!auth) {
+    return NextResponse.json(
+      { ok: false, error: 'Authentication required' },
+      { status: 401, headers: corsHeaders }
+    );
+  }
+
+  const rate = checkRateLimit(`ext:sync:${auth.userId}`, 60, 60_000);
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { ok: false, error: 'Too many requests' },
+      {
+        status: 429,
+        headers: { ...corsHeaders, 'Retry-After': String(rate.retryAfterSeconds) },
+      }
+    );
+  }
+
+  let body: Record<string, unknown>;
+  try {
+    body = (await request.json()) as Record<string, unknown>;
+  } catch {
+    return NextResponse.json(
+      { ok: false, error: 'Invalid JSON payload' },
+      { status: 400, headers: corsHeaders }
+    );
+  }
+
+  const type = String(body.type || '').trim().toLowerCase();
+  const admin = createAdminClient();
+
+  if (type === 'listing_scrape') {
+    const listingId = toPosInt(body.listingId, Number.MAX_SAFE_INTEGER);
+    if (!listingId) {
+      return NextResponse.json(
+        { ok: false, error: 'Valid listingId is required' },
+        { status: 400, headers: corsHeaders }
+      );
+    }
+
+    const title = String(body.title || `Listing #${listingId}`).trim().slice(0, 500);
+    const price = toPosMoney(body.price);
+    const currency = String(body.currency || 'USD').trim().slice(0, 12) || 'USD';
+    const shopName = body.shopName ? String(body.shopName).trim().slice(0, 160) : null;
+    const shopId = body.shopId ? toPosInt(body.shopId, Number.MAX_SAFE_INTEGER) : null;
+    const tags = Array.isArray(body.tags)
+      ? body.tags.map((t) => String(t || '').trim().slice(0, 40)).filter(Boolean).slice(0, 13)
+      : [];
+    const imageUrl = body.imageUrl ? safeHttpUrl(body.imageUrl, '') || null : null;
+    const listingUrl = safeHttpUrl(body.url, `https://www.etsy.com/listing/${listingId}`);
+
+    const listingRecord: EtsySearchListing = {
+      listing_id: listingId,
+      title,
+      description: String(body.description || '').slice(0, 12000),
+      state: 'active',
+      price,
+      currency_code: currency,
+      views: toPosInt(body.views),
+      num_favorers: toPosInt(body.numFavorers),
+      quantity: Math.max(1, toPosInt(body.quantity || 1)),
+      listing_type: body.isDigital ? 'download' : 'physical',
+      is_digital: Boolean(body.isDigital),
+      tags,
+      materials: [],
+      url: listingUrl,
+      image_url: imageUrl,
+      shop_id: shopId,
+      shop_name: shopName,
+      shop_review_count: body.totalReviews ? toPosInt(body.totalReviews) : null,
+      shop_review_average:
+        body.itemAverage !== undefined && Number.isFinite(Number(body.itemAverage))
+          ? Math.min(5, Math.max(0, Number(body.itemAverage)))
+          : null,
+    };
+
+    await upsertListingsIntoPool(auth.userId, [listingRecord]);
+
+    const actionPayload = {
+      action_type: 'LISTING_SCRAPE',
+      etsy_listing_id: listingId,
+      etsy_shop_id: shopId,
+      shop_name: shopName,
+      price,
+      currency,
+      totalReviews: listingRecord.shop_review_count,
+      itemAverage: listingRecord.shop_review_average,
+      tagsCount: tags.length,
+    };
+
+    await logExtensionAction({
+      userId: auth.userId,
+      actionType: 'LISTING_SCRAPE',
+      shopName,
+      etsyShopId: shopId,
+      etsyListingId: listingId,
+      payload: actionPayload,
+    });
+
+    void pushToCpanelIngest('listing', [listingRecord]);
+    void pushToCpanelIngest('extension_scrape', actionPayload);
+
+    return NextResponse.json(
+      { ok: true, type, listingId, synced: true },
+      { headers: corsHeaders }
+    );
+  }
+
+  if (type === 'shop_scrape') {
+    const shopName = String(body.shopName || '').trim().slice(0, 160);
+    if (!shopName) {
+      return NextResponse.json(
+        { ok: false, error: 'shopName is required' },
+        { status: 400, headers: corsHeaders }
+      );
+    }
+
+    const totalSales = toPosInt(body.totalSales);
+    const activeListings = toPosInt(body.activeListings);
+    const shopId = body.shopId ? toPosInt(body.shopId, Number.MAX_SAFE_INTEGER) : null;
+
+    if (shopId) {
+      await admin
+        .from('etsy_shops_pool')
+        .upsert(
+          {
+            shop_id: shopId,
+            shop_name: shopName,
+            title: body.shopTitle ? String(body.shopTitle).slice(0, 255) : null,
+            url: `https://www.etsy.com/shop/${encodeURIComponent(shopName)}`,
+            transaction_sold_count: totalSales,
+            listing_active_count: activeListings,
+            last_seen_at: new Date().toISOString(),
+            last_fetched_by: auth.userId,
+          },
+          { onConflict: 'shop_id' }
+        )
+        .then(() => undefined, () => undefined);
+    }
+
+    const actionPayload = {
+      action_type: 'SHOP_SCRAPE',
+      etsy_shop_id: shopId,
+      shop_name: shopName,
+      totalSales,
+      activeListings,
+      isSalesPublic: Boolean(body.isSalesPublic),
+      salesUrl: body.salesUrl ? safeHttpUrl(body.salesUrl, '') : null,
+    };
+
+    await logExtensionAction({
+      userId: auth.userId,
+      actionType: 'SHOP_SCRAPE',
+      shopName,
+      etsyShopId: shopId,
+      payload: actionPayload,
+    });
+
+    void pushToCpanelIngest('extension_scrape', actionPayload);
+
+    return NextResponse.json(
+      { ok: true, type, shopName, synced: true },
+      { headers: corsHeaders }
+    );
+  }
+
+  if (type === 'sales_analysis') {
+    const shopName = String(body.shopName || '').trim().slice(0, 160);
+    if (!shopName) {
+      return NextResponse.json(
+        { ok: false, error: 'shopName is required' },
+        { status: 400, headers: corsHeaders }
+      );
+    }
+
+    const rawResults = Array.isArray(body.data) ? body.data : [];
+    const normalizedResults = rawResults
+      .slice(0, 500)
+      .map((item) => {
+        const rec = item as Record<string, unknown>;
+        return {
+          listingId: toPosInt(rec.listingId, Number.MAX_SAFE_INTEGER),
+          salesCount: toPosInt(rec.salesCount, 1_000_000),
+        };
+      })
+      .filter((r) => r.listingId > 0);
+
+    const shopId = body.shopId ? toPosInt(body.shopId, Number.MAX_SAFE_INTEGER) : null;
+    const actionPayload = {
+      action_type: 'SALES_SCRAPE',
+      etsy_shop_id: shopId,
+      shop_name: shopName,
+      listings_analyzed: normalizedResults.length,
+      top_listings: normalizedResults.slice(0, 50),
+      scrapedAt: Date.now(),
+    };
+
+    await logExtensionAction({
+      userId: auth.userId,
+      actionType: 'SALES_SCRAPE',
+      shopName,
+      etsyShopId: shopId,
+      payload: actionPayload,
+    });
+
+    void pushToCpanelIngest('extension_scrape', actionPayload);
+
+    return NextResponse.json(
+      { ok: true, type, shopName, count: normalizedResults.length },
+      { headers: corsHeaders }
+    );
+  }
+
+  if (type === 'search_scrape') {
+    const keyword = normalizeKeywordText(String(body.keyword || ''));
+    const rawListings = Array.isArray(body.listings) ? body.listings : [];
+    const mapped: EtsySearchListing[] = [];
+
+    for (const item of rawListings.slice(0, 60)) {
+      const rec = item as Record<string, unknown>;
+      const lid = toPosInt(rec.listingId, Number.MAX_SAFE_INTEGER);
+      if (!lid) continue;
+      mapped.push({
+        listing_id: lid,
+        title: String(rec.title || `Listing #${lid}`).trim().slice(0, 500),
+        description: '',
+        state: 'active',
+        price: toPosMoney(rec.price),
+        currency_code: String(rec.currency || 'USD').trim().slice(0, 12) || 'USD',
+        views: 0,
+        num_favorers: 0,
+        quantity: 1,
+        listing_type: 'physical',
+        is_digital: Boolean(rec.isDigital),
+        tags: keyword ? [keyword.slice(0, 40)] : [],
+        materials: [],
+        url: safeHttpUrl(rec.url, `https://www.etsy.com/listing/${lid}`),
+        image_url: rec.imageUrl ? safeHttpUrl(rec.imageUrl, '') || null : null,
+        shop_id: null,
+        shop_name: rec.shopName ? String(rec.shopName).trim().slice(0, 160) : null,
+      });
+    }
+
+    if (mapped.length > 0) {
+      await upsertListingsIntoPool(auth.userId, mapped);
+      void pushToCpanelIngest('listing', mapped);
+    }
+
+    let addedToWatchlist = false;
+    let savedToFavorites = false;
+    if (keyword && Boolean(body.addToWatchlist)) {
+      if (auth.isAdmin) {
+        const { error: wlErr } = await admin
+          .from('etsy_keyword_watchlist')
+          .upsert(
+            {
+              keyword,
+              normalized_keyword: keyword.toLowerCase(),
+              category: 'chrome-extension',
+              source_batch: 'chrome-extension',
+              status: 'active',
+              priority: 15,
+              min_views: 20,
+              min_favorers: 2,
+              min_shop_sales: 5,
+              max_results: 100,
+              created_by: auth.userId,
+              updated_at: new Date().toISOString(),
+            },
+            { onConflict: 'normalized_keyword' }
+          );
+        if (!wlErr) addedToWatchlist = true;
+      }
+
+      const { error: favErr } = await admin.from('etsy_favorites').upsert(
+        {
+          user_id: auth.userId,
+          item_type: 'keyword',
+          item_key: keyword.toLowerCase(),
+          title: keyword,
+          metadata_json: { source: 'chrome-extension', sample_count: mapped.length },
+        },
+        { onConflict: 'user_id,item_type,item_key' }
+      );
+      if (!favErr) savedToFavorites = true;
+    }
+
+    const actionPayload = {
+      action_type: 'SEARCH_SCRAPE',
+      keyword,
+      captured_count: mapped.length,
+      addedToWatchlist,
+      savedToFavorites,
+    };
+
+    await logExtensionAction({
+      userId: auth.userId,
+      actionType: 'SEARCH_SCRAPE',
+      payload: actionPayload,
+    });
+
+    return NextResponse.json(
+      {
+        ok: true,
+        type,
+        keyword,
+        captured: mapped.length,
+        addedToWatchlist,
+        savedToFavorites,
+      },
+      { headers: corsHeaders }
+    );
+  }
+
+  if (type === 'ads_scrape') {
+    const shopName = String(body.shopName || 'My Shop').trim().slice(0, 160);
+    const shopId = body.shopId ? toPosInt(body.shopId, Number.MAX_SAFE_INTEGER) : null;
+    const snapshotDate = /^\d{4}-\d{2}-\d{2}$/.test(String(body.snapshotDate || ''))
+      ? String(body.snapshotDate)
+      : new Date().toISOString().slice(0, 10);
+
+    const spend = toPosMoney(body.spend);
+    const clicks = toPosInt(body.clicks);
+    const views = toPosInt(body.views);
+    const ordersFromAds = toPosInt(body.ordersFromAds);
+    const revenueFromAds = toPosMoney(body.revenueFromAds);
+    const roas =
+      body.roas !== undefined && Number.isFinite(Number(body.roas))
+        ? Math.min(1000, Math.max(0, Math.round(Number(body.roas) * 100) / 100))
+        : spend > 0
+          ? Math.round((revenueFromAds / spend) * 100) / 100
+          : 0;
+    const currency = String(body.currency || 'USD').trim().slice(0, 12) || 'USD';
+
+    await admin
+      .from('etsy_ads_snapshots')
+      .upsert(
+        {
+          user_id: auth.userId,
+          shop_name: shopName,
+          snapshot_date: snapshotDate,
+          spend,
+          clicks,
+          views,
+          orders_from_ads: ordersFromAds,
+          revenue_from_ads: revenueFromAds,
+          roas,
+          currency,
+          source: 'extension_scrape',
+          raw_json: { captured_url: body.url ? safeHttpUrl(body.url, '') : null },
+          captured_at: new Date().toISOString(),
+        },
+        { onConflict: 'user_id,shop_name,snapshot_date' }
+      )
+      .then(() => undefined, () => undefined);
+
+    const adsPayload = {
+      action_type: 'ADS_SCRAPE',
+      etsy_shop_id: shopId,
+      shop_name: shopName,
+      ads: {
+        snapshot_date: snapshotDate,
+        spend,
+        clicks,
+        views,
+        orders_from_ads: ordersFromAds,
+        revenue_from_ads: revenueFromAds,
+        roas,
+      },
+    };
+
+    await logExtensionAction({
+      userId: auth.userId,
+      actionType: 'ADS_SCRAPE',
+      shopName,
+      etsyShopId: shopId,
+      payload: adsPayload,
+    });
+
+    void pushToCpanelIngest('extension_scrape', adsPayload);
+
+    return NextResponse.json(
+      { ok: true, type, snapshotDate, spend, clicks, views, ordersFromAds, revenueFromAds, roas },
+      { headers: corsHeaders }
+    );
+  }
+
+  return NextResponse.json(
+    { ok: false, error: 'Unsupported sync type' },
+    { status: 400, headers: corsHeaders }
+  );
+}
