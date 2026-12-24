@@ -6,6 +6,7 @@ import {
   Database,
   ExternalLink,
   Eye,
+  FileSpreadsheet,
   Heart,
   Package,
   Palette,
@@ -19,6 +20,7 @@ import {
 } from 'lucide-react';
 import { AdminOrdersTab } from '@/components/admin/AdminOrdersTab';
 import { AdminDesignsTab } from '@/components/admin/AdminDesignsTab';
+import { AdminKeywordWatchlistTab } from '@/components/admin/AdminKeywordWatchlistTab';
 import type { AdminPoolOverviewStats } from '@/lib/etsy/pool.server';
 import type {
   EtsyAnalysisType,
@@ -81,7 +83,7 @@ export interface AdminPoolShopRow {
   last_seen_at: string;
 }
 
-type PoolTab = 'analyses' | 'listings' | 'shops' | 'orders' | 'designs';
+type PoolTab = 'analyses' | 'listings' | 'shops' | 'orders' | 'designs' | 'watchlist';
 
 const TYPE_LABELS: Record<string, { label: string; badge: string }> = {
   keyword: {
@@ -184,6 +186,9 @@ export function AdminAnalysesClient({
 
   const fetchTabData = useCallback(
     async (targetTab: PoolTab, q: string, typeVal: string) => {
+      if (targetTab !== 'analyses' && targetTab !== 'listings' && targetTab !== 'shops') {
+        return;
+      }
       setLoading(true);
       setErrorMsg(null);
       try {
@@ -304,15 +309,17 @@ export function AdminAnalysesClient({
             Tüm kullanıcıların yaptığı aramalar, toplanan Etsy ilanları ve mağaza profilleri burada merkezi olarak arşivlenir.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => void fetchTabData(tab, searchInput, typeFilter)}
-          disabled={loading}
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:border-[#F1641E] hover:text-[#F1641E] disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
-        >
-          <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-          Yenile
-        </button>
+        {(tab === 'analyses' || tab === 'listings' || tab === 'shops') && (
+          <button
+            type="button"
+            onClick={() => void fetchTabData(tab, searchInput, typeFilter)}
+            disabled={loading}
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:border-[#F1641E] hover:text-[#F1641E] disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+            Yenile
+          </button>
+        )}
       </div>
 
       {!poolReady && (
@@ -460,9 +467,21 @@ export function AdminAnalysesClient({
               <Palette className="h-3.5 w-3.5" />
               Tasarımlar
             </button>
+            <button
+              type="button"
+              onClick={() => setTab('watchlist')}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
+                tab === 'watchlist'
+                  ? 'bg-[#F1641E] text-white'
+                  : 'border border-slate-200 bg-slate-50 text-slate-700 hover:border-[#F1641E] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
+              }`}
+            >
+              <FileSpreadsheet className="h-3.5 w-3.5" />
+              Oto-Analiz &amp; Excel
+            </button>
           </div>
 
-          {tab !== 'orders' && tab !== 'designs' && (
+          {tab !== 'orders' && tab !== 'designs' && tab !== 'watchlist' && (
           <form onSubmit={handleFilterSubmit} className="flex flex-wrap items-center gap-2">
             {tab === 'analyses' && (
               <select
@@ -810,6 +829,9 @@ export function AdminAnalysesClient({
 
         {/* TAB 5: ALL USER-GENERATED DESIGNS & MODERATION */}
         {tab === 'designs' && <AdminDesignsTab />}
+
+        {/* TAB 6: EXCEL KEYWORD WATCHLIST & DAILY AUTOMATED TRACKING */}
+        {tab === 'watchlist' && <AdminKeywordWatchlistTab />}
       </section>
 
       {/* Detail Modal */}

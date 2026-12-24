@@ -8,6 +8,10 @@
     {
       "path": "/api/cron/daily-etsy-sync",
       "schedule": "0 3 * * *"
+    },
+    {
+      "path": "/api/cron/daily-intel-sync",
+      "schedule": "0 4 * * *"
     }
   ]
 }

@@ -926,6 +926,215 @@ try {
             ]);
             break;
 
+        case 'keyword_snapshot':
+            if (!is_array($payload) || empty($payload['normalized_keyword']) || empty($payload['snapshot_date'])) break;
+            $kwStmt = $pdo->prepare(
+                'INSERT INTO etsy_keyword_daily_snapshots
+                  (id, keyword, normalized_keyword, snapshot_date, etsy_total_count, fetched_count,
+                   qualified_count, skipped_low_signal, avg_price, median_price, total_views,
+                   total_favorites, avg_views, avg_favorers, digital_ratio, delta_total_count,
+                   delta_avg_views, delta_avg_favorers, related_tags_json,
+                   taxonomy_distribution_json, top_shops_json)
+                 VALUES
+                  (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?::jsonb,?::jsonb,?::jsonb)
+                 ON CONFLICT (normalized_keyword, snapshot_date) DO UPDATE SET
+                   etsy_total_count = EXCLUDED.etsy_total_count,
+                   fetched_count = EXCLUDED.fetched_count,
+                   qualified_count = EXCLUDED.qualified_count,
+                   skipped_low_signal = EXCLUDED.skipped_low_signal,
+                   avg_price = EXCLUDED.avg_price,
+                   median_price = EXCLUDED.median_price,
+                   total_views = EXCLUDED.total_views,
+                   total_favorites = EXCLUDED.total_favorites,
+                   avg_views = EXCLUDED.avg_views,
+                   avg_favorers = EXCLUDED.avg_favorers,
+                   digital_ratio = EXCLUDED.digital_ratio,
+                   delta_total_count = EXCLUDED.delta_total_count,
+                   delta_avg_views = EXCLUDED.delta_avg_views,
+                   delta_avg_favorers = EXCLUDED.delta_avg_favorers,
+                   related_tags_json = EXCLUDED.related_tags_json,
+                   taxonomy_distribution_json = EXCLUDED.taxonomy_distribution_json,
+                   top_shops_json = EXCLUDED.top_shops_json'
+            );
+            $kwStmt->execute([
+                podsy_uuid_v4(),
+                substr((string)($payload['keyword'] ?? $payload['normalized_keyword']), 0, 255),
+                substr((string)$payload['normalized_keyword'], 0, 255),
+                substr((string)$payload['snapshot_date'], 0, 10),
+                (int)($payload['etsy_total_count'] ?? 0),
+                (int)($payload['fetched_count'] ?? 0),
+                (int)($payload['qualified_count'] ?? 0),
+                (int)($payload['skipped_low_signal'] ?? 0),
+                (float)($payload['avg_price'] ?? 0),
+                (float)($payload['median_price'] ?? 0),
+                (int)($payload['total_views'] ?? 0),
+                (int)($payload['total_favorites'] ?? 0),
+                (int)($payload['avg_views'] ?? 0),
+                (int)($payload['avg_favorers'] ?? 0),
+                (float)($payload['digital_ratio'] ?? 0),
+                (int)($payload['delta_total_count'] ?? 0),
+                (int)($payload['delta_avg_views'] ?? 0),
+                (int)($payload['delta_avg_favorers'] ?? 0),
+                jsonStr($payload['related_tags_json'] ?? [], '[]'),
+                jsonStr($payload['taxonomy_distribution_json'] ?? [], '[]'),
+                jsonStr($payload['top_shops_json'] ?? [], '[]'),
+            ]);
+            $tagStmt = $pdo->prepare(
+                'INSERT INTO tag_snapshots
+                  (id, tag, snapshot_date, avg_price, total_favorites, listing_count,
+                   related_tags, taxonomy_distribution)
+                 VALUES (?,?,?,?,?,?,?::jsonb,?::jsonb)
+                 ON CONFLICT (tag, snapshot_date) DO UPDATE SET
+                   avg_price = EXCLUDED.avg_price,
+                   total_favorites = EXCLUDED.total_favorites,
+                   listing_count = EXCLUDED.listing_count,
+                   related_tags = EXCLUDED.related_tags,
+                   taxonomy_distribution = EXCLUDED.taxonomy_distribution'
+            );
+            $tagStmt->execute([
+                podsy_uuid_v4(),
+                substr((string)$payload['normalized_keyword'], 0, 255),
+                substr((string)$payload['snapshot_date'], 0, 10),
+                (float)($payload['avg_price'] ?? 0),
+                (int)($payload['total_favorites'] ?? 0),
+                (int)($payload['etsy_total_count'] ?? 0),
+                jsonStr($payload['related_tags_json'] ?? [], '[]'),
+                jsonStr($payload['taxonomy_distribution_json'] ?? [], '[]'),
+            ]);
+            break;
+
+        case 'competitor_snapshot':
+            if (!is_array($payload) || empty($payload['shop_id']) || empty($payload['snapshot_date'])) break;
+            $compStmt = $pdo->prepare(
+                'INSERT INTO etsy_competitor_daily_snapshots
+                  (id, shop_id, shop_name, snapshot_date, transaction_sold_count,
+                   listing_active_count, review_count, review_average, num_favorers,
+                   delta_sales, delta_reviews, delta_listings, qualified_listings_synced)
+                 VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)
+                 ON CONFLICT (shop_id, snapshot_date) DO UPDATE SET
+                   shop_name = EXCLUDED.shop_name,
+                   transaction_sold_count = EXCLUDED.transaction_sold_count,
+                   listing_active_count = EXCLUDED.listing_active_count,
+                   review_count = EXCLUDED.review_count,
+                   review_average = EXCLUDED.review_average,
+                   num_favorers = EXCLUDED.num_favorers,
+                   delta_sales = EXCLUDED.delta_sales,
+                   delta_reviews = EXCLUDED.delta_reviews,
+                   delta_listings = EXCLUDED.delta_listings,
+                   qualified_listings_synced = EXCLUDED.qualified_listings_synced'
+            );
+            $compStmt->execute([
+                podsy_uuid_v4(),
+                (int)$payload['shop_id'],
+                substr((string)($payload['shop_name'] ?? ('shop_' . $payload['shop_id'])), 0, 160),
+                substr((string)$payload['snapshot_date'], 0, 10),
+                (int)($payload['transaction_sold_count'] ?? 0),
+                (int)($payload['listing_active_count'] ?? 0),
+                (int)($payload['review_count'] ?? 0),
+                (float)($payload['review_average'] ?? 0),
+                (int)($payload['num_favorers'] ?? 0),
+                (int)($payload['delta_sales'] ?? 0),
+                (int)($payload['delta_reviews'] ?? 0),
+                (int)($payload['delta_listings'] ?? 0),
+                (int)($payload['qualified_listings_synced'] ?? 0),
+            ]);
+            break;
+
+        case 'tracked_listings':
+            if (!is_array($payload)) break;
+            $tlStmt = $pdo->prepare(
+                'INSERT INTO etsy_tracked_listings
+                  (listing_id, shop_id, shop_name, source_keyword, title, price, currency_code,
+                   views, num_favorers, quantity, state, last_delta_views, last_delta_favs,
+                   stale_days, is_active, first_seen_date, last_checked_date, last_checked_at, updated_at)
+                 VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,now())
+                 ON CONFLICT (listing_id) DO UPDATE SET
+                   shop_id = COALESCE(EXCLUDED.shop_id, etsy_tracked_listings.shop_id),
+                   shop_name = COALESCE(EXCLUDED.shop_name, etsy_tracked_listings.shop_name),
+                   title = EXCLUDED.title,
+                   price = EXCLUDED.price,
+                   views = EXCLUDED.views,
+                   num_favorers = EXCLUDED.num_favorers,
+                   quantity = EXCLUDED.quantity,
+                   state = EXCLUDED.state,
+                   last_delta_views = EXCLUDED.last_delta_views,
+                   last_delta_favs = EXCLUDED.last_delta_favs,
+                   stale_days = EXCLUDED.stale_days,
+                   is_active = EXCLUDED.is_active,
+                   last_checked_date = EXCLUDED.last_checked_date,
+                   last_checked_at = EXCLUDED.last_checked_at,
+                   updated_at = now()'
+            );
+            foreach ($payload as $tl) {
+                $lid = (int)($tl['listing_id'] ?? 0);
+                if ($lid <= 0) continue;
+                $tlStmt->execute([
+                    $lid,
+                    isset($tl['shop_id']) ? (int)$tl['shop_id'] : null,
+                    $tl['shop_name'] ?? null,
+                    $tl['source_keyword'] ?? null,
+                    substr((string)($tl['title'] ?? ''), 0, 512),
+                    (float)($tl['price'] ?? 0),
+                    substr((string)($tl['currency_code'] ?? 'USD'), 0, 12),
+                    (int)($tl['views'] ?? 0),
+                    (int)($tl['num_favorers'] ?? 0),
+                    (int)($tl['quantity'] ?? 0),
+                    substr((string)($tl['state'] ?? 'active'), 0, 32),
+                    (int)($tl['last_delta_views'] ?? 0),
+                    (int)($tl['last_delta_favs'] ?? 0),
+                    (int)($tl['stale_days'] ?? 0),
+                    boolPg($tl['is_active'] ?? true),
+                    substr((string)($tl['first_seen_date'] ?? gmdate('Y-m-d')), 0, 10),
+                    !empty($tl['last_checked_date']) ? substr((string)$tl['last_checked_date'], 0, 10) : null,
+                    isoOrNull($tl['last_checked_at'] ?? null),
+                ]);
+            }
+            break;
+
+        case 'tracked_shops':
+            if (!is_array($payload)) break;
+            $tsStmt = $pdo->prepare(
+                'INSERT INTO etsy_tracked_shops
+                  (shop_id, shop_name, source_keyword, transaction_sold_count, listing_active_count,
+                   review_count, review_average, num_favorers, last_delta_sales, last_delta_reviews,
+                   is_active, first_seen_date, last_synced_date, last_synced_at, updated_at)
+                 VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,now())
+                 ON CONFLICT (shop_id) DO UPDATE SET
+                   shop_name = EXCLUDED.shop_name,
+                   transaction_sold_count = EXCLUDED.transaction_sold_count,
+                   listing_active_count = EXCLUDED.listing_active_count,
+                   review_count = EXCLUDED.review_count,
+                   review_average = EXCLUDED.review_average,
+                   num_favorers = EXCLUDED.num_favorers,
+                   last_delta_sales = EXCLUDED.last_delta_sales,
+                   last_delta_reviews = EXCLUDED.last_delta_reviews,
+                   is_active = EXCLUDED.is_active,
+                   last_synced_date = EXCLUDED.last_synced_date,
+                   last_synced_at = EXCLUDED.last_synced_at,
+                   updated_at = now()'
+            );
+            foreach ($payload as $ts) {
+                $sid = (int)($ts['shop_id'] ?? 0);
+                if ($sid <= 0) continue;
+                $tsStmt->execute([
+                    $sid,
+                    substr((string)($ts['shop_name'] ?? ('shop_' . $sid)), 0, 160),
+                    $ts['source_keyword'] ?? null,
+                    (int)($ts['transaction_sold_count'] ?? 0),
+                    (int)($ts['listing_active_count'] ?? 0),
+                    (int)($ts['review_count'] ?? 0),
+                    (float)($ts['review_average'] ?? 0),
+                    (int)($ts['num_favorers'] ?? 0),
+                    (int)($ts['last_delta_sales'] ?? 0),
+                    (int)($ts['last_delta_reviews'] ?? 0),
+                    boolPg($ts['is_active'] ?? true),
+                    substr((string)($ts['first_seen_date'] ?? gmdate('Y-m-d')), 0, 10),
+                    !empty($ts['last_synced_date']) ? substr((string)$ts['last_synced_date'], 0, 10) : null,
+                    isoOrNull($ts['last_synced_at'] ?? null),
+                ]);
+            }
+            break;
+
         default:
             http_response_code(400);
             echo json_encode(['ok' => false, 'error' => 'Unsupported kind']);

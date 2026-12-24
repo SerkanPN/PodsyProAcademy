@@ -21,7 +21,11 @@ export type CpanelIngestKind =
   | 'transactions_full'
   | 'ledger_full'
   | 'payments_full'
-  | 'user_design';
+  | 'user_design'
+  | 'keyword_snapshot'
+  | 'competitor_snapshot'
+  | 'tracked_listings'
+  | 'tracked_shops';
 
 export function isCpanelIngestConfigured(): boolean {
   const url = (process.env.CPANEL_INGEST_URL || '').trim();
