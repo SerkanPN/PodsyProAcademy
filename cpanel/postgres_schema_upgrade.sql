@@ -13,17 +13,39 @@
 -- UUIDs are generated server-side by cpanel/etsy_ingest.php or app code).
 -- =====================================================================
 
-CREATE SCHEMA IF NOT EXISTS podsypro_v03serkan;
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.schemata WHERE schema_name = 'podsypro_v03serkan'
+  ) THEN
+    EXECUTE 'CREATE SCHEMA podsypro_v03serkan';
+  END IF;
+END;
+$$;
 SET search_path TO podsypro_v03serkan, public;
 
--- Ensure trigger function exists
-CREATE OR REPLACE FUNCTION podsypro_v03serkan.set_updated_at()
-RETURNS trigger
-LANGUAGE plpgsql
-AS $$
+-- Ensure trigger function exists (only create if missing; avoids ownership error)
+DO $$
 BEGIN
-  NEW.updated_at = now();
-  RETURN NEW;
+  IF NOT EXISTS (
+    SELECT 1
+    FROM pg_proc p
+    JOIN pg_namespace n ON n.oid = p.pronamespace
+    WHERE n.nspname = 'podsypro_v03serkan'
+      AND p.proname = 'set_updated_at'
+  ) THEN
+    EXECUTE $fn$
+      CREATE FUNCTION podsypro_v03serkan.set_updated_at()
+      RETURNS trigger
+      LANGUAGE plpgsql
+      AS $body$
+      BEGIN
+        NEW.updated_at = now();
+        RETURN NEW;
+      END;
+      $body$;
+    $fn$;
+  END IF;
 END;
 $$;
 
