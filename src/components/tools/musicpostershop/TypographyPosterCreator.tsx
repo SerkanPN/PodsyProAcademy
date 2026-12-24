@@ -1,16 +1,13 @@
 'use client';
 
+import { ensureAllUnifiedFontsLoaded, UNIFIED_FONT_NAMES } from '@/lib/tools/unified-fonts';
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import * as fabric from 'fabric';
 import { FabricPosterSizeSection } from '@/components/tools/shared/FabricPosterSizeSection';
 import { resolvePosterDimensions, type PosterOrientation } from '@/lib/tools/poster-dimensions';
 import { BookOpen, AlignLeft, Sparkles } from 'lucide-react';
 
-const GOOGLE_FONTS = [
-  "Playfair Display", "Cinzel", "Prata", "Lora", "Merriweather", "Crimson Text",
-  "Montserrat", "Inter", "Roboto", "Open Sans", "Oswald", "Bebas Neue", "Space Mono",
-  "Courier Prime", "Josefin Sans", "Dancing Script", "Caveat", "Abril Fatface"
-];
+const GOOGLE_FONTS: string[] = UNIFIED_FONT_NAMES;
 
 const PRINT_SIZES = [
   { value: '5.83x8.27', label: 'A5 (5.83" x 8.27")' },

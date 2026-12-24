@@ -1,5 +1,6 @@
 'use client';
 
+import { ensureAllUnifiedFontsLoaded, UNIFIED_FONT_NAMES } from '@/lib/tools/unified-fonts';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { PosterSizeControls } from '@/components/tools/shared/PosterSizeControls';
 import { useToolLocale } from '@/lib/i18n/tool-i18n';
@@ -16,16 +17,7 @@ import {
   registerPosterMockupExporter,
 } from '@/lib/tools/poster-export';
 
-const GOOGLE_FONTS =[
-  "Inter", "Montserrat", "Roboto", "Open Sans", "Oswald", "Lato", "Poppins", 
-  "Playfair Display", "Raleway", "Ubuntu", "Merriweather", "Nunito", "Cinzel", 
-  "Dancing Script", "Pacifico", "Caveat", "Bebas Neue", "Anton", "Josefin Sans", 
-  "Lobster", "Righteous", "Permanent Marker", "Abril Fatface", "Vampiro One", 
-  "Alfa Slab One", "Syncopate", "Bangers", "Creepster", "Sacramento", "Satisfy",
-  "Amatic SC", "Kalam", "Courgette", "Great Vibes", "Teko", "Russo One",
-  "Prata", "Vollkorn", "Lora", "Crimson Text", "Zilla Slab", "Bungee", 
-  "Fredoka One", "Carter One", "Patua One", "Chewy", "Shrikhand"
-];
+const GOOGLE_FONTS: string[] = UNIFIED_FONT_NAMES;
 
 export default function AlbumPosterBuilder() {
   const isInitialized = useRef(false);
@@ -154,14 +146,7 @@ export default function AlbumPosterBuilder() {
           document.head.appendChild(faLink);
       }
 
-      const fontUrl = `https://fonts.googleapis.com/css?family=${GOOGLE_FONTS.map(f => f.replace(/ /g, '+')).join('|')}&display=swap`;
-      if (!document.getElementById('google-fonts-custom')) {
-          const link = document.createElement('link');
-          link.id = 'google-fonts-custom';
-          link.rel = 'stylesheet';
-          link.href = fontUrl;
-          document.head.appendChild(link);
-      }
+      ensureAllUnifiedFontsLoaded();
 
       if (!document.getElementById('cropper-css')) {
           const cLink = document.createElement('link');

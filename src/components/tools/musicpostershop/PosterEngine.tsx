@@ -18,17 +18,9 @@ import {
   registerPosterMockupExporter,
 } from '@/lib/tools/poster-export';
 
-export const GOOGLE_FONTS = [
-  'Courier Prime', 'Inter', 'Montserrat', 'Roboto', 'Open Sans', 'Oswald', 'Lato',
-  'Poppins', 'Playfair Display', 'Raleway', 'Ubuntu', 'Merriweather', 'Nunito',
-  'Cinzel', 'Dancing Script', 'Pacifico', 'Caveat', 'Bebas Neue', 'Anton',
-  'Josefin Sans', 'Lobster', 'Righteous', 'Permanent Marker', 'Abril Fatface',
-  'Vampiro One', 'Alfa Slab One', 'Syncopate', 'Bangers', 'Creepster', 'Sacramento',
-  'Satisfy', 'Amatic SC', 'Kalam', 'Courgette', 'Great Vibes', 'Teko', 'Russo One',
-  'Prata', 'Vollkorn', 'Lora', 'Crimson Text', 'Zilla Slab', 'Bungee',
-  'Fredoka One', 'Carter One', 'Patua One', 'Chewy', 'Shrikhand', 'Space Mono',
-  'VT323', 'Share Tech Mono', 'Inconsolata',
-];
+import { ensureAllUnifiedFontsLoaded, UNIFIED_FONT_NAMES } from '@/lib/tools/unified-fonts';
+
+export const GOOGLE_FONTS: string[] = UNIFIED_FONT_NAMES;
 
 export const PRINT_SIZES = [
   { value: '5.83x8.27', label: 'A5 (5.83" x 8.27")' },
@@ -261,11 +253,7 @@ export default function PosterEngine({
       }
     });
 
-    const fontWeightsStr = ':100,100i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i';
-    const link = document.createElement('link');
-    link.href = `https://fonts.googleapis.com/css?family=${GOOGLE_FONTS.map((f) => f.replace(/ /g, '+') + fontWeightsStr).join('|')}&display=swap`;
-    link.rel = 'stylesheet';
-    document.head.appendChild(link);
+    ensureAllUnifiedFontsLoaded();
 
     canvas.renderAll();
 

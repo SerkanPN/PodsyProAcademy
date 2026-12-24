@@ -1,3 +1,4 @@
+import { UNIFIED_POSTER_FONTS } from '@/lib/tools/unified-fonts';
 import { PosterFontOption } from '../types/studio';
 
 export const POSTER_FONTS: PosterFontOption[] = [
@@ -59,6 +60,27 @@ export const POSTER_FONTS: PosterFontOption[] = [
   { id: 'special-elite', name: 'Special Elite', family: '"Special Elite", "Courier New", monospace', category: 'mono', pdfFamily: 'courier' },
   { id: 'vt323', name: 'VT323', family: '"VT323", "Courier New", monospace', category: 'mono', pdfFamily: 'courier' },
 ];
+
+const existingMovieFontNames = new Set(POSTER_FONTS.map((f) => f.name.toLowerCase()));
+for (const uf of UNIFIED_POSTER_FONTS) {
+  if (existingMovieFontNames.has(uf.family.toLowerCase())) continue;
+  const cat: PosterFontOption['category'] =
+    uf.category === 'Serif'
+      ? 'serif'
+      : uf.category === 'Mono'
+        ? 'mono'
+        : uf.category === 'Display' || uf.category === 'Script'
+          ? 'display'
+          : 'sans';
+  POSTER_FONTS.push({
+    id: uf.family.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+    name: uf.family,
+    family: `"${uf.family}", ${uf.fallback}`,
+    category: cat,
+    pdfFamily: cat === 'serif' ? 'times' : cat === 'mono' ? 'courier' : 'helvetica',
+  });
+  existingMovieFontNames.add(uf.family.toLowerCase());
+}
 
 export function getFontOption(fontName?: string): PosterFontOption {
   if (!fontName) return POSTER_FONTS[0];

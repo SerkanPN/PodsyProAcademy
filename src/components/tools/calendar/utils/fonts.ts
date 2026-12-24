@@ -1,3 +1,5 @@
+import { UNIFIED_POSTER_FONTS } from '@/lib/tools/unified-fonts';
+
 export type FontCategory =
   | 'All'
   | 'Heavy Display'
@@ -122,6 +124,29 @@ export const STUDIO_FONTS: FontOption[] = [
   { family: 'Cormorant Garamond', category: 'Editorial Serif', weights: [400, 600, 700], fallback: 'Georgia, serif', sample: 'January · 2027' },
   { family: 'Bodoni Moda', category: 'Editorial Serif', weights: [400, 600, 700, 900], fallback: 'Georgia, serif', sample: 'January · 2027' },
 ];
+
+const existingCalendarFamilies = new Set(STUDIO_FONTS.map((f) => f.family.toLowerCase()));
+for (const uf of UNIFIED_POSTER_FONTS) {
+  if (existingCalendarFamilies.has(uf.family.toLowerCase())) continue;
+  const cat: Exclude<FontCategory, 'All'> =
+    uf.category === 'Serif'
+      ? 'Editorial Serif'
+      : uf.category === 'Mono'
+        ? 'Monospace'
+        : uf.category === 'Display'
+          ? 'Heavy Display'
+          : uf.category === 'Script'
+            ? 'Retro & Poster'
+            : 'Geometric & Tech';
+  STUDIO_FONTS.push({
+    family: uf.family,
+    category: cat,
+    weights: uf.weights,
+    fallback: uf.fallback,
+    sample: 'JAN · JANUARY 2027',
+  });
+  existingCalendarFamilies.add(uf.family.toLowerCase());
+}
 
 const loadedFonts = new Set<string>();
 let allCatalogLoaded = false;

@@ -1,15 +1,13 @@
 'use client';
 
+import { ensureAllUnifiedFontsLoaded, UNIFIED_FONT_NAMES } from '@/lib/tools/unified-fonts';
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import * as fabric from 'fabric';
 import { FabricPosterSizeSection } from '@/components/tools/shared/FabricPosterSizeSection';
 import { resolvePosterDimensions, type PosterOrientation } from '@/lib/tools/poster-dimensions';
 
 
-const GOOGLE_FONTS = [
-  "Dancing Script", "Caveat", "Pacifico", "Satisfy", "Sacramento",
-  "Montserrat", "Inter", "Space Mono", "Playfair Display", "Lora", "Prata"
-];
+const GOOGLE_FONTS: string[] = UNIFIED_FONT_NAMES;
 
 const PRINT_SIZES = [
   { value: '5.83x8.27', label: 'A5 (5.83" x 8.27")' },
@@ -227,11 +225,7 @@ export default function HeartPosterCreator() {
 
     drawHeartStructure();
 
-    const fontWeightsStr = ':100,100i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i';
-    const link = document.createElement('link');
-    link.href = `https://fonts.googleapis.com/css?family=${GOOGLE_FONTS.map(f => f.replace(/ /g, '+') + fontWeightsStr).join('|')}&display=swap`;
-    link.rel = 'stylesheet';
-    document.head.appendChild(link);
+    ensureAllUnifiedFontsLoaded();
 
     canvas.renderAll();
 

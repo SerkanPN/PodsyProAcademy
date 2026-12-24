@@ -2,14 +2,10 @@
 
 import { useMemo, useRef, useState } from 'react';
 import {
-  ArrowLeft,
-  Camera,
   ExternalLink,
-  ImagePlus,
   Lock,
   Palette,
   Play,
-  Save,
   Search,
 } from 'lucide-react';
 import {
@@ -17,7 +13,10 @@ import {
   type ToolCardItem,
   type ToolsHubCopy,
 } from '@/components/tools/ToolsHubClient';
-import { NativeToolRunner } from '@/components/tools/NativeToolRunner';
+import {
+  UnifiedPosterStudioShell,
+  type UnifiedPosterStudioHandle,
+} from '@/components/tools/shared/UnifiedPosterStudioShell';
 import type { EtsyCopyLocale } from '@/components/etsy/etsy-copy';
 import type { EtsyViewKey } from '@/components/etsy/EtsyShellTypes';
 import { UNIFIED_COPY } from '@/components/etsy/unified-copy';
@@ -27,7 +26,6 @@ import {
   TOOL_CATEGORY_LABELS,
   TOOL_CATEGORY_ORDER,
 } from '@/lib/tools/categories';
-import { captureBestMockupJpeg72Dpi } from '@/lib/tools/poster-export';
 import type { ToolCategory } from '@/lib/types';
 
 interface EtsyToolsStudioViewProps {
@@ -58,17 +56,30 @@ export function EtsyToolsStudioView({
   savedDesignsSlot,
 }: EtsyToolsStudioViewProps) {
   const c = UNIFIED_COPY[locale].toolsStudio;
-  const studioWrapperRef = useRef<HTMLDivElement | null>(null);
-  const uploadInputRef = useRef<HTMLInputElement | null>(null);
+  const studioShellRef = useRef<UnifiedPosterStudioHandle | null>(null);
 
   const [query, setQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<ToolCategory | 'all'>('all');
   const [captureError, setCaptureError] = useState<string | null>(null);
-  const [capturing, setCapturing] = useState(false);
 
   const activeTool = useMemo(
     () => tools.find((t) => t.slug === selectedToolSlug && t.isNative && t.allowed) || null,
     [tools, selectedToolSlug]
+  );
+
+  const switcherTools = useMemo(
+    () =>
+      tools
+        .filter((t) => t.isNative && t.allowed)
+        .map((t) => ({
+          slug: t.slug,
+          title: t.title,
+          category: t.category,
+          categoryLabel: t.categoryLabel,
+          isNative: t.isNative,
+          allowed: t.allowed,
+        })),
+    [tools]
   );
 
   const categoryCounts = useMemo(() => {
@@ -101,154 +112,56 @@ export function EtsyToolsStudioView({
     });
   }, [tools, query, selectedCategory, locale]);
 
-  async function captureBestCanvasDataUrl(): Promise<string | null> {
-    setCaptureError(null);
-    setCapturing(true);
-    try {
-      const dataUrl = await captureBestMockupJpeg72Dpi(studioWrapperRef.current);
-      if (!dataUrl || dataUrl.length < 120) {
-        setCaptureError(c.captureEmptyError);
-        return null;
-      }
-      return dataUrl;
-    } catch {
-      setCaptureError(c.captureEmptyError);
-      return null;
-    } finally {
-      setCapturing(false);
-    }
-  }
-
-  async function handleCaptureCanvas() {
-    const dataUrl = await captureBestCanvasDataUrl();
-    if (dataUrl) onSendArtworkToMockup(dataUrl);
-  }
-
-  async function handleSaveCurrentCanvas() {
-    if (!onSaveArtwork) return;
-    const dataUrl = await captureBestCanvasDataUrl();
-    if (dataUrl) onSaveArtwork(dataUrl);
-  }
-
-  function handleFileUpload(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setCaptureError(null);
-        onSendArtworkToMockup(reader.result);
-      }
-    };
-    reader.readAsDataURL(file);
-    e.target.value = '';
-  }
-
   if (activeTool) {
     return (
-      <div className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-neutral-200 bg-white px-4 py-3 dark:border-white/10 dark:bg-[#151518]">
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => {
-                setCaptureError(null);
-                onSelectToolSlug(null);
-              }}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 px-3 py-1.5 text-xs font-semibold text-[#212121] hover:bg-neutral-100 dark:border-white/10 dark:text-neutral-200 dark:hover:bg-white/10"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              <span>{c.backToGrid}</span>
-            </button>
-            <div className="min-w-0">
-              <div className="truncate font-display text-sm font-bold text-[#212121] dark:text-white">
-                {activeTool.title}
-              </div>
-              {activeNiche && (
-                <div className="text-[11px] text-neutral-500 dark:text-neutral-400">
-                  {c.nicheBanner} <span className="font-semibold text-[#F1641E]">{activeNiche}</span>
-                </div>
-              )}
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <input
-              ref={uploadInputRef}
-              type="file"
-              accept="image/png,image/jpeg,image/webp"
-              onChange={handleFileUpload}
-              className="hidden"
-            />
-            <button
-              type="button"
-              onClick={() => uploadInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 px-3.5 py-2 text-xs font-semibold text-[#212121] hover:border-[#F1641E] hover:text-[#F1641E] dark:border-white/10 dark:text-neutral-200"
-            >
-              <ImagePlus className="h-3.5 w-3.5" />
-              <span>{c.uploadArtworkBtn}</span>
-            </button>
-            {onSaveArtwork && (
-              <button
-                type="button"
-                onClick={handleSaveCurrentCanvas}
-                disabled={savingDesign || capturing}
-                className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 px-3.5 py-2 text-xs font-semibold text-[#212121] hover:border-[#F1641E] hover:text-[#F1641E] disabled:opacity-60 dark:border-white/10 dark:text-neutral-200"
-              >
-                <Save className="h-3.5 w-3.5" />
-                <span>
-                  {locale === 'tr'
-                    ? savingDesign
-                      ? 'Kaydediliyor...'
-                      : capturing
-                        ? 'Hazırlanıyor...'
-                        : 'Tasarımlarıma Kaydet'
-                    : locale === 'id'
-                      ? savingDesign
-                        ? 'Menyimpan...'
-                        : capturing
-                          ? 'Memproses...'
-                          : 'Simpan Desain'
-                      : savingDesign
-                        ? 'Saving...'
-                        : capturing
-                          ? 'Preparing...'
-                          : 'Save Design'}
-                </span>
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={handleCaptureCanvas}
-              disabled={capturing}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#F1641E] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#D95314] disabled:opacity-60"
-            >
-              <Camera className="h-3.5 w-3.5" />
-              <span>
-                {capturing
-                  ? locale === 'tr'
-                    ? '72 DPI Hazırlanıyor...'
-                    : locale === 'id'
-                      ? 'Menyiapkan 72 DPI...'
-                      : 'Preparing 72 DPI...'
-                  : c.captureCanvasBtn}
-              </span>
-            </button>
-          </div>
-        </div>
-
+      <div className="space-y-3">
         {captureError && (
           <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs font-medium text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
             {captureError}
           </div>
         )}
 
-        <div
-          ref={studioWrapperRef}
-          className="overflow-hidden rounded-xl border border-neutral-200 bg-[#0D0D0F] dark:border-white/10"
-        >
-          <NativeToolRunner slug={activeTool.slug} locale={locale} />
-        </div>
+        <UnifiedPosterStudioShell
+          ref={studioShellRef}
+          activeSlug={activeTool.slug}
+          activeTitle={activeTool.title}
+          locale={locale}
+          tools={switcherTools}
+          activeNiche={activeNiche}
+          onBackToGrid={() => {
+            setCaptureError(null);
+            onSelectToolSlug(null);
+          }}
+          onSelectToolSlug={(nextSlug) => {
+            setCaptureError(null);
+            onSelectToolSlug(nextSlug);
+          }}
+          onSendArtworkToMockup={(dataUrl) => {
+            if (!dataUrl || dataUrl.length < 120) {
+              setCaptureError(c.captureEmptyError);
+              return;
+            }
+            setCaptureError(null);
+            onSendArtworkToMockup(dataUrl);
+          }}
+          onUploadDirectToMockup={(dataUrl) => {
+            setCaptureError(null);
+            onSendArtworkToMockup(dataUrl);
+          }}
+          onSaveArtwork={
+            onSaveArtwork
+              ? (dataUrl) => {
+                  if (!dataUrl || dataUrl.length < 120) {
+                    setCaptureError(c.captureEmptyError);
+                    return;
+                  }
+                  setCaptureError(null);
+                  onSaveArtwork(dataUrl);
+                }
+              : undefined
+          }
+          savingDesign={savingDesign}
+        />
       </div>
     );
   }

@@ -1,13 +1,13 @@
 import Link from 'next/link';
 import { ArrowLeft, ExternalLink, Lock, Wrench } from 'lucide-react';
 import { AppHeader } from '@/components/AppHeader';
-import { NativeToolRunner } from '@/components/tools/NativeToolRunner';
+import { ToolWorkspaceStudioClient } from '@/components/tools/ToolWorkspaceStudioClient';
 import { hasRoleAccess, requireAuth } from '@/lib/auth/guards';
 import { getSubdomainUrl } from '@/lib/config/domains';
 import { isSafeExternalUrl } from '@/lib/security/validation';
 import { resolveAppLocale } from '@/lib/i18n/server-locale';
 import { hasNativeTool, isSafeInternalToolPath } from '@/lib/tools/registry';
-import { findToolBySlug } from '@/lib/tools/registry.server';
+import { loadToolsRegistry } from '@/lib/tools/registry.server';
 import { pickI18n, type AppLocale, type UserRole } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
@@ -76,7 +76,17 @@ export default async function ToolWorkspacePage({
   const { profile } = await requireAuth(getSubdomainUrl('tools', `/${cleanSlug}`));
   const locale = await resolveAppLocale(profile.preferred_locale);
   const copy = WORKSPACE_COPY[locale];
-  const tool = await findToolBySlug(cleanSlug, profile.role === 'admin');
+  const allTools = await loadToolsRegistry({ includeInactive: profile.role === 'admin' });
+  const tool = allTools.find((t) => t.slug.toLowerCase() === cleanSlug) || null;
+  const switcherTools = allTools
+    .filter((t) => hasNativeTool(t.slug) && hasRoleAccess(profile.role, t.required_role as UserRole[]))
+    .map((t) => ({
+      slug: t.slug,
+      title: pickI18n(t.name_i18n, locale, t.slug),
+      category: t.category,
+      isNative: true,
+      allowed: true,
+    }));
   const hubHref = getSubdomainUrl('tools', '/');
 
   if (!tool) {
@@ -186,7 +196,13 @@ export default async function ToolWorkspacePage({
 
       {isNative ? (
         <div className="flex-1">
-          <NativeToolRunner slug={tool.slug} locale={locale} />
+          <ToolWorkspaceStudioClient
+            activeSlug={tool.slug}
+            activeTitle={pickI18n(tool.name_i18n, locale, tool.slug)}
+            locale={locale}
+            tools={switcherTools}
+            hubHref={hubHref}
+          />
         </div>
       ) : canEmbedUrl ? (
         <div className="flex-1 bg-white dark:bg-[#0D0D0F]">
