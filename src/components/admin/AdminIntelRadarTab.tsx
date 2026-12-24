@@ -135,7 +135,7 @@ export function AdminIntelRadarTab() {
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">
-                Pazar İstihbaratı, Kazanan Radarı &amp; Kâr Ambarı
+                Pazar İstihbaratı, Kazanan Radarı &amp; Kâr Analizi
               </h3>
               {data && (
                 <span
@@ -147,8 +147,8 @@ export function AdminIntelRadarTab() {
                 >
                   <Database className="h-3 w-3" />
                   {data.warehouseSource === 'cpanel_postgres'
-                    ? 'cPanel PostgreSQL Canlı'
-                    : 'Supabase Havuzu'}
+                    ? 'Ana Veri Ambarı (Canlı)'
+                    : 'Bulut Veritabanı'}
                 </span>
               )}
             </div>
@@ -234,7 +234,7 @@ export function AdminIntelRadarTab() {
       {loading ? (
         <div className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 py-14 text-xs text-slate-500 dark:border-slate-800">
           <RefreshCw className="h-4 w-4 animate-spin text-[#F1641E]" />
-          İstihbarat ambarı analiz ediliyor...
+          Pazar istihbarat verileri analiz ediliyor...
         </div>
       ) : (
         <>

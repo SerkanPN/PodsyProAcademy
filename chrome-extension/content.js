@@ -1,4 +1,4 @@
-// PodsyPro Etsy Analyzer — Content Script (Etsy DOM Extractor + Web App Bridge)
+// PodsyPro Etsy Analyzer — Content Script (Rich DOM Extractor + Web App Bridge)
 
 (() => {
   const host = window.location.hostname.toLowerCase();
@@ -16,7 +16,7 @@
 
       if (data.type === 'PODSY_EXT_PING') {
         window.postMessage(
-          { type: 'PODSY_EXT_PING_ACK', version: '2.0.0' },
+          { type: 'PODSY_EXT_PING_ACK', version: '2.1.0' },
           window.location.origin
         );
         return;
@@ -29,7 +29,7 @@
         }
         chrome.storage.local.set(update, () => {
           window.postMessage(
-            { type: 'PODSY_EXT_CONNECTED', version: '2.0.0' },
+            { type: 'PODSY_EXT_CONNECTED', version: '2.1.0' },
             window.location.origin
           );
         });
@@ -135,6 +135,7 @@
     }
 
     const selectors = [
+      'div[data-buy-box-region="price"] p:not(.wt-text-strikethrough)',
       'div[data-buy-box-region="price"]',
       '[data-buy-box-region="price"] p',
       '.wt-text-title-03',
@@ -180,17 +181,46 @@
         if (!listingId) return;
 
         const bodyText = document.body.innerText || '';
-        const totalReviewsMatch = bodyText.match(/([0-9,]+)\s+reviews/i);
-        const totalReviews = totalReviewsMatch
+
+        // 24h views signal ("16 views in the last 24 hours")
+        const views24hMatch = bodyText.match(/([0-9,]+)\s+views?\s+in\s+the\s+last\s+24\s+hours/i);
+        const views24h = views24hMatch ? parseInt(views24hMatch[1].replace(/,/g, ''), 10) : null;
+
+        // Carts signal ("in 4 carts" / "4 people have this in their cart")
+        const cartsMatch =
+          bodyText.match(/in\s+([0-9,+]+)\s+carts?/i) ||
+          bodyText.match(/([0-9,+]+)\s+people\s+have\s+this\s+in\s+their\s+cart/i);
+        const inCarts = cartsMatch ? parseInt(cartsMatch[1].replace(/[^0-9]/g, ''), 10) : null;
+
+        // Reviews count (both "591 reviews" and "(1,245)" next to rating stars)
+        const totalReviewsMatch =
+          bodyText.match(/([0-9,]+)\s+(?:reviews|shop reviews|yorum|ulasan)/i) ||
+          bodyText.match(/(?:reviews|yorum)[^\d]{0,10}([0-9,]+)/i);
+        let totalReviews = totalReviewsMatch
           ? parseInt(totalReviewsMatch[1].replace(/,/g, ''), 10)
           : null;
 
-        const itemAvgMatch = bodyText.match(/Item average.*?([0-9.]+)/i);
-        const itemAverage = itemAvgMatch ? parseFloat(itemAvgMatch[1]) : null;
+        const ratingHeaderEl = document.querySelector(
+          'a[href*="#reviews"], [data-reviews-rating], .wt-display-inline-flex .wt-screen-reader-only'
+        );
+        const ratingHeaderText = ratingHeaderEl?.textContent || '';
+        const starMatch =
+          ratingHeaderText.match(/([0-9](?:\.[0-9])?)\s+out of 5 stars/i) ||
+          bodyText.match(/Item average.*?([0-9]\.[0-9])/i);
+        const itemAverage = starMatch ? parseFloat(starMatch[1]) : null;
+
+        if (!totalReviews && ratingHeaderText) {
+          const parenCount = ratingHeaderText.match(/\(([0-9,]+)\)/);
+          if (parenCount) totalReviews = parseInt(parenCount[1].replace(/,/g, ''), 10);
+        }
+
+        // Discount percentage ("30% off")
+        const discountMatch = bodyText.match(/(\d{1,2})%\s+off/i);
+        const discountPct = discountMatch ? parseInt(discountMatch[1], 10) : null;
 
         const priceStr = getVariationAwarePrice();
         const origEl = document.querySelector(
-          'div[data-buy-box-region="price"] p.wt-text-strikethrough'
+          'div[data-buy-box-region="price"] p.wt-text-strikethrough, p.wt-text-strikethrough'
         );
         const originalPriceStr = origEl ? origEl.textContent?.trim() || null : null;
 
@@ -199,22 +229,28 @@
           document.querySelector('h1')?.textContent?.trim() ||
           document.title.replace(/\s*-\s*Etsy.*$/i, '').trim();
 
-        const shopLink = document.querySelector('a[href*="/shop/"]');
+        const shopLink = document.querySelector(
+          '[data-buy-box-region="shop"] a[href*="/shop/"], a[href*="/shop/"]'
+        );
         const shopHref = shopLink?.getAttribute('href') || '';
         const shopNameMatch = shopHref.match(/\/shop\/([^/?#]+)/);
         const shopName = shopNameMatch ? shopNameMatch[1] : null;
 
         const imgEl =
-          document.querySelector('img[data-listing-card-listing-image]') ||
           document.querySelector('ul.carousel-pane-list img') ||
+          document.querySelector('img[data-listing-card-listing-image]') ||
           document.querySelector('img[src*="etsystatic.com"]');
         const imageUrl = imgEl ? imgEl.getAttribute('src') : null;
 
+        const hasVideoDom = Boolean(
+          document.querySelector('[data-carousel-video], video, [aria-label*="video" i]')
+        );
+
         const tags = Array.from(
-          document.querySelectorAll('#wt-content-toggle-tags-read-more a, a[href*="/market/"]')
+          document.querySelectorAll('#wt-content-toggle-tags-read-more a, a[href*="/market/"], a[href*="/search?q="]')
         )
           .map((a) => (a.textContent || '').trim())
-          .filter((t) => t.length >= 2 && t.length <= 40)
+          .filter((t, idx, arr) => t.length >= 2 && t.length <= 40 && arr.indexOf(t) === idx)
           .slice(0, 13);
 
         const isDigital = /instant download|digital download/i.test(bodyText);
@@ -229,10 +265,14 @@
             priceStr,
             price: parseNumeric(priceStr),
             originalPriceStr,
+            discountPct,
+            views24h,
+            inCarts,
             totalReviews,
             itemAverage,
             tags,
             imageUrl,
+            hasVideoDom,
             isDigital,
             url,
             scrapedAt: Date.now(),
@@ -246,29 +286,27 @@
         const shopName = shopNameMatch ? shopNameMatch[1] : null;
         if (!shopName) return;
 
+        const bodyText = document.body.innerText || '';
         const shopTitle =
           document.querySelector('h1')?.textContent?.trim() || shopName;
         let isSalesPublic = false;
         let salesUrl = null;
-        let totalSales = '0';
+        let totalSales = 0;
 
         const soldLink = document.querySelector(`a[href*="/shop/${shopName}/sold"]`);
         if (soldLink) {
           isSalesPublic = true;
           salesUrl = soldLink.href;
-          totalSales = (soldLink.textContent || '').replace(/[^0-9]/g, '') || '0';
+          totalSales = parseInt((soldLink.textContent || '').replace(/[^0-9]/g, ''), 10) || 0;
         } else {
-          const salesDivs = Array.from(
-            document.querySelectorAll('.wt-text-body-small, .wt-text-caption, span')
-          );
-          for (const div of salesDivs) {
-            const txt = (div.textContent || '').toLowerCase();
-            if (/\d+\s*(sales|satış)/i.test(txt)) {
-              totalSales = txt.replace(/[^0-9]/g, '') || totalSales;
-              break;
-            }
+          const salesMatch = bodyText.match(/([0-9,]+)\s+(?:Sales|satış|penjualan)/i);
+          if (salesMatch) {
+            totalSales = parseInt(salesMatch[1].replace(/,/g, ''), 10) || 0;
           }
         }
+
+        const revMatch = bodyText.match(/\(([0-9,]+)\s*(?:reviews|yorum)?\)/i);
+        const reviewCountDom = revMatch ? parseInt(revMatch[1].replace(/,/g, ''), 10) : null;
 
         chrome.storage.local.set({
           currentMode: 'shop',
@@ -278,7 +316,8 @@
             shopTitle,
             isSalesPublic,
             salesUrl,
-            totalSales: parseInt(totalSales, 10) || 0,
+            totalSales,
+            reviewCountDom,
             scrapedAt: Date.now(),
           },
         });

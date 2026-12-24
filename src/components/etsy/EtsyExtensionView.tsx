@@ -50,113 +50,146 @@ interface AdsSnapshotRow {
 
 const COPY = {
   tr: {
-    badge: 'Tarayıcı Senkronizasyonu',
+    badge: 'Tarayıcı Uzantısı',
     title: 'PodsyPro Chrome Uzantısı',
-    sub: 'Etsy’de gezerken ilanları tek tıkla havuza aktarın, rakip mağazaların /sold satış geçmişini tarayın ve Etsy Ads ROAS verilerini eşzamanlı senkronize edin.',
-    detectedOn: 'Uzantı Tarayıcıda Algılandı',
+    sub: 'Etsy’de gezerken ilanların tüm görüntülenme, favori, etiket ve kâr verilerini yan panelde anında görün; tek tıkla PodsyPro hesabınıza kaydedin ve Etsy Ads verilerinizi senkronize edin.',
+    detectedOn: 'Uzantı Tarayıcıda Aktif',
     detectedOff: 'Tarayıcıda Uzantı Bekleniyor',
     downloadBtn: 'Chrome Uzantısını İndir (.zip)',
-    mintBtn: 'Yeni Bağlantı Anahtarı Oluştur & Bağla',
+    mintBtn: 'Bağlantı Anahtarı Oluştur ve Bağla',
     mintingBtn: 'Oluşturuluyor...',
     revokeBtn: 'Tüm Anahtarları İptal Et',
     revokingBtn: 'İptal ediliyor...',
     copyToken: 'Kopyala',
     copied: 'Kopyalandı',
+    tokenConnectedTitle: 'Anahtar uzantıya otomatik aktarıldı!',
+    tokenNewTitle: 'Yeni Uzantı Bağlantı Anahtarı',
+    tokenCreateError: 'Bağlantı anahtarı oluşturulamadı.',
+    networkError: 'Bağlantı hatası oluştu. Lütfen tekrar deneyin.',
     tokenNotice:
-      'Bu anahtar güvenlik nedeniyle yalnızca şimdi görüntülenir. "Uzantıya Bağla" butonuna bastığınızda açık olan PodsyPro uzantısına otomatik aktarılır; dilerseniz Side Panel ayarlarına da yapıştırabilirsiniz.',
+      'Güvenlik nedeniyle bu anahtar yalnızca şimdi gösterilir. Açık olan PodsyPro Chrome uzantısına otomatik aktarılır; isterseniz uzantının ayarlar simgesine tıklayarak manuel de yapıştırabilirsiniz.',
     installTitle: '3 Adımda Chrome Kurulumu',
     steps: [
-      'Yukarıdaki "Chrome Uzantısını İndir (.zip)" butonuyla paketi indirin ve ZIP dosyasını bir klasöre çıkartın.',
-      'Chrome adres çubuğuna chrome://extensions yazın, sağ üstten "Geliştirici modu"nu açın ve "Paketlenmemiş öğe yükle" ile çıkardığınız klasörü seçin.',
-      'Bu sayfadan "Yeni Bağlantı Anahtarı Oluştur & Bağla" butonuna tıklayın. Artık Etsy sayfalarında sağda turuncu PodsyPro butonu aktif olacaktır.',
+      'Yukarıdaki "Chrome Uzantısını İndir (.zip)" butonuna tıklayıp paketi indirin ve ZIP dosyasını bir klasöre çıkartın.',
+      'Chrome adres çubuğuna chrome://extensions yazın, sağ üstten "Geliştirici modu"nu açın ve "Paketlenmemiş öğe yükle" butonuna tıklayıp çıkardığınız klasörü seçin.',
+      'Bu sayfadan "Bağlantı Anahtarı Oluştur ve Bağla" butonuna basın. Artık Etsy sayfalarında sağda turuncu PodsyPro butonu hazır olacaktır.',
     ],
-    featuresTitle: 'Uzantı Neler Yapar?',
+    featuresTitle: 'Uzantı Neler Sağlar?',
     features: [
-      'İlan sayfalarında canlı varyasyon fiyatı, yorum puanı ve SEO açığı taraması + Tek tıkla PodsyPro AI Klonla',
-      'Rakip mağazalarda /sold sayfalarını tarayıp en çok satan ilanları ortaya çıkarma',
-      'Etsy arama sayfalarında ürün kartlarını havuza aktarma ve anahtar kelimeyi takibe alma',
-      'Satıcı Panelindeki Etsy Ads harcama, tıklama ve ROAS verilerini cPanel & Supabase ambarına kaydetme',
+      'Her Etsy ilanında canlı görüntülenme, favori, 13 etiket analizi, tahmini satış/ciro, SEO puanı ve hızlı net kâr hesaplayıcı',
+      'Rakip mağazalarda /sold satış geçmişini tarayıp en çok satan ürünleri anında listeleme',
+      'Etsy arama sayfalarında fırsat skoru ve rekabet yoğunluğunu görüp tek tıkla kelime takibi başlatma',
+      'Satıcı Panelindeki Etsy Ads harcama, tıklama ve ROAS performansını PodsyPro hesabınıza aktarma',
     ],
-    adsTitle: 'Uzantıdan Gelen Etsy Ads Verileri',
-    adsEmpty: 'Henüz uzantı üzerinden Etsy Ads verisi senkronize edilmedi.',
+    adsTitle: 'Uzantıdan Aktarılan Etsy Ads Verileri',
+    adsEmpty: 'Henüz uzantı üzerinden Etsy Ads verisi aktarılmadı.',
+    cols: {
+      date: 'Tarih',
+      shop: 'Mağaza',
+      spend: 'Harcama',
+      revenue: 'Ciro',
+      roas: 'ROAS',
+    },
     actionsTitle: 'Son Uzantı İşlemleri',
     actionsEmpty: 'Henüz uzantı aktivitesi kaydedilmedi.',
-    tokensTitle: 'Kayıtlı Uzantı Anahtarları',
+    tokensTitle: 'Kayıtlı Bağlantı Anahtarları',
     tokensEmpty: 'Henüz oluşturulmuş aktif anahtar yok.',
     revokedLabel: 'İptal Edildi',
     activeLabel: 'Aktif',
   },
   en: {
-    badge: 'Browser Sync',
+    badge: 'Browser Companion',
     title: 'PodsyPro Chrome Extension',
-    sub: 'Capture Etsy listings with one click while browsing, scan competitor /sold histories, and sync Etsy Ads ROAS directly to your workspace.',
-    detectedOn: 'Extension Detected in Browser',
-    detectedOff: 'Waiting for Extension in Browser',
+    sub: 'View live Etsy views, favorites, SEO tags, estimated sales, and net profit right beside any listing, shop, or search page, and sync Etsy Ads directly to your workspace.',
+    detectedOn: 'Extension Active in Browser',
+    detectedOff: 'Extension Not Detected Yet',
     downloadBtn: 'Download Chrome Extension (.zip)',
-    mintBtn: 'Generate & Connect Extension Token',
+    mintBtn: 'Generate & Connect Access Key',
     mintingBtn: 'Generating...',
-    revokeBtn: 'Revoke All Tokens',
+    revokeBtn: 'Revoke All Keys',
     revokingBtn: 'Revoking...',
     copyToken: 'Copy',
     copied: 'Copied',
+    tokenConnectedTitle: 'Access key connected to your extension!',
+    tokenNewTitle: 'New Extension Access Key',
+    tokenCreateError: 'Could not create access key.',
+    networkError: 'Connection error. Please try again.',
     tokenNotice:
-      'For security, this token is shown only once. If the extension is installed, it syncs automatically via browser messaging or can be pasted into Side Panel settings.',
+      'For your security, this key is shown once. It connects automatically to the installed extension or can be pasted inside the extension Settings drawer.',
     installTitle: 'Install in Chrome (3 Steps)',
     steps: [
-      'Click "Download Chrome Extension (.zip)" above and extract the ZIP archive into a folder.',
-      'Open chrome://extensions in Chrome, enable "Developer mode" at the top right, and click "Load unpacked" on the extracted folder.',
-      'Click "Generate & Connect Extension Token" here. The floating PodsyPro button will appear on Etsy pages.',
+      'Click "Download Chrome Extension (.zip)" above and extract the archive into a folder on your computer.',
+      'Open chrome://extensions in Chrome, enable "Developer mode" at the top right, and click "Load unpacked" to select the extracted folder.',
+      'Click "Generate & Connect Access Key" here. The PodsyPro side panel will unlock on Etsy listing, shop, search, and Seller Dashboard pages.',
     ],
-    featuresTitle: 'Extension Capabilities',
+    featuresTitle: 'What You Get on Etsy',
     features: [
-      'Live variation pricing, review ratings & SEO audit on listing pages + 1-click PodsyPro AI Clone',
-      'Paginated /sold sales analyzer for competitor shops to uncover top sellers',
-      'Search-page listing capture & instant keyword watchlist tracking',
-      'Seller Dashboard Etsy Ads spend, clicks, and ROAS sync into cPanel & Supabase',
+      'Instant listing intelligence: views, favorites, all 13 SEO tags, estimated sales/revenue, SEO audit score, and live net profit calculator',
+      'Competitor /sold sales scanner to uncover top-converting products in seconds',
+      'Live search niche metrics with Opportunity Score and 1-click keyword saving',
+      'Direct Etsy Ads spend, clicks, and ROAS sync to your PodsyPro profit analytics',
     ],
-    adsTitle: 'Synced Etsy Ads Snapshots',
-    adsEmpty: 'No Etsy Ads data synced from the extension yet.',
-    actionsTitle: 'Recent Extension Sync Logs',
+    adsTitle: 'Synced Etsy Ads Performance',
+    adsEmpty: 'No Etsy Ads metrics synced from the extension yet.',
+    cols: {
+      date: 'Date',
+      shop: 'Shop',
+      spend: 'Spend',
+      revenue: 'Revenue',
+      roas: 'ROAS',
+    },
+    actionsTitle: 'Recent Extension Activity',
     actionsEmpty: 'No extension activity recorded yet.',
-    tokensTitle: 'Issued Extension Tokens',
-    tokensEmpty: 'No extension tokens created yet.',
+    tokensTitle: 'Extension Access Keys',
+    tokensEmpty: 'No active access keys created yet.',
     revokedLabel: 'Revoked',
     activeLabel: 'Active',
   },
   id: {
-    badge: 'Sinkronisasi Browser',
+    badge: 'Ekstensi Browser',
     title: 'Ekstensi Chrome PodsyPro',
-    sub: 'Simpan listing Etsy saat browsing, pindai riwayat /sold kompetitor, dan sinkronkan ROAS Etsy Ads langsung ke PodsyPro.',
-    detectedOn: 'Ekstensi Terdeteksi di Browser',
+    sub: 'Lihat tayangan, favorit, 13 tag SEO, estimasi penjualan, dan profit bersih langsung di halaman produk, toko, atau pencarian Etsy serta sinkronkan data Etsy Ads ke akun Anda.',
+    detectedOn: 'Ekstensi Aktif di Browser',
     detectedOff: 'Menunggu Ekstensi di Browser',
     downloadBtn: 'Unduh Ekstensi Chrome (.zip)',
-    mintBtn: 'Buat & Hubungkan Token Ekstensi',
+    mintBtn: 'Buat & Hubungkan Kunci Akses',
     mintingBtn: 'Membuat...',
-    revokeBtn: 'Cabut Semua Token',
+    revokeBtn: 'Cabut Semua Kunci',
     revokingBtn: 'Mencabut...',
     copyToken: 'Salin',
     copied: 'Disalin',
+    tokenConnectedTitle: 'Kunci akses otomatis terhubung ke ekstensi!',
+    tokenNewTitle: 'Kunci Akses Ekstensi Baru',
+    tokenCreateError: 'Gagal membuat kunci akses.',
+    networkError: 'Terjadi kesalahan koneksi. Silakan coba lagi.',
     tokenNotice:
-      'Demi keamanan, token ini hanya ditampilkan sekali. Jika ekstensi terpasang, token tersinkron otomatis atau dapat ditempel di pengaturan Side Panel.',
+      'Demi keamanan, kunci ini hanya ditampilkan sekali. Kunci otomatis tersinkron ke ekstensi Anda atau dapat ditempel di menu Pengaturan ekstensi.',
     installTitle: 'Instalasi di Chrome (3 Langkah)',
     steps: [
-      'Klik "Unduh Ekstensi Chrome (.zip)" di atas lalu ekstrak folder ZIP-nya.',
-      'Buka chrome://extensions di Chrome, aktifkan "Developer mode", lalu klik "Load unpacked" pada folder hasil ekstrak.',
-      'Klik "Buat & Hubungkan Token Ekstensi" di sini. Tombol PodsyPro akan muncul di halaman Etsy.',
+      'Klik "Unduh Ekstensi Chrome (.zip)" di atas lalu ekstrak file ZIP ke dalam sebuah folder.',
+      'Buka chrome://extensions di Chrome, aktifkan "Developer mode" di kanan atas, lalu klik "Load unpacked" dan pilih folder hasil ekstrak.',
+      'Klik "Buat & Hubungkan Kunci Akses" di halaman ini. Tombol PodsyPro akan langsung aktif saat Anda membuka Etsy.',
     ],
-    featuresTitle: 'Kemampuan Ekstensi',
+    featuresTitle: 'Fitur Utama Ekstensi',
     features: [
-      'Harga variasi langsung, rating ulasan, audit SEO + 1-klik Kloning PodsyPro AI',
-      'Pemindai /sold untuk menemukan produk terlaris toko kompetitor',
-      'Tangkap listing hasil pencarian Etsy & tambah kata kunci ke pantauan',
-      'Sinkronisasi belanja, klik, dan ROAS Etsy Ads ke gudang data Anda',
+      'Data lengkap tiap produk: tayangan, favorit, 13 tag SEO, estimasi penjualan/omzet, skor SEO, dan kalkulator profit bersih',
+      'Pemindai riwayat /sold untuk menemukan produk terlaris toko kompetitor',
+      'Metrik kata kunci pencarian dengan Skor Peluang dan simpan niche 1-klik',
+      'Sinkronisasi belanja, klik, dan ROAS Etsy Ads ke analitik profit PodsyPro Anda',
     ],
-    adsTitle: 'Data Etsy Ads Tersinkron',
-    adsEmpty: 'Belum ada data Etsy Ads dari ekstensi.',
+    adsTitle: 'Performa Etsy Ads Tersinkron',
+    adsEmpty: 'Belum ada metrik Etsy Ads yang dikirim dari ekstensi.',
+    cols: {
+      date: 'Tanggal',
+      shop: 'Toko',
+      spend: 'Belanja',
+      revenue: 'Omzet',
+      roas: 'ROAS',
+    },
     actionsTitle: 'Aktivitas Ekstensi Terbaru',
-    actionsEmpty: 'Belum ada aktivitas ekstensi.',
-    tokensTitle: 'Token Ekstensi Terdaftar',
-    tokensEmpty: 'Belum ada token dibuat.',
+    actionsEmpty: 'Belum ada aktivitas ekstensi yang tercatat.',
+    tokensTitle: 'Kunci Akses Terdaftar',
+    tokensEmpty: 'Belum ada kunci akses aktif.',
     revokedLabel: 'Dicabut',
     activeLabel: 'Aktif',
   },
@@ -164,6 +197,7 @@ const COPY = {
 
 export function EtsyExtensionView({ locale }: { locale: EtsyCopyLocale }) {
   const t = COPY[locale];
+  const intlLocale = locale === 'tr' ? 'tr-TR' : locale === 'id' ? 'id-ID' : 'en-US';
   const [extensionDetected, setExtensionDetected] = useState(false);
   const [connectedAck, setConnectedAck] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -235,7 +269,7 @@ export function EtsyExtensionView({ locale }: { locale: EtsyCopyLocale }) {
         error?: string;
       };
       if (!res.ok || !json.ok || !json.token) {
-        setFeedback(json.error || 'Token oluşturulamadı.');
+        setFeedback(json.error || t.tokenCreateError);
         return;
       }
       setFreshToken(json.token);
@@ -249,7 +283,7 @@ export function EtsyExtensionView({ locale }: { locale: EtsyCopyLocale }) {
       );
       await loadState();
     } catch {
-      setFeedback('Bağlantı hatası oluştu.');
+      setFeedback(t.networkError);
     } finally {
       setMinting(false);
     }
@@ -362,11 +396,7 @@ export function EtsyExtensionView({ locale }: { locale: EtsyCopyLocale }) {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-xs font-bold text-emerald-900 dark:text-emerald-200">
                 <KeyRound className="h-4 w-4" />
-                <span>
-                  {connectedAck
-                    ? 'Token uzantıya otomatik senkronize edildi!'
-                    : 'Yeni Uzantı Anahtarı'}
-                </span>
+                <span>{connectedAck ? t.tokenConnectedTitle : t.tokenNewTitle}</span>
               </div>
               <button
                 type="button"
@@ -433,11 +463,11 @@ export function EtsyExtensionView({ locale }: { locale: EtsyCopyLocale }) {
               <table className="w-full text-left text-xs">
                 <thead>
                   <tr className="border-b border-neutral-200 text-neutral-500 dark:border-white/10 dark:text-neutral-400">
-                    <th className="py-2 font-medium">Tarih</th>
-                    <th className="py-2 font-medium">Mağaza</th>
-                    <th className="py-2 text-right font-medium">Harcama</th>
-                    <th className="py-2 text-right font-medium">Ciro</th>
-                    <th className="py-2 text-right font-medium">ROAS</th>
+                    <th className="py-2 font-medium">{t.cols.date}</th>
+                    <th className="py-2 font-medium">{t.cols.shop}</th>
+                    <th className="py-2 text-right font-medium">{t.cols.spend}</th>
+                    <th className="py-2 text-right font-medium">{t.cols.revenue}</th>
+                    <th className="py-2 text-right font-medium">{t.cols.roas}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-neutral-100 dark:divide-white/5">
@@ -478,7 +508,7 @@ export function EtsyExtensionView({ locale }: { locale: EtsyCopyLocale }) {
                     </span>
                   </div>
                   <span className="shrink-0 text-[11px] text-neutral-500">
-                    {new Date(act.created_at).toLocaleDateString('tr-TR')}
+                    {new Date(act.created_at).toLocaleDateString(intlLocale)}
                   </span>
                 </div>
               ))}

@@ -212,7 +212,7 @@ export function AdminAnalysesClient({
         };
 
         if (!res.ok) {
-          setErrorMsg(data.error || 'Havuz verileri yüklenemedi.');
+          setErrorMsg(data.error || 'Analiz ve ilan verileri yüklenemedi.');
           return;
         }
 
@@ -306,7 +306,7 @@ export function AdminAnalysesClient({
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white">
-            Merkezi Analiz Havuzu
+            Merkezi Pazar İstihbaratı
           </h1>
           <p className="mt-1 text-sm text-slate-500">
             Tüm kullanıcıların yaptığı aramalar, toplanan Etsy ilanları ve mağaza profilleri burada merkezi olarak arşivlenir.
@@ -329,7 +329,7 @@ export function AdminAnalysesClient({
         <div className="flex items-start gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
           <div>
-            <p className="font-bold">Analiz havuzu tabloları henüz oluşturulmamış.</p>
+            <p className="font-bold">Analiz arşivi tabloları henüz oluşturulmamış.</p>
             <p className="mt-1">
               Merkezi kayıt ve geçmiş özelliklerinin çalışması için Supabase SQL Editor üzerinden{' '}
               <code className="rounded bg-amber-100 px-1.5 py-0.5 font-mono font-semibold dark:bg-amber-900/40">
@@ -432,7 +432,7 @@ export function AdminAnalysesClient({
               }`}
             >
               <Package className="h-3.5 w-3.5" />
-              Ürün Havuzu ({listings.length})
+              Kayıtlı İlanlar ({listings.length})
             </button>
             <button
               type="button"
@@ -444,7 +444,7 @@ export function AdminAnalysesClient({
               }`}
             >
               <Store className="h-3.5 w-3.5" />
-              Mağaza Havuzu ({shops.length})
+              Kayıtlı Mağazalar ({shops.length})
             </button>
             <button
               type="button"

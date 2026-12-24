@@ -35,7 +35,7 @@ const COPY_BY_LOCALE = {
   tr: {
     title: 'Fırsat & Kazananlar Radarı',
     subtitle:
-      'Günlük takip havuzundan yakalanan hızlı yükselen ürünler, genç kazanan nişler, yüksek fırsat skorlu kelimeler ve yükselen mağazalar.',
+      'Günlük pazar takibinden yakalanan hızlı yükselen ürünler, genç kazanan nişler, yüksek fırsat skorlu kelimeler ve öne çıkan mağazalar.',
     refresh: 'Radarı Yenile',
     loading: 'Pazar sinyalleri yükleniyor...',
     tabs: {

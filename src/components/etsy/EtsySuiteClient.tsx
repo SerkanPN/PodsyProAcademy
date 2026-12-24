@@ -173,7 +173,15 @@ export function EtsySuiteClient({
     setSavingDesign(true);
     try {
       const payload = {
-        title: merged.title.trim() || merged.niche.trim() || merged.selectedToolSlug || 'Adsız Tasarım',
+        title:
+          merged.title.trim() ||
+          merged.niche.trim() ||
+          merged.selectedToolSlug ||
+          (locale === 'tr'
+            ? 'Adsız Tasarım'
+            : locale === 'id'
+              ? 'Desain Tanpa Judul'
+              : 'Untitled Design'),
         niche: merged.niche.trim() || null,
         tool_slug: merged.selectedToolSlug || null,
         source,
@@ -228,12 +236,26 @@ export function EtsySuiteClient({
       } else if (!silent && json.ready !== false) {
         setStatusMessage({
           tone: 'error',
-          text: json.error || 'Could not save design.',
+          text:
+            json.error ||
+            (locale === 'tr'
+              ? 'Tasarım kaydedilemedi.'
+              : locale === 'id'
+                ? 'Tidak dapat menyimpan desain.'
+                : 'Could not save design.'),
         });
       }
     } catch {
       if (!silent) {
-        setStatusMessage({ tone: 'error', text: 'Could not save design.' });
+        setStatusMessage({
+          tone: 'error',
+          text:
+            locale === 'tr'
+              ? 'Tasarım kaydedilemedi.'
+              : locale === 'id'
+                ? 'Tidak dapat menyimpan desain.'
+                : 'Could not save design.',
+        });
       }
     } finally {
       setSavingDesign(false);
@@ -448,7 +470,11 @@ export function EtsySuiteClient({
         const cleanTags = (l.tags || []).slice(0, 13);
         const promptHint = initialNiche || cleanTags[0] || l.title.slice(0, 80);
         setAiPrompt(
-          `Bu kazanan ürünün nişi için telifsiz, özgün ve yüksek dönüşümlü benzerini üret: ${promptHint}`
+          locale === 'tr'
+            ? `Bu kazanan ürünün nişi için telifsiz, özgün ve yüksek dönüşümlü benzerini üret: ${promptHint}`
+            : locale === 'id'
+              ? `Buat variasi produk orisinal bebas hak cipta dengan konversi tinggi untuk niche ini: ${promptHint}`
+              : `Create an original, trademark-safe, high-converting variation for this winning niche: ${promptHint}`
         );
         setAiTitle(l.title || '');
         setAiTagsText(cleanTags.join(', '));
