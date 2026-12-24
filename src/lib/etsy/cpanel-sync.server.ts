@@ -25,7 +25,8 @@ export type CpanelIngestKind =
   | 'keyword_snapshot'
   | 'competitor_snapshot'
   | 'tracked_listings'
-  | 'tracked_shops';
+  | 'tracked_shops'
+  | 'admin_analytics_query';
 
 export function isCpanelIngestConfigured(): boolean {
   const url = (process.env.CPANEL_INGEST_URL || '').trim();
@@ -90,3 +91,43 @@ export async function pushToCpanelIngest(
     clearTimeout(timeout);
   }
 }
+
+export async function queryCpanelAnalytics<T = Record<string, unknown>>(
+  scope = 'full'
+): Promise<T | null> {
+  if (!isCpanelIngestConfigured()) {
+    return null;
+  }
+
+  const url = (process.env.CPANEL_INGEST_URL || '').trim();
+  const secret = (process.env.CPANEL_INGEST_SECRET || '').trim();
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 10_000);
+
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${secret}`,
+      },
+      body: JSON.stringify({
+        kind: 'admin_analytics_query',
+        sent_at: new Date().toISOString(),
+        payload: { scope },
+      }),
+      cache: 'no-store',
+      signal: controller.signal,
+    });
+    if (!res.ok) return null;
+    const json = (await res.json()) as { ok?: boolean; data?: T };
+    if (!json.ok || !json.data) return null;
+    return json.data;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+

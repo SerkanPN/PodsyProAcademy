@@ -1135,6 +1135,177 @@ try {
             }
             break;
 
+        case 'admin_analytics_query':
+            $analytics = [
+                'warehouse_counts' => [],
+                'variations' => [],
+                'repeat_buyers' => [],
+                'buyer_summary' => ['unique_buyers' => 0, 'repeat_buyers' => 0, 'total_orders' => 0],
+                'country_profit' => [],
+                'seo_issues' => [],
+                'seo_summary' => ['total_listings' => 0, 'missing_video' => 0, 'low_tags' => 0, 'short_title' => 0, 'short_desc' => 0, 'low_stock' => 0],
+            ];
+
+            try {
+                $cntStmt = $pdo->query(
+                    'SELECT
+                       (SELECT COUNT(*) FROM listings)::int AS listings_count,
+                       (SELECT COUNT(*) FROM shops)::int AS shops_count,
+                       (SELECT COUNT(*) FROM receipts)::int AS receipts_count,
+                       (SELECT COUNT(*) FROM transactions)::int AS transactions_count,
+                       (SELECT COUNT(*) FROM etsy_payments)::int AS payments_count,
+                       (SELECT COUNT(*) FROM reviews)::int AS reviews_count,
+                       (SELECT COUNT(*) FROM etsy_analyses)::int AS analyses_count,
+                       (SELECT COUNT(*) FROM etsy_keyword_daily_snapshots)::int AS keyword_snapshots_count,
+                       (SELECT COUNT(*) FROM etsy_listing_daily_snapshots)::int AS listing_snapshots_count'
+                );
+                $cntRow = $cntStmt ? $cntStmt->fetch(PDO::FETCH_ASSOC) : null;
+                if (is_array($cntRow)) $analytics['warehouse_counts'] = $cntRow;
+            } catch (Throwable $e) {
+                // Keep defaults
+            }
+
+            try {
+                $varStmt = $pdo->query(
+                    "SELECT
+                       COALESCE(NULLIF(TRIM(v->>'formatted_name'), ''), NULLIF(TRIM(v->>'property_name'), ''), 'Varyasyon') AS property_name,
+                       COALESCE(NULLIF(TRIM(v->>'formatted_value'), ''), NULLIF(TRIM(v->>'value'), ''), 'Standart') AS value_name,
+                       COUNT(*)::int AS orders_count,
+                       COALESCE(SUM(t.quantity), 0)::int AS units_sold,
+                       ROUND(COALESCE(SUM(t.price_amount * GREATEST(1, t.quantity)), 0)::numeric, 2) AS revenue
+                     FROM transactions t
+                     CROSS JOIN LATERAL jsonb_array_elements(
+                       CASE WHEN jsonb_typeof(t.variations) = 'array' THEN t.variations ELSE '[]'::jsonb END
+                     ) AS v
+                     GROUP BY 1, 2
+                     ORDER BY units_sold DESC, revenue DESC
+                     LIMIT 25"
+                );
+                if ($varStmt) $analytics['variations'] = $varStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+            } catch (Throwable $e) {
+                // Keep empty
+            }
+
+            try {
+                $sumStmt = $pdo->query(
+                    "SELECT
+                       COUNT(*)::int AS total_orders,
+                       COUNT(DISTINCT COALESCE(buyer_user_id::text, LOWER(NULLIF(TRIM(buyer_email), '')), NULLIF(TRIM(buyer_name), '')))::int AS unique_buyers
+                     FROM receipts"
+                );
+                $sumRow = $sumStmt ? $sumStmt->fetch(PDO::FETCH_ASSOC) : null;
+
+                $repStmt = $pdo->query(
+                    "SELECT
+                       COALESCE(buyer_user_id::text, LOWER(NULLIF(TRIM(buyer_email), '')), NULLIF(TRIM(buyer_name), '')) AS buyer_key,
+                       MAX(buyer_name) AS buyer_name,
+                       MAX(buyer_email) AS buyer_email,
+                       MAX(country_iso) AS country_iso,
+                       COUNT(*)::int AS order_count,
+                       ROUND(COALESCE(SUM(grandtotal_amount), 0)::numeric, 2) AS total_spent,
+                       MAX(currency) AS currency,
+                       MAX(create_timestamp) AS last_order_at
+                     FROM receipts
+                     WHERE COALESCE(buyer_user_id::text, NULLIF(TRIM(buyer_email), ''), NULLIF(TRIM(buyer_name), '')) IS NOT NULL
+                     GROUP BY 1
+                     HAVING COUNT(*) >= 2
+                     ORDER BY total_spent DESC, order_count DESC
+                     LIMIT 25"
+                );
+                $repRows = $repStmt ? ($repStmt->fetchAll(PDO::FETCH_ASSOC) ?: []) : [];
+                $analytics['repeat_buyers'] = $repRows;
+
+                $repCountStmt = $pdo->query(
+                    "SELECT COUNT(*)::int AS c FROM (
+                       SELECT 1 FROM receipts
+                       WHERE COALESCE(buyer_user_id::text, NULLIF(TRIM(buyer_email), ''), NULLIF(TRIM(buyer_name), '')) IS NOT NULL
+                       GROUP BY COALESCE(buyer_user_id::text, LOWER(NULLIF(TRIM(buyer_email), '')), NULLIF(TRIM(buyer_name), ''))
+                       HAVING COUNT(*) >= 2
+                     ) sub"
+                );
+                $repCount = $repCountStmt ? (int)$repCountStmt->fetchColumn() : count($repRows);
+                $analytics['buyer_summary'] = [
+                    'total_orders' => (int)($sumRow['total_orders'] ?? 0),
+                    'unique_buyers' => (int)($sumRow['unique_buyers'] ?? 0),
+                    'repeat_buyers' => $repCount,
+                ];
+            } catch (Throwable $e) {
+                // Keep empty
+            }
+
+            try {
+                $cpStmt = $pdo->query(
+                    "SELECT
+                       COALESCE(NULLIF(UPPER(TRIM(r.country_iso)), ''), 'UNKNOWN') AS country_iso,
+                       COUNT(*)::int AS orders_count,
+                       ROUND(COALESCE(SUM(r.grandtotal_amount), 0)::numeric, 2) AS gross_revenue,
+                       ROUND(COALESCE(SUM(r.total_shipping_cost), 0)::numeric, 2) AS shipping_total,
+                       ROUND(COALESCE(SUM(r.total_tax_cost + r.total_vat_cost), 0)::numeric, 2) AS tax_total,
+                       ROUND(COALESCE(SUM(r.discount_amount), 0)::numeric, 2) AS discount_total,
+                       ROUND(COALESCE(SUM(COALESCE(p.adjusted_fees, p.amount_fees, 0)), 0)::numeric, 2) AS fees_total,
+                       ROUND(COALESCE(SUM(COALESCE(p.adjusted_net, p.amount_net, r.subtotal_amount)), 0)::numeric, 2) AS net_total
+                     FROM receipts r
+                     LEFT JOIN etsy_payments p ON p.receipt_id = r.etsy_receipt_id
+                     GROUP BY 1
+                     ORDER BY gross_revenue DESC
+                     LIMIT 25"
+                );
+                if ($cpStmt) $analytics['country_profit'] = $cpStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+            } catch (Throwable $e) {
+                // Keep empty
+            }
+
+            try {
+                $seoSumStmt = $pdo->query(
+                    "SELECT
+                       COUNT(*)::int AS total_listings,
+                       COUNT(*) FILTER (WHERE jsonb_typeof(videos_json) <> 'array' OR jsonb_array_length(videos_json) = 0)::int AS missing_video,
+                       COUNT(*) FILTER (WHERE jsonb_typeof(tags) <> 'array' OR jsonb_array_length(tags) < 13)::int AS low_tags,
+                       COUNT(*) FILTER (WHERE LENGTH(COALESCE(title, '')) < 60)::int AS short_title,
+                       COUNT(*) FILTER (WHERE LENGTH(COALESCE(description, '')) < 250)::int AS short_desc,
+                       COUNT(*) FILTER (WHERE COALESCE(quantity, 0) <= 3)::int AS low_stock
+                     FROM listings
+                     WHERE state = 'active'"
+                );
+                $seoSumRow = $seoSumStmt ? $seoSumStmt->fetch(PDO::FETCH_ASSOC) : null;
+                if (is_array($seoSumRow)) $analytics['seo_summary'] = $seoSumRow;
+
+                $seoIssStmt = $pdo->query(
+                    "SELECT
+                       etsy_listing_id AS listing_id,
+                       shop_name,
+                       title,
+                       price_amount AS price,
+                       price_currency AS currency_code,
+                       COALESCE(views, 0)::int AS views,
+                       COALESCE(num_favorers, 0)::int AS num_favorers,
+                       COALESCE(quantity, 0)::int AS quantity,
+                       CASE WHEN jsonb_typeof(tags) = 'array' THEN jsonb_array_length(tags) ELSE 0 END AS tag_count,
+                       CASE WHEN jsonb_typeof(videos_json) = 'array' THEN jsonb_array_length(videos_json) ELSE 0 END AS video_count,
+                       LENGTH(COALESCE(title, ''))::int AS title_len,
+                       LENGTH(COALESCE(description, ''))::int AS desc_len,
+                       url,
+                       image_url
+                     FROM listings
+                     WHERE state = 'active'
+                       AND (
+                         (jsonb_typeof(videos_json) <> 'array' OR jsonb_array_length(videos_json) = 0)
+                         OR (jsonb_typeof(tags) <> 'array' OR jsonb_array_length(tags) < 13)
+                         OR LENGTH(COALESCE(title, '')) < 60
+                         OR LENGTH(COALESCE(description, '')) < 250
+                         OR COALESCE(quantity, 0) <= 3
+                       )
+                     ORDER BY COALESCE(num_favorers, 0) DESC, COALESCE(views, 0) DESC
+                     LIMIT 40"
+                );
+                if ($seoIssStmt) $analytics['seo_issues'] = $seoIssStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+            } catch (Throwable $e) {
+                // Keep empty
+            }
+
+            echo json_encode(['ok' => true, 'kind' => $kind, 'data' => $analytics]);
+            exit;
+
         default:
             http_response_code(400);
             echo json_encode(['ok' => false, 'error' => 'Unsupported kind']);

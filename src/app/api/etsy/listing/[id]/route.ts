@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { checkRateLimit } from '@/lib/security/validation';
 import { buildEtsyHeaders, isEtsyApiConfigured } from '@/lib/etsy/server';
 import { pushToCpanelIngest } from '@/lib/etsy/cpanel-sync.server';
@@ -38,16 +39,72 @@ export async function GET(
     );
   }
 
+  const { id } = await context.params;
+  if (!/^\d{1,20}$/.test(id)) {
+    return NextResponse.json({ error: 'Invalid Etsy listing ID' }, { status: 400 });
+  }
+
+  async function tryPoolFallback() {
+    const admin = createAdminClient();
+    const { data: profile } = await admin
+      .from('profiles')
+      .select('role, account_status')
+      .eq('id', user!.id)
+      .maybeSingle();
+
+    const isSuspended = profile?.account_status === 'suspended';
+    const isUnpaid =
+      profile?.role !== 'admin' &&
+      (profile?.role === 'free' || profile?.account_status === 'pending_payment');
+
+    if (isSuspended || isUnpaid) {
+      return null;
+    }
+
+    const { data: poolRow } = await admin
+      .from('etsy_listings_pool')
+      .select('raw_data, listing_id, shop_id, shop_name, title, description, price, currency_code, views, num_favorers, quantity, listing_type, is_digital, tags, materials, image_url, images_json, url, taxonomy_id')
+      .eq('listing_id', Number(id))
+      .maybeSingle();
+    if (!poolRow) return null;
+    if (poolRow.raw_data && typeof poolRow.raw_data === 'object' && 'listing_id' in poolRow.raw_data) {
+      return poolRow.raw_data;
+    }
+    return {
+      listing_id: Number(poolRow.listing_id),
+      shop_id: poolRow.shop_id ? Number(poolRow.shop_id) : null,
+      shop_name: poolRow.shop_name || null,
+      title: String(poolRow.title || ''),
+      description: String(poolRow.description || ''),
+      price: Number(poolRow.price || 0),
+      currency_code: String(poolRow.currency_code || 'USD'),
+      views: Number(poolRow.views || 0),
+      num_favorers: Number(poolRow.num_favorers || 0),
+      quantity: Number(poolRow.quantity || 0),
+      listing_type: String(poolRow.listing_type || 'physical'),
+      is_digital: Boolean(poolRow.is_digital),
+      tags: Array.isArray(poolRow.tags) ? poolRow.tags : [],
+      materials: Array.isArray(poolRow.materials) ? poolRow.materials : [],
+      image_url: poolRow.image_url || null,
+      images: Array.isArray(poolRow.images_json) ? poolRow.images_json : [],
+      url: poolRow.url || `https://www.etsy.com/listing/${id}`,
+      taxonomy_id: poolRow.taxonomy_id ?? null,
+    };
+  }
+
   if (!isEtsyApiConfigured()) {
+    const cached = await tryPoolFallback();
+    if (cached) {
+      return NextResponse.json({
+        configured: false,
+        listing: cached,
+        source: 'pool_cache',
+      });
+    }
     return NextResponse.json(
       { configured: false, error: 'ETSY_API_KEY_MISSING' },
       { status: 503 }
     );
-  }
-
-  const { id } = await context.params;
-  if (!/^\d{1,20}$/.test(id)) {
-    return NextResponse.json({ error: 'Invalid Etsy listing ID' }, { status: 400 });
   }
 
   const headers = buildEtsyHeaders();
@@ -66,6 +123,14 @@ export async function GET(
   }
 
   if (!res.ok) {
+    const cached = await tryPoolFallback();
+    if (cached) {
+      return NextResponse.json({
+        configured: true,
+        listing: cached,
+        source: 'pool_cache',
+      });
+    }
     return NextResponse.json(
       { error: `Etsy lookup returned ${res.status}` },
       { status: res.status === 404 ? 404 : 502 }

@@ -10,9 +10,11 @@ import {
   Heart,
   Package,
   Palette,
+  Radar,
   RefreshCw,
   Search,
   ShoppingBag,
+  Sparkles,
   Store,
   TrendingUp,
   User,
@@ -21,6 +23,7 @@ import {
 import { AdminOrdersTab } from '@/components/admin/AdminOrdersTab';
 import { AdminDesignsTab } from '@/components/admin/AdminDesignsTab';
 import { AdminKeywordWatchlistTab } from '@/components/admin/AdminKeywordWatchlistTab';
+import { AdminIntelRadarTab } from '@/components/admin/AdminIntelRadarTab';
 import type { AdminPoolOverviewStats } from '@/lib/etsy/pool.server';
 import type {
   EtsyAnalysisType,
@@ -83,7 +86,7 @@ export interface AdminPoolShopRow {
   last_seen_at: string;
 }
 
-type PoolTab = 'analyses' | 'listings' | 'shops' | 'orders' | 'designs' | 'watchlist';
+type PoolTab = 'analyses' | 'listings' | 'shops' | 'orders' | 'designs' | 'watchlist' | 'radar';
 
 const TYPE_LABELS: Record<string, { label: string; badge: string }> = {
   keyword: {
@@ -479,9 +482,21 @@ export function AdminAnalysesClient({
               <FileSpreadsheet className="h-3.5 w-3.5" />
               Oto-Analiz &amp; Excel
             </button>
+            <button
+              type="button"
+              onClick={() => setTab('radar')}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
+                tab === 'radar'
+                  ? 'bg-[#F1641E] text-white'
+                  : 'border border-slate-200 bg-slate-50 text-slate-700 hover:border-[#F1641E] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
+              }`}
+            >
+              <Radar className="h-3.5 w-3.5" />
+              İstihbarat &amp; Radar
+            </button>
           </div>
 
-          {tab !== 'orders' && tab !== 'designs' && tab !== 'watchlist' && (
+          {tab !== 'orders' && tab !== 'designs' && tab !== 'watchlist' && tab !== 'radar' && (
           <form onSubmit={handleFilterSubmit} className="flex flex-wrap items-center gap-2">
             {tab === 'analyses' && (
               <select
@@ -709,18 +724,26 @@ export function AdminAnalysesClient({
                           {item.seen_count}x
                         </td>
                         <td className="py-3 text-right whitespace-nowrap">
-                          {href ? (
+                          <div className="inline-flex items-center gap-1.5">
                             <a
-                              href={href}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:border-[#F1641E] hover:text-[#F1641E] dark:border-slate-700 dark:text-slate-200"
+                              href={`/tr/etsy?view=ai-clone&clone_listing_id=${item.listing_id}`}
+                              className="inline-flex items-center gap-1 rounded-lg bg-[#F1641E]/10 px-2 py-1 text-[11px] font-bold text-[#F1641E] hover:bg-[#F1641E] hover:text-white"
                             >
-                              Aç <ExternalLink className="h-3 w-3" />
+                              <Sparkles className="h-3 w-3" /> AI
                             </a>
-                          ) : (
-                            '—'
-                          )}
+                            {href ? (
+                              <a
+                                href={href}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:border-[#F1641E] hover:text-[#F1641E] dark:border-slate-700 dark:text-slate-200"
+                              >
+                                Aç <ExternalLink className="h-3 w-3" />
+                              </a>
+                            ) : (
+                              '—'
+                            )}
+                          </div>
                         </td>
                       </tr>
                     );
@@ -832,6 +855,9 @@ export function AdminAnalysesClient({
 
         {/* TAB 6: EXCEL KEYWORD WATCHLIST & DAILY AUTOMATED TRACKING */}
         {tab === 'watchlist' && <AdminKeywordWatchlistTab />}
+
+        {/* TAB 7: WINNER RADAR, OPPORTUNITY MATRIX, AUTO-TAG MINING & PROFIT WAREHOUSE */}
+        {tab === 'radar' && <AdminIntelRadarTab />}
       </section>
 
       {/* Detail Modal */}

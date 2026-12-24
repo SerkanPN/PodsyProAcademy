@@ -10,6 +10,7 @@ export type EtsyViewKey =
   | 'shop-analysis'
   | 'competitor-analysis'
   | 'market-analysis'
+  | 'winner-radar'
   | 'tools-studio'
   | 'ai-mockup'
   | 'ai-listing'

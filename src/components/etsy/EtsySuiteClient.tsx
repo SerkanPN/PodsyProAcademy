@@ -58,6 +58,7 @@ import {
   EtsyDailySnapshotsCard,
   EtsyShopIntelPanels,
 } from '@/components/etsy/EtsyShopIntelPanels';
+import { EtsyWinnerRadarView } from '@/components/etsy/EtsyWinnerRadarView';
 import type { UserDesignItem } from '@/lib/etsy/designs';
 import type {
   AiModeKey,
@@ -80,6 +81,8 @@ interface EtsySuiteClientProps {
   initialView?: EtsyViewKey;
   connectedNotice?: boolean;
   oauthError?: string | null;
+  initialCloneListingId?: number | null;
+  initialNiche?: string | null;
 }
 
 const ITEMS_PER_PAGE = 12;
@@ -104,6 +107,8 @@ export function EtsySuiteClient({
   initialView = 'dashboard',
   connectedNotice = false,
   oauthError = null,
+  initialCloneListingId = null,
+  initialNiche = null,
 }: EtsySuiteClientProps) {
   const c = ETSY_COPY[locale];
   const uc = UNIFIED_COPY[locale];
@@ -420,6 +425,51 @@ export function EtsySuiteClient({
   useEffect(() => {
     refreshHistory();
   }, []);
+
+  useEffect(() => {
+    if (initialNiche) {
+      setAiPrompt(initialNiche);
+      setPipelineDraft((prev) => ({ ...prev, niche: initialNiche }));
+    }
+    if (!initialCloneListingId || initialCloneListingId <= 0) return;
+
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch(`/api/etsy/listing/${initialCloneListingId}`, {
+          cache: 'no-store',
+        });
+        if (!res.ok || cancelled) return;
+        const json = (await res.json()) as { listing?: EtsySearchListing };
+        const l = json.listing;
+        if (!l || cancelled) return;
+
+        const cleanTags = (l.tags || []).slice(0, 13);
+        const promptHint = initialNiche || cleanTags[0] || l.title.slice(0, 80);
+        setAiPrompt(
+          `Bu kazanan ürünün nişi için telifsiz, özgün ve yüksek dönüşümlü benzerini üret: ${promptHint}`
+        );
+        setAiTitle(l.title || '');
+        setAiTagsText(cleanTags.join(', '));
+        setAiDescription((l.description || '').slice(0, 2000));
+        setPipelineDraft((prev) => ({
+          ...prev,
+          niche: promptHint,
+          title: l.title || prev.title,
+          tags: cleanTags,
+          description: (l.description || '').slice(0, 2000),
+          priceUsd: Number(l.price) || prev.priceUsd,
+          listingType: l.is_digital ? 'download' : 'physical',
+        }));
+      } catch {
+        // Non-blocking prefill
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [initialCloneListingId, initialNiche]);
 
   useEffect(() => {
     setCurrentPage(1);
@@ -2196,6 +2246,37 @@ export function EtsySuiteClient({
                   </div>
                 )}
               </div>
+            )}
+
+            {/* 5b. OPPORTUNITY & WINNER RADAR */}
+            {activeView === 'winner-radar' && (
+              <EtsyWinnerRadarView
+                locale={locale}
+                onInspectListing={(listingId) => void runListingLookup(String(listingId))}
+                onInspectKeyword={(kw) => void runKeywordSearch(kw, 'keyword-analysis')}
+                onInspectShop={(shopName) => void runShopLookup(shopName)}
+                onBridgeToStudio={(opts) => {
+                  if (opts.mode === 'clone') {
+                    setAiPrompt(opts.niche);
+                    setAiTitle(opts.title);
+                    setAiTagsText(opts.tags.slice(0, 13).join(', '));
+                    updatePipelineDraft({
+                      niche: opts.niche,
+                      title: opts.title,
+                      tags: opts.tags.slice(0, 13),
+                      priceUsd: opts.priceUsd,
+                    });
+                    setActiveView('ai-clone');
+                  } else {
+                    useNicheInPipeline({
+                      niche: opts.niche,
+                      title: opts.title,
+                      tags: opts.tags.slice(0, 13),
+                      priceUsd: opts.priceUsd,
+                    });
+                  }
+                }}
+              />
             )}
 
             {/* 7. LISTING ANALYSIS & RICH DETAIL VIEW */}

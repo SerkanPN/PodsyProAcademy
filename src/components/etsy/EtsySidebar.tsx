@@ -21,6 +21,7 @@ import {
   Package,
   Palette,
   PieChart,
+  Radar,
   Rocket,
   ShoppingBag,
   Store,
@@ -138,6 +139,7 @@ export function EtsySidebar({
             {renderLink('shop-analysis', <Store className="h-4 w-4" />, c.items.shopAnalysis)}
             {renderLink('competitor-analysis', <Target className="h-4 w-4" />, c.items.competitorAnalysis)}
             {renderLink('market-analysis', <PieChart className="h-4 w-4" />, c.items.marketAnalysis)}
+            {renderLink('winner-radar', <Radar className="h-4 w-4" />, c.items.winnerRadar)}
             <div className="my-2 border-t border-neutral-200 dark:border-white/10" />
             {renderLink('tools-studio', <Palette className="h-4 w-4" />, uc.sidebarItems.toolsStudio)}
             {renderLink('ai-mockup', <ImageIcon className="h-4 w-4" />, uc.sidebarItems.mockupStudio)}
@@ -201,6 +203,7 @@ export function EtsySidebar({
                   {renderLink('shop-analysis', <Store className="h-4 w-4" />, c.items.shopAnalysis)}
                   {renderLink('competitor-analysis', <Target className="h-4 w-4" />, c.items.competitorAnalysis)}
                   {renderLink('market-analysis', <PieChart className="h-4 w-4" />, c.items.marketAnalysis)}
+                  {renderLink('winner-radar', <Radar className="h-4 w-4" />, c.items.winnerRadar)}
                 </div>
               )}
             </div>

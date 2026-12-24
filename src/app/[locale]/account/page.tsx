@@ -24,6 +24,7 @@ const VALID_VIEWS = new Set<EtsyViewKey>([
   'shop-analysis',
   'competitor-analysis',
   'market-analysis',
+  'winner-radar',
   'tools-studio',
   'ai-mockup',
   'ai-listing',
@@ -43,7 +44,13 @@ export default async function AccountPage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ view?: string; connected?: string; error?: string }>;
+  searchParams: Promise<{
+    view?: string;
+    connected?: string;
+    error?: string;
+    clone_listing_id?: string;
+    niche?: string;
+  }>;
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
@@ -180,6 +187,12 @@ export default async function AccountPage({
     initialView = 'my-shop';
   }
 
+  const cloneListingIdRaw = (sp.clone_listing_id || '').trim();
+  const initialCloneListingId = /^\d{1,20}$/.test(cloneListingIdRaw)
+    ? Number(cloneListingIdRaw)
+    : null;
+  const initialNiche = sp.niche ? sp.niche.trim().slice(0, 120) : null;
+
   const uiLocale = locale === 'tr' ? 'tr' : locale === 'id' ? 'id' : 'en';
   const unifiedData = await loadUnifiedWorkspaceData(profile, locale);
 
@@ -195,6 +208,8 @@ export default async function AccountPage({
       initialView={initialView}
       connectedNotice={sp.connected === '1'}
       oauthError={sp.error || null}
+      initialCloneListingId={initialCloneListingId}
+      initialNiche={initialNiche}
     />
   );
 }

@@ -20,6 +20,7 @@ import {
   TrendingUp,
   Upload,
 } from 'lucide-react';
+import { computeKeywordOpportunityScore } from '@/lib/etsy/opportunity';
 
 interface WatchlistRow {
   id: string;
@@ -754,6 +755,7 @@ export function AdminKeywordWatchlistTab() {
                 <tr>
                   <th className="py-2 pr-4 font-medium">Tarih</th>
                   <th className="py-2 pr-4 font-medium">Kelime</th>
+                  <th className="py-2 pr-4 font-medium">Fırsat Skoru</th>
                   <th className="py-2 pr-4 font-medium">Toplam Rekabet</th>
                   <th className="py-2 pr-4 font-medium">Nitelikli / Elenen</th>
                   <th className="py-2 pr-4 font-medium">Ort / Medyan Fiyat</th>
@@ -763,13 +765,37 @@ export function AdminKeywordWatchlistTab() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                {snapshots.map((s) => (
+                {snapshots.map((s) => {
+                  const opp = computeKeywordOpportunityScore({
+                    etsyTotalCount: s.etsy_total_count,
+                    avgViews: s.avg_views,
+                    avgFavorers: s.avg_favorers,
+                    deltaAvgViews: s.delta_avg_views,
+                    deltaAvgFavorers: s.delta_avg_favorers,
+                    deltaTotalCount: s.delta_total_count,
+                    fetchedCount: s.fetched_count,
+                    qualifiedCount: s.qualified_count,
+                  });
+                  const badgeCls =
+                    opp.tier === 'golden'
+                      ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300'
+                      : opp.tier === 'rising'
+                        ? 'bg-orange-100 text-orange-700 dark:bg-orange-500/20 dark:text-orange-300'
+                        : opp.tier === 'balanced'
+                          ? 'bg-sky-100 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300'
+                          : 'bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300';
+                  return (
                   <tr key={s.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
                     <td className="py-2.5 pr-4 font-mono text-[11px] text-slate-500">
                       {s.snapshot_date}
                     </td>
                     <td className="py-2.5 pr-4 font-semibold text-slate-900 dark:text-white">
                       {s.keyword}
+                    </td>
+                    <td className="py-2.5 pr-4 whitespace-nowrap">
+                      <span className={`rounded-md px-2 py-0.5 font-mono text-[10px] font-bold ${badgeCls}`}>
+                        {opp.score}/100 · {opp.label}
+                      </span>
                     </td>
                     <td className="py-2.5 pr-4 font-mono">
                       {s.etsy_total_count.toLocaleString('tr-TR')}{' '}
@@ -807,7 +833,8 @@ export function AdminKeywordWatchlistTab() {
                     </td>
                     <td className="py-2.5 pr-4 font-mono">%{Number(s.digital_ratio).toFixed(0)}</td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           )}
@@ -874,15 +901,23 @@ export function AdminKeywordWatchlistTab() {
                     <td className="py-2.5 pr-4 font-mono text-[11px] text-slate-500">
                       {l.last_checked_date || '—'}
                     </td>
-                    <td className="py-2.5 text-right">
-                      <a
-                        href={`https://www.etsy.com/listing/${l.listing_id}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2 py-1 text-[11px] font-semibold text-slate-700 hover:border-[#F1641E] hover:text-[#F1641E] dark:border-slate-700 dark:text-slate-200"
-                      >
-                        Aç <ExternalLink className="h-3 w-3" />
-                      </a>
+                    <td className="py-2.5 text-right whitespace-nowrap">
+                      <div className="inline-flex items-center gap-1.5">
+                        <a
+                          href={`/tr/etsy?view=ai-clone&clone_listing_id=${l.listing_id}`}
+                          className="inline-flex items-center gap-1 rounded-lg bg-[#F1641E]/10 px-2 py-1 text-[11px] font-bold text-[#F1641E] hover:bg-[#F1641E] hover:text-white"
+                        >
+                          <Sparkles className="h-3 w-3" /> AI
+                        </a>
+                        <a
+                          href={`https://www.etsy.com/listing/${l.listing_id}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2 py-1 text-[11px] font-semibold text-slate-700 hover:border-[#F1641E] hover:text-[#F1641E] dark:border-slate-700 dark:text-slate-200"
+                        >
+                          Aç <ExternalLink className="h-3 w-3" />
+                        </a>
+                      </div>
                     </td>
                   </tr>
                 ))}
