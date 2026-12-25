@@ -2737,7 +2737,7 @@ export function EtsySuiteClient({
               </div>
             )}
 
-            {/* 9. DESIGN TOOLS STUDIO (28+ Built-in Tools) */}
+            {/* 9. DESIGN TOOLS STUDIO */}
             {activeView === 'tools-studio' && unifiedData && (
               <EtsyToolsStudioView
                 locale={locale}

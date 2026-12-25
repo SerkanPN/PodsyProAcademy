@@ -37,20 +37,11 @@ export default async function AdminToolsPage() {
         </a>
       </div>
 
-      {/* GitHub Reponuzu Bağlama Rehberi */}
-      <div className="rounded-2xl border border-indigo-200 bg-indigo-50/70 p-4 text-xs text-indigo-950 dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-200">
-        <p className="font-bold">Bağımsız GitHub Araç Repolarını Ekleme Yöntemleri:</p>
-        <ul className="mt-1.5 list-disc space-y-1 pl-4">
-          <li>
-            <strong>1. Canlı Yayınlanan Repo (En Hızlı):</strong> GitHub reponuzu Vercel / Cloudflare Pages / GitHub Pages üzerinde yayınlayıp URL&apos;sini aşağıdan <code className="font-mono">Uygulama İçi (iframe)</code> veya <code className="font-mono">Harici Yeni Sekme</code> olarak ekleyin — anında Tools Hub&apos;da açılır.
-          </li>
-          <li>
-            <strong>2. Tek Dosya Standalone HTML Araçlar (örn. Takvim Oluşturucu):</strong> Dosyayı <code className="font-mono">public/tools/...</code> içine koyup URL olarak <code className="font-mono">/tools/...</code> verildiğinde doğrudan uygulama içinde çalışır.
-          </li>
-          <li>
-            <strong>3. Dahili Next.js Stüdyo Modülü (örn. Movie-Ticket):</strong> Kaynak kodları doğrudan PodsyPro içine gömülüp <code className="font-mono">/tools/movie-ticket</code> rotasında sıfır ek sunucu maliyetiyle çalıştırılır.
-          </li>
-        </ul>
+      <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
+        <p className="font-semibold">Tüm dahili üretim araçları temizlendi.</p>
+        <p className="mt-1">
+          Yeni araçları aşağıdan veya sıfırdan oluşturacağımız modüller üzerinden ekleyebilirsiniz.
+        </p>
       </div>
 
       <form

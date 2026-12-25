@@ -8,7 +8,7 @@ export const UNIFIED_COPY = {
       academy: 'Academy & Community',
     },
     sidebarItems: {
-      toolsStudio: 'Design Tools (28+)',
+      toolsStudio: 'Design Tools',
       mockupStudio: 'Mock-up Studio',
       listingPublish: 'Listing & Publish',
       assistant365: '365-Day Assistant',
@@ -31,7 +31,7 @@ export const UNIFIED_COPY = {
       changeNiche: 'Find Niche',
       steps: [
         { key: 'niche', num: '01', title: 'Find Niche', desc: 'Keyword & trend signal' },
-        { key: 'design', num: '02', title: 'Create Product', desc: '28+ Design Studios' },
+        { key: 'design', num: '02', title: 'Create Product', desc: 'Design Studio' },
         { key: 'mockup', num: '03', title: 'Build Mock-up', desc: '4:3 Etsy Gallery Frame' },
         { key: 'listing', num: '04', title: 'Listing & SEO', desc: 'Title, 13 Tags, Copy' },
         { key: 'publish', num: '05', title: 'Publish on Etsy', desc: 'Draft / Live API Sync' },
@@ -129,7 +129,7 @@ export const UNIFIED_COPY = {
       academy: 'Akademi & Topluluk',
     },
     sidebarItems: {
-      toolsStudio: 'Tasarım Araçları (28+)',
+      toolsStudio: 'Tasarım Araçları',
       mockupStudio: 'Mock-up Stüdyo',
       listingPublish: 'Listing & Yayınla',
       assistant365: '365 Gün Asistanı',
@@ -152,7 +152,7 @@ export const UNIFIED_COPY = {
       changeNiche: 'Niş Bul',
       steps: [
         { key: 'niche', num: '01', title: 'Niş Bul', desc: 'Anahtar kelime & trend' },
-        { key: 'design', num: '02', title: 'Ürün Oluştur', desc: '28+ Tasarım Stüdyosu' },
+        { key: 'design', num: '02', title: 'Ürün Oluştur', desc: 'Tasarım Stüdyosu' },
         { key: 'mockup', num: '03', title: 'Mock-up Üret', desc: '4:3 Stüdyo Sahnesi' },
         { key: 'listing', num: '04', title: 'Listing & SEO', desc: 'Başlık, 13 Etiket, Açıklama' },
         { key: 'publish', num: '05', title: 'Etsy’de Yayınla', desc: 'Otomatik Taslak / Yayın' },
@@ -252,7 +252,7 @@ export const UNIFIED_COPY = {
       academy: 'Akademi & Komunitas',
     },
     sidebarItems: {
-      toolsStudio: 'Alat Desain (28+)',
+      toolsStudio: 'Alat Desain',
       mockupStudio: 'Studio Mock-up',
       listingPublish: 'Listing & Terbitkan',
       assistant365: 'Asisten 365 Hari',
@@ -275,7 +275,7 @@ export const UNIFIED_COPY = {
       changeNiche: 'Cari Niche',
       steps: [
         { key: 'niche', num: '01', title: 'Cari Niche', desc: 'Sinyal tren & kata kunci' },
-        { key: 'design', num: '02', title: 'Buat Produk', desc: '28+ Studio Desain' },
+        { key: 'design', num: '02', title: 'Buat Produk', desc: 'Studio Desain' },
         { key: 'mockup', num: '03', title: 'Buat Mock-up', desc: 'Frame Galeri 4:3' },
         { key: 'listing', num: '04', title: 'Listing & SEO', desc: 'Judul, 13 Tag, Deskripsi' },
         { key: 'publish', num: '05', title: 'Terbit di Etsy', desc: 'Sinkronisasi API Draft' },
