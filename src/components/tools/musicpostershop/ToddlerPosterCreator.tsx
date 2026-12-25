@@ -1,4 +1,5 @@
 'use client';
+import { ensureFabricTopLeftDefaults } from '@/lib/tools/fabric-compat';
 
 import { ensureAllUnifiedFontsLoaded, UNIFIED_FONT_NAMES } from '@/lib/tools/unified-fonts';
 import React, { useEffect, useRef, useState, useCallback } from 'react';
@@ -193,6 +194,8 @@ export default function ToddlerPosterCreator() {
 
   useEffect(() => {
     if (!canvasElRef.current) return;
+
+    ensureFabricTopLeftDefaults();
 
     const canvas = new fabric.Canvas(canvasElRef.current, {
       width: containerDims.width,
@@ -575,7 +578,7 @@ export default function ToddlerPosterCreator() {
         }
 
         .soundwave-poster-page #canvas-area {
-          flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+          flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
           background: #0d0d0d; padding: 30px; overflow: auto; position: relative;
         }
         .soundwave-poster-page #canvas-area::before {

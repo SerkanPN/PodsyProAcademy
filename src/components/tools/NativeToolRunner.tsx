@@ -1,4 +1,5 @@
 'use client';
+import '@/lib/tools/fabric-compat';
 
 import dynamic from 'next/dynamic';
 import { Loader2 } from 'lucide-react';

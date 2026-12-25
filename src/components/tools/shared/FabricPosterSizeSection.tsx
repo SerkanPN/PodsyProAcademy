@@ -1,4 +1,5 @@
 'use client';
+import '@/lib/tools/fabric-compat';
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { PosterSizeControls } from './PosterSizeControls';

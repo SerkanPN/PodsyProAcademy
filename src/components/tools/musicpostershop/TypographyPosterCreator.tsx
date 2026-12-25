@@ -1,4 +1,5 @@
 'use client';
+import { ensureFabricTopLeftDefaults } from '@/lib/tools/fabric-compat';
 
 import { ensureAllUnifiedFontsLoaded, UNIFIED_FONT_NAMES } from '@/lib/tools/unified-fonts';
 import React, { useEffect, useRef, useState, useCallback } from 'react';
@@ -554,6 +555,8 @@ export default function TypographyPosterCreator() {
     const { w, h } = parseAndOrientSize(canvasSize, orientation);
     const dims = fitContain(w, h, BASE_MAX_W, BASE_MAX_H);
 
+    ensureFabricTopLeftDefaults();
+
     const canvas = new fabric.Canvas(canvasElRef.current, {
       width: dims.width,
       height: dims.height,
@@ -627,7 +630,7 @@ export default function TypographyPosterCreator() {
         .poster-engine-page .canvas-header-actions { display: flex; gap: 8px; margin-bottom: 24px; z-index: 50; position: relative; }
         .poster-engine-page .btn-masterpiece { background: linear-gradient(to right, #4f46e5, #9333ea); color: white; padding: 12px 32px; font-size: 14px; border-radius: 30px; text-transform: uppercase; letter-spacing: 0.1em; box-shadow: 0 10px 25px rgba(79, 70, 229, 0.4); cursor: pointer; }
 
-        .poster-engine-page #canvas-area { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; background: #0d0d0d; padding: 30px; overflow: auto; position: relative; }
+        .poster-engine-page #canvas-area { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; background: #0d0d0d; padding: 30px; overflow: auto; position: relative; }
         .poster-engine-page #canvas-area::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at center, #1a1a1a 0%, #0d0d0d 70%); pointer-events: none; }
         .poster-engine-page #poster-wrapper { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 20px; padding: 40px; }
         .poster-engine-page #poster-container { position: relative; overflow: hidden; box-shadow: 0 32px 80px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.05); border-radius: 4px; }

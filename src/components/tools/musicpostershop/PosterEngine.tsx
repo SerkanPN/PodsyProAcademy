@@ -1,4 +1,5 @@
 'use client';
+import { ensureFabricTopLeftDefaults } from '@/lib/tools/fabric-compat';
 
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import * as fabric from 'fabric';
@@ -223,6 +224,8 @@ export default function PosterEngine({
 
     const { w, h } = parseAndOrientSize(designState.canvasSize, designState.orientation);
     const dims = fitContain(w, h, BASE_MAX_W, BASE_MAX_H);
+
+    ensureFabricTopLeftDefaults();
 
     const canvas = new fabric.Canvas(canvasElRef.current, {
       width: dims.width,
@@ -633,7 +636,7 @@ export default function PosterEngine({
         .poster-engine-page .btn-primary { background: var(--accent); color: #000; }
         .poster-engine-page .btn-secondary { background: var(--input-bg); color: var(--spotify-text); border: 1px solid var(--input-border); flex: 1; }
 
-        .poster-engine-page #canvas-area { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; background: #0d0d0d; padding: 30px; overflow: auto; position: relative; }
+        .poster-engine-page #canvas-area { flex: 1;min-width: 0;  min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; background: #0d0d0d; padding: 30px; overflow: auto; position: relative; }
         .poster-engine-page #canvas-area::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at center, #1a1a1a 0%, #0d0d0d 70%); pointer-events: none; }
         .poster-engine-page #poster-wrapper { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 20px; padding: 40px; }
         .poster-engine-page #poster-container { position: relative; overflow: hidden; box-shadow: 0 32px 80px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.05); border-radius: 4px; transform-origin: center center; transition: transform 0.15s ease-out, width 0.4s cubic-bezier(0.4,0,0.2,1), height 0.4s cubic-bezier(0.4,0,0.2,1); }

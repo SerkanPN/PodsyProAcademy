@@ -1,4 +1,5 @@
 'use client';
+import '@/lib/tools/fabric-compat';
 
 import React, { useRef } from 'react';
 import * as fabric from 'fabric';
