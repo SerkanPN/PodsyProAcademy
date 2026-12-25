@@ -1,12 +1,17 @@
 'use client';
 
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import {
+  Check,
+  Copy,
   Download,
+  FileCode2,
+  FileText,
+  Loader2,
+  Printer,
   RectangleHorizontal,
   RectangleVertical,
   Square,
-  Loader2,
 } from 'lucide-react';
 import {
   clampInches,
@@ -21,6 +26,48 @@ import {
   type ResolvedPosterDimensions,
   type UnifiedPosterRatioId,
 } from '@/lib/tools/poster-dimensions';
+import { exportBestActivePoster } from '@/lib/tools/poster-export';
+
+const EXTRA_EXPORT_COPY: Record<
+  PosterSizeLocale,
+  {
+    moreExports: string;
+    pdf: string;
+    svg: string;
+    copy: string;
+    copied: string;
+    print: string;
+    failed: string;
+  }
+> = {
+  en: {
+    moreExports: 'More Print & Share Formats',
+    pdf: 'PDF',
+    svg: 'SVG',
+    copy: 'Copy',
+    copied: 'Copied',
+    print: 'Print',
+    failed: 'Export failed. Please try again.',
+  },
+  tr: {
+    moreExports: 'Ek Baskı & Paylaşım Formatları',
+    pdf: 'PDF',
+    svg: 'SVG',
+    copy: 'Kopyala',
+    copied: 'Kopyalandı',
+    print: 'Yazdır',
+    failed: 'Dışa aktarma başarısız oldu. Tekrar deneyin.',
+  },
+  id: {
+    moreExports: 'Format Cetak & Bagikan Lainnya',
+    pdf: 'PDF',
+    svg: 'SVG',
+    copy: 'Salin',
+    copied: 'Tersalin',
+    print: 'Cetak',
+    failed: 'Ekspor gagal. Silakan coba lagi.',
+  },
+};
 
 interface PosterSizeControlsProps {
   locale?: PosterSizeLocale;
@@ -34,6 +81,11 @@ interface PosterSizeControlsProps {
   onCustomSizeChange: (widthIn: number, heightIn: number) => void;
   onDownloadPng?: (dims: ResolvedPosterDimensions) => void | Promise<void>;
   onDownloadJpeg?: (dims: ResolvedPosterDimensions) => void | Promise<void>;
+  onExportPdf?: (dims: ResolvedPosterDimensions) => void | Promise<void>;
+  onExportSvg?: (dims: ResolvedPosterDimensions) => void | Promise<void>;
+  onCopyImage?: (dims: ResolvedPosterDimensions) => boolean | void | Promise<boolean | void>;
+  showExtraExports?: boolean;
+  exportFilenamePrefix?: string;
   exporting?: boolean;
   exportProgress?: number | null;
   compact?: boolean;
@@ -51,6 +103,11 @@ export function PosterSizeControls({
   onCustomSizeChange,
   onDownloadPng,
   onDownloadJpeg,
+  onExportPdf,
+  onExportSvg,
+  onCopyImage,
+  showExtraExports = true,
+  exportFilenamePrefix = 'poster',
   exporting = false,
   exportProgress = null,
   compact = false,
@@ -58,6 +115,12 @@ export function PosterSizeControls({
   const safeLocale: PosterSizeLocale =
     locale === 'tr' || locale === 'id' ? locale : 'en';
   const c = POSTER_SIZE_COPY[safeLocale];
+  const ec = EXTRA_EXPORT_COPY[safeLocale];
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const [busyFormat, setBusyFormat] = useState<'pdf' | 'svg' | 'clipboard' | null>(null);
+  const [copiedOk, setCopiedOk] = useState(false);
+  const [exportErr, setExportErr] = useState<string | null>(null);
+
   const dims = resolvePosterDimensions(
     ratioId,
     orientation,
@@ -100,7 +163,6 @@ export function PosterSizeControls({
   const handleRatioSelect = (next: UnifiedPosterRatioId) => {
     onRatioChange(next);
     if (next === 'custom') {
-      // Seed custom inputs from current resolved preset inches
       onCustomSizeChange(dims.widthIn, dims.heightIn);
     } else if (next === '1:1') {
       onOrientationChange('square');
@@ -131,8 +193,61 @@ export function PosterSizeControls({
     }
   };
 
+  const runExtraExport = async (format: 'pdf' | 'svg' | 'clipboard' | 'print') => {
+    setExportErr(null);
+    if (format === 'print') {
+      await exportBestActivePoster(null, 'print', dims, exportFilenamePrefix);
+      return;
+    }
+
+    setBusyFormat(format);
+    try {
+      const studioRoot =
+        rootRef.current?.closest<HTMLElement>('[data-tool-studio-root="1"]') ||
+        (typeof document !== 'undefined' ? document.body : null);
+
+      if (format === 'pdf' && onExportPdf) {
+        await onExportPdf(dims);
+      } else if (format === 'svg' && onExportSvg) {
+        await onExportSvg(dims);
+      } else if (format === 'clipboard' && onCopyImage) {
+        const res = await onCopyImage(dims);
+        if (res === false) {
+          setExportErr(ec.failed);
+          return;
+        }
+        setCopiedOk(true);
+        setTimeout(() => setCopiedOk(false), 1800);
+      } else {
+        const ok = await exportBestActivePoster(
+          studioRoot,
+          format,
+          dims,
+          exportFilenamePrefix
+        );
+        if (!ok) {
+          setExportErr(ec.failed);
+          return;
+        }
+        if (format === 'clipboard') {
+          setCopiedOk(true);
+          setTimeout(() => setCopiedOk(false), 1800);
+        }
+      }
+    } catch {
+      setExportErr(ec.failed);
+    } finally {
+      setBusyFormat(null);
+    }
+  };
+
+  const anyBusy = exporting || busyFormat !== null;
+
   return (
-    <div className={`${wrapClass} ${compact ? 'space-y-2.5 p-2.5' : 'space-y-3 p-3'}`}>
+    <div
+      ref={rootRef}
+      className={`${wrapClass} ${compact ? 'space-y-2.5 p-2.5' : 'space-y-3 p-3'}`}
+    >
       <div className="flex items-center justify-between gap-2">
         <span className={labelClass}>{c.sectionTitle}</span>
         <span className="font-mono text-[10px] tabular-nums opacity-70">
@@ -239,13 +354,13 @@ export function PosterSizeControls({
         </div>
       </div>
 
-      {/* Optional Real-Size 300 DPI Download Buttons */}
+      {/* Real-Size 300 DPI Download Buttons */}
       {(onDownloadPng || onDownloadJpeg) && (
         <div className={`grid gap-1.5 ${onDownloadPng && onDownloadJpeg ? 'grid-cols-2' : 'grid-cols-1'}`}>
           {onDownloadPng && (
             <button
               type="button"
-              disabled={exporting}
+              disabled={anyBusy}
               onClick={() => onDownloadPng(dims)}
               className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#F1641E] px-2.5 py-2 text-[11px] font-bold text-white transition hover:bg-[#D95314] disabled:opacity-60"
             >
@@ -266,7 +381,7 @@ export function PosterSizeControls({
           {onDownloadJpeg && (
             <button
               type="button"
-              disabled={exporting}
+              disabled={anyBusy}
               onClick={() => onDownloadJpeg(dims)}
               className={`inline-flex items-center justify-center gap-1.5 rounded-lg border px-2.5 py-2 text-[11px] font-bold transition disabled:opacity-60 ${btnIdleClass}`}
             >
@@ -277,6 +392,72 @@ export function PosterSizeControls({
               )}
               <span>{exporting ? c.exporting : c.downloadJpeg}</span>
             </button>
+          )}
+        </div>
+      )}
+
+      {/* Shared Extra Export Suite: PDF, SVG, Copy, Print */}
+      {showExtraExports && (
+        <div className="space-y-1">
+          <div className={labelClass}>{ec.moreExports}</div>
+          <div className="grid grid-cols-4 gap-1">
+            <button
+              type="button"
+              disabled={anyBusy}
+              title="PDF"
+              onClick={() => runExtraExport('pdf')}
+              className={`inline-flex items-center justify-center gap-1 rounded-lg border px-1.5 py-1.5 text-[10px] font-semibold transition disabled:opacity-60 ${btnIdleClass}`}
+            >
+              {busyFormat === 'pdf' ? (
+                <Loader2 className="h-3 w-3 animate-spin" />
+              ) : (
+                <FileText className="h-3 w-3 shrink-0" />
+              )}
+              <span>{ec.pdf}</span>
+            </button>
+            <button
+              type="button"
+              disabled={anyBusy}
+              title="SVG"
+              onClick={() => runExtraExport('svg')}
+              className={`inline-flex items-center justify-center gap-1 rounded-lg border px-1.5 py-1.5 text-[10px] font-semibold transition disabled:opacity-60 ${btnIdleClass}`}
+            >
+              {busyFormat === 'svg' ? (
+                <Loader2 className="h-3 w-3 animate-spin" />
+              ) : (
+                <FileCode2 className="h-3 w-3 shrink-0" />
+              )}
+              <span>{ec.svg}</span>
+            </button>
+            <button
+              type="button"
+              disabled={anyBusy}
+              title={ec.copy}
+              onClick={() => runExtraExport('clipboard')}
+              className={`inline-flex items-center justify-center gap-1 rounded-lg border px-1.5 py-1.5 text-[10px] font-semibold transition disabled:opacity-60 ${btnIdleClass}`}
+            >
+              {busyFormat === 'clipboard' ? (
+                <Loader2 className="h-3 w-3 animate-spin" />
+              ) : copiedOk ? (
+                <Check className="h-3 w-3 shrink-0 text-emerald-500" />
+              ) : (
+                <Copy className="h-3 w-3 shrink-0" />
+              )}
+              <span className="truncate">{copiedOk ? ec.copied : ec.copy}</span>
+            </button>
+            <button
+              type="button"
+              disabled={anyBusy}
+              title={ec.print}
+              onClick={() => runExtraExport('print')}
+              className={`inline-flex items-center justify-center gap-1 rounded-lg border px-1.5 py-1.5 text-[10px] font-semibold transition disabled:opacity-60 ${btnIdleClass}`}
+            >
+              <Printer className="h-3 w-3 shrink-0" />
+              <span>{ec.print}</span>
+            </button>
+          </div>
+          {exportErr && (
+            <div className="text-[10px] font-medium text-amber-500">{exportErr}</div>
           )}
         </div>
       )}

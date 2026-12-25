@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import * as fabric from 'fabric';
 import { PosterSizeControls } from '@/components/tools/shared/PosterSizeControls';
+import { FabricQuickToolsBar } from '@/components/tools/shared/FabricQuickToolsBar';
 import { useToolLocale } from '@/lib/i18n/tool-i18n';
 import {
   normalizeUnifiedRatioId,
@@ -12,10 +13,14 @@ import {
   type UnifiedPosterRatioId,
 } from '@/lib/tools/poster-dimensions';
 import {
+  copyPosterSourceToClipboard,
   exportFabricAs300DpiJpeg,
   exportFabricAs300DpiPng,
   exportFabricAsMockupJpeg72,
+  exportPosterSourceAsPdf,
+  exportPosterSourceAsSvg,
   registerPosterMockupExporter,
+  snapshotFabricCanvas,
 } from '@/lib/tools/poster-export';
 
 import { ensureAllUnifiedFontsLoaded, UNIFIED_FONT_NAMES } from '@/lib/tools/unified-fonts';
@@ -380,6 +385,57 @@ export default function PosterEngine({
     }
   };
 
+  const handleExportPdf = async (dims: ResolvedPosterDimensions) => {
+    const canvas = fabricRef.current;
+    if (!canvas) return;
+    const logical = fitContain(dims.widthIn, dims.heightIn, BASE_MAX_W, BASE_MAX_H);
+    const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'poster';
+    const snap = snapshotFabricCanvas(canvas, logical.width, logical.height, 4800);
+    try {
+      await exportPosterSourceAsPdf(
+        snap,
+        dims,
+        `${slug}-${dims.widthIn}x${dims.heightIn}in-print.pdf`,
+        designState.bgColor || '#ffffff'
+      );
+    } finally {
+      snap.width = 0;
+      snap.height = 0;
+    }
+  };
+
+  const handleExportSvg = async (dims: ResolvedPosterDimensions) => {
+    const canvas = fabricRef.current;
+    if (!canvas) return;
+    const logical = fitContain(dims.widthIn, dims.heightIn, BASE_MAX_W, BASE_MAX_H);
+    const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'poster';
+    const snap = snapshotFabricCanvas(canvas, logical.width, logical.height, 3600);
+    try {
+      await exportPosterSourceAsSvg(
+        snap,
+        dims,
+        `${slug}-${dims.widthIn}x${dims.heightIn}in.svg`,
+        designState.bgColor || '#ffffff'
+      );
+    } finally {
+      snap.width = 0;
+      snap.height = 0;
+    }
+  };
+
+  const handleCopyImage = async (dims: ResolvedPosterDimensions) => {
+    const canvas = fabricRef.current;
+    if (!canvas) return false;
+    const logical = fitContain(dims.widthIn, dims.heightIn, BASE_MAX_W, BASE_MAX_H);
+    const snap = snapshotFabricCanvas(canvas, logical.width, logical.height, 2400);
+    try {
+      return await copyPosterSourceToClipboard(snap, dims, designState.bgColor || '#ffffff');
+    } finally {
+      snap.width = 0;
+      snap.height = 0;
+    }
+  };
+
   const onSelection = (e: any) => {
     const obj = e.selected && e.selected.length === 1 ? e.selected[0] : null;
     if (obj) {
@@ -677,6 +733,10 @@ export default function PosterEngine({
               }
               onDownloadPng={handleDownloadPng}
               onDownloadJpeg={handleDownloadJpeg}
+              onExportPdf={handleExportPdf}
+              onExportSvg={handleExportSvg}
+              onCopyImage={handleCopyImage}
+              exportFilenamePrefix={title}
               exporting={exporting}
               exportProgress={exportProgress}
             />
@@ -780,6 +840,17 @@ export default function PosterEngine({
             <button className="gt-zoom-reset" onClick={() => setZoom(1)}>
               Reset
             </button>
+          </div>
+
+          <div style={{ marginTop: '12px' }}>
+            <FabricQuickToolsBar
+              fabricRef={fabricRef}
+              logicalDims={dims}
+              locale={locale}
+              theme="dark"
+              hideAlign
+              onStatus={showToast}
+            />
           </div>
         </div>
 

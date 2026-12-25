@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { PosterSizeControls } from './PosterSizeControls';
+import { FabricQuickToolsBar } from './FabricQuickToolsBar';
 import { useToolLocale } from '@/lib/i18n/tool-i18n';
 import {
   normalizeUnifiedRatioId,
@@ -11,10 +12,14 @@ import {
   type UnifiedPosterRatioId,
 } from '@/lib/tools/poster-dimensions';
 import {
+  copyPosterSourceToClipboard,
   exportFabricAs300DpiJpeg,
   exportFabricAs300DpiPng,
   exportFabricAsMockupJpeg72,
+  exportPosterSourceAsPdf,
+  exportPosterSourceAsSvg,
   registerPosterMockupExporter,
+  snapshotFabricCanvas,
 } from '@/lib/tools/poster-export';
 
 interface FabricCanvasRefLike {
@@ -108,21 +113,22 @@ export function FabricPosterSizeSection({
     });
   }, [fabricRef, logicalDims.width, logicalDims.height, posterDims, bgColor]);
 
+  const getSlug = () =>
+    filenamePrefix.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') ||
+    'poster';
+
   const handleDownloadPng = async (dims: ResolvedPosterDimensions) => {
     const canvas = fabricRef.current;
     if (!canvas) return;
     setExporting(true);
     setExportProgress(0);
     try {
-      const slug =
-        filenamePrefix.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') ||
-        'poster';
       await exportFabricAs300DpiPng(
         canvas,
         logicalDims.width,
         logicalDims.height,
         dims,
-        `${slug}-${dims.widthIn}x${dims.heightIn}in-300dpi.png`,
+        `${getSlug()}-${dims.widthIn}x${dims.heightIn}in-300dpi.png`,
         (pct) => setExportProgress(pct)
       );
     } finally {
@@ -136,15 +142,12 @@ export function FabricPosterSizeSection({
     if (!canvas) return;
     setExporting(true);
     try {
-      const slug =
-        filenamePrefix.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') ||
-        'poster';
       await exportFabricAs300DpiJpeg(
         canvas,
         logicalDims.width,
         logicalDims.height,
         dims,
-        `${slug}-${dims.widthIn}x${dims.heightIn}in-300dpi.jpg`,
+        `${getSlug()}-${dims.widthIn}x${dims.heightIn}in-300dpi.jpg`,
         bgColor
       );
     } finally {
@@ -152,40 +155,99 @@ export function FabricPosterSizeSection({
     }
   };
 
+  const handleExportPdf = async (dims: ResolvedPosterDimensions) => {
+    const canvas = fabricRef.current;
+    if (!canvas) return;
+    const snap = snapshotFabricCanvas(canvas, logicalDims.width, logicalDims.height, 4800);
+    try {
+      await exportPosterSourceAsPdf(
+        snap,
+        dims,
+        `${getSlug()}-${dims.widthIn}x${dims.heightIn}in-print.pdf`,
+        bgColor
+      );
+    } finally {
+      snap.width = 0;
+      snap.height = 0;
+    }
+  };
+
+  const handleExportSvg = async (dims: ResolvedPosterDimensions) => {
+    const canvas = fabricRef.current;
+    if (!canvas) return;
+    const snap = snapshotFabricCanvas(canvas, logicalDims.width, logicalDims.height, 3600);
+    try {
+      await exportPosterSourceAsSvg(
+        snap,
+        dims,
+        `${getSlug()}-${dims.widthIn}x${dims.heightIn}in.svg`,
+        bgColor
+      );
+    } finally {
+      snap.width = 0;
+      snap.height = 0;
+    }
+  };
+
+  const handleCopyImage = async (dims: ResolvedPosterDimensions) => {
+    const canvas = fabricRef.current;
+    if (!canvas) return false;
+    const snap = snapshotFabricCanvas(canvas, logicalDims.width, logicalDims.height, 2400);
+    try {
+      return await copyPosterSourceToClipboard(snap, dims, bgColor);
+    } finally {
+      snap.width = 0;
+      snap.height = 0;
+    }
+  };
+
   return (
-    <PosterSizeControls
-      locale={locale}
-      theme={theme}
-      compact
-      orientation={orientation}
-      ratioId={ratioId}
-      customWidthIn={customWidthIn}
-      customHeightIn={customHeightIn}
-      onOrientationChange={(nextOrient) => {
-        const nextDims = resolvePosterDimensions(ratioId, nextOrient, customWidthIn, customHeightIn);
-        onChangeSize(ratioId, nextOrient, customWidthIn, customHeightIn, nextDims);
-      }}
-      onRatioChange={(nextRatio) => {
-        setRatioId(nextRatio);
-        const nextOrient: PosterOrientation =
-          nextRatio === '1:1'
-            ? 'square'
-            : nextRatio !== 'custom' && orientation === 'square'
-              ? 'portrait'
-              : orientation;
-        const nextDims = resolvePosterDimensions(nextRatio, nextOrient, customWidthIn, customHeightIn);
-        onChangeSize(nextRatio, nextOrient, customWidthIn, customHeightIn, nextDims);
-      }}
-      onCustomSizeChange={(w, h) => {
-        setCustomWidthIn(w);
-        setCustomHeightIn(h);
-        const nextDims = resolvePosterDimensions('custom', orientation, w, h);
-        onChangeSize('custom', orientation, w, h, nextDims);
-      }}
-      onDownloadPng={handleDownloadPng}
-      onDownloadJpeg={handleDownloadJpeg}
-      exporting={exporting}
-      exportProgress={exportProgress}
-    />
+    <div className="space-y-2.5">
+      <PosterSizeControls
+        locale={locale}
+        theme={theme}
+        compact
+        orientation={orientation}
+        ratioId={ratioId}
+        customWidthIn={customWidthIn}
+        customHeightIn={customHeightIn}
+        onOrientationChange={(nextOrient) => {
+          const nextDims = resolvePosterDimensions(ratioId, nextOrient, customWidthIn, customHeightIn);
+          onChangeSize(ratioId, nextOrient, customWidthIn, customHeightIn, nextDims);
+        }}
+        onRatioChange={(nextRatio) => {
+          setRatioId(nextRatio);
+          const nextOrient: PosterOrientation =
+            nextRatio === '1:1'
+              ? 'square'
+              : nextRatio !== 'custom' && orientation === 'square'
+                ? 'portrait'
+                : orientation;
+          const nextDims = resolvePosterDimensions(nextRatio, nextOrient, customWidthIn, customHeightIn);
+          onChangeSize(nextRatio, nextOrient, customWidthIn, customHeightIn, nextDims);
+        }}
+        onCustomSizeChange={(w, h) => {
+          setCustomWidthIn(w);
+          setCustomHeightIn(h);
+          const nextDims = resolvePosterDimensions('custom', orientation, w, h);
+          onChangeSize('custom', orientation, w, h, nextDims);
+        }}
+        onDownloadPng={handleDownloadPng}
+        onDownloadJpeg={handleDownloadJpeg}
+        onExportPdf={handleExportPdf}
+        onExportSvg={handleExportSvg}
+        onCopyImage={handleCopyImage}
+        exportFilenamePrefix={filenamePrefix}
+        exporting={exporting}
+        exportProgress={exportProgress}
+      />
+
+      <FabricQuickToolsBar
+        fabricRef={fabricRef}
+        logicalDims={logicalDims}
+        locale={locale}
+        theme={theme}
+      />
+    </div>
   );
 }

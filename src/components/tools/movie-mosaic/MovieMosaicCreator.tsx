@@ -24,6 +24,11 @@ import {
   type UnifiedPosterRatioId,
 } from '@/lib/tools/poster-dimensions';
 import {
+  ensureAllUnifiedFontsLoaded,
+  ensureUnifiedFontLoaded,
+  UNIFIED_FONT_NAMES,
+} from '@/lib/tools/unified-fonts';
+import {
   exportCanvasSourceAs300DpiJpeg,
   exportCanvasSourceAsMockupJpeg72,
   exportProceduralPosterAs300DpiPng,
@@ -600,17 +605,16 @@ export default function MovieMosaicCreator() {
   const [exporting, setExporting] = useState(false);
   const [exportProgress, setExportProgress] = useState<number | null>(null);
 
-  // Load crisp geometric display/sans fonts for the Interstellar-style header
+  const [fontFamily, setFontFamily] = useState<string>('Outfit');
+
+  // Load all 191 unified Google Fonts cleanly in chunks
   useEffect(() => {
-    const id = 'podsypro-movie-mosaic-fonts';
-    if (document.getElementById(id)) return;
-    const link = document.createElement('link');
-    link.id = id;
-    link.rel = 'stylesheet';
-    link.href =
-      'https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Outfit:wght@500;600;700&display=swap';
-    document.head.appendChild(link);
+    ensureAllUnifiedFontsLoaded();
   }, []);
+
+  useEffect(() => {
+    ensureUnifiedFontLoaded(fontFamily);
+  }, [fontFamily]);
 
   const density = useMemo(
     () => GRID_DENSITIES.find((d) => d.id === densityId) || GRID_DENSITIES[2],
@@ -646,7 +650,7 @@ export default function MovieMosaicCreator() {
       ctx.textAlign = 'right';
       ctx.textBaseline = 'alphabetic';
       const yearSize = Math.round(W * 0.026);
-      ctx.font = `500 ${yearSize}px "DM Sans", sans-serif`;
+      ctx.font = `500 ${yearSize}px "${fontFamily}", "DM Sans", sans-serif`;
       const yearWidth = yearStr ? ctx.measureText(yearStr).width : 0;
       if (yearStr) {
         ctx.fillText(yearStr, margin + innerW - hPadX, margin + Math.round(headerH * 0.23));
@@ -658,7 +662,7 @@ export default function MovieMosaicCreator() {
       let titleSize = Math.round(W * 0.068);
       ctx.textAlign = 'left';
       while (titleSize > Math.round(W * 0.028)) {
-        ctx.font = `600 ${titleSize}px "Outfit", "DM Sans", sans-serif`;
+        ctx.font = `600 ${titleSize}px "${fontFamily}", "Outfit", sans-serif`;
         if (ctx.measureText(cleanTitle).width <= maxTitleW) break;
         titleSize -= 2;
       }
@@ -698,12 +702,12 @@ export default function MovieMosaicCreator() {
 
         // Bold white label
         ctx.fillStyle = labelColor;
-        ctx.font = `700 ${labelSize}px "Outfit", "DM Sans", sans-serif`;
+        ctx.font = `700 ${labelSize}px "${fontFamily}", "Outfit", sans-serif`;
         ctx.fillText(col.label, cx, headingY);
 
         // Credit lines
         ctx.fillStyle = creditColor;
-        ctx.font = `500 ${valueSize}px "DM Sans", sans-serif`;
+        ctx.font = `500 ${valueSize}px "${fontFamily}", "DM Sans", sans-serif`;
         const lines = (col.value || '')
           .split(/\r?\n/)
           .map((l) => l.trim())
@@ -1406,6 +1410,22 @@ export default function MovieMosaicCreator() {
                   onChange={(e) => setWrittenBy(e.target.value)}
                   className="w-full rounded-lg border border-zinc-700/80 bg-[#0E0F12] px-2.5 py-1.5 text-xs text-zinc-100 outline-none focus:border-[#F1641E]"
                 />
+              </div>
+              <div>
+                <label className="mb-1 block text-[10px] font-medium text-zinc-400">
+                  {locale === 'tr' ? 'Yazı Tipi (191)' : locale === 'id' ? 'Font (191)' : 'Font Family (191)'}
+                </label>
+                <select
+                  value={fontFamily}
+                  onChange={(e) => setFontFamily(e.target.value)}
+                  className="w-full rounded-lg border border-zinc-700/80 bg-[#0E0F12] px-2.5 py-1.5 text-xs text-zinc-100 outline-none focus:border-[#F1641E]"
+                >
+                  {UNIFIED_FONT_NAMES.map((font) => (
+                    <option key={font} value={font}>
+                      {font}
+                    </option>
+                  ))}
+                </select>
               </div>
             </div>
           </section>

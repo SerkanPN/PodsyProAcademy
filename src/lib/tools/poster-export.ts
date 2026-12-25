@@ -720,3 +720,287 @@ export async function exportFabricAs300DpiJpeg(
   }
 }
 
+// ---------------------------------------------------------------------------
+// Universal Extra Exports: Print PDF 1.4, SVG Wrapper, Clipboard, Print
+// ---------------------------------------------------------------------------
+
+/** Builds a clean single-page PDF 1.4 binary wrapping JPEG bytes at exact physical inches. */
+export function buildSinglePagePdfBlobFromJpeg(
+  jpegBytes: Uint8Array,
+  pixelW: number,
+  pixelH: number,
+  widthIn: number,
+  heightIn: number
+): Blob {
+  const enc = new TextEncoder();
+  const ptW = Number((widthIn * 72).toFixed(2));
+  const ptH = Number((heightIn * 72).toFixed(2));
+  const contentStream = `q\n${ptW} 0 0 ${ptH} 0 0 cm\n/Im0 Do\nQ\n`;
+  const contentBytes = enc.encode(contentStream);
+
+  const chunks: Uint8Array[] = [];
+  const offsets: number[] = [0];
+  let cursor = 0;
+
+  const pushStr = (s: string) => {
+    const b = enc.encode(s);
+    chunks.push(b);
+    cursor += b.length;
+  };
+  const pushBytes = (b: Uint8Array) => {
+    chunks.push(b);
+    cursor += b.length;
+  };
+  const startObj = (num: number) => {
+    offsets[num] = cursor;
+    pushStr(`${num} 0 obj\n`);
+  };
+
+  pushStr('%PDF-1.4\n');
+  startObj(1);
+  pushStr('<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+
+  startObj(2);
+  pushStr('<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+
+  startObj(3);
+  pushStr(
+    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${ptW} ${ptH}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`
+  );
+
+  startObj(4);
+  pushStr(
+    `<< /Type /XObject /Subtype /Image /Width ${pixelW} /Height ${pixelH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpegBytes.length} >>\nstream\n`
+  );
+  pushBytes(jpegBytes);
+  pushStr('\nendstream\nendobj\n');
+
+  startObj(5);
+  pushStr(`<< /Length ${contentBytes.length} >>\nstream\n`);
+  pushBytes(contentBytes);
+  pushStr('endstream\nendobj\n');
+
+  const xrefOffset = cursor;
+  pushStr(`xref\n0 6\n0000000000 65535 f \n`);
+  for (let i = 1; i <= 5; i++) {
+    pushStr(`${String(offsets[i]).padStart(10, '0')} 00000 n \n`);
+  }
+  pushStr(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`);
+
+  return new Blob(chunks as unknown as BlobPart[], { type: 'application/pdf' });
+}
+
+function getExportDimensionsCapped(dims: ResolvedPosterDimensions, maxEdge: number = 4800) {
+  const w = Math.max(1, Math.round(dims.px300.w));
+  const h = Math.max(1, Math.round(dims.px300.h));
+  const scale = Math.min(1, maxEdge / Math.max(w, h));
+  return {
+    w: Math.max(1, Math.round(w * scale)),
+    h: Math.max(1, Math.round(h * scale)),
+  };
+}
+
+/** Exports any CanvasImageSource as a true-dimension single-page Print PDF. */
+export async function exportPosterSourceAsPdf(
+  source: CanvasImageSource,
+  dims: ResolvedPosterDimensions,
+  filename: string,
+  bgColor: string = '#ffffff'
+): Promise<void> {
+  const capped = getExportDimensionsCapped(dims, 5400);
+  const jpegBlob = await renderSourceToJpegBlobDpi(
+    source,
+    capped.w,
+    capped.h,
+    POSTER_PRINT_DPI,
+    0.94,
+    bgColor
+  );
+  const bytes = new Uint8Array(await jpegBlob.arrayBuffer());
+  const pdfBlob = buildSinglePagePdfBlobFromJpeg(
+    bytes,
+    capped.w,
+    capped.h,
+    dims.widthIn,
+    dims.heightIn
+  );
+  const outName = filename.toLowerCase().endsWith('.pdf') ? filename : `${filename}.pdf`;
+  triggerBlobDownload(pdfBlob, outName);
+}
+
+/** Exports any CanvasImageSource as a print-sized SVG document embedding a high-res PNG. */
+export async function exportPosterSourceAsSvg(
+  source: CanvasImageSource,
+  dims: ResolvedPosterDimensions,
+  filename: string,
+  bgColor?: string
+): Promise<void> {
+  const capped = getExportDimensionsCapped(dims, 3600);
+  const off = document.createElement('canvas');
+  off.width = capped.w;
+  off.height = capped.h;
+  const ctx = off.getContext('2d');
+  if (!ctx) throw new Error('Canvas 2D context unavailable');
+  if (bgColor) {
+    ctx.fillStyle = bgColor;
+    ctx.fillRect(0, 0, capped.w, capped.h);
+  }
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(source, 0, 0, capped.w, capped.h);
+  const pngDataUrl = off.toDataURL('image/png');
+  off.width = 0;
+  off.height = 0;
+
+  const svg = [
+    `<?xml version="1.0" encoding="UTF-8"?>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${dims.widthIn}in" height="${dims.heightIn}in" viewBox="0 0 ${capped.w} ${capped.h}">`,
+    `  <image width="${capped.w}" height="${capped.h}" href="${pngDataUrl}" xlink:href="${pngDataUrl}" preserveAspectRatio="xMidYMid slice" />`,
+    `</svg>`,
+  ].join('\n');
+
+  const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+  const outName = filename.toLowerCase().endsWith('.svg') ? filename : `${filename}.svg`;
+  triggerBlobDownload(blob, outName);
+}
+
+/** Copies any CanvasImageSource to the user's clipboard as a high-res PNG image. */
+export async function copyPosterSourceToClipboard(
+  source: CanvasImageSource,
+  dims: ResolvedPosterDimensions,
+  bgColor: string = '#ffffff'
+): Promise<boolean> {
+  if (
+    typeof navigator === 'undefined' ||
+    !navigator.clipboard ||
+    typeof navigator.clipboard.write !== 'function' ||
+    typeof ClipboardItem === 'undefined'
+  ) {
+    return false;
+  }
+
+  const capped = getExportDimensionsCapped(dims, 2400);
+  const off = document.createElement('canvas');
+  off.width = capped.w;
+  off.height = capped.h;
+  const ctx = off.getContext('2d');
+  if (!ctx) return false;
+  ctx.fillStyle = bgColor;
+  ctx.fillRect(0, 0, capped.w, capped.h);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(source, 0, 0, capped.w, capped.h);
+
+  const blob = await new Promise<Blob | null>((resolve) =>
+    off.toBlob((b) => resolve(b), 'image/png')
+  );
+  off.width = 0;
+  off.height = 0;
+  if (!blob) return false;
+
+  await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+  return true;
+}
+
+/**
+ * Captures the largest live `<canvas>` (or `[data-poster-export-root="1"]` DOM sheet)
+ * inside `rootEl` for PDF / SVG / Clipboard / Print actions across every poster tool.
+ */
+async function captureActivePosterSource(
+  rootEl: HTMLElement | null,
+  dims: ResolvedPosterDimensions
+): Promise<{ source: CanvasImageSource; cleanup: () => void } | null> {
+  const scope = rootEl || (typeof document !== 'undefined' ? document.body : null);
+  if (!scope) return null;
+
+  // Prefer the explicit poster sheet when present and contains no large live canvas
+  const canvases = Array.from(scope.querySelectorAll('canvas'));
+  let bestCanvas: HTMLCanvasElement | null = null;
+  let bestArea = 0;
+  for (const canvas of canvases) {
+    // Ignore tiny icon/hidden canvases
+    const rect = canvas.getBoundingClientRect();
+    const visibleFactor = rect.width > 80 && rect.height > 80 ? 1 : 0;
+    const area = canvas.width * canvas.height * (visibleFactor ? 10 : 1);
+    if (area > bestArea && canvas.width >= 100 && canvas.height >= 100) {
+      bestArea = area;
+      bestCanvas = canvas;
+    }
+  }
+
+  const domSheet = scope.querySelector<HTMLElement>('[data-poster-export-root="1"]');
+  if (domSheet && (!bestCanvas || domSheet.contains(bestCanvas) || bestCanvas.width < 200)) {
+    try {
+      const cap = await captureDomElementToCanvas(domSheet, Math.max(dims.px72.w, 3200));
+      return {
+        source: cap,
+        cleanup: () => {
+          cap.width = 0;
+          cap.height = 0;
+        },
+      };
+    } catch {
+      // Fall through to canvas or exporter bridge
+    }
+  }
+
+  if (bestCanvas) {
+    return { source: bestCanvas, cleanup: () => {} };
+  }
+
+  const dataUrl = await captureBestMockupJpeg72Dpi(scope);
+  if (dataUrl) {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const i = new Image();
+      i.onload = () => resolve(i);
+      i.onerror = () => reject(new Error('Image decode failed'));
+      i.src = dataUrl;
+    });
+    return { source: img, cleanup: () => {} };
+  }
+
+  return null;
+}
+
+export async function exportBestActivePoster(
+  rootEl: HTMLElement | null,
+  format: 'pdf' | 'svg' | 'clipboard' | 'print',
+  dims: ResolvedPosterDimensions,
+  filenameBase: string = 'poster',
+  bgColor: string = '#ffffff'
+): Promise<boolean> {
+  if (format === 'print') {
+    if (typeof window !== 'undefined' && typeof window.print === 'function') {
+      window.print();
+      return true;
+    }
+    return false;
+  }
+
+  const captured = await captureActivePosterSource(rootEl, dims);
+  if (!captured) return false;
+
+  const slug =
+    filenameBase
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'poster';
+  const datedName = `${slug}-${dims.widthIn}x${dims.heightIn}in`;
+
+  try {
+    if (format === 'pdf') {
+      await exportPosterSourceAsPdf(captured.source, dims, `${datedName}-print.pdf`, bgColor);
+      return true;
+    }
+    if (format === 'svg') {
+      await exportPosterSourceAsSvg(captured.source, dims, `${datedName}.svg`, bgColor);
+      return true;
+    }
+    if (format === 'clipboard') {
+      return await copyPosterSourceToClipboard(captured.source, dims, bgColor);
+    }
+    return false;
+  } finally {
+    captured.cleanup();
+  }
+}

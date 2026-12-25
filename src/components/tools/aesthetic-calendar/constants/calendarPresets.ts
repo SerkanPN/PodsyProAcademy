@@ -1,4 +1,5 @@
 import { UNIFIED_POSTER_RATIOS, resolvePosterDimensions } from '@/lib/tools/poster-dimensions';
+import { UNIFIED_POSTER_FONTS } from '@/lib/tools/unified-fonts';
 import { PosterConfig, PosterSize, ThemePreset } from '../types/calendar';
 
 export const POSTER_SIZES: PosterSize[] = UNIFIED_POSTER_RATIOS.map((preset) => {
@@ -230,6 +231,29 @@ export const AVAILABLE_FONTS: FontOption[] = [
   { id: 'outfit', name: 'Outfit', value: "'Outfit', sans-serif", category: 'Sans-Serif', tag: 'Contemporary Soft' },
   { id: 'inter', name: 'Inter', value: "'Inter', sans-serif", category: 'Sans-Serif', tag: 'Crisp Legibility' }
 ];
+
+const _existingCalendarFontNames = new Set(
+  AVAILABLE_FONTS.map((f) => f.name.toLowerCase())
+);
+for (const uf of UNIFIED_POSTER_FONTS) {
+  if (_existingCalendarFontNames.has(uf.family.toLowerCase())) continue;
+  _existingCalendarFontNames.add(uf.family.toLowerCase());
+  const mappedCategory: FontOption['category'] =
+    uf.category === 'Script'
+      ? 'Signature'
+      : uf.category === 'Serif'
+        ? 'Vogue'
+        : uf.category === 'Display' || uf.category === 'Mono'
+          ? 'Retro'
+          : 'Sans-Serif';
+  AVAILABLE_FONTS.push({
+    id: uf.family.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+    name: uf.family,
+    value: `'${uf.family}', ${uf.fallback}`,
+    category: mappedCategory,
+    tag: uf.category,
+  });
+}
 
 export const APP_NAME = 'PODSY PRO - 2027 Calendar Wizard';
 export const PUBLISHER_NAME = 'musicposter.shop';

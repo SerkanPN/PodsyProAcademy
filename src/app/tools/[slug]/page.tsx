@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { ArrowLeft, ExternalLink, Lock, Wrench } from 'lucide-react';
 import { AppHeader } from '@/components/AppHeader';
-import { ToolWorkspaceStudioClient } from '@/components/tools/ToolWorkspaceStudioClient';
+import { NativeToolRunner } from '@/components/tools/NativeToolRunner';
+import { ToolHeaderSwitcher } from '@/components/tools/ToolHeaderSwitcher';
 import { hasRoleAccess, requireAuth } from '@/lib/auth/guards';
 import { getSubdomainUrl } from '@/lib/config/domains';
 import { isSafeExternalUrl } from '@/lib/security/validation';
@@ -84,8 +85,6 @@ export default async function ToolWorkspacePage({
       slug: t.slug,
       title: pickI18n(t.name_i18n, locale, t.slug),
       category: t.category,
-      isNative: true,
-      allowed: true,
     }));
   const hubHref = getSubdomainUrl('tools', '/');
 
@@ -179,30 +178,32 @@ export default async function ToolWorkspacePage({
               )}
             </div>
 
-            {!isNative && canEmbedUrl && (
-              <a
-                href={tool.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-zinc-400 hover:text-white"
-              >
-                {copy.openNewTab}
-                <ExternalLink className="h-3.5 w-3.5" />
-              </a>
+            {isNative ? (
+              <ToolHeaderSwitcher
+                activeSlug={tool.slug}
+                locale={locale}
+                tools={switcherTools}
+              />
+            ) : (
+              canEmbedUrl && (
+                <a
+                  href={tool.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-zinc-400 hover:text-white"
+                >
+                  {copy.openNewTab}
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+              )
             )}
           </div>
         </div>
       </div>
 
       {isNative ? (
-        <div className="flex-1">
-          <ToolWorkspaceStudioClient
-            activeSlug={tool.slug}
-            activeTitle={pickI18n(tool.name_i18n, locale, tool.slug)}
-            locale={locale}
-            tools={switcherTools}
-            hubHref={hubHref}
-          />
+        <div className="flex-1" data-tool-studio-root="1">
+          <NativeToolRunner slug={tool.slug} locale={locale} />
         </div>
       ) : canEmbedUrl ? (
         <div className="flex-1 bg-white dark:bg-[#0D0D0F]">

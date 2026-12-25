@@ -22,6 +22,12 @@ import {
   exportCanvasSourceAsMockupJpeg72,
   registerPosterMockupExporter,
 } from '@/lib/tools/poster-export';
+import {
+  ensureAllUnifiedFontsLoaded,
+  ensureUnifiedFontLoaded,
+  getUnifiedFontCssStack,
+  UNIFIED_FONT_NAMES,
+} from '@/lib/tools/unified-fonts';
 
 // ─── Config ──────────────────────────────────────────────────────────────────
 const API_BASE_URL = '/api/tools/met';
@@ -40,11 +46,10 @@ const POSTER_SIZES = [
 const FONT_OPTIONS = [
   'Georgia, serif',
   'Times New Roman, serif',
-  'Playfair Display, serif',
-  '"Cormorant Garamond", serif',
   'Arial, sans-serif',
   '"Helvetica Neue", Helvetica, sans-serif',
   '"Courier New", monospace',
+  ...UNIFIED_FONT_NAMES.map((name) => getUnifiedFontCssStack(name)),
 ];
 
 // MET CSV'de bulunmayan veya teknik sütunlar – varsayılan gizli
@@ -147,6 +152,7 @@ export default function METPage() {
 
   // ── İlk yükleme: sütunları çek ──────────────────────────────────────────
   useEffect(() => {
+    ensureAllUnifiedFontsLoaded();
     setLoading(true);
     fetch(`${API_BASE_URL}?action=columns`)
       .then(r => r.json())
@@ -745,11 +751,17 @@ export default function METPage() {
                 <select
                   style={styles.select}
                   value={config.font}
-                  onChange={e => setConfig(prev => ({ ...prev, font: e.target.value }))}
+                  onChange={e => {
+                    const nextFont = e.target.value;
+                    ensureAllUnifiedFontsLoaded();
+                    const cleanName = nextFont.split(',')[0].replace(/["']/g, '').trim();
+                    if (cleanName) ensureUnifiedFontLoaded(cleanName);
+                    setConfig(prev => ({ ...prev, font: nextFont }));
+                  }}
                 >
                   {FONT_OPTIONS.map(f => (
                     <option key={f} value={f} style={{ fontFamily: f }}>
-                      {f.split(',')[0].replace(/"/g, '')}
+                      {f.split(',')[0].replace(/["']/g, '')}
                     </option>
                   ))}
                 </select>

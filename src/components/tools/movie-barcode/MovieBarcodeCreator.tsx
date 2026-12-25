@@ -34,6 +34,11 @@ import {
   exportProceduralPosterAs300DpiPng,
   registerPosterMockupExporter,
 } from '@/lib/tools/poster-export';
+import {
+  ensureAllUnifiedFontsLoaded,
+  ensureUnifiedFontLoaded,
+  UNIFIED_FONT_NAMES,
+} from '@/lib/tools/unified-fonts';
 
 type StripeStyle = 'slit' | 'solid' | 'gapped';
 
@@ -77,14 +82,7 @@ const PAPER_THEMES: PaperTheme[] = [
 ];
 
 
-const FONTS = [
-  { id: 'Playfair Display', label: 'Playfair Display (Editorial Serif)' },
-  { id: 'Cormorant Garamond', label: 'Cormorant Garamond (Museum Serif)' },
-  { id: 'Cinzel', label: 'Cinzel (Cinema Display)' },
-  { id: 'Oswald', label: 'Oswald (Condensed Sans)' },
-  { id: 'Space Mono', label: 'Space Mono (Technical Mono)' },
-  { id: 'Montserrat', label: 'Montserrat (Modern Clean)' },
-];
+const FONTS = UNIFIED_FONT_NAMES.map((name) => ({ id: name, label: name }));
 
 interface ImdbSearchHit {
   imdbId: string;
@@ -436,17 +434,14 @@ export default function MovieBarcodeCreator() {
   const [scanError, setScanError] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
 
-  // Load editorial & cinema Google Fonts cleanly for canvas typography
+  // Load unified 191 Google Fonts in safe chunks for canvas typography
   useEffect(() => {
-    const id = 'podsypro-movie-barcode-fonts';
-    if (document.getElementById(id)) return;
-    const link = document.createElement('link');
-    link.id = id;
-    link.rel = 'stylesheet';
-    link.href =
-      'https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:wght@500;600;700&family=Montserrat:wght@400;600;700&family=Oswald:wght@400;500;700&family=Playfair+Display:wght@500;600;700&family=Space+Mono:wght@400;700&display=swap';
-    document.head.appendChild(link);
+    ensureAllUnifiedFontsLoaded();
   }, []);
+
+  useEffect(() => {
+    ensureUnifiedFontLoaded(fontFamily);
+  }, [fontFamily]);
 
   const activePreset = useMemo<FilmBarcodePreset | null>(
     () => FILM_BARCODE_PRESETS.find((p) => p.id === presetId) || null,

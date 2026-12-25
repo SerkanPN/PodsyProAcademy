@@ -14,6 +14,7 @@ import {
   exportCanvasSourceAsMockupJpeg72,
   registerPosterMockupExporter,
 } from '@/lib/tools/poster-export';
+import { ensureAllUnifiedFontsLoaded } from '@/lib/tools/unified-fonts';
 import { StudioHeader } from './components/StudioHeader';
 import { PosterArtboard } from './components/PosterArtboard';
 import { CanvasAlignmentBar } from './components/CanvasAlignmentBar';
@@ -78,6 +79,10 @@ export default function AestheticCalendarCreator() {
   );
 
   const posterAspectRatio = posterDims.aspectRatio;
+
+  useEffect(() => {
+    ensureAllUnifiedFontsLoaded();
+  }, []);
 
   useEffect(() => {
     return registerPosterMockupExporter(async () => {
