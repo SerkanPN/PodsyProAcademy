@@ -3,13 +3,18 @@ import {
   ArrowRight,
   CalendarCheck2,
   GraduationCap,
-  Lock,
   Palette,
   Printer,
-  ShieldCheck,
 } from 'lucide-react';
-import { FaqAccordion, type FaqItem } from '@/components/LandingInteractive';
+import { FaqAccordion, ScrollReveal, type FaqItem } from '@/components/LandingInteractive';
 import { EtsyConsultationWidget } from '@/components/landing/EtsyConsultationWidget';
+import {
+  PersonalizationStudiosVisual,
+  PodFulfillmentVisual,
+  SecurityCardVisual,
+  SellerApp365Visual,
+  TrainingAdvisoryVisual,
+} from '@/components/landing/AnimatedCardVisuals';
 
 interface EtsyReviewLandingViewProps {
   locale: 'en' | 'tr' | 'id';
@@ -298,79 +303,103 @@ export function EtsyReviewLandingView({ locale }: EtsyReviewLandingViewProps) {
         </div>
 
         <div className="mt-10 grid gap-5 lg:grid-cols-12">
-          <div className="flex flex-col justify-between rounded-2xl border border-neutral-200 bg-white p-7 lg:col-span-7 dark:border-white/10 dark:bg-[#151518]">
-            <div>
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-neutral-500 dark:text-neutral-400">
-                  {c.pillar1Num}
-                </span>
-                <CalendarCheck2 className="h-5 w-5 text-[#F1641E]" aria-hidden="true" />
+          <ScrollReveal className="lg:col-span-7" delayMs={40}>
+            <div className="group flex h-full flex-col justify-between rounded-2xl border border-neutral-200 bg-white p-7 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#F1641E]/45 dark:border-white/10 dark:bg-[#151518] dark:hover:border-[#F1641E]/45">
+              <div>
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-neutral-500 dark:text-neutral-400">
+                    {c.pillar1Num}
+                  </span>
+                  <CalendarCheck2
+                    className="h-5 w-5 text-[#F1641E] transition-transform duration-200 group-hover:scale-110"
+                    aria-hidden="true"
+                  />
+                </div>
+                <h3 className="mt-4 font-display text-2xl font-bold text-[#212121] dark:text-white">
+                  {c.pillar1Title}
+                </h3>
+                <p className="mt-2.5 text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
+                  {c.pillar1Desc}
+                </p>
+                <SellerApp365Visual locale={locale} />
               </div>
-              <h3 className="mt-4 font-display text-2xl font-bold text-[#212121] dark:text-white">
-                {c.pillar1Title}
-              </h3>
-              <p className="mt-2.5 text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
-                {c.pillar1Desc}
+              <p className="mt-6 border-t border-neutral-200 pt-4 text-xs text-neutral-500 dark:border-white/10 dark:text-neutral-400">
+                {c.pillar1Foot}
               </p>
             </div>
-            <p className="mt-6 border-t border-neutral-200 pt-4 text-xs text-neutral-500 dark:border-white/10 dark:text-neutral-400">
-              {c.pillar1Foot}
-            </p>
-          </div>
+          </ScrollReveal>
 
-          <div className="flex flex-col justify-between rounded-2xl border border-neutral-200 bg-white p-7 lg:col-span-5 dark:border-white/10 dark:bg-[#151518]">
-            <div>
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-neutral-500 dark:text-neutral-400">
-                  {c.pillar2Num}
-                </span>
-                <Palette className="h-5 w-5 text-[#F1641E]" aria-hidden="true" />
+          <ScrollReveal className="lg:col-span-5" delayMs={100}>
+            <div className="group flex h-full flex-col justify-between rounded-2xl border border-neutral-200 bg-white p-7 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#F1641E]/45 dark:border-white/10 dark:bg-[#151518] dark:hover:border-[#F1641E]/45">
+              <div>
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-neutral-500 dark:text-neutral-400">
+                    {c.pillar2Num}
+                  </span>
+                  <Palette
+                    className="h-5 w-5 text-[#F1641E] transition-transform duration-200 group-hover:scale-110"
+                    aria-hidden="true"
+                  />
+                </div>
+                <h3 className="mt-4 font-display text-2xl font-bold text-[#212121] dark:text-white">
+                  {c.pillar2Title}
+                </h3>
+                <p className="mt-2.5 text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
+                  {c.pillar2Desc}
+                </p>
+                <PersonalizationStudiosVisual locale={locale} />
               </div>
-              <h3 className="mt-4 font-display text-2xl font-bold text-[#212121] dark:text-white">
-                {c.pillar2Title}
-              </h3>
-              <p className="mt-2.5 text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
-                {c.pillar2Desc}
+              <p className="mt-6 border-t border-neutral-200 pt-4 text-xs text-neutral-500 dark:border-white/10 dark:text-neutral-400">
+                {c.pillar2Foot}
               </p>
             </div>
-            <p className="mt-6 border-t border-neutral-200 pt-4 text-xs text-neutral-500 dark:border-white/10 dark:text-neutral-400">
-              {c.pillar2Foot}
-            </p>
-          </div>
+          </ScrollReveal>
 
-          <div className="flex flex-col justify-between rounded-2xl border border-neutral-200 bg-[#212121] p-7 text-white lg:col-span-6 dark:border-white/10 dark:bg-[#19191E]">
-            <div>
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-neutral-400">{c.pillar3Num}</span>
-                <Printer className="h-5 w-5 text-[#F1641E]" aria-hidden="true" />
+          <ScrollReveal className="lg:col-span-6" delayMs={140}>
+            <div className="group flex h-full flex-col justify-between rounded-2xl border border-neutral-200 bg-[#212121] p-7 text-white transition-all duration-200 hover:-translate-y-0.5 hover:border-[#F1641E]/55 dark:border-white/10 dark:bg-[#19191E] dark:hover:border-[#F1641E]/55">
+              <div>
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-neutral-400">{c.pillar3Num}</span>
+                  <Printer
+                    className="h-5 w-5 text-[#F1641E] transition-transform duration-200 group-hover:scale-110"
+                    aria-hidden="true"
+                  />
+                </div>
+                <h3 className="mt-4 font-display text-2xl font-bold">{c.pillar3Title}</h3>
+                <p className="mt-2.5 text-sm leading-relaxed text-neutral-300">{c.pillar3Desc}</p>
+                <PodFulfillmentVisual locale={locale} />
               </div>
-              <h3 className="mt-4 font-display text-2xl font-bold">{c.pillar3Title}</h3>
-              <p className="mt-2.5 text-sm leading-relaxed text-neutral-300">{c.pillar3Desc}</p>
-            </div>
-            <p className="mt-6 border-t border-white/10 pt-4 text-xs text-neutral-400">
-              {c.pillar3Foot}
-            </p>
-          </div>
-
-          <div className="flex flex-col justify-between rounded-2xl border border-neutral-200 bg-white p-7 lg:col-span-6 dark:border-white/10 dark:bg-[#151518]">
-            <div>
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-neutral-500 dark:text-neutral-400">
-                  {c.pillar4Num}
-                </span>
-                <GraduationCap className="h-5 w-5 text-[#F1641E]" aria-hidden="true" />
-              </div>
-              <h3 className="mt-4 font-display text-2xl font-bold text-[#212121] dark:text-white">
-                {c.pillar4Title}
-              </h3>
-              <p className="mt-2.5 text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
-                {c.pillar4Desc}
+              <p className="mt-6 border-t border-white/10 pt-4 text-xs text-neutral-400">
+                {c.pillar3Foot}
               </p>
             </div>
-            <p className="mt-6 border-t border-neutral-200 pt-4 text-xs text-neutral-500 dark:border-white/10 dark:text-neutral-400">
-              {c.pillar4Foot}
-            </p>
-          </div>
+          </ScrollReveal>
+
+          <ScrollReveal className="lg:col-span-6" delayMs={180}>
+            <div className="group flex h-full flex-col justify-between rounded-2xl border border-neutral-200 bg-white p-7 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#F1641E]/45 dark:border-white/10 dark:bg-[#151518] dark:hover:border-[#F1641E]/45">
+              <div>
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-neutral-500 dark:text-neutral-400">
+                    {c.pillar4Num}
+                  </span>
+                  <GraduationCap
+                    className="h-5 w-5 text-[#F1641E] transition-transform duration-200 group-hover:scale-110"
+                    aria-hidden="true"
+                  />
+                </div>
+                <h3 className="mt-4 font-display text-2xl font-bold text-[#212121] dark:text-white">
+                  {c.pillar4Title}
+                </h3>
+                <p className="mt-2.5 text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
+                  {c.pillar4Desc}
+                </p>
+                <TrainingAdvisoryVisual locale={locale} />
+              </div>
+              <p className="mt-6 border-t border-neutral-200 pt-4 text-xs text-neutral-500 dark:border-white/10 dark:text-neutral-400">
+                {c.pillar4Foot}
+              </p>
+            </div>
+          </ScrollReveal>
         </div>
       </section>
 
@@ -390,24 +419,22 @@ export function EtsyReviewLandingView({ locale }: EtsyReviewLandingViewProps) {
           </div>
 
           <div className="mt-8 grid gap-5 md:grid-cols-3">
-            {c.securityCards.map((card, i) => (
-              <div
-                key={card.title}
-                className="rounded-xl border border-neutral-200 bg-[#F5F5F5] p-6 dark:border-white/10 dark:bg-[#151518]"
-              >
-                {i === 2 ? (
-                  <ShieldCheck className="h-5 w-5 text-[#F1641E]" aria-hidden="true" />
-                ) : (
-                  <Lock className="h-5 w-5 text-[#F1641E]" aria-hidden="true" />
-                )}
-                <h3 className="mt-4 font-display text-base font-bold text-[#212121] dark:text-white">
-                  {card.title}
-                </h3>
-                <p className="mt-2 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
-                  {card.body}
-                </p>
-              </div>
-            ))}
+            {c.securityCards.map((card, i) => {
+              const variant = i === 0 ? 'oauth' : i === 1 ? 'vault' : 'draft';
+              return (
+                <ScrollReveal key={card.title} delayMs={i * 75}>
+                  <div className="h-full rounded-xl border border-neutral-200 bg-[#F5F5F5] p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#F1641E]/40 dark:border-white/10 dark:bg-[#151518] dark:hover:border-[#F1641E]/40">
+                    <SecurityCardVisual variant={variant} locale={locale} />
+                    <h3 className="mt-5 font-display text-base font-bold text-[#212121] dark:text-white">
+                      {card.title}
+                    </h3>
+                    <p className="mt-2 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
+                      {card.body}
+                    </p>
+                  </div>
+                </ScrollReveal>
+              );
+            })}
           </div>
         </div>
       </section>

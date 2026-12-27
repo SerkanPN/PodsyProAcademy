@@ -6,6 +6,7 @@ import type { AffiliateLink } from '@/lib/types';
 import { pickI18n } from '@/lib/types';
 import { getNextAffiliatePayoutWindow } from '@/lib/affiliate/payout-window';
 import { getSubdomainUrl } from '@/lib/config/domains';
+import { AnimatedCounter } from '@/components/AnimatedCounter';
 
 export interface PartnerInvitedRow {
   id: string;
@@ -132,18 +133,31 @@ export function PartnersDashboardClient({
   const approvedCount = invited.filter((r) => r.paymentState === 'approved').length;
   const currencyKeys = Object.keys(totalsByCurrency);
 
-  function formatGroup(field: 'pending' | 'approved' | 'paid') {
-    if (currencyKeys.length === 0) return '$0.00';
-    return currencyKeys
-      .map((cur) => {
-        const val = totalsByCurrency[cur][field];
-        if (field === 'pending') {
-          const sum = totalsByCurrency[cur].pending + totalsByCurrency[cur].approved;
-          return `${sum.toLocaleString()} ${cur}`;
-        }
-        return `${val.toLocaleString()} ${cur}`;
-      })
-      .join(' · ');
+  function renderAnimatedGroup(field: 'pending' | 'approved' | 'paid') {
+    if (currencyKeys.length === 0) {
+      return <AnimatedCounter value={0} prefix="$" decimals={2} />;
+    }
+    return (
+      <>
+        {currencyKeys.map((cur, idx) => {
+          const val =
+            field === 'pending'
+              ? totalsByCurrency[cur].pending + totalsByCurrency[cur].approved
+              : totalsByCurrency[cur][field];
+          return (
+            <span key={cur}>
+              {idx > 0 ? ' · ' : ''}
+              <AnimatedCounter
+                value={val}
+                decimals={2}
+                format={(v) => v.toLocaleString(undefined, { maximumFractionDigits: 2 })}
+                suffix={` ${cur}`}
+              />
+            </span>
+          );
+        })}
+      </>
+    );
   }
 
   async function handleCopy() {
@@ -271,8 +285,8 @@ export function PartnersDashboardClient({
             <span>{c.kpiInvited}</span>
             <Users className="h-4 w-4 text-slate-400" />
           </div>
-          <p className="mt-2 font-mono text-2xl font-extrabold text-slate-900 dark:text-white">
-            {invited.length}
+          <p className="mt-2 font-mono text-2xl font-extrabold tabular-nums text-slate-900 dark:text-white">
+            <AnimatedCounter value={invited.length} />
           </p>
         </div>
         <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
@@ -280,20 +294,20 @@ export function PartnersDashboardClient({
             <span>{c.kpiApproved}</span>
             <Gift className="h-4 w-4 text-emerald-500" />
           </div>
-          <p className="mt-2 font-mono text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">
-            {approvedCount}
+          <p className="mt-2 font-mono text-2xl font-extrabold tabular-nums text-emerald-600 dark:text-emerald-400">
+            <AnimatedCounter value={approvedCount} />
           </p>
         </div>
         <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
           <p className="text-xs text-slate-500">{c.kpiPending}</p>
-          <p className="mt-2 font-mono text-lg font-extrabold text-amber-600 dark:text-amber-400">
-            {formatGroup('pending')}
+          <p className="mt-2 font-mono text-lg font-extrabold tabular-nums text-amber-600 dark:text-amber-400">
+            {renderAnimatedGroup('pending')}
           </p>
         </div>
         <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
           <p className="text-xs text-slate-500">{c.kpiPaid}</p>
-          <p className="mt-2 font-mono text-lg font-extrabold text-slate-900 dark:text-white">
-            {formatGroup('paid')}
+          <p className="mt-2 font-mono text-lg font-extrabold tabular-nums text-slate-900 dark:text-white">
+            {renderAnimatedGroup('paid')}
           </p>
         </div>
       </div>

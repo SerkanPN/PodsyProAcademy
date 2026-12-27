@@ -23,6 +23,7 @@ import {
   upsertReferralEventForPaymentAction,
 } from '@/app/admin/actions';
 import { getNextAffiliatePayoutWindow } from '@/lib/affiliate/payout-window';
+import { AnimatedCounter } from '@/components/AnimatedCounter';
 import type {
   AccountStatus,
   PayoutMethod,
@@ -124,6 +125,28 @@ function formatTotals(totals: Record<string, number>): string {
   return entries
     .map(([cur, val]) => `${val.toLocaleString('tr-TR', { maximumFractionDigits: 2 })} ${cur}`)
     .join(' + ');
+}
+
+function AnimatedCurrencyTotals({ totals }: { totals: Record<string, number> }) {
+  const entries = Object.entries(totals).filter(([, v]) => v > 0);
+  if (entries.length === 0) {
+    return <AnimatedCounter value={0} locale="tr-TR" />;
+  }
+  return (
+    <>
+      {entries.map(([cur, val], idx) => (
+        <span key={cur}>
+          {idx > 0 ? ' + ' : ''}
+          <AnimatedCounter
+            value={val}
+            decimals={2}
+            format={(v) => v.toLocaleString('tr-TR', { maximumFractionDigits: 2 })}
+            suffix={` ${cur}`}
+          />
+        </span>
+      ))}
+    </>
+  );
 }
 
 function addCurrency(bucket: Record<string, number>, currency: string, amount: number) {
@@ -658,31 +681,31 @@ export function AdminAffiliateClient({
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
           <p className="text-xs font-medium text-slate-500">Referanslı Öğrenci</p>
           <p className="mt-2 font-mono text-2xl font-extrabold tabular-nums text-indigo-600">
-            {kpis.totalReferred}
+            <AnimatedCounter value={kpis.totalReferred} locale="tr-TR" />
           </p>
         </div>
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
           <p className="text-xs font-medium text-slate-500">Aktif Referans Sahibi</p>
           <p className="mt-2 font-mono text-2xl font-extrabold tabular-nums text-[#F1641E]">
-            {kpis.activeReferrers}
+            <AnimatedCounter value={kpis.activeReferrers} locale="tr-TR" />
           </p>
         </div>
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
           <p className="text-xs font-medium text-slate-500">Bekleyen Hakediş</p>
           <p className="mt-2 font-mono text-lg font-extrabold tabular-nums text-amber-600">
-            {formatTotals(kpis.pending)}
+            <AnimatedCurrencyTotals totals={kpis.pending} />
           </p>
         </div>
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
           <p className="text-xs font-medium text-slate-500">Ödenecek (Onaylı)</p>
           <p className="mt-2 font-mono text-lg font-extrabold tabular-nums text-sky-600">
-            {formatTotals(kpis.approved)}
+            <AnimatedCurrencyTotals totals={kpis.approved} />
           </p>
         </div>
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
           <p className="text-xs font-medium text-slate-500">Toplam Ödenen</p>
           <p className="mt-2 font-mono text-lg font-extrabold tabular-nums text-emerald-600">
-            {formatTotals(kpis.paid)}
+            <AnimatedCurrencyTotals totals={kpis.paid} />
           </p>
         </div>
       </div>

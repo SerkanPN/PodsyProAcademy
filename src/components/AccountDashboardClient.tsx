@@ -30,6 +30,7 @@ import {
 } from '@/components/AdvancedProfileSection';
 import { CertificateCardClient } from '@/components/CertificateCardClient';
 import { DailyAssistantWidget } from '@/components/DailyAssistantWidget';
+import { AnimatedCounter } from '@/components/AnimatedCounter';
 import type { AssistantProgressState } from '@/lib/assistant/progress';
 
 export interface AccountCopy {
@@ -447,13 +448,13 @@ export function AccountDashboardClient({
               <div className="rounded-2xl border border-neutral-200 bg-white p-5 dark:border-white/10 dark:bg-[#151518]">
                 <p className="text-xs text-neutral-500 dark:text-neutral-400">{copy.connectedStores}</p>
                 <p className="mt-2 font-mono text-2xl font-bold tabular-nums text-[#212121] dark:text-white">
-                  {stores.length}
+                  <AnimatedCounter value={stores.length} />
                 </p>
               </div>
               <div className="rounded-2xl border border-neutral-200 bg-white p-5 dark:border-white/10 dark:bg-[#151518]">
                 <p className="text-xs text-neutral-500 dark:text-neutral-400">{copy.activeStores}</p>
                 <p className="mt-2 font-mono text-2xl font-bold tabular-nums text-[#F1641E]">
-                  {activeStoresCount}
+                  <AnimatedCounter value={activeStoresCount} />
                 </p>
               </div>
               <div className="rounded-2xl border border-neutral-200 bg-white p-5 dark:border-white/10 dark:bg-[#151518]">

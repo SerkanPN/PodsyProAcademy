@@ -24,6 +24,7 @@ import { AdminOrdersTab } from '@/components/admin/AdminOrdersTab';
 import { AdminDesignsTab } from '@/components/admin/AdminDesignsTab';
 import { AdminKeywordWatchlistTab } from '@/components/admin/AdminKeywordWatchlistTab';
 import { AdminIntelRadarTab } from '@/components/admin/AdminIntelRadarTab';
+import { AnimatedCounter } from '@/components/AnimatedCounter';
 import type { AdminPoolOverviewStats } from '@/lib/etsy/pool.server';
 import type {
   EtsyAnalysisType,
@@ -349,7 +350,7 @@ export function AdminAnalysesClient({
             <Database className="h-4 w-4 text-[#F1641E]" />
           </div>
           <p className="mt-2 font-mono text-3xl font-extrabold tabular-nums text-slate-900 dark:text-white">
-            {initialStats.totalAnalyses.toLocaleString('tr-TR')}
+            <AnimatedCounter value={initialStats.totalAnalyses} locale="tr-TR" />
           </p>
         </div>
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
@@ -358,7 +359,7 @@ export function AdminAnalysesClient({
             <User className="h-4 w-4 text-indigo-500" />
           </div>
           <p className="mt-2 font-mono text-3xl font-extrabold tabular-nums text-indigo-600 dark:text-indigo-400">
-            {initialStats.uniqueUsers.toLocaleString('tr-TR')}
+            <AnimatedCounter value={initialStats.uniqueUsers} locale="tr-TR" />
           </p>
         </div>
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
@@ -367,7 +368,7 @@ export function AdminAnalysesClient({
             <Package className="h-4 w-4 text-emerald-500" />
           </div>
           <p className="mt-2 font-mono text-3xl font-extrabold tabular-nums text-emerald-600 dark:text-emerald-400">
-            {initialStats.totalListingsCollected.toLocaleString('tr-TR')}
+            <AnimatedCounter value={initialStats.totalListingsCollected} locale="tr-TR" />
           </p>
         </div>
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
@@ -376,7 +377,7 @@ export function AdminAnalysesClient({
             <Store className="h-4 w-4 text-sky-500" />
           </div>
           <p className="mt-2 font-mono text-3xl font-extrabold tabular-nums text-sky-600 dark:text-sky-400">
-            {initialStats.totalShopsCollected.toLocaleString('tr-TR')}
+            <AnimatedCounter value={initialStats.totalShopsCollected} locale="tr-TR" />
           </p>
         </div>
       </div>

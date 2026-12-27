@@ -10,7 +10,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { CertificateShowcase } from '@/components/CertificateShowcase';
-import { FaqAccordion, type FaqItem } from '@/components/LandingInteractive';
+import { FaqAccordion, ScrollReveal, type FaqItem } from '@/components/LandingInteractive';
 
 interface AcademyLandingViewProps {
   locale: 'en' | 'tr' | 'id';
@@ -328,63 +328,81 @@ export function AcademyLandingView({ locale }: AcademyLandingViewProps) {
 
         <div className="mt-10 grid gap-5 lg:grid-cols-2">
           {c.phases.map((phase, idx) => (
-            <div
-              key={phase.num}
-              className={`flex flex-col justify-between rounded-2xl border p-7 ${
-                idx === 3
-                  ? 'border-[#212121] bg-[#212121] text-white dark:border-white/15 dark:bg-[#19191E]'
-                  : 'border-neutral-200 bg-white dark:border-white/10 dark:bg-[#151518]'
-              }`}
-            >
-              <div>
-                <div className="flex items-center justify-between gap-3">
-                  <span className="font-mono text-xs font-bold text-[#F1641E] tabular-nums">
-                    {phase.num} {phase.duration}
-                  </span>
-                  {idx === 0 ? (
-                    <Compass className="h-5 w-5 text-[#F1641E]" aria-hidden="true" />
-                  ) : idx === 1 ? (
-                    <Sparkles className="h-5 w-5 text-[#F1641E]" aria-hidden="true" />
-                  ) : idx === 2 ? (
-                    <CalendarCheck2 className="h-5 w-5 text-[#F1641E]" aria-hidden="true" />
-                  ) : (
-                    <Award className="h-5 w-5 text-[#F1641E]" aria-hidden="true" />
-                  )}
-                </div>
-                <h3
-                  className={`mt-4 font-display text-xl font-bold sm:text-2xl ${
-                    idx === 3 ? 'text-white' : 'text-[#212121] dark:text-white'
-                  }`}
-                >
-                  {phase.title}
-                </h3>
-                <p
-                  className={`mt-2.5 text-sm leading-relaxed ${
-                    idx === 3 ? 'text-neutral-300' : 'text-neutral-600 dark:text-neutral-300'
-                  }`}
-                >
-                  {phase.desc}
-                </p>
-              </div>
-
-              <ul
-                className={`mt-6 space-y-2 border-t pt-4 ${
-                  idx === 3 ? 'border-white/10' : 'border-neutral-200 dark:border-white/10'
+            <ScrollReveal key={phase.num} delayMs={idx * 80}>
+              <div
+                className={`group flex h-full flex-col justify-between rounded-2xl border p-7 transition-all duration-200 hover:-translate-y-0.5 ${
+                  idx === 3
+                    ? 'border-[#212121] bg-[#212121] text-white hover:border-[#F1641E]/55 dark:border-white/15 dark:bg-[#19191E] dark:hover:border-[#F1641E]/55'
+                    : 'border-neutral-200 bg-white hover:border-[#F1641E]/45 dark:border-white/10 dark:bg-[#151518] dark:hover:border-[#F1641E]/45'
                 }`}
               >
-                {phase.outcomes.map((item) => (
-                  <li
-                    key={item}
-                    className={`flex items-center gap-2 text-xs font-medium ${
-                      idx === 3 ? 'text-neutral-200' : 'text-neutral-700 dark:text-neutral-300'
+                <div>
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="font-mono text-xs font-bold text-[#F1641E] tabular-nums">
+                      {phase.num} {phase.duration}
+                    </span>
+                    <span className="transition-transform duration-200 group-hover:scale-110">
+                      {idx === 0 ? (
+                        <Compass className="h-5 w-5 text-[#F1641E]" aria-hidden="true" />
+                      ) : idx === 1 ? (
+                        <Sparkles className="h-5 w-5 text-[#F1641E]" aria-hidden="true" />
+                      ) : idx === 2 ? (
+                        <CalendarCheck2 className="h-5 w-5 text-[#F1641E]" aria-hidden="true" />
+                      ) : (
+                        <Award className="h-5 w-5 text-[#F1641E]" aria-hidden="true" />
+                      )}
+                    </span>
+                  </div>
+                  <div
+                    className={`mt-3 h-1 w-full overflow-hidden rounded-full ${
+                      idx === 3 ? 'bg-white/10' : 'bg-neutral-100 dark:bg-white/10'
+                    }`}
+                    aria-hidden="true"
+                  >
+                    <div
+                      className="animate-progress-grow h-full rounded-full bg-gradient-to-r from-[#F1641E] to-[#FF8A4C]"
+                      style={{
+                        width: `${(idx + 1) * 25}%`,
+                        animationDelay: `${idx * 140}ms`,
+                      }}
+                    />
+                  </div>
+                  <h3
+                    className={`mt-4 font-display text-xl font-bold sm:text-2xl ${
+                      idx === 3 ? 'text-white' : 'text-[#212121] dark:text-white'
                     }`}
                   >
-                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#F1641E]" aria-hidden="true" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+                    {phase.title}
+                  </h3>
+                  <p
+                    className={`mt-2.5 text-sm leading-relaxed ${
+                      idx === 3 ? 'text-neutral-300' : 'text-neutral-600 dark:text-neutral-300'
+                    }`}
+                  >
+                    {phase.desc}
+                  </p>
+                </div>
+
+                <ul
+                  className={`mt-6 space-y-2 border-t pt-4 ${
+                    idx === 3 ? 'border-white/10' : 'border-neutral-200 dark:border-white/10'
+                  }`}
+                >
+                  {phase.outcomes.map((item, oIdx) => (
+                    <li
+                      key={item}
+                      className={`flex items-center gap-2 text-xs font-medium transition-transform duration-200 group-hover:translate-x-0.5 ${
+                        idx === 3 ? 'text-neutral-200' : 'text-neutral-700 dark:text-neutral-300'
+                      }`}
+                      style={{ transitionDelay: `${oIdx * 40}ms` }}
+                    >
+                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#F1641E]" aria-hidden="true" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </ScrollReveal>
           ))}
         </div>
       </section>

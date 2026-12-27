@@ -182,11 +182,16 @@ export function LiveSeatCounter({
           </div>
         </div>
 
-        <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-white/10">
+        <div className="relative mt-3 h-2.5 w-full overflow-hidden rounded-full bg-white/10">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-[#F1641E] to-[#FF8A4C] transition-all duration-700"
+            className="relative h-full overflow-hidden rounded-full bg-gradient-to-r from-[#F1641E] to-[#FF8A4C] transition-all duration-700"
             style={{ width: `${Math.max(stats.filled > 0 ? filledPct : 4, 4)}%` }}
-          />
+          >
+            <span
+              aria-hidden="true"
+              className="animate-flow-slide absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-white/45 to-transparent"
+            />
+          </div>
         </div>
 
         <div className="mt-2 flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-neutral-400 tabular-nums">
@@ -233,9 +238,14 @@ export function LiveSeatCounter({
         }`}
       >
         <div
-          className="h-full rounded-full bg-gradient-to-r from-[#F1641E] to-[#FF8A4C] transition-all duration-700"
+          className="relative h-full overflow-hidden rounded-full bg-gradient-to-r from-[#F1641E] to-[#FF8A4C] transition-all duration-700"
           style={{ width: `${Math.max(stats.filled > 0 ? filledPct : 4, 4)}%` }}
-        />
+        >
+          <span
+            aria-hidden="true"
+            className="animate-flow-slide absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-white/45 to-transparent"
+          />
+        </div>
       </div>
     </div>
   );
@@ -352,7 +362,15 @@ export function GrowthCurveGraphic({ dark = false }: { dark?: boolean }) {
         className="animate-draw-curve"
       />
       <circle cx="312" cy="8" r="5" fill="#F1641E" />
-      <circle cx="312" cy="8" r="10" fill="#F1641E" fillOpacity="0.25" />
+      <circle
+        cx="312"
+        cy="8"
+        r="10"
+        fill="#F1641E"
+        fillOpacity="0.28"
+        className="animate-step-pulse"
+        style={{ transformOrigin: '312px 8px' }}
+      />
       <line
         x1="8"
         y1="84"
@@ -366,12 +384,50 @@ export function GrowthCurveGraphic({ dark = false }: { dark?: boolean }) {
 }
 
 export function MarginGaugeGraphic() {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [inView, setInView] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setInView(true);
+      return;
+    }
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setInView(true);
+          obs.disconnect();
+        }
+      },
+      { threshold: 0.25 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
   const radius = 38;
   const circumference = 2 * Math.PI * radius;
   const targetOffset = circumference * (1 - 0.84);
 
   return (
-    <div className="relative inline-flex h-28 w-28 items-center justify-center">
+    <div ref={ref} className="relative inline-flex h-28 w-28 items-center justify-center">
+      <svg
+        viewBox="0 0 100 100"
+        className="animate-orbit-slow pointer-events-none absolute inset-0 h-full w-full text-[#F1641E]/25"
+        fill="none"
+        aria-hidden="true"
+      >
+        <circle
+          cx="50"
+          cy="50"
+          r="46"
+          stroke="currentColor"
+          strokeWidth="1"
+          strokeDasharray="4 6"
+        />
+      </svg>
       <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90" aria-hidden="true">
         <circle
           cx="50"
@@ -390,11 +446,11 @@ export function MarginGaugeGraphic() {
           strokeWidth="10"
           strokeLinecap="round"
           strokeDasharray={circumference}
-          strokeDashoffset={targetOffset}
-          className="transition-all duration-1000"
+          strokeDashoffset={inView ? targetOffset : circumference}
+          className="transition-[stroke-dashoffset] duration-1000 ease-out"
         />
       </svg>
-      <span className="absolute font-display text-xl font-extrabold tracking-tight text-[#212121] tabular-nums dark:text-white">
+      <span className="animate-step-pulse absolute font-display text-xl font-extrabold tracking-tight text-[#212121] tabular-nums dark:text-white">
         80%+
       </span>
     </div>

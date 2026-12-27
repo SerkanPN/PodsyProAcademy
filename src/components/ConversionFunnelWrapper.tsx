@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { BarChart3, CheckCircle2, Clock, TrendingUp, Users } from 'lucide-react';
+import { AnimatedCounter } from '@/components/AnimatedCounter';
 
 export interface FunnelMetrics {
   seatsTotal: number;
@@ -120,7 +121,7 @@ export function ConversionFunnelWrapper({
                   <div className="flex items-baseline gap-2">
                     <span className="text-xs text-slate-500">{stage.note}</span>
                     <span className="font-mono text-sm font-bold tabular-nums text-slate-900 dark:text-white">
-                      {stage.count}
+                      <AnimatedCounter value={stage.count} locale="tr-TR" />
                     </span>
                   </div>
                 </div>
@@ -137,10 +138,18 @@ export function ConversionFunnelWrapper({
             <div className="mt-6 rounded-xl border border-[#F1641E]/25 bg-[#FFF1EB]/60 p-4 dark:border-[#F1641E]/30 dark:bg-[#F1641E]/10">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
                 <span className="text-[#212121] dark:text-white">
-                  Kurucu Kontenjan Kapasitesi ({metrics.seatsFilled} / {metrics.seatsTotal})
+                  Kurucu Kontenjan Kapasitesi (
+                  <AnimatedCounter value={metrics.seatsFilled} locale="tr-TR" /> /{' '}
+                  <AnimatedCounter value={metrics.seatsTotal} locale="tr-TR" />)
                 </span>
                 <span className="font-mono text-[#C94B0F] dark:text-[#FDB996] tabular-nums">
-                  {metrics.seatsRemaining} kontenjan kaldı · %{seatFillRate} dolu
+                  <AnimatedCounter value={metrics.seatsRemaining} locale="tr-TR" /> kontenjan kaldı · %
+                  <AnimatedCounter
+                    value={seatFillRate}
+                    decimals={1}
+                    format={(v) => (Number.isInteger(v) ? String(v) : v.toFixed(1))}
+                  />{' '}
+                  dolu
                 </span>
               </div>
               <div className="mt-2 h-2 overflow-hidden rounded-full bg-white dark:bg-slate-900">
@@ -157,28 +166,44 @@ export function ConversionFunnelWrapper({
               <Users className="h-4 w-4 text-slate-500" />
               <p className="mt-2 text-xs text-slate-500">Kayıt → Ödeme Talebi</p>
               <p className="mt-1 font-mono text-2xl font-extrabold tabular-nums text-slate-900 dark:text-white">
-                %{requestRate}
+                <AnimatedCounter
+                  value={requestRate}
+                  prefix="%"
+                  decimals={1}
+                  format={(v) => (Number.isInteger(v) ? String(v) : v.toFixed(1))}
+                />
               </p>
             </div>
             <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
               <CheckCircle2 className="h-4 w-4 text-emerald-600" />
               <p className="mt-2 text-xs text-slate-500">Onay Oranı</p>
               <p className="mt-1 font-mono text-2xl font-extrabold tabular-nums text-emerald-600">
-                %{approvalRate}
+                <AnimatedCounter
+                  value={approvalRate}
+                  prefix="%"
+                  decimals={1}
+                  format={(v) => (Number.isInteger(v) ? String(v) : v.toFixed(1))}
+                />
               </p>
             </div>
             <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
               <BarChart3 className="h-4 w-4 text-[#F1641E]" />
               <p className="mt-2 text-xs text-slate-500">Genel Ücretli Dönüşüm</p>
               <p className="mt-1 font-mono text-2xl font-extrabold tabular-nums text-[#F1641E]">
-                %{overallConversion}
+                <AnimatedCounter
+                  value={overallConversion}
+                  prefix="%"
+                  decimals={1}
+                  format={(v) => (Number.isInteger(v) ? String(v) : v.toFixed(1))}
+                />
               </p>
             </div>
             <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
               <Clock className="h-4 w-4 text-amber-600" />
               <p className="mt-2 text-xs text-slate-500">Bekleyen / Reddedilen</p>
               <p className="mt-1 font-mono text-2xl font-extrabold tabular-nums text-slate-900 dark:text-white">
-                {metrics.pendingPayments} / {metrics.rejectedPayments}
+                <AnimatedCounter value={metrics.pendingPayments} locale="tr-TR" /> /{' '}
+                <AnimatedCounter value={metrics.rejectedPayments} locale="tr-TR" />
               </p>
             </div>
           </div>

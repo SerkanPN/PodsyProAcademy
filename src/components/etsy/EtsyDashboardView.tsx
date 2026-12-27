@@ -210,14 +210,15 @@ export function EtsyDashboardView({
                 key={step.key}
                 type="button"
                 onClick={() => onSelectView(target.view)}
-                className={`group flex items-start gap-3 rounded-xl border p-3.5 text-left transition ${
+                style={{ animationDelay: `${idx * 60}ms` }}
+                className={`animate-card-enter group flex items-start gap-3 rounded-xl border p-3.5 text-left transition-all duration-200 hover:-translate-y-0.5 ${
                   target.done
                     ? 'border-emerald-300/80 bg-emerald-50/50 dark:border-emerald-500/30 dark:bg-emerald-500/10'
                     : 'border-neutral-200 bg-[#F5F5F5]/60 hover:border-[#F1641E] hover:bg-white dark:border-white/10 dark:bg-white/[0.03] dark:hover:border-[#F1641E]'
                 }`}
               >
                 <span
-                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-transform duration-200 group-hover:scale-110 ${
                     target.done
                       ? 'bg-emerald-600 text-white'
                       : 'bg-white text-[#F1641E] shadow-xs dark:bg-[#1E1E22]'
@@ -272,22 +273,29 @@ export function EtsyDashboardView({
         </div>
 
         <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
-          {cards.map((card) => (
+          {cards.map((card, idx) => (
             <button
               key={card.view}
               type="button"
               onClick={() => onSelectView(card.view)}
-              className="group relative flex aspect-[3/4] flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white text-center transition-all hover:-translate-y-1 hover:border-[#F1641E] hover:shadow-lg dark:border-white/10 dark:bg-[#151518] dark:hover:border-[#F1641E]"
+              style={{ animationDelay: `${idx * 65}ms` }}
+              className="animate-card-enter group relative flex aspect-[3/4] flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white text-center transition-all duration-200 hover:-translate-y-1 hover:border-[#F1641E] hover:shadow-lg dark:border-white/10 dark:bg-[#151518] dark:hover:border-[#F1641E]"
             >
               <div className="flex flex-1 flex-col items-center justify-center p-5">
-                {card.icon}
+                <div className="transition-transform duration-200 group-hover:-translate-y-1 group-hover:scale-110">
+                  {card.icon}
+                </div>
                 <h3 className="mb-1 font-display text-sm font-bold text-[#212121] transition-colors group-hover:text-[#F1641E] dark:text-white">
                   {card.title}
                 </h3>
-                <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                <p className="text-xs text-neutral-500 transition-opacity duration-200 group-hover:text-neutral-700 dark:text-neutral-400 dark:group-hover:text-neutral-200">
                   {card.subtitle}
                 </p>
               </div>
+              <span
+                aria-hidden="true"
+                className="h-0.5 w-full origin-left scale-x-0 bg-gradient-to-r from-[#F1641E] to-[#FF8A4C] transition-transform duration-300 ease-out group-hover:scale-x-100"
+              />
             </button>
           ))}
         </div>

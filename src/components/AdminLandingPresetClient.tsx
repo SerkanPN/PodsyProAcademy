@@ -58,7 +58,7 @@ export function AdminLandingPresetClient({
             Ana Sayfa (Landing Page) Modu Seçimi
           </h2>
           <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-            Ziyaretçilerin <span className="font-mono font-semibold">podsy.pro</span> ana sayfasında hangi tasarımı göreceğini tek tıkla değiştirin. Etsy API başvurusu süresince <strong>Etsy API İnceleme &amp; Uyumlu Mod</strong> seçili kalmalıdır.
+            Ziyaretçilerin <span className="font-mono font-semibold">podsy.pro</span> ana sayfasında hangi tasarımı göreceğini tek tıkla değiştirin. Varsayılan mod: <strong>Agresif Pazarlama &amp; Kurucu Lansman</strong>.
           </p>
         </div>
 

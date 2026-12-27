@@ -370,7 +370,7 @@ export function EtsyConsultationWidget({ locale }: EtsyConsultationWidgetProps) 
           })}
         </div>
 
-        <div className="mt-6 space-y-5">
+        <div key={activeTab.id} className="animate-card-enter mt-6 space-y-5">
           <div>
             <h3 className="font-display text-xl font-bold text-[#212121] dark:text-white">
               {activeTab.heading}
@@ -381,10 +381,11 @@ export function EtsyConsultationWidget({ locale }: EtsyConsultationWidgetProps) 
           </div>
 
           <ul className="space-y-2.5 border-t border-neutral-200 pt-5 dark:border-white/10">
-            {activeTab.checklist.map((item) => (
+            {activeTab.checklist.map((item, idx) => (
               <li
                 key={item}
-                className="flex items-start gap-2.5 text-sm text-[#212121] dark:text-neutral-200"
+                className="animate-card-enter flex items-start gap-2.5 text-sm text-[#212121] dark:text-neutral-200"
+                style={{ animationDelay: `${(idx + 1) * 70}ms` }}
               >
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#F1641E]" />
                 <span>{item}</span>
@@ -392,7 +393,10 @@ export function EtsyConsultationWidget({ locale }: EtsyConsultationWidgetProps) 
             ))}
           </ul>
 
-          <div className="flex items-start gap-2.5 rounded-xl bg-[#F5F5F5] p-4 text-xs leading-relaxed text-neutral-600 dark:bg-[#0E0E10] dark:text-neutral-400">
+          <div
+            className="animate-card-enter flex items-start gap-2.5 rounded-xl bg-[#F5F5F5] p-4 text-xs leading-relaxed text-neutral-600 dark:bg-[#0E0E10] dark:text-neutral-400"
+            style={{ animationDelay: '260ms' }}
+          >
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
             <span>{activeTab.note}</span>
           </div>

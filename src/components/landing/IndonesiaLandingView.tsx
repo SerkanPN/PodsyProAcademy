@@ -12,9 +12,15 @@ import {
 import {
   FaqAccordion,
   ProfitMarginCalculator,
+  ScrollReveal,
   type CalculatorLabels,
   type FaqItem,
 } from '@/components/LandingInteractive';
+import {
+  PersonalizationStudiosVisual,
+  PodFulfillmentVisual,
+  SellerApp365Visual,
+} from '@/components/landing/AnimatedCardVisuals';
 import { FALLBACK_FX_RATES, formatMoneyFromUsd, YEARLY_GOAL_USD, type GeoPricing } from '@/lib/geo';
 
 interface IndonesiaLandingViewProps {
@@ -361,35 +367,67 @@ export function IndonesiaLandingView({ locale, geoPricing }: IndonesiaLandingVie
 
         <div className="mt-10 grid gap-5 lg:grid-cols-3">
           {c.features.map((feat, idx) => (
-            <div
-              key={feat.num}
-              className="flex flex-col justify-between rounded-2xl border border-neutral-200 bg-white p-7 dark:border-white/10 dark:bg-[#151518]"
-            >
-              <div>
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-neutral-500 dark:text-neutral-400">
-                    {feat.num}
-                  </span>
+            <ScrollReveal key={feat.num} delayMs={idx * 80}>
+              <div
+                className={`group flex h-full flex-col justify-between rounded-2xl border p-7 transition-all duration-200 hover:-translate-y-0.5 ${
+                  idx === 2
+                    ? 'border-[#212121] bg-[#212121] text-white hover:border-[#F1641E]/55 dark:border-white/10 dark:bg-[#19191E]'
+                    : 'border-neutral-200 bg-white hover:border-[#F1641E]/45 dark:border-white/10 dark:bg-[#151518]'
+                }`}
+              >
+                <div>
+                  <div className="flex items-center justify-between">
+                    <span
+                      className={`text-xs font-semibold ${
+                        idx === 2 ? 'text-neutral-400' : 'text-neutral-500 dark:text-neutral-400'
+                      }`}
+                    >
+                      {feat.num}
+                    </span>
+                    <span className="transition-transform duration-200 group-hover:scale-110">
+                      {idx === 0 ? (
+                        <CalendarCheck2 className="h-5 w-5 text-[#F1641E]" aria-hidden="true" />
+                      ) : idx === 1 ? (
+                        <Palette className="h-5 w-5 text-[#F1641E]" aria-hidden="true" />
+                      ) : (
+                        <Printer className="h-5 w-5 text-[#F1641E]" aria-hidden="true" />
+                      )}
+                    </span>
+                  </div>
+                  <h3
+                    className={`mt-4 font-display text-xl font-bold ${
+                      idx === 2 ? 'text-white' : 'text-[#212121] dark:text-white'
+                    }`}
+                  >
+                    {feat.title}
+                  </h3>
+                  <p
+                    className={`mt-2.5 text-sm leading-relaxed ${
+                      idx === 2 ? 'text-neutral-300' : 'text-neutral-600 dark:text-neutral-300'
+                    }`}
+                  >
+                    {feat.desc}
+                  </p>
                   {idx === 0 ? (
-                    <CalendarCheck2 className="h-5 w-5 text-[#F1641E]" aria-hidden="true" />
+                    <SellerApp365Visual locale={locale} />
                   ) : idx === 1 ? (
-                    <Palette className="h-5 w-5 text-[#F1641E]" aria-hidden="true" />
+                    <PersonalizationStudiosVisual locale={locale} />
                   ) : (
-                    <Printer className="h-5 w-5 text-[#F1641E]" aria-hidden="true" />
+                    <PodFulfillmentVisual locale={locale} />
                   )}
                 </div>
-                <h3 className="mt-4 font-display text-xl font-bold text-[#212121] dark:text-white">
-                  {feat.title}
-                </h3>
-                <p className="mt-2.5 text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
-                  {feat.desc}
-                </p>
+                <div
+                  className={`mt-6 flex items-center gap-2 border-t pt-4 text-xs font-medium ${
+                    idx === 2
+                      ? 'border-white/10 text-neutral-400'
+                      : 'border-neutral-200 text-neutral-500 dark:border-white/10 dark:text-neutral-400'
+                  }`}
+                >
+                  <CheckCircle2 className="h-3.5 w-3.5 text-[#F1641E]" aria-hidden="true" />
+                  <span>Indonesia Workspace Ready</span>
+                </div>
               </div>
-              <div className="mt-6 flex items-center gap-2 border-t border-neutral-200 pt-4 text-xs font-medium text-neutral-500 dark:border-white/10 dark:text-neutral-400">
-                <CheckCircle2 className="h-3.5 w-3.5 text-[#F1641E]" aria-hidden="true" />
-                <span>Indonesia Workspace Ready</span>
-              </div>
-            </div>
+            </ScrollReveal>
           ))}
         </div>
 

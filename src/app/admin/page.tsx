@@ -7,6 +7,7 @@ import { LANDING_PRESETS } from '@/lib/settings/landing';
 import { getActiveLandingPreset } from '@/lib/settings/landing.server';
 import { getAdminPoolOverviewStats } from '@/lib/etsy/pool.server';
 import { ConversionFunnelWrapper } from '@/components/ConversionFunnelWrapper';
+import { AnimatedCounter } from '@/components/AnimatedCounter';
 
 export const dynamic = 'force-dynamic';
 
@@ -151,7 +152,7 @@ export default async function AdminOverviewPage() {
             >
               <p className="text-xs font-medium text-slate-500">{kpi.label}</p>
               <p className={`mt-2 font-mono text-3xl font-extrabold tabular-nums ${kpi.accent}`}>
-                {kpi.value}
+                <AnimatedCounter value={kpi.value} locale="tr-TR" />
               </p>
             </Link>
           ))}

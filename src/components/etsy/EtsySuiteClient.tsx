@@ -54,6 +54,7 @@ import { EtsyListingDetailView } from '@/components/etsy/EtsyListingDetailView';
 import { EtsyHistoryPanel } from '@/components/etsy/EtsyHistoryPanel';
 import { EtsyMyDesignsPanel } from '@/components/etsy/EtsyMyDesignsPanel';
 import { AccountDashboardClient } from '@/components/AccountDashboardClient';
+import { AnimatedCounter } from '@/components/AnimatedCounter';
 import {
   EtsyDailySnapshotsCard,
   EtsyShopIntelPanels,
@@ -1524,7 +1525,7 @@ export function EtsySuiteClient({
                           <ShoppingBag className="h-4 w-4 text-neutral-400" />
                         </div>
                         <p className="mt-2 font-mono text-2xl font-bold text-[#212121] tabular-nums dark:text-white">
-                          {fmtInt(conn.transaction_sold_count)}
+                          <AnimatedCounter value={conn.transaction_sold_count} format={fmtInt} />
                         </p>
                       </div>
 
@@ -1534,7 +1535,7 @@ export function EtsySuiteClient({
                           <Store className="h-4 w-4 text-neutral-400" />
                         </div>
                         <p className="mt-2 font-mono text-2xl font-bold text-[#212121] tabular-nums dark:text-white">
-                          {fmtInt(conn.listing_active_count)}
+                          <AnimatedCounter value={conn.listing_active_count} format={fmtInt} />
                         </p>
                       </div>
 
@@ -1544,7 +1545,11 @@ export function EtsySuiteClient({
                           <PieChart className="h-4 w-4 text-[#F1641E]" />
                         </div>
                         <p className="mt-2 font-mono text-2xl font-bold text-[#212121] tabular-nums dark:text-white">
-                          {fmtMoney(Number(conn.total_synced_revenue_usd || 0))}
+                          <AnimatedCounter
+                            value={Number(conn.total_synced_revenue_usd || 0)}
+                            decimals={2}
+                            format={fmtMoney}
+                          />
                         </p>
                       </div>
 
@@ -1554,9 +1559,9 @@ export function EtsySuiteClient({
                           <Star className="h-4 w-4 text-amber-500" />
                         </div>
                         <p className="mt-2 font-mono text-2xl font-bold text-[#212121] tabular-nums dark:text-white">
-                          {Number(conn.review_average || 0).toFixed(1)}{' '}
+                          <AnimatedCounter value={Number(conn.review_average || 0)} decimals={1} />{' '}
                           <span className="text-sm font-medium text-neutral-500">
-                            ({fmtInt(conn.review_count)})
+                            (<AnimatedCounter value={conn.review_count} format={fmtInt} />)
                           </span>
                         </p>
                       </div>
@@ -2065,25 +2070,25 @@ export function EtsySuiteClient({
                     <div className="rounded-xl border border-neutral-200 bg-white p-4 dark:border-white/10 dark:bg-[#151518]">
                       <div className="text-xs text-neutral-500">{c.research.marketSampleSize}</div>
                       <div className="mt-1 font-mono text-2xl font-bold text-[#212121] tabular-nums dark:text-white">
-                        {fmtInt(searchListings.length)}
+                        <AnimatedCounter value={searchListings.length} format={fmtInt} />
                       </div>
                     </div>
                     <div className="rounded-xl border border-neutral-200 bg-white p-4 dark:border-white/10 dark:bg-[#151518]">
                       <div className="text-xs text-neutral-500">{c.research.marketAvgPrice}</div>
                       <div className="mt-1 font-mono text-2xl font-bold text-[#F1641E] tabular-nums">
-                        ${marketAvgPrice.toFixed(2)}
+                        <AnimatedCounter value={marketAvgPrice} prefix="$" decimals={2} />
                       </div>
                     </div>
                     <div className="rounded-xl border border-neutral-200 bg-white p-4 dark:border-white/10 dark:bg-[#151518]">
                       <div className="text-xs text-neutral-500">{c.research.marketAvgViews}</div>
                       <div className="mt-1 font-mono text-2xl font-bold text-[#212121] tabular-nums dark:text-white">
-                        {fmtInt(marketAvgViews)}
+                        <AnimatedCounter value={marketAvgViews} format={fmtInt} />
                       </div>
                     </div>
                     <div className="rounded-xl border border-neutral-200 bg-white p-4 dark:border-white/10 dark:bg-[#151518]">
                       <div className="text-xs text-neutral-500">{c.research.marketAvgFavs}</div>
                       <div className="mt-1 font-mono text-2xl font-bold text-[#212121] tabular-nums dark:text-white">
-                        {fmtInt(marketAvgFavs)}
+                        <AnimatedCounter value={marketAvgFavs} format={fmtInt} />
                       </div>
                     </div>
                   </div>

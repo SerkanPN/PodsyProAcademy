@@ -376,7 +376,12 @@ export function AggressiveLandingView({
                       </div>
 
                       <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-neutral-100 dark:bg-white/10">
-                        <div className="h-full w-[78%] rounded-full bg-gradient-to-r from-[#F1641E] to-[#FF8A4C]" />
+                        <div className="animate-progress-grow relative h-full w-[78%] overflow-hidden rounded-full bg-gradient-to-r from-[#F1641E] to-[#FF8A4C]">
+                          <span
+                            aria-hidden="true"
+                            className="animate-flow-slide absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-white/45 to-transparent"
+                          />
+                        </div>
                       </div>
 
                       <ul className="mt-5 space-y-2.5">
@@ -579,8 +584,11 @@ export function AggressiveLandingView({
                   {STREAK_DOTS.map((active, i) => (
                     <span
                       key={i}
-                      className={`aspect-square rounded-sm transition-colors ${
-                        active ? 'bg-[#F1641E]' : 'bg-neutral-200 dark:bg-white/10'
+                      style={{ animationDelay: `${i * 75}ms` }}
+                      className={`aspect-square rounded-sm transition-transform duration-200 hover:scale-125 ${
+                        active
+                          ? 'animate-step-pulse bg-[#F1641E]'
+                          : 'bg-neutral-200 dark:bg-white/10'
                       }`}
                     />
                   ))}
@@ -611,13 +619,17 @@ export function AggressiveLandingView({
                 {TEN_APPS.map((num, idx) => (
                   <div
                     key={num}
-                    className={`flex flex-col items-center justify-center rounded-xl border py-3.5 transition-transform duration-200 hover:-translate-y-0.5 ${
+                    style={{ animationDelay: `${idx * 70}ms` }}
+                    className={`animate-card-enter flex flex-col items-center justify-center rounded-xl border py-3.5 transition-all duration-200 hover:-translate-y-1 hover:border-[#F1641E]/60 ${
                       idx === 0 || idx === 9
                         ? 'border-[#F1641E]/40 bg-[#FFF1EB] text-[#C94B0F] dark:border-[#F1641E]/50 dark:bg-[#F1641E]/15 dark:text-[#FFA273]'
                         : 'border-neutral-200/80 bg-[#F5F5F5] text-[#212121] dark:border-white/10 dark:bg-[#0E0E10] dark:text-neutral-200'
                     }`}
                   >
-                    <Zap className="h-4 w-4 text-[#F1641E]" />
+                    <Zap
+                      className="animate-step-pulse h-4 w-4 text-[#F1641E]"
+                      style={{ animationDelay: `${idx * 180}ms` }}
+                    />
                     <span className="mt-1 font-mono text-[10px] font-bold">
                       APP {num}
                     </span>
@@ -669,12 +681,17 @@ export function AggressiveLandingView({
                   {p.p6Desc}
                 </p>
               </div>
-              <div className="mt-6 flex items-center justify-between rounded-xl border border-neutral-100 bg-[#F5F5F5] px-4 py-5 font-display text-xs font-bold dark:border-white/10 dark:bg-[#0E0E10]">
+              <div className="mt-6 flex items-center justify-between gap-2 rounded-xl border border-neutral-100 bg-[#F5F5F5] px-4 py-5 font-display text-xs font-bold dark:border-white/10 dark:bg-[#0E0E10]">
                 <span className="rounded-lg bg-white px-3 py-1.5 text-neutral-500 shadow-sm dark:bg-white/10 dark:text-neutral-200">
                   0 Skill
                 </span>
-                <ArrowRight className="h-4 w-4 text-[#F1641E]" />
-                <span className="rounded-lg bg-[#212121] px-3 py-1.5 text-white dark:bg-[#F1641E]">
+                <div className="relative flex flex-1 items-center justify-center" aria-hidden="true">
+                  <div className="h-[2px] w-full overflow-hidden rounded-full bg-neutral-200 dark:bg-white/15">
+                    <div className="animate-flow-slide h-full w-1/2 bg-gradient-to-r from-transparent via-[#F1641E] to-transparent" />
+                  </div>
+                  <ArrowRight className="absolute right-0 h-3.5 w-3.5 bg-[#F5F5F5] text-[#F1641E] dark:bg-[#0E0E10]" />
+                </div>
+                <span className="animate-step-pulse rounded-lg bg-[#212121] px-3 py-1.5 text-white dark:bg-[#F1641E]">
                   Store Live
                 </span>
               </div>
@@ -700,13 +717,30 @@ export function AggressiveLandingView({
                 </p>
               </div>
               <div className="mt-6 space-y-2">
-                {['Store Identity', 'Policies & Bio', 'Launch Ready'].map((item) => (
+                {['Store Identity', 'Policies & Bio', 'Launch Ready'].map((item, idx) => (
                   <div
                     key={item}
-                    className="flex items-center justify-between rounded-lg border border-white/10 bg-white/[0.06] px-3 py-2 text-xs font-medium text-neutral-200"
+                    style={{ animationDelay: `${idx * 160}ms` }}
+                    className="animate-card-enter flex items-center justify-between rounded-lg border border-white/10 bg-white/[0.06] px-3 py-2 text-xs font-medium text-neutral-200 transition-colors hover:border-[#F1641E]/45 hover:bg-white/[0.1]"
                   >
                     <span>{item}</span>
-                    <CheckCircle2 className="h-3.5 w-3.5 text-[#F1641E]" />
+                    <svg
+                      viewBox="0 0 16 16"
+                      className="h-4 w-4 text-[#F1641E]"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <circle cx="8" cy="8" r="6.5" stroke="currentColor" strokeOpacity="0.35" strokeWidth="1.2" />
+                      <path
+                        d="M5 8.2L7.1 10.3L11.2 5.8"
+                        stroke="currentColor"
+                        strokeWidth="1.6"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="animate-check-draw"
+                        style={{ animationDelay: `${250 + idx * 220}ms` }}
+                      />
+                    </svg>
                   </div>
                 ))}
               </div>
@@ -798,12 +832,14 @@ export function AggressiveLandingView({
                   {p.p10Desc}
                 </p>
               </div>
-              <div className="mt-6 flex items-center justify-center gap-2 rounded-xl border border-neutral-100 bg-[#F5F5F5] p-4 dark:border-white/10 dark:bg-[#0E0E10]">
+              <div className="mt-6 flex items-center justify-center gap-3 rounded-xl border border-neutral-100 bg-[#F5F5F5] p-4 dark:border-white/10 dark:bg-[#0E0E10]">
                 <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-white text-[#212121] shadow-sm dark:bg-white/10 dark:text-white">
                   <ImageIcon className="h-4 w-4 text-[#F1641E]" />
                 </span>
-                <ArrowRight className="h-3.5 w-3.5 text-neutral-400" />
-                <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#212121] text-white shadow-sm dark:bg-[#F1641E]">
+                <div className="relative h-[2px] w-10 overflow-hidden rounded-full bg-neutral-200 dark:bg-white/15" aria-hidden="true">
+                  <div className="animate-flow-slide h-full w-1/2 bg-gradient-to-r from-transparent via-[#F1641E] to-transparent" />
+                </div>
+                <span className="animate-step-pulse flex h-10 w-10 items-center justify-center rounded-lg bg-[#212121] text-white shadow-sm dark:bg-[#F1641E]">
                   <Wand2 className="h-4 w-4 text-[#F1641E] dark:text-white" />
                 </span>
               </div>

@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import { Award, CheckCircle2, ExternalLink, Search, ShieldAlert } from 'lucide-react';
 import { issueCertificateAction, revokeCertificateAction } from '@/app/admin/actions';
+import { AnimatedCounter } from '@/components/AnimatedCounter';
 import type { CertificateRecord } from '@/lib/types';
 
 export interface StudentProgressRow {
@@ -153,26 +154,26 @@ export function AdminProgressClient({
       <div className="grid gap-4 sm:grid-cols-4">
         <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
           <p className="text-xs text-slate-500">Toplam Öğrenci</p>
-          <p className="mt-1 font-mono text-2xl font-extrabold text-slate-900 dark:text-white">
-            {rows.length}
+          <p className="mt-1 font-mono text-2xl font-extrabold tabular-nums text-slate-900 dark:text-white">
+            <AnimatedCounter value={rows.length} locale="tr-TR" />
           </p>
         </div>
         <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
           <p className="text-xs text-slate-500">Yayındaki Ders</p>
-          <p className="mt-1 font-mono text-2xl font-extrabold text-indigo-600 dark:text-indigo-400">
-            {totalPublishedLessons}
+          <p className="mt-1 font-mono text-2xl font-extrabold tabular-nums text-indigo-600 dark:text-indigo-400">
+            <AnimatedCounter value={totalPublishedLessons} locale="tr-TR" />
           </p>
         </div>
         <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
           <p className="text-xs text-slate-500">Sertifikaya Hazır</p>
-          <p className="mt-1 font-mono text-2xl font-extrabold text-amber-600 dark:text-amber-400">
-            {readyCount}
+          <p className="mt-1 font-mono text-2xl font-extrabold tabular-nums text-amber-600 dark:text-amber-400">
+            <AnimatedCounter value={readyCount} locale="tr-TR" />
           </p>
         </div>
         <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
           <p className="text-xs text-slate-500">Geçerli Sertifika</p>
-          <p className="mt-1 font-mono text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">
-            {certifiedCount}
+          <p className="mt-1 font-mono text-2xl font-extrabold tabular-nums text-emerald-600 dark:text-emerald-400">
+            <AnimatedCounter value={certifiedCount} locale="tr-TR" />
           </p>
         </div>
       </div>

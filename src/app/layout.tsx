@@ -7,25 +7,25 @@ const baseUrl = getCanonicalBaseUrl();
 export const metadata: Metadata = {
   metadataBase: new URL(baseUrl),
   title: {
-    default: 'Podsy Pro – Etsy Seller Operations, Personalization Studios & Free Training',
+    default: 'Podsy Pro – Automated Etsy Store System & 365-Day App',
     template: '%s | Podsy Pro',
   },
   description:
-    'A focused workspace for independent Etsy sellers featuring the 365-Day Seller App, buyer personalization design studios, upcoming Print-on-Demand fulfillment, and complimentary training.',
+    'Start from zero with the 365-Day Guided App, 10 product generator apps, 100 winning niches, and Listing Wizard. Strictly 100 founding seats.',
   openGraph: {
     type: 'website',
     siteName: SITE_NAME,
-    title: 'Podsy Pro – Etsy Seller Operations, Personalization Studios & Free Training',
+    title: 'Podsy Pro – Automated Etsy Store System & 365-Day App',
     description:
-      'A focused workspace for independent Etsy sellers featuring the 365-Day Seller App, buyer personalization design studios, upcoming Print-on-Demand fulfillment, and complimentary training.',
+      'Start from zero with the 365-Day Guided App, 10 product generator apps, 100 winning niches, and Listing Wizard. Strictly 100 founding seats.',
     url: baseUrl,
     locale: 'en_US',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Podsy Pro – Etsy Seller Operations, Personalization Studios & Free Training',
+    title: 'Podsy Pro – Automated Etsy Store System & 365-Day App',
     description:
-      'A focused workspace for independent Etsy sellers featuring the 365-Day Seller App, buyer personalization design studios, upcoming Print-on-Demand fulfillment, and complimentary training.',
+      'Start from zero with the 365-Day Guided App, 10 product generator apps, 100 winning niches, and Listing Wizard. Strictly 100 founding seats.',
   },
 };
 
