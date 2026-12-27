@@ -290,6 +290,64 @@ body {
   animation: cardStepPulse 2.8s ease-in-out infinite;
 }
 
+@keyframes cardScanY {
+  0% {
+    transform: translate3d(0, -10%, 0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.9;
+  }
+  85% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(0, 480%, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes cardSparkDraw {
+  0% {
+    stroke-dashoffset: 180;
+    opacity: 0.35;
+  }
+  45%,
+  80% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.35;
+  }
+}
+
+@keyframes cardBarPulse {
+  0%,
+  100% {
+    transform: scaleY(0.55);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.animate-scan-y {
+  animation: cardScanY 2.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.animate-spark-draw {
+  stroke-dasharray: 180;
+  stroke-dashoffset: 180;
+  animation: cardSparkDraw 3.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.animate-bar-pulse {
+  transform-origin: bottom;
+  animation: cardBarPulse 2.2s ease-in-out infinite;
+}
+
 .delay-100 {
   animation-delay: 80ms;
 }
@@ -327,6 +385,9 @@ body {
   .animate-orbit-slow,
   .animate-progress-grow,
   .animate-step-pulse,
+  .animate-scan-y,
+  .animate-spark-draw,
+  .animate-bar-pulse,
   .btn-shimmer::after {
     opacity: 1 !important;
     transform: none !important;
