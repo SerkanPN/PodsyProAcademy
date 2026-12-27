@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import {
   BadgeCheck,
   Calculator,
@@ -138,7 +138,29 @@ export function LiveSeatCounter({
   filledLabel: string;
   variant?: 'hero' | 'dark' | 'card';
 }) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
   const [stats, setStats] = useState<FoundingSeatStats>(initialStats);
+  const [inView, setInView] = useState(variant === 'hero');
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || variant === 'hero') return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setInView(true);
+      return;
+    }
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setInView(true);
+          obs.disconnect();
+        }
+      },
+      { threshold: 0.25 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [variant]);
 
   useEffect(() => {
     let cancelled = false;
@@ -159,13 +181,23 @@ export function LiveSeatCounter({
 
   const filledPct =
     stats.total > 0 ? Math.min(100, Math.round((stats.filled / stats.total) * 100)) : 0;
+  const displayWidth = inView ? Math.max(stats.filled > 0 ? filledPct : 4, 4) : 0;
 
   if (variant === 'hero') {
     return (
-      <div className="mx-auto max-w-xl rounded-2xl border border-[#F1641E]/35 bg-[#212121] p-4 text-white shadow-[0_20px_50px_-20px_rgba(241,100,30,0.35)] sm:p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-left">
-          <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#F1641E] text-white">
+      <div
+        ref={containerRef}
+        className="relative mx-auto max-w-xl overflow-hidden rounded-2xl border border-[#F1641E]/35 bg-[#212121] p-4 text-white shadow-[0_20px_50px_-20px_rgba(241,100,30,0.35)] sm:p-5"
+      >
+        {/* Subtle sweeping ambient sheen */}
+        <span
+          aria-hidden="true"
+          className="animate-gold-sheen pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-[#F1641E]/[0.07] to-transparent"
+        />
+
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 text-left">
+          <div className="flex items-center gap-2.5">
+            <span className="animate-step-pulse flex h-7 w-7 items-center justify-center rounded-lg bg-[#F1641E] text-white shadow-[0_0_16px_rgba(241,100,30,0.55)]">
               <Users className="h-4 w-4" />
             </span>
             <p className="font-display text-xs font-bold tracking-tight text-white sm:text-sm">
@@ -182,20 +214,26 @@ export function LiveSeatCounter({
           </div>
         </div>
 
-        <div className="relative mt-3 h-2.5 w-full overflow-hidden rounded-full bg-white/10">
+        <div className="relative z-10 mt-3 h-2.5 w-full overflow-hidden rounded-full bg-white/10">
+          {/* Full-track scanning glow */}
+          <span
+            aria-hidden="true"
+            className="animate-flow-slide pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-[#F1641E]/35 to-transparent"
+          />
           <div
-            className="relative h-full overflow-hidden rounded-full bg-gradient-to-r from-[#F1641E] to-[#FF8A4C] transition-all duration-700"
-            style={{ width: `${Math.max(stats.filled > 0 ? filledPct : 4, 4)}%` }}
+            className="relative h-full rounded-full bg-gradient-to-r from-[#F1641E] to-[#FF8A4C] transition-all duration-1000 ease-out"
+            style={{ width: `${displayWidth}%` }}
           >
             <span
               aria-hidden="true"
-              className="animate-flow-slide absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-white/45 to-transparent"
+              className="animate-step-pulse absolute -right-1 top-1/2 h-3 w-3 -translate-y-1/2 rounded-full bg-[#FFB088] shadow-[0_0_10px_#F1641E]"
             />
           </div>
         </div>
 
-        <div className="mt-2 flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-neutral-400 tabular-nums">
-          <span>
+        <div className="relative z-10 mt-2 flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-neutral-400 tabular-nums">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="animate-step-pulse h-1.5 w-1.5 rounded-full bg-[#F1641E]" />
             {stats.filled} {filledLabel}
           </span>
           <span>
@@ -208,18 +246,20 @@ export function LiveSeatCounter({
 
   return (
     <div
-      className={`rounded-2xl border p-4 ${
+      ref={containerRef}
+      className={`relative overflow-hidden rounded-2xl border p-4 ${
         variant === 'dark'
           ? 'border-[#F1641E]/35 bg-white/[0.06] text-white'
           : 'border-[#F1641E]/25 bg-[#FFF1EB] text-[#212121]'
       }`}
     >
-      <div className="flex items-baseline justify-between gap-2">
+      <div className="relative z-10 flex items-baseline justify-between gap-2">
         <span
-          className={`text-xs font-semibold ${
+          className={`inline-flex items-center gap-1.5 text-xs font-semibold ${
             variant === 'dark' ? 'text-[#FFB088]' : 'text-[#C94B0F]'
           }`}
         >
+          <span className="animate-step-pulse h-1.5 w-1.5 rounded-full bg-[#F1641E]" />
           {bannerText}
         </span>
         <span className="font-mono text-sm font-extrabold tabular-nums">
@@ -233,17 +273,21 @@ export function LiveSeatCounter({
         </span>
       </div>
       <div
-        className={`mt-2.5 h-2 w-full overflow-hidden rounded-full ${
+        className={`relative z-10 mt-2.5 h-2 w-full overflow-hidden rounded-full ${
           variant === 'dark' ? 'bg-white/10' : 'bg-[#F1641E]/15'
         }`}
       >
+        <span
+          aria-hidden="true"
+          className="animate-flow-slide pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-[#F1641E]/40 to-transparent"
+        />
         <div
-          className="relative h-full overflow-hidden rounded-full bg-gradient-to-r from-[#F1641E] to-[#FF8A4C] transition-all duration-700"
-          style={{ width: `${Math.max(stats.filled > 0 ? filledPct : 4, 4)}%` }}
+          className="relative h-full rounded-full bg-gradient-to-r from-[#F1641E] to-[#FF8A4C] transition-all duration-1000 ease-out"
+          style={{ width: `${displayWidth}%` }}
         >
           <span
             aria-hidden="true"
-            className="animate-flow-slide absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-white/45 to-transparent"
+            className="animate-step-pulse absolute -right-1 top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-[#FFB088] shadow-[0_0_8px_#F1641E]"
           />
         </div>
       </div>
@@ -337,55 +381,9 @@ export function CountdownTimer({
 }
 
 export function GrowthCurveGraphic({ dark = false }: { dark?: boolean }) {
-  return (
-    <svg
-      viewBox="0 0 320 96"
-      className="h-24 w-full overflow-visible"
-      fill="none"
-      aria-hidden="true"
-    >
-      <defs>
-        <linearGradient id="podsyCurveFill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#F1641E" stopOpacity={dark ? '0.35' : '0.24'} />
-          <stop offset="100%" stopColor="#F1641E" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      <path
-        d="M 8 84 L 8 74 C 68 72, 102 64, 154 48 C 206 32, 250 20, 312 8 L 312 84 Z"
-        fill="url(#podsyCurveFill)"
-      />
-      <path
-        d="M 8 74 C 68 72, 102 64, 154 48 C 206 32, 250 20, 312 8"
-        stroke="#F1641E"
-        strokeWidth="3.2"
-        strokeLinecap="round"
-        className="animate-draw-curve"
-      />
-      <circle cx="312" cy="8" r="5" fill="#F1641E" />
-      <circle
-        cx="312"
-        cy="8"
-        r="10"
-        fill="#F1641E"
-        fillOpacity="0.28"
-        className="animate-step-pulse"
-        style={{ transformOrigin: '312px 8px' }}
-      />
-      <line
-        x1="8"
-        y1="84"
-        x2="312"
-        y2="84"
-        stroke={dark ? 'rgba(255,255,255,0.12)' : 'rgba(33,33,33,0.1)'}
-        strokeWidth="1"
-      />
-    </svg>
-  );
-}
-
-export function MarginGaugeGraphic() {
   const ref = useRef<HTMLDivElement | null>(null);
   const [inView, setInView] = useState(false);
+  const gradId = useId();
 
   useEffect(() => {
     const el = ref.current;
@@ -407,15 +405,134 @@ export function MarginGaugeGraphic() {
     return () => obs.disconnect();
   }, []);
 
+  return (
+    <div ref={ref} className="w-full">
+      <svg
+        viewBox="0 0 320 96"
+        className="h-24 w-full overflow-visible"
+        fill="none"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#F1641E" stopOpacity={dark ? '0.36' : '0.26'} />
+            <stop offset="100%" stopColor="#F1641E" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M 8 84 L 8 74 C 68 72, 102 64, 154 48 C 206 32, 250 20, 312 8 L 312 84 Z"
+          fill={`url(#${gradId})`}
+          className="transition-opacity duration-1000"
+          style={{ opacity: inView ? 1 : 0 }}
+        />
+        {/* Base Orange Curve (scroll-triggered draw) */}
+        <path
+          d="M 8 74 C 68 72, 102 64, 154 48 C 206 32, 250 20, 312 8"
+          stroke="#F1641E"
+          strokeWidth="3.2"
+          strokeLinecap="round"
+          strokeDasharray="360"
+          strokeDashoffset={inView ? 0 : 360}
+          className="transition-[stroke-dashoffset] duration-1000 ease-out"
+        />
+        {/* Continuous bright energy pulse sliding up the growth curve */}
+        {inView && (
+          <path
+            d="M 8 74 C 68 72, 102 64, 154 48 C 206 32, 250 20, 312 8"
+            stroke="#FFD4BE"
+            strokeWidth="3.4"
+            strokeLinecap="round"
+            className="animate-curve-travel"
+          />
+        )}
+        <circle
+          cx="312"
+          cy="8"
+          r="5"
+          fill="#F1641E"
+          className="transition-opacity duration-700"
+          style={{ opacity: inView ? 1 : 0 }}
+        />
+        <circle
+          cx="312"
+          cy="8"
+          r="11"
+          fill="#F1641E"
+          fillOpacity="0.32"
+          className="animate-step-pulse"
+          style={{ transformOrigin: '312px 8px' }}
+        />
+        <line
+          x1="8"
+          y1="84"
+          x2="312"
+          y2="84"
+          stroke={dark ? 'rgba(255,255,255,0.12)' : 'rgba(33,33,33,0.1)'}
+          strokeWidth="1"
+        />
+      </svg>
+    </div>
+  );
+}
+
+export function MarginGaugeGraphic() {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [inView, setInView] = useState(false);
+  const [displayPct, setDisplayPct] = useState(80);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setInView(true);
+      return;
+    }
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setInView(true);
+          obs.disconnect();
+        }
+      },
+      { threshold: 0.25 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!inView) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setDisplayPct(80);
+      return;
+    }
+    let frame = 0;
+    const start = performance.now();
+    const duration = 950;
+    setDisplayPct(12);
+
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      setDisplayPct(Math.round(12 + eased * 68));
+      if (t < 1) {
+        frame = requestAnimationFrame(tick);
+      }
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [inView]);
+
   const radius = 38;
   const circumference = 2 * Math.PI * radius;
   const targetOffset = circumference * (1 - 0.84);
 
   return (
     <div ref={ref} className="relative inline-flex h-28 w-28 items-center justify-center">
+      {/* Orbiting outer dashed track + indicator dot */}
       <svg
         viewBox="0 0 100 100"
-        className="animate-orbit-slow pointer-events-none absolute inset-0 h-full w-full text-[#F1641E]/25"
+        className="animate-orbit-slow pointer-events-none absolute inset-0 h-full w-full text-[#F1641E]/40"
         fill="none"
         aria-hidden="true"
       >
@@ -424,9 +541,10 @@ export function MarginGaugeGraphic() {
           cy="50"
           r="46"
           stroke="currentColor"
-          strokeWidth="1"
+          strokeWidth="1.2"
           strokeDasharray="4 6"
         />
+        <circle cx="50" cy="4" r="3" fill="#F1641E" />
       </svg>
       <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90" aria-hidden="true">
         <circle
@@ -451,7 +569,7 @@ export function MarginGaugeGraphic() {
         />
       </svg>
       <span className="animate-step-pulse absolute font-display text-xl font-extrabold tracking-tight text-[#212121] tabular-nums dark:text-white">
-        80%+
+        {displayPct}%+
       </span>
     </div>
   );

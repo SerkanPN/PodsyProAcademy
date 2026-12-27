@@ -348,6 +348,66 @@ body {
   animation: cardBarPulse 2.2s ease-in-out infinite;
 }
 
+@keyframes certGoldSheen {
+  0% {
+    transform: translate3d(-140%, 0, 0) skewX(-20deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 1;
+  }
+  70%,
+  100% {
+    transform: translate3d(240%, 0, 0) skewX(-20deg);
+    opacity: 0;
+  }
+}
+
+@keyframes curveTravelPulse {
+  0% {
+    stroke-dashoffset: 380;
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 1;
+  }
+  92%,
+  100% {
+    stroke-dashoffset: -120;
+    opacity: 0;
+  }
+}
+
+@keyframes gentleBounceY {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, 4px, 0);
+  }
+}
+
+.animate-gold-sheen {
+  animation: certGoldSheen 4.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.animate-curve-travel {
+  stroke-dasharray: 54 380;
+  stroke-dashoffset: 380;
+  animation: curveTravelPulse 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.animate-bounce-subtle {
+  animation: gentleBounceY 1.8s ease-in-out infinite;
+}
+
 .delay-100 {
   animation-delay: 80ms;
 }
@@ -388,6 +448,9 @@ body {
   .animate-scan-y,
   .animate-spark-draw,
   .animate-bar-pulse,
+  .animate-gold-sheen,
+  .animate-curve-travel,
+  .animate-bounce-subtle,
   .btn-shimmer::after {
     opacity: 1 !important;
     transform: none !important;

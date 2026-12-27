@@ -7,8 +7,6 @@ import {
   CheckCircle2,
   Compass,
   Grid2x2,
-  Image as ImageIcon,
-  Layers,
   MousePointerClick,
   Percent,
   ShieldCheck,
@@ -16,7 +14,6 @@ import {
   Target,
   Users,
   Wand2,
-  Zap,
 } from 'lucide-react';
 import { formatMoneyFromUsd, replaceTemplateTokens, YEARLY_GOAL_USD } from '@/lib/geo';
 import type { GeoPricing } from '@/lib/geo';
@@ -36,6 +33,16 @@ import {
   type TestimonialItem,
 } from '@/components/LandingInteractive';
 import { CertificateShowcase } from '@/components/CertificateShowcase';
+import {
+  AnimatedCertificateMiniCard,
+  AnimatedHeroStudioMockup,
+  AnimatedMockupWizardFlow,
+  AnimatedNicheBars,
+  AnimatedSkillToStore,
+  AnimatedStoreSetupSteps,
+  AnimatedStreakGrid,
+  AnimatedTenAppsGrid,
+} from '@/components/landing/AggressiveAnimatedVisuals';
 
 interface MetricItem {
   value: string;
@@ -152,15 +159,6 @@ interface LandingMessages {
   finalPrimaryCta: string;
   finalSecondaryCta: string;
 }
-
-const DEMAND_BARS = [32, 46, 40, 56, 62, 70, 66, 82, 78, 92, 87, 100];
-const STREAK_DOTS = Array.from(
-  { length: 28 },
-  (_, i) => i < 19 || i === 21 || i === 22
-);
-const TEN_APPS = Array.from({ length: 10 }, (_, i) =>
-  String(i + 1).padStart(2, '0')
-);
 
 interface AggressiveLandingViewProps {
   locale: string;
@@ -291,167 +289,7 @@ export function AggressiveLandingView({
           </div>
 
           <div className="animate-hero-scale-up delay-500 relative mx-auto mt-14 max-w-5xl">
-            <div className="rounded-[26px] border border-neutral-800/80 bg-[#212121] p-2 shadow-[0_40px_100px_-28px_rgba(33,33,33,0.42)] sm:p-2.5 dark:border-white/15 dark:bg-[#19191D] dark:shadow-[0_40px_100px_-28px_rgba(0,0,0,0.85)]">
-              <div className="overflow-hidden rounded-[18px] border border-white/10 bg-[#F5F5F5] dark:bg-[#111114]">
-                <div className="flex items-center justify-between border-b border-neutral-200 bg-white px-4 py-3 sm:px-5 dark:border-white/10 dark:bg-[#17171B]">
-                  <div className="flex items-center gap-3">
-                    <div className="flex items-center gap-1.5" aria-hidden="true">
-                      <span className="h-2.5 w-2.5 rounded-full bg-neutral-200 dark:bg-white/20" />
-                      <span className="h-2.5 w-2.5 rounded-full bg-neutral-200 dark:bg-white/20" />
-                      <span className="h-2.5 w-2.5 rounded-full bg-[#F1641E]" />
-                    </div>
-                    <div className="h-4 w-px bg-neutral-200 dark:bg-white/10" />
-                    <div className="flex items-center gap-2">
-                      <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[#F1641E] text-white">
-                        <Layers className="h-3.5 w-3.5" />
-                      </span>
-                      <span className="font-display text-xs font-bold text-[#212121] dark:text-white">
-                        {c.mockup.workspaceTitle}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="hidden rounded-md bg-[#FFF1EB] px-2.5 py-1 text-[10px] font-semibold text-[#C94B0F] sm:inline-block dark:bg-[#F1641E]/15 dark:text-[#FFA273]">
-                      {c.mockup.badgeReady}
-                    </span>
-                    <span className="rounded-md bg-[#212121] px-2.5 py-1 font-mono text-[10px] font-medium text-white dark:bg-white/10">
-                      {c.mockup.edition}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="grid gap-4 p-4 sm:p-5 lg:grid-cols-12">
-                  <div className="hidden lg:col-span-3 lg:flex lg:flex-col lg:justify-between lg:rounded-xl lg:border lg:border-neutral-200/80 lg:bg-white lg:p-3.5 dark:lg:border-white/10 dark:lg:bg-[#17171B]">
-                    <div className="space-y-1">
-                      {[
-                        { label: c.mockup.nav1, icon: CalendarCheck2, active: true },
-                        { label: c.mockup.nav2, icon: Grid2x2, active: false },
-                        { label: c.mockup.nav3, icon: BarChart3, active: false },
-                        { label: c.mockup.nav4, icon: Wand2, active: false },
-                      ].map((item) => {
-                        const NavIcon = item.icon;
-                        return (
-                          <div
-                            key={item.label}
-                            className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-semibold ${
-                              item.active
-                                ? 'bg-[#FFF1EB] text-[#C94B0F] dark:bg-[#F1641E]/15 dark:text-[#FFA273]'
-                                : 'text-neutral-500 dark:text-neutral-400'
-                            }`}
-                          >
-                            <NavIcon className="h-3.5 w-3.5" />
-                            <span>{item.label}</span>
-                          </div>
-                        );
-                      })}
-                    </div>
-
-                    <div className="mt-6 rounded-xl bg-[#212121] p-3.5 text-white dark:bg-[#0E0E10]">
-                      <p className="text-[10px] uppercase tracking-wider text-neutral-400">
-                        {c.mockup.marginLabel}
-                      </p>
-                      <p className="mt-1 font-display text-2xl font-extrabold text-[#F1641E] tabular-nums">
-                        {c.mockup.marginValue}
-                      </p>
-                      <p className="mt-0.5 text-[11px] text-neutral-300">
-                        {c.mockup.marginSub}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="grid gap-4 lg:col-span-9 sm:grid-cols-12">
-                    <div className="rounded-xl border border-neutral-200/80 bg-white p-5 shadow-sm sm:col-span-7 dark:border-white/10 dark:bg-[#17171B] dark:shadow-none">
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <p className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
-                            {c.mockup.todayLabel}
-                          </p>
-                          <p className="mt-1 font-display text-lg font-extrabold text-[#212121] tabular-nums dark:text-white">
-                            {c.mockup.dayCount}
-                          </p>
-                        </div>
-                        <span className="rounded-lg bg-[#FFF1EB] px-2.5 py-1 font-mono text-xs font-bold text-[#F1641E] tabular-nums dark:bg-[#F1641E]/15">
-                          {c.mockup.progressPct}
-                        </span>
-                      </div>
-
-                      <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-neutral-100 dark:bg-white/10">
-                        <div className="animate-progress-grow relative h-full w-[78%] overflow-hidden rounded-full bg-gradient-to-r from-[#F1641E] to-[#FF8A4C]">
-                          <span
-                            aria-hidden="true"
-                            className="animate-flow-slide absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-white/45 to-transparent"
-                          />
-                        </div>
-                      </div>
-
-                      <ul className="mt-5 space-y-2.5">
-                        {[c.mockup.task1, c.mockup.task2, c.mockup.task3].map(
-                          (task, idx) => (
-                            <li
-                              key={task}
-                              className="flex items-center gap-3 rounded-xl border border-neutral-100 bg-[#F5F5F5] px-3.5 py-2.5 text-xs font-medium text-[#212121] dark:border-white/5 dark:bg-[#0E0E10] dark:text-neutral-200"
-                            >
-                              <CheckCircle2
-                                className={`h-4 w-4 shrink-0 ${
-                                  idx < 2 ? 'text-[#F1641E]' : 'text-neutral-400 dark:text-neutral-500'
-                                }`}
-                              />
-                              <span
-                                className={
-                                  idx < 2 ? 'text-[#212121] dark:text-white' : 'text-neutral-600 dark:text-neutral-400'
-                                }
-                              >
-                                {task}
-                              </span>
-                            </li>
-                          )
-                        )}
-                      </ul>
-                    </div>
-
-                    <div className="flex flex-col justify-between gap-4 sm:col-span-5">
-                      <div className="rounded-xl bg-[#212121] p-5 text-white shadow-sm dark:border dark:border-white/10 dark:bg-[#17171B]">
-                        <div className="flex items-center justify-between gap-2">
-                          <p className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
-                            {c.mockup.goalLabel}
-                          </p>
-                          <Target className="h-4 w-4 text-[#F1641E]" />
-                        </div>
-                        <p className="mt-1 font-display text-3xl font-extrabold tracking-tight text-white tabular-nums">
-                          {c.mockup.goalValue}
-                        </p>
-                        <p className="mt-0.5 text-[11px] text-neutral-400">
-                          {c.mockup.goalSub}
-                        </p>
-                        <div className="mt-2">
-                          <GrowthCurveGraphic dark />
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-3 gap-2">
-                        {[
-                          { label: c.mockup.stat1Label, val: c.mockup.stat1Val },
-                          { label: c.mockup.stat2Label, val: c.mockup.stat2Val },
-                          { label: c.mockup.stat3Label, val: c.mockup.stat3Val },
-                        ].map((s) => (
-                          <div
-                            key={s.label}
-                            className="rounded-xl border border-neutral-200/80 bg-white px-2.5 py-3 text-center dark:border-white/10 dark:bg-[#17171B]"
-                          >
-                            <p className="text-[10px] font-medium text-neutral-500 dark:text-neutral-400">
-                              {s.label}
-                            </p>
-                            <p className="mt-0.5 font-display text-[11px] font-bold text-[#212121] dark:text-white">
-                              {s.val}
-                            </p>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <AnimatedHeroStudioMockup copy={c.mockup} />
           </div>
         </div>
       </section>
@@ -575,25 +413,7 @@ export function AggressiveLandingView({
                   {p.p3Desc}
                 </p>
               </div>
-              <div className="mt-6 rounded-xl border border-neutral-100 bg-[#F5F5F5] p-4 dark:border-white/10 dark:bg-[#0E0E10]">
-                <div className="mb-2.5 flex items-center justify-between font-mono text-[10px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-                  <span>Day 1</span>
-                  <span className="text-[#F1641E]">365-Day Streak</span>
-                </div>
-                <div className="grid grid-cols-14 gap-1.5" aria-hidden="true">
-                  {STREAK_DOTS.map((active, i) => (
-                    <span
-                      key={i}
-                      style={{ animationDelay: `${i * 75}ms` }}
-                      className={`aspect-square rounded-sm transition-transform duration-200 hover:scale-125 ${
-                        active
-                          ? 'animate-step-pulse bg-[#F1641E]'
-                          : 'bg-neutral-200 dark:bg-white/10'
-                      }`}
-                    />
-                  ))}
-                </div>
-              </div>
+              <AnimatedStreakGrid />
             </div>
           </ScrollReveal>
 
@@ -615,27 +435,7 @@ export function AggressiveLandingView({
                   {p.p4Desc}
                 </p>
               </div>
-              <div className="mt-6 grid grid-cols-5 gap-2.5 sm:gap-3" aria-hidden="true">
-                {TEN_APPS.map((num, idx) => (
-                  <div
-                    key={num}
-                    style={{ animationDelay: `${idx * 70}ms` }}
-                    className={`animate-card-enter flex flex-col items-center justify-center rounded-xl border py-3.5 transition-all duration-200 hover:-translate-y-1 hover:border-[#F1641E]/60 ${
-                      idx === 0 || idx === 9
-                        ? 'border-[#F1641E]/40 bg-[#FFF1EB] text-[#C94B0F] dark:border-[#F1641E]/50 dark:bg-[#F1641E]/15 dark:text-[#FFA273]'
-                        : 'border-neutral-200/80 bg-[#F5F5F5] text-[#212121] dark:border-white/10 dark:bg-[#0E0E10] dark:text-neutral-200'
-                    }`}
-                  >
-                    <Zap
-                      className="animate-step-pulse h-4 w-4 text-[#F1641E]"
-                      style={{ animationDelay: `${idx * 180}ms` }}
-                    />
-                    <span className="mt-1 font-mono text-[10px] font-bold">
-                      APP {num}
-                    </span>
-                  </div>
-                ))}
-              </div>
+              <AnimatedTenAppsGrid />
             </div>
           </ScrollReveal>
 
@@ -681,20 +481,7 @@ export function AggressiveLandingView({
                   {p.p6Desc}
                 </p>
               </div>
-              <div className="mt-6 flex items-center justify-between gap-2 rounded-xl border border-neutral-100 bg-[#F5F5F5] px-4 py-5 font-display text-xs font-bold dark:border-white/10 dark:bg-[#0E0E10]">
-                <span className="rounded-lg bg-white px-3 py-1.5 text-neutral-500 shadow-sm dark:bg-white/10 dark:text-neutral-200">
-                  0 Skill
-                </span>
-                <div className="relative flex flex-1 items-center justify-center" aria-hidden="true">
-                  <div className="h-[2px] w-full overflow-hidden rounded-full bg-neutral-200 dark:bg-white/15">
-                    <div className="animate-flow-slide h-full w-1/2 bg-gradient-to-r from-transparent via-[#F1641E] to-transparent" />
-                  </div>
-                  <ArrowRight className="absolute right-0 h-3.5 w-3.5 bg-[#F5F5F5] text-[#F1641E] dark:bg-[#0E0E10]" />
-                </div>
-                <span className="animate-step-pulse rounded-lg bg-[#212121] px-3 py-1.5 text-white dark:bg-[#F1641E]">
-                  Store Live
-                </span>
-              </div>
+              <AnimatedSkillToStore />
             </div>
           </ScrollReveal>
 
@@ -716,34 +503,7 @@ export function AggressiveLandingView({
                   {p.p7Desc}
                 </p>
               </div>
-              <div className="mt-6 space-y-2">
-                {['Store Identity', 'Policies & Bio', 'Launch Ready'].map((item, idx) => (
-                  <div
-                    key={item}
-                    style={{ animationDelay: `${idx * 160}ms` }}
-                    className="animate-card-enter flex items-center justify-between rounded-lg border border-white/10 bg-white/[0.06] px-3 py-2 text-xs font-medium text-neutral-200 transition-colors hover:border-[#F1641E]/45 hover:bg-white/[0.1]"
-                  >
-                    <span>{item}</span>
-                    <svg
-                      viewBox="0 0 16 16"
-                      className="h-4 w-4 text-[#F1641E]"
-                      fill="none"
-                      aria-hidden="true"
-                    >
-                      <circle cx="8" cy="8" r="6.5" stroke="currentColor" strokeOpacity="0.35" strokeWidth="1.2" />
-                      <path
-                        d="M5 8.2L7.1 10.3L11.2 5.8"
-                        stroke="currentColor"
-                        strokeWidth="1.6"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        className="animate-check-draw"
-                        style={{ animationDelay: `${250 + idx * 220}ms` }}
-                      />
-                    </svg>
-                  </div>
-                ))}
-              </div>
+              <AnimatedStoreSetupSteps />
             </div>
           </ScrollReveal>
 
@@ -765,22 +525,7 @@ export function AggressiveLandingView({
                   {p.p8Desc}
                 </p>
               </div>
-              <div className="mt-6 rounded-xl border border-neutral-100 bg-[#F5F5F5] p-4 dark:border-white/10 dark:bg-[#0E0E10]">
-                <div className="flex h-20 items-end gap-2" aria-hidden="true">
-                  {DEMAND_BARS.map((height, i) => (
-                    <span
-                      key={i}
-                      className={`animate-bar-grow flex-1 rounded-t-md ${
-                        i >= 9 ? 'bg-[#F1641E]' : 'bg-[#212121]/85 dark:bg-white/25'
-                      }`}
-                      style={{
-                        height: `${height}%`,
-                        animationDelay: `${i * 55}ms`,
-                      }}
-                    />
-                  ))}
-                </div>
-              </div>
+              <AnimatedNicheBars />
             </div>
           </ScrollReveal>
 
@@ -805,12 +550,7 @@ export function AggressiveLandingView({
                   {p.p9Desc}
                 </p>
               </div>
-              <div className="mt-6 rounded-xl border border-dashed border-[#F1641E]/50 bg-[#FFF1EB]/80 p-4 text-center transition group-hover:bg-[#FFF1EB] dark:bg-[#F1641E]/15">
-                <Award className="animate-float-subtle mx-auto h-7 w-7 text-[#F1641E]" />
-                <p className="mt-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#C94B0F] dark:text-[#FFA273]">
-                  Certificate of Participation ↓
-                </p>
-              </div>
+              <AnimatedCertificateMiniCard />
             </a>
           </ScrollReveal>
 
@@ -832,17 +572,7 @@ export function AggressiveLandingView({
                   {p.p10Desc}
                 </p>
               </div>
-              <div className="mt-6 flex items-center justify-center gap-3 rounded-xl border border-neutral-100 bg-[#F5F5F5] p-4 dark:border-white/10 dark:bg-[#0E0E10]">
-                <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-white text-[#212121] shadow-sm dark:bg-white/10 dark:text-white">
-                  <ImageIcon className="h-4 w-4 text-[#F1641E]" />
-                </span>
-                <div className="relative h-[2px] w-10 overflow-hidden rounded-full bg-neutral-200 dark:bg-white/15" aria-hidden="true">
-                  <div className="animate-flow-slide h-full w-1/2 bg-gradient-to-r from-transparent via-[#F1641E] to-transparent" />
-                </div>
-                <span className="animate-step-pulse flex h-10 w-10 items-center justify-center rounded-lg bg-[#212121] text-white shadow-sm dark:bg-[#F1641E]">
-                  <Wand2 className="h-4 w-4 text-[#F1641E] dark:text-white" />
-                </span>
-              </div>
+              <AnimatedMockupWizardFlow />
             </div>
           </ScrollReveal>
 
