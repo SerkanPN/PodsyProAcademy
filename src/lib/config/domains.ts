@@ -6,7 +6,10 @@ export type SubdomainKey =
   | 'templates'
   | 'partners'
   | 'admin'
-  | 'api';
+  | 'api'
+  | 'form'
+  | 'join'
+  | 'waitlist';
 
 export const ROOT_DOMAIN = process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'podsy.pro';
 
@@ -75,7 +78,10 @@ export function parseSubdomain(host: string | null): SubdomainKey {
       sub === 'templates' ||
       sub === 'partners' ||
       sub === 'admin' ||
-      sub === 'api'
+      sub === 'api' ||
+      sub === 'form' ||
+      sub === 'join' ||
+      sub === 'waitlist'
     ) {
       return sub;
     }

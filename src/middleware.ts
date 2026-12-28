@@ -24,6 +24,9 @@ const APP_SUBDOMAINS: SubdomainKey[] = [
   'templates',
   'partners',
   'admin',
+  'form',
+  'join',
+  'waitlist',
 ];
 
 export async function middleware(request: NextRequest) {
@@ -37,9 +40,10 @@ export async function middleware(request: NextRequest) {
     pathname.startsWith('/_next') ||
     pathname.startsWith('/favicon') ||
     pathname.startsWith('/images/') ||
+    pathname.startsWith('/assets/') ||
     pathname.startsWith('/opengraph-image') ||
     pathname.startsWith('/twitter-image') ||
-    /\.(svg|png|jpg|jpeg|gif|webp|ico|css|js|map|txt|xml)$/i.test(pathname)
+    /\.(svg|png|jpg|jpeg|gif|webp|ico|css|js|map|txt|xml|pdf)$/i.test(pathname)
   ) {
     return NextResponse.next();
   }

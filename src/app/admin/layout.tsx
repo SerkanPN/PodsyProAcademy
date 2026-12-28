@@ -10,6 +10,7 @@ export const dynamic = 'force-dynamic';
 const ADMIN_LINKS_BY_LOCALE: Record<AppLocale, Array<{ href: string; label: string }>> = {
   en: [
     { href: '/', label: 'Overview' },
+    { href: '/leads', label: 'Funnel Leads' },
     { href: '/payments', label: 'Payments' },
     { href: '/users', label: 'Students' },
     { href: '/analyses', label: 'Analysis Pool' },
@@ -25,6 +26,7 @@ const ADMIN_LINKS_BY_LOCALE: Record<AppLocale, Array<{ href: string; label: stri
   ],
   tr: [
     { href: '/', label: 'Genel Bakış' },
+    { href: '/leads', label: 'Funnel Başvuruları' },
     { href: '/payments', label: 'Ödemeler' },
     { href: '/users', label: 'Öğrenciler' },
     { href: '/analyses', label: 'Analiz Havuzu' },
@@ -40,6 +42,7 @@ const ADMIN_LINKS_BY_LOCALE: Record<AppLocale, Array<{ href: string; label: stri
   ],
   id: [
     { href: '/', label: 'Ringkasan' },
+    { href: '/leads', label: 'Lead Funnel' },
     { href: '/payments', label: 'Pembayaran' },
     { href: '/users', label: 'Siswa' },
     { href: '/analyses', label: 'Pool Analisis' },
