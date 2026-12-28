@@ -1,5 +1,5 @@
 import { Award, CheckCircle2, FileBadge2, QrCode, ShieldCheck, Sparkles } from 'lucide-react';
-import { Link } from '@/i18n/navigation';
+import { getSubdomainUrl } from '@/lib/config/domains';
 
 interface CertificateShowcaseProps {
   locale: string;
@@ -259,13 +259,13 @@ export function CertificateShowcase({ locale }: CertificateShowcaseProps) {
             </div>
 
             <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <Link
-                href="/register"
+              <a
+                href={getSubdomainUrl('join')}
                 className="btn-shimmer inline-flex items-center justify-center gap-2 rounded-xl bg-[#F1641E] px-6 py-3.5 text-sm font-bold text-white shadow-[0_12px_28px_-8px_rgba(241,100,30,0.6)] transition hover:-translate-y-0.5 hover:bg-[#D95314]"
               >
                 <Award className="h-4 w-4" aria-hidden="true" />
                 {c.cta}
-              </Link>
+              </a>
             </div>
 
             <p className="mt-4 text-[11px] leading-relaxed text-neutral-500">

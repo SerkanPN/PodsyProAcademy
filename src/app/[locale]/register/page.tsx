@@ -1,11 +1,17 @@
 import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
+import { ArrowRight, Layers, Lock, MailCheck, ShieldAlert } from 'lucide-react';
+import { Link } from '@/i18n/navigation';
 import { createClient } from '@/lib/supabase/server';
-import { isSupabaseConfigured } from '@/lib/config/domains';
+import { getSubdomainUrl, isSupabaseConfigured } from '@/lib/config/domains';
 import { getVisitorGeoPricing } from '@/lib/currency.server';
 import { buildPublicMetadata } from '@/lib/seo';
 import { type Plan } from '@/lib/types';
 import { loadPaymentChannels } from '@/lib/payments/channels.server';
+import {
+  verifyEnrollmentInviteToken,
+  type VerifyInviteResult,
+} from '@/lib/auth/enrollment-invite.server';
 import {
   RegisterEnrollmentClient,
   type EnrollCopy,
@@ -17,17 +23,17 @@ const REGISTER_META: Record<string, { title: string; description: string }> = {
   en: {
     title: 'Student Enrollment — Podsy Pro Digital Art Academy',
     description:
-      'Enroll in a paid Podsy Pro membership plan, upload payment proof for verification, and unlock Etsy digital art academy courses and tools.',
+      'Invitation-only student enrollment for approved Podsy Pro candidates.',
   },
   tr: {
-    title: 'Öğrenci Kaydı ve Paket Seçimi | Podsy Pro Akademi',
+    title: 'Öğrenci Kaydı (Yalnızca Davetiye ile) | Podsy Pro Akademi',
     description:
-      'Podsy Pro ücretli üyelik paketlerinden birini seçin, ödeme kanıtınızı iletin ve dijital ürün akademisi ile araçlarına erişin.',
+      'Podsy Pro öğrenci kaydı yalnızca ön elemeden geçen ve e-posta ile davet linki alan adaylara açıktır.',
   },
   id: {
-    title: 'Pendaftaran Siswa — Podsy Pro Digital Art Academy',
+    title: 'Pendaftaran Siswa (Khusus Undangan) — Podsy Pro Academy',
     description:
-      'Daftar keanggotaan berbayar Podsy Pro, unggah bukti pembayaran untuk verifikasi, dan akses kursus serta alat akademi.',
+      'Halaman pembayaran dan pendaftaran khusus kandidat yang telah lolos seleksi Podsy Pro.',
   },
 };
 
@@ -46,13 +52,87 @@ export async function generateMetadata({
   });
 }
 
+const INVITE_GATE_COPY: Record<
+  string,
+  {
+    kicker: string;
+    titleMissing: string;
+    titleExpired: string;
+    titleInvalid: string;
+    bodyMissing: string;
+    bodyExpired: string;
+    bodyInvalid: string;
+    step1: string;
+    step2: string;
+    step3: string;
+    applyCta: string;
+    loginCta: string;
+    homeCta: string;
+  }
+> = {
+  tr: {
+    kicker: 'Yalnızca Ön Onaylı Adaylar',
+    titleMissing: 'Doğrudan ödeme ve kayıt kapalıdır',
+    titleExpired: 'Davet bağlantınızın süresi dolmuş',
+    titleInvalid: 'Geçersiz veya iptal edilmiş davet bağlantısı',
+    bodyMissing:
+      'Podsy Pro’da her aday önce ön elemeden geçer. Bu ödeme sayfasına yalnızca başvurusu onaylanan ve e-posta ile kişisel davet bağlantısı gönderilen adaylar erişebilir.',
+    bodyExpired:
+      'Size e-posta ile gönderilen kişisel ödeme bağlantısının geçerlilik süresi dolmuştur. Yeni davet talep etmek için başvuru formunu yeniden doldurabilir veya destek ekibimizle iletişime geçebilirsiniz.',
+    bodyInvalid:
+      'Bu davet bağlantısı doğrulanamadı veya iptal edildi. Lütfen e-postanızdaki eksiksiz bağlantıyı kullanın ya da başvuru sayfasından yeni başvuru oluşturun.',
+    step1: 'join.podsy.pro üzerinden kısa aday değerlendirme formunu doldurun.',
+    step2: 'Ekibimiz başvurunuzu inceleyip uygunluk durumunuzu kontrol eder.',
+    step3: 'Onaylandığınızda size özel ödeme ve kayıt bağlantısı e-posta ile iletilir.',
+    applyCta: 'Başvuru Formuna Git (join.podsy.pro)',
+    loginCta: 'Mevcut Öğrenci Girişi',
+    homeCta: 'Ana Sayfaya Dön',
+  },
+  id: {
+    kicker: 'Khusus Kandidat Terpilih',
+    titleMissing: 'Pembayaran langsung tidak tersedia',
+    titleExpired: 'Tautan undangan Anda sudah kedaluwarsa',
+    titleInvalid: 'Tautan undangan tidak valid atau dibatalkan',
+    bodyMissing:
+      'Pendaftaran Podsy Pro melalui proses seleksi terlebih dahulu. Halaman pembayaran ini hanya dapat diakses melalui tautan undangan pribadi yang kami kirimkan ke email kandidat yang lolos seleksi.',
+    bodyExpired:
+      'Masa berlaku tautan pembayaran pribadi Anda telah habis. Silakan ajukan kembali melalui formulir seleksi atau hubungi tim kami untuk meminta tautan baru.',
+    bodyInvalid:
+      'Tautan undangan ini tidak dapat diverifikasi. Pastikan Anda membuka tautan lengkap dari email resmi Podsy Pro atau daftar seleksi terlebih dahulu.',
+    step1: 'Isi formulir seleksi singkat melalui join.podsy.pro.',
+    step2: 'Tim kami meninjau profil dan kesiapan Anda.',
+    step3: 'Jika lolos seleksi, tautan pembayaran khusus dikirim ke email Anda.',
+    applyCta: 'Daftar Seleksi di join.podsy.pro',
+    loginCta: 'Masuk Akun Siswa',
+    homeCta: 'Kembali ke Beranda',
+  },
+  en: {
+    kicker: 'Invitation-Only Enrollment',
+    titleMissing: 'Direct registration & payment is closed',
+    titleExpired: 'Your invitation link has expired',
+    titleInvalid: 'Invalid or revoked invitation link',
+    bodyMissing:
+      'Every Podsy Pro candidate is reviewed before admission. This payment page is only accessible via the personal invitation link emailed to approved applicants.',
+    bodyExpired:
+      'Your personal enrollment link is no longer active. Please submit a new application or contact support@podsy.pro to request a fresh link.',
+    bodyInvalid:
+      'We could not verify this invitation link. Please use the exact link from your approval email or submit an application first.',
+    step1: 'Complete the short candidate application at join.podsy.pro.',
+    step2: 'Our team reviews every applicant before opening a seat.',
+    step3: 'Approved candidates receive a personal payment link by email.',
+    applyCta: 'Apply at join.podsy.pro',
+    loginCta: 'Existing Student Sign In',
+    homeCta: 'Return to Home',
+  },
+};
+
 const ENROLL_COPY: Record<string, EnrollCopy> = {
   en: {
-    kicker: 'Student Enrollment Only',
-    title: 'Enroll with a paid plan',
+    kicker: 'Approved Candidate Enrollment',
+    title: 'Complete your invited enrollment',
     subtitle:
-      'There are no free accounts or trials. Select your plan, complete payment details, accept the required legal documents, and submit for verification.',
-    paidOnlyNotice: 'Access is granted only after payment approval.',
+      'Your application has been approved. Complete your account details, submit payment proof, and accept the required legal agreements below.',
+    paidOnlyNotice: 'Personal invitation verified — access unlocks after payment check.',
     stepPlan: '1. Select Membership Plan',
     stepDetails: '2. Student Information',
     stepPayment: '3. Payment Notification',
@@ -96,11 +176,11 @@ const ENROLL_COPY: Record<string, EnrollCopy> = {
     mustAcceptAll: 'Please confirm all required legal agreements before submitting.',
   },
   tr: {
-    kicker: 'Yalnızca Kayıtlı Öğrencilere Açık',
-    title: 'Ücretli paket seçerek kayıt olun',
+    kicker: 'Ön Onaylı Aday Kaydı',
+    title: 'Size özel davetle kaydınızı tamamlayın',
     subtitle:
-      'Sistemde ücretsiz üyelik veya deneme hesabı yoktur. Paketinizi seçin, ödeme bilgilerinizi girin, zorunlu yasal sözleşmeleri onaylayın ve doğrulama için gönderin.',
-    paidOnlyNotice: 'Erişim yalnızca ödeme onayından sonra açılır.',
+      'Başvurunuz onaylandı. Aşağıdan öğrenci bilgilerinizi girin, ödeme kanıtınızı yükleyin ve zorunlu sözleşmeleri onaylayarak kaydınızı tamamlayın.',
+    paidOnlyNotice: 'Kişisel davetiniz doğrulandı — erişim ödeme onayından sonra açılır.',
     stepPlan: '1. Üyelik Paketini Seçin',
     stepDetails: '2. Öğrenci Bilgileri',
     stepPayment: '3. Ödeme Bildirimi',
@@ -144,11 +224,11 @@ const ENROLL_COPY: Record<string, EnrollCopy> = {
     mustAcceptAll: 'Devam etmek için tüm zorunlu yasal sözleşmeleri onaylamanız gerekir.',
   },
   id: {
-    kicker: 'Khusus Siswa Terdaftar',
-    title: 'Daftar dengan paket berbayar',
+    kicker: 'Pendaftaran Kandidat Terpilih',
+    title: 'Selesaikan pendaftaran undangan Anda',
     subtitle:
-      'Tidak ada akun gratis atau uji coba. Pilih paket Anda, lengkapi detail pembayaran, setujui dokumen hukum wajib, lalu kirim untuk verifikasi.',
-    paidOnlyNotice: 'Akses hanya dibuka setelah pembayaran disetujui.',
+      'Aplikasi seleksi Anda telah disetujui. Lengkapi data siswa, unggah bukti pembayaran, dan setujui dokumen hukum wajib di bawah ini.',
+    paidOnlyNotice: 'Undangan pribadi terverifikasi — akses dibuka setelah verifikasi pembayaran.',
     stepPlan: '1. Pilih Paket Keanggotaan',
     stepDetails: '2. Data Siswa',
     stepPayment: '3. Konfirmasi Pembayaran',
@@ -193,20 +273,129 @@ const ENROLL_COPY: Record<string, EnrollCopy> = {
   },
 };
 
+function InviteOnlyGate({
+  locale,
+  reason,
+}: {
+  locale: string;
+  reason: Extract<VerifyInviteResult, { ok: false }>['reason'];
+}) {
+  const c = INVITE_GATE_COPY[locale] || INVITE_GATE_COPY.en;
+  const joinUrl = getSubdomainUrl('join');
+  const isExpired = reason === 'expired';
+  const isInvalid = reason === 'malformed' || reason === 'invalid_signature' || reason === 'revoked';
+
+  const heading = isExpired
+    ? c.titleExpired
+    : isInvalid
+      ? c.titleInvalid
+      : c.titleMissing;
+  const body = isExpired
+    ? c.bodyExpired
+    : isInvalid
+      ? c.bodyInvalid
+      : c.bodyMissing;
+
+  return (
+    <div className="bg-[#F5F5F5] px-4 py-16 sm:py-24 dark:bg-[#0E0E10]">
+      <div className="mx-auto max-w-xl rounded-3xl border border-neutral-200 bg-white p-8 shadow-[0_24px_60px_-28px_rgba(33,33,33,0.18)] sm:p-11 dark:border-white/10 dark:bg-[#151518] dark:shadow-none">
+        <div className="flex items-center justify-between gap-3">
+          <div className="inline-flex items-center gap-2">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#F1641E] text-white">
+              <Layers className="h-4 w-4" />
+            </span>
+            <span className="font-display text-sm font-bold text-[#212121] dark:text-white">
+              Podsy <span className="text-[#F1641E]">Pro</span>
+            </span>
+          </div>
+          <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#F1641E]/30 bg-[#FFF1EB] px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-[#C94B0F] dark:border-[#F1641E]/35 dark:bg-[#F1641E]/10 dark:text-[#FF9E6D]">
+            {isExpired || isInvalid ? (
+              <ShieldAlert className="h-3.5 w-3.5" />
+            ) : (
+              <Lock className="h-3.5 w-3.5" />
+            )}
+            <span>{c.kicker}</span>
+          </span>
+        </div>
+
+        <h1 className="mt-6 font-display text-2xl font-extrabold tracking-tight text-[#212121] sm:text-3xl dark:text-white">
+          {heading}
+        </h1>
+        <p className="mt-3 text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
+          {body}
+        </p>
+
+        <ol className="mt-6 space-y-3 rounded-2xl border border-neutral-200 bg-[#F9F9F9] p-5 text-xs leading-relaxed text-neutral-700 dark:border-white/10 dark:bg-[#0E0E10] dark:text-neutral-300">
+          <li className="flex items-start gap-3">
+            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-[#F1641E] font-mono text-[11px] font-bold text-white">
+              1
+            </span>
+            <span>{c.step1}</span>
+          </li>
+          <li className="flex items-start gap-3">
+            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-[#212121] font-mono text-[11px] font-bold text-white dark:bg-white/15">
+              2
+            </span>
+            <span>{c.step2}</span>
+          </li>
+          <li className="flex items-start gap-3">
+            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-emerald-600 font-mono text-[11px] font-bold text-white">
+              <MailCheck className="h-3.5 w-3.5" />
+            </span>
+            <span>{c.step3}</span>
+          </li>
+        </ol>
+
+        <div className="mt-8 flex flex-col gap-3">
+          <a
+            href={joinUrl}
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#F1641E] px-6 py-4 text-sm font-bold text-white shadow-[0_12px_28px_-8px_rgba(241,100,30,0.5)] transition hover:bg-[#D95314]"
+          >
+            <span>{c.applyCta}</span>
+            <ArrowRight className="h-4 w-4" />
+          </a>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 text-xs">
+            <Link
+              href="/login"
+              className="font-semibold text-[#F1641E] underline-offset-4 hover:underline"
+            >
+              {c.loginCta}
+            </Link>
+            <Link
+              href="/"
+              className="font-medium text-neutral-500 transition hover:text-[#212121] dark:text-neutral-400 dark:hover:text-white"
+            >
+              {c.homeCta}
+            </Link>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default async function RegisterPage({
   params,
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ plan?: string; ref?: string }>;
+  searchParams: Promise<{ plan?: string; ref?: string; invite?: string }>;
 }) {
   const { locale } = await params;
   const sp = await searchParams;
   setRequestLocale(locale);
 
+  const inviteCheck = await verifyEnrollmentInviteToken(sp.invite);
+  if (!inviteCheck.ok) {
+    return <InviteOnlyGate locale={locale} reason={inviteCheck.reason} />;
+  }
+
   let plans: Plan[] = [];
-  const geoPricing = await getVisitorGeoPricing(locale);
-  const { instructions, structured } = await loadPaymentChannels(locale);
+  const [geoPricing, { instructions, structured }] = await Promise.all([
+    getVisitorGeoPricing(locale),
+    loadPaymentChannels(locale),
+  ]);
 
   if (isSupabaseConfigured()) {
     try {
@@ -227,8 +416,13 @@ export default async function RegisterPage({
       plans={plans}
       locale={locale}
       geoPricing={geoPricing}
-      initialPlanSlug={sp.plan}
+      initialPlanSlug={inviteCheck.invite.planSlug || sp.plan}
       initialRef={sp.ref || ''}
+      inviteToken={sp.invite!.trim()}
+      invitedEmail={inviteCheck.invite.email}
+      initialFullName={inviteCheck.invite.fullName}
+      initialPhone={inviteCheck.invite.phone}
+      inviteExpiresAt={inviteCheck.invite.expiresAtIso}
       instructions={instructions}
       paymentChannels={structured}
       copy={ENROLL_COPY[locale] || ENROLL_COPY.en}

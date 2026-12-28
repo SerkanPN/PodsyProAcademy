@@ -4,7 +4,6 @@ import { useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations, useLocale } from 'next-intl';
 import { Layers } from 'lucide-react';
-import { Link } from '@/i18n/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { getSubdomainUrl } from '@/lib/config/domains';
 import { sanitizeRedirectUrl } from '@/lib/security/validation';
@@ -237,12 +236,12 @@ function LoginForm() {
 
         <p className="mt-6 text-center text-xs text-neutral-600 dark:text-neutral-400">
           {t('noAccount')}{' '}
-          <Link
-            href="/register"
+          <a
+            href={getSubdomainUrl('join')}
             className="font-semibold text-[#F1641E] underline-offset-4 hover:underline"
           >
             {t('signUpBtn')}
-          </Link>
+          </a>
         </p>
       </div>
     </div>

@@ -68,6 +68,11 @@ interface RegisterEnrollmentClientProps {
   geoPricing: GeoPricing;
   initialPlanSlug?: string;
   initialRef?: string;
+  inviteToken: string;
+  invitedEmail: string;
+  initialFullName?: string;
+  initialPhone?: string;
+  inviteExpiresAt?: string;
   instructions: string;
   paymentChannels: StructuredPaymentChannels;
   copy: EnrollCopy;
@@ -79,6 +84,11 @@ export function RegisterEnrollmentClient({
   geoPricing,
   initialPlanSlug,
   initialRef = '',
+  inviteToken,
+  invitedEmail,
+  initialFullName = '',
+  initialPhone = '',
+  inviteExpiresAt,
   instructions,
   paymentChannels,
   copy,
@@ -88,9 +98,9 @@ export function RegisterEnrollmentClient({
   const [selectedId, setSelectedId] = useState<string>(defaultPlan?.id || '');
   const checkoutCurrency = mapToCheckoutCurrency(geoPricing.currency);
 
-  const [fullName, setFullName] = useState('');
-  const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('');
+  const [fullName, setFullName] = useState(initialFullName);
+  const [email] = useState(invitedEmail);
+  const [phone, setPhone] = useState(initialPhone);
   const [password, setPassword] = useState('');
   const [referralCode, setReferralCode] = useState(initialRef);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethodKey>('usdt');
@@ -138,6 +148,7 @@ export function RegisterEnrollmentClient({
 
     try {
       const formData = new FormData();
+      formData.append('invite_token', inviteToken);
       formData.append('full_name', fullName.trim());
       formData.append('email', email.trim());
       formData.append('phone', phone.trim());
@@ -270,9 +281,18 @@ export function RegisterEnrollmentClient({
           <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
             {copy.subtitle}
           </p>
-          <div className="mx-auto mt-4 inline-flex items-center gap-2 rounded-xl border border-[#F1641E]/30 bg-[#FFF1EB] px-4 py-2 text-xs font-semibold text-[#C94B0F] dark:border-[#F1641E]/40 dark:bg-[#F1641E]/10 dark:text-[#FFB088]">
+          <div className="mx-auto mt-4 inline-flex flex-wrap items-center justify-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-50 px-4 py-2 text-xs font-semibold text-emerald-800 dark:border-emerald-500/40 dark:bg-emerald-500/10 dark:text-emerald-300">
             <Lock className="h-3.5 w-3.5 shrink-0" />
             <span>{copy.paidOnlyNotice}</span>
+            <span className="font-mono text-[11px] opacity-90">({invitedEmail})</span>
+            {inviteExpiresAt && (
+              <span className="font-mono text-[11px] opacity-75">
+                · {locale === 'tr' ? 'Geçerlilik:' : locale === 'id' ? 'Berlaku hingga:' : 'Valid until:'}{' '}
+                {new Date(inviteExpiresAt).toLocaleDateString(
+                  locale === 'tr' ? 'tr-TR' : locale === 'id' ? 'id-ID' : 'en-US'
+                )}
+              </span>
+            )}
           </div>
         </div>
 
@@ -393,10 +413,10 @@ export function RegisterEnrollmentClient({
                     id="enr-email"
                     type="email"
                     required
+                    readOnly
                     autoComplete="email"
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="w-full rounded-xl border border-neutral-300 bg-[#F5F5F5] px-4 py-2.5 text-sm text-[#212121] outline-none focus:border-[#F1641E] dark:border-white/15 dark:bg-[#0E0E10] dark:text-white"
+                    className="w-full cursor-not-allowed rounded-xl border border-emerald-300 bg-emerald-50/70 px-4 py-2.5 text-sm font-medium text-[#212121] outline-none dark:border-emerald-500/35 dark:bg-emerald-500/10 dark:text-white"
                   />
                 </div>
                 <div>

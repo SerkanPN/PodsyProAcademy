@@ -72,12 +72,12 @@ export async function MarketingHeader() {
               >
                 {t('login')}
               </Link>
-              <Link
-                href="/pricing"
+              <a
+                href={getSubdomainUrl('join')}
                 className="rounded-lg bg-[#F1641E] px-4 py-2 text-xs font-semibold text-white shadow-[0_2px_10px_rgba(241,100,30,0.28)] transition hover:bg-[#D95314] whitespace-nowrap shrink-0"
               >
                 {t('pricing')}
-              </Link>
+              </a>
             </>
           )}
         </div>

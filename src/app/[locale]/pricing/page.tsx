@@ -55,13 +55,13 @@ export default async function PricingPage({
   const t = await getTranslations('pricing');
 
   let plans: Plan[] = [];
-  const [session, geoPricing, channelData] = await Promise.all([
+  const [session, geoPricing] = await Promise.all([
     getSessionProfile(),
     getVisitorGeoPricing(locale),
-    loadPaymentChannels(locale),
   ]);
+  const channelData = session ? await loadPaymentChannels(locale) : null;
   const instructions =
-    channelData.instructions ||
+    channelData?.instructions ||
     'Complete your payment and submit the confirmation form below.';
 
   if (isSupabaseConfigured()) {
@@ -100,7 +100,7 @@ export default async function PricingPage({
           isLoggedIn={Boolean(session)}
           userId={session?.userId || null}
           instructions={instructions}
-          paymentChannels={channelData.structured}
+          paymentChannels={channelData?.structured || null}
         />
       </div>
     </div>

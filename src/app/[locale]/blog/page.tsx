@@ -5,6 +5,7 @@ import { Link } from '@/i18n/navigation';
 import { getPublishedBlogPosts } from '@/lib/blog/queries.server';
 import { buildPublicMetadata, getCanonicalBaseUrl, getLocalePath } from '@/lib/seo';
 import { pickI18n } from '@/lib/types';
+import { getSubdomainUrl } from '@/lib/config/domains';
 
 export const dynamic = 'force-dynamic';
 
@@ -245,13 +246,13 @@ export default async function BlogIndexPage({
             <h2 className="font-display text-2xl font-extrabold">{c.ctaTitle}</h2>
             <p className="mt-2 text-sm text-neutral-300">{c.ctaBody}</p>
           </div>
-          <Link
-            href="/pricing"
+          <a
+            href={getSubdomainUrl('join')}
             className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#F1641E] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#D95314] sm:mt-0 whitespace-nowrap shrink-0"
           >
             {c.ctaBtn}
             <ArrowRight className="h-4 w-4" />
-          </Link>
+          </a>
         </div>
       </section>
     </div>

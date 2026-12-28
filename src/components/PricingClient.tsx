@@ -2,9 +2,10 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Check, FileText, Upload, Send } from 'lucide-react';
+import { ArrowRight, Check, FileText, Lock, Upload, Send } from 'lucide-react';
 import { pickI18n, pickI18nList, type Plan, type StructuredPaymentChannels } from '@/lib/types';
 import { Link } from '@/i18n/navigation';
+import { getSubdomainUrl } from '@/lib/config/domains';
 import {
   formatMoneyFromUsd,
   mapToCheckoutCurrency,
@@ -23,7 +24,7 @@ interface PricingClientProps {
   isLoggedIn: boolean;
   userId: string | null;
   instructions: string;
-  paymentChannels: StructuredPaymentChannels;
+  paymentChannels: StructuredPaymentChannels | null;
 }
 
 export function PricingClient({
@@ -248,48 +249,77 @@ export function PricingClient({
         })}
       </div>
 
-      {/* Payment Instructions + Confirmation Form */}
+      {/* Payment Instructions + Confirmation Form (Authenticated Members Only) OR Application Gate */}
       {selectedPlan && (
         <div className="mx-auto max-w-2xl rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm sm:p-10 dark:border-white/10 dark:bg-[#151518] dark:shadow-none">
-          <h2 className="font-display text-xl font-bold tracking-tight text-[#212121] dark:text-white">
-            {t('instructionsTitle')} —{' '}
-            {pickI18n(selectedPlan.name_i18n, locale, selectedPlan.slug)}{' '}
-            <span className="font-mono text-[#F1641E] tabular-nums">
-              ({formatPrice(selectedPlan)})
-            </span>
-          </h2>
-          <p className="mt-3 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
-            {instructions}
-          </p>
-          <div className="mt-5">
-            <PaymentChannelSelector
-              channels={paymentChannels}
-              selectedMethod={paymentMethod}
-              onSelectMethod={setPaymentMethod}
-              locale={locale}
-            />
-          </div>
-
-          {!isLoggedIn ? (
-            <div className="mt-8 rounded-xl border border-[#F1641E]/25 bg-[#FFF1EB] p-6 text-center text-sm text-[#212121] dark:border-[#F1641E]/35 dark:bg-[#F1641E]/10 dark:text-white">
-              <p className="mb-4 font-medium">{t('loginRequired')}</p>
-              <div className="flex flex-wrap items-center justify-center gap-3">
-                <Link
-                  href={`/register?plan=${selectedPlan.slug}`}
-                  className="inline-block rounded-xl bg-[#F1641E] px-6 py-2.5 text-xs font-semibold text-white transition hover:bg-[#D95314]"
+          {!isLoggedIn || !paymentChannels ? (
+            <div className="rounded-2xl border border-[#F1641E]/25 bg-[#FFF8F4] p-6 text-center text-sm text-[#212121] sm:p-8 dark:border-[#F1641E]/35 dark:bg-[#F1641E]/10 dark:text-white">
+              <div className="mx-auto inline-flex items-center gap-1.5 rounded-lg border border-[#F1641E]/30 bg-white px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#C94B0F] dark:bg-black/30 dark:text-[#FF9E6D]">
+                <Lock className="h-3.5 w-3.5" />
+                <span>
+                  {locale === 'tr'
+                    ? 'Ön Eleme ile Kayıt'
+                    : locale === 'id'
+                      ? 'Pendaftaran Melalui Seleksi'
+                      : 'Selection-Only Admission'}
+                </span>
+              </div>
+              <h2 className="mt-4 font-display text-xl font-bold tracking-tight text-[#212121] dark:text-white">
+                {pickI18n(selectedPlan.name_i18n, locale, selectedPlan.slug)}{' '}
+                <span className="font-mono text-[#F1641E] tabular-nums">
+                  ({formatPrice(selectedPlan)})
+                </span>
+              </h2>
+              <p className="mx-auto mt-3 max-w-lg text-xs leading-relaxed text-neutral-600 sm:text-sm dark:text-neutral-300">
+                {locale === 'tr'
+                  ? 'Doğrudan ödeme kapalıdır. Önce join.podsy.pro üzerinden aday başvurusunu tamamlayın; başvurunuz onaylandığında size özel ödeme bağlantısı e-posta adresinize gönderilir.'
+                  : locale === 'id'
+                    ? 'Pembayaran langsung ditutup. Silakan isi formulir seleksi di join.podsy.pro terlebih dahulu; kandidat yang lolos seleksi akan menerima tautan pembayaran pribadi melalui email.'
+                    : 'Direct checkout is closed. Submit your application at join.podsy.pro first; approved candidates receive a personal payment link by email.'}
+              </p>
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                <a
+                  href={getSubdomainUrl('join')}
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#F1641E] px-6 py-3 text-xs font-bold text-white shadow-[0_8px_20px_-6px_rgba(241,100,30,0.5)] transition hover:bg-[#D95314]"
                 >
-                  {t('selectPlan')}
-                </Link>
+                  <span>
+                    {locale === 'tr'
+                      ? 'Başvuru Formuna Git (join.podsy.pro)'
+                      : locale === 'id'
+                        ? 'Daftar Seleksi (join.podsy.pro)'
+                        : 'Apply at join.podsy.pro'}
+                  </span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </a>
                 <Link
                   href="/login"
-                  className="inline-block rounded-xl border border-neutral-300 px-6 py-2.5 text-xs font-semibold text-[#212121] transition hover:border-[#212121] dark:border-white/20 dark:text-white dark:hover:border-white/40"
+                  className="inline-block rounded-xl border border-neutral-300 px-6 py-3 text-xs font-semibold text-[#212121] transition hover:border-[#212121] dark:border-white/20 dark:text-white dark:hover:border-white/40"
                 >
                   {tNav('login')}
                 </Link>
               </div>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="mt-8 space-y-5 border-t border-neutral-200 pt-6 dark:border-white/10">
+            <>
+              <h2 className="font-display text-xl font-bold tracking-tight text-[#212121] dark:text-white">
+                {t('instructionsTitle')} —{' '}
+                {pickI18n(selectedPlan.name_i18n, locale, selectedPlan.slug)}{' '}
+                <span className="font-mono text-[#F1641E] tabular-nums">
+                  ({formatPrice(selectedPlan)})
+                </span>
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+                {instructions}
+              </p>
+              <div className="mt-5">
+                <PaymentChannelSelector
+                  channels={paymentChannels}
+                  selectedMethod={paymentMethod}
+                  onSelectMethod={setPaymentMethod}
+                  locale={locale}
+                />
+              </div>
+              <form onSubmit={handleSubmit} className="mt-8 space-y-5 border-t border-neutral-200 pt-6 dark:border-white/10">
               <div>
                 <label className="mb-1.5 block text-xs font-semibold text-[#212121] dark:text-neutral-200">
                   {t('referenceLabel')}
@@ -360,6 +390,7 @@ export function PricingClient({
                 {submitting ? '...' : t('submitNotice')}
               </button>
             </form>
+            </>
           )}
         </div>
       )}

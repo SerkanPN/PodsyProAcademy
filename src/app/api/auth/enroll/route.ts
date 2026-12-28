@@ -13,11 +13,13 @@ import {
   normalizePhoneDigits,
 } from '@/lib/security/anti-fraud';
 import { pickI18n } from '@/lib/types';
+import { verifyEnrollmentInviteToken } from '@/lib/auth/enrollment-invite.server';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 const EnrollSchema = z.object({
+  invite_token: z.string().trim().min(10, 'A valid personal invitation link is required.'),
   full_name: z.string().trim().min(2, 'Full name is required.').max(100),
   email: z.string().trim().email('Please enter a valid email address.').max(180),
   phone: z.string().trim().min(6, 'Phone number is required.').max(40),
@@ -91,6 +93,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Invalid form submission or file too large (max 4 MB).' }, { status: 400 });
     }
     rawBody = {
+      invite_token: String(form.get('invite_token') || ''),
       full_name: String(form.get('full_name') || ''),
       email: String(form.get('email') || ''),
       phone: String(form.get('phone') || ''),
@@ -125,11 +128,40 @@ export async function POST(request: NextRequest) {
     }
   }
 
+  // Enforce invite-only access BEFORE any validation side effects, receipt checks, or account creation
+  const inviteCheck = await verifyEnrollmentInviteToken(
+    typeof rawBody.invite_token === 'string' ? rawBody.invite_token : ''
+  );
+  if (!inviteCheck.ok) {
+    return NextResponse.json(
+      {
+        error:
+          inviteCheck.reason === 'expired'
+            ? 'Your personal enrollment invitation has expired. Please request a new link.'
+            : 'Direct enrollment is closed. Only approved candidates with a valid personal invitation link can submit payment.',
+      },
+      { status: 403 }
+    );
+  }
+
   const parsed = EnrollSchema.safeParse(rawBody);
   if (!parsed.success) {
     return NextResponse.json(
       { error: parsed.error.issues[0]?.message || 'Validation failed.' },
       { status: 400 }
+    );
+  }
+
+  const input = parsed.data;
+
+  // Bind invite strictly to the approved candidate's email address
+  if (input.email.trim().toLowerCase() !== inviteCheck.invite.email) {
+    return NextResponse.json(
+      {
+        error:
+          'This invitation link is tied to a different email address. Please use your approved email.',
+      },
+      { status: 403 }
     );
   }
 
@@ -146,8 +178,6 @@ export async function POST(request: NextRequest) {
       safeFileName: check.safeFileName,
     };
   }
-
-  const input = parsed.data;
 
   // Anti-fraud: block disposable / temporary email providers
   if (isDisposableEmail(input.email)) {

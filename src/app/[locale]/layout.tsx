@@ -8,7 +8,7 @@ import { Link } from '@/i18n/navigation';
 import { MarketingHeader } from '@/components/MarketingHeader';
 import { SiteAnnouncementBanner } from '@/components/SiteAnnouncementBanner';
 import { LocaleFrameShell } from '@/components/LocaleFrameShell';
-import { ROOT_DOMAIN } from '@/lib/config/domains';
+import { getSubdomainUrl, ROOT_DOMAIN } from '@/lib/config/domains';
 import { buildPublicMetadata, getCanonicalBaseUrl } from '@/lib/seo';
 
 export function generateStaticParams() {
@@ -132,9 +132,9 @@ export default async function LocaleLayout({
                 </h2>
                 <ul className="mt-4 space-y-2.5 text-xs text-neutral-400">
                   <li>
-                    <Link href="/pricing" className="transition-colors hover:text-white">
+                    <a href={getSubdomainUrl('join')} className="transition-colors hover:text-white">
                       {tNav('pricing')}
-                    </Link>
+                    </a>
                   </li>
                   <li>
                     <Link href="/blog" className="transition-colors hover:text-white">

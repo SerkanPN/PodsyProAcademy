@@ -18,6 +18,7 @@ import {
 import { formatMoneyFromUsd, replaceTemplateTokens, YEARLY_GOAL_USD } from '@/lib/geo';
 import type { GeoPricing } from '@/lib/geo';
 import type { FoundingSeatStats } from '@/lib/seats';
+import { getSubdomainUrl } from '@/lib/config/domains';
 import {
   CountdownTimer,
   FaqAccordion,
@@ -267,13 +268,13 @@ export function AggressiveLandingView({
             </p>
 
             <div className="animate-hero-fade-up delay-300 mt-9 flex flex-wrap items-center justify-center gap-3.5">
-              <Link
-                href="/pricing"
+              <a
+                href={getSubdomainUrl('join')}
                 className="btn-shimmer group inline-flex items-center gap-2 rounded-xl bg-[#F1641E] px-7 py-4 text-sm font-bold text-white shadow-[0_12px_30px_-8px_rgba(241,100,30,0.55)] transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#D95314] hover:shadow-[0_16px_34px_-8px_rgba(241,100,30,0.65)] whitespace-nowrap shrink-0"
               >
                 {c.heroPrimaryCta}
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-              </Link>
+              </a>
               <Link
                 href="/login"
                 className="inline-flex items-center rounded-xl border border-neutral-300 bg-white px-7 py-4 text-sm font-semibold text-[#212121] shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:border-[#212121] dark:border-white/15 dark:bg-white/[0.06] dark:text-white dark:hover:border-white/35 dark:hover:bg-white/10 whitespace-nowrap shrink-0"
@@ -687,13 +688,13 @@ export function AggressiveLandingView({
                   />
                 </div>
 
-                <Link
-                  href="/pricing"
+                <a
+                  href={getSubdomainUrl('join')}
                   className="btn-shimmer mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#F1641E] px-6 py-4 text-sm font-bold text-white shadow-[0_12px_28px_-6px_rgba(241,100,30,0.6)] transition-all hover:-translate-y-0.5 hover:bg-[#D95314]"
                 >
                   {seatStats.remaining > 0 ? c.offerCta : c.offerSeatsFull}
                   <ArrowRight className="h-4 w-4" />
-                </Link>
+                </a>
 
                 <div className="mt-5 flex items-center justify-between border-t border-white/10 pt-4 text-[11px]">
                   <span className="text-neutral-400">{c.offerTrust}</span>
@@ -752,13 +753,13 @@ export function AggressiveLandingView({
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-3.5 shrink-0">
-                <Link
-                  href="/pricing"
+                <a
+                  href={getSubdomainUrl('join')}
                   className="btn-shimmer inline-flex items-center gap-2 rounded-xl bg-[#F1641E] px-7 py-3.5 text-sm font-bold text-white shadow-[0_10px_28px_-6px_rgba(241,100,30,0.55)] transition hover:bg-[#D95314] whitespace-nowrap shrink-0"
                 >
                   {c.finalPrimaryCta}
                   <ArrowRight className="h-4 w-4" />
-                </Link>
+                </a>
                 <Link
                   href="/login"
                   className="inline-flex items-center rounded-xl border border-neutral-600 bg-neutral-800/60 px-6 py-3.5 text-sm font-semibold text-white transition hover:border-white whitespace-nowrap shrink-0"

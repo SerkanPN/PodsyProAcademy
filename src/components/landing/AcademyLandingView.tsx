@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { CertificateShowcase } from '@/components/CertificateShowcase';
 import { FaqAccordion, ScrollReveal, type FaqItem } from '@/components/LandingInteractive';
+import { getSubdomainUrl } from '@/lib/config/domains';
 
 interface AcademyLandingViewProps {
   locale: 'en' | 'tr' | 'id';
@@ -264,14 +265,14 @@ export function AcademyLandingView({ locale }: AcademyLandingViewProps) {
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3.5">
-              <Link
-                href="/pricing"
+              <a
+                href={getSubdomainUrl('join')}
                 className="inline-flex items-center gap-2 rounded-xl bg-[#F1641E] px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-[#D95314] whitespace-nowrap shrink-0"
               >
                 <PlayCircle className="h-4 w-4" aria-hidden="true" />
                 <span>{c.primaryCta}</span>
                 <ArrowRight className="h-4 w-4" />
-              </Link>
+              </a>
               <Link
                 href="/login"
                 className="inline-flex items-center rounded-xl border border-neutral-300 bg-white px-6 py-3.5 text-sm font-semibold text-[#212121] transition hover:border-[#212121] dark:border-white/15 dark:bg-white/[0.06] dark:text-white dark:hover:border-white/35 whitespace-nowrap shrink-0"
@@ -429,13 +430,13 @@ export function AcademyLandingView({ locale }: AcademyLandingViewProps) {
             <p className="mt-2.5 text-sm leading-relaxed text-neutral-300">{c.finalSubtitle}</p>
           </div>
           <div className="flex flex-wrap items-center gap-3 shrink-0">
-            <Link
-              href="/pricing"
+            <a
+              href={getSubdomainUrl('join')}
               className="inline-flex items-center gap-2 rounded-xl bg-[#F1641E] px-6 py-3.5 text-sm font-bold text-white transition hover:bg-[#D95314] whitespace-nowrap shrink-0"
             >
               <span>{c.finalPrimaryCta}</span>
               <ArrowRight className="h-4 w-4" />
-            </Link>
+            </a>
             <Link
               href="/login"
               className="inline-flex items-center rounded-xl border border-white/20 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-white/10 whitespace-nowrap shrink-0"

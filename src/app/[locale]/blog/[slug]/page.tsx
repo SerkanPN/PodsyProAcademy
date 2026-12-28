@@ -10,6 +10,7 @@ import {
 import { buildPublicMetadata, getCanonicalBaseUrl, getLocalePath } from '@/lib/seo';
 import { SafeArticleBody } from '@/components/SafeArticleBody';
 import { pickI18n } from '@/lib/types';
+import { getSubdomainUrl } from '@/lib/config/domains';
 
 export const dynamic = 'force-dynamic';
 
@@ -190,13 +191,13 @@ export default async function BlogArticlePage({
             <h2 className="font-display text-xl font-extrabold">{c.ctaTitle}</h2>
             <p className="mt-1 text-xs text-neutral-300">{c.ctaDesc}</p>
           </div>
-          <Link
-            href="/pricing"
+          <a
+            href={getSubdomainUrl('join')}
             className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#F1641E] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#D95314] sm:mt-0 whitespace-nowrap shrink-0"
           >
             {c.ctaBtn}
             <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
+          </a>
         </div>
 
         {related.length > 0 && (
