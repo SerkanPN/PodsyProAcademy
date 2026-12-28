@@ -29,6 +29,7 @@ interface SendEmailPayload {
   html: string;
   text: string;
   replyTo?: string;
+  from?: string;
 }
 
 async function sendEmail(payload: SendEmailPayload): Promise<{ ok: boolean; skipped?: boolean; error?: string }> {
@@ -38,7 +39,10 @@ async function sendEmail(payload: SendEmailPayload): Promise<{ ok: boolean; skip
     return { ok: false, skipped: true, error: 'Email provider not configured' };
   }
 
-  const from = process.env.EMAIL_FROM?.trim() || 'Podsy Pro <noreply@podsy.pro>';
+  const from =
+    payload.from?.trim() ||
+    process.env.EMAIL_FROM?.trim() ||
+    'PodsyPro Academy <hello@podsy.pro>';
 
   try {
     const res = await fetch('https://api.resend.com/emails', {
@@ -68,6 +72,28 @@ async function sendEmail(payload: SendEmailPayload): Promise<{ ok: boolean; skip
     console.error('[email] Network error sending email:', err instanceof Error ? err.message : 'unknown');
     return { ok: false, error: 'Email network error' };
   }
+}
+
+export async function sendTransactionalHtmlEmail(input: {
+  to: string;
+  subject: string;
+  html: string;
+  text: string;
+  from?: string;
+  replyTo?: string;
+}): Promise<{ ok: boolean; skipped?: boolean; error?: string }> {
+  const recipient = input.to.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient)) {
+    return { ok: false, error: 'Invalid recipient email address' };
+  }
+  return sendEmail({
+    to: [recipient],
+    subject: input.subject,
+    html: input.html,
+    text: input.text,
+    from: input.from,
+    replyTo: input.replyTo,
+  });
 }
 
 export interface PaymentAlertInput {

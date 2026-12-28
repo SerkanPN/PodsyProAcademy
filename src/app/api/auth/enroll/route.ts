@@ -14,6 +14,7 @@ import {
 } from '@/lib/security/anti-fraud';
 import { pickI18n } from '@/lib/types';
 import { verifyEnrollmentInviteToken } from '@/lib/auth/enrollment-invite.server';
+import { sendFunnelTemplateEmail } from '@/lib/funnel/email-templates.server';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -462,12 +463,75 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  // 6. Alert support@podsy.pro and serkan@podsy.pro immediately (non-blocking)
+  // 6. Lock candidate's 2-hour seat reservation so the expiry cron will NOT cancel it
+  const normalizedStudentEmail = input.email.trim().toLowerCase();
+  try {
+    const lockPayload = {
+      status: 'proof_received',
+      decision_code: 'proof_received',
+      payment_proof_submitted_at: nowIso,
+      last_email_template: '06-payment-proof-received',
+      last_email_sent_at: nowIso,
+      updated_at: nowIso,
+    };
+
+    if (inviteCheck.invite.leadId) {
+      const { error: lockErr } = await admin
+        .from('funnel_leads')
+        .update(lockPayload)
+        .eq('id', inviteCheck.invite.leadId);
+
+      if (lockErr && (lockErr.code === '42703' || lockErr.code === 'PGRST204' || lockErr.code === '23514')) {
+        await admin
+          .from('funnel_leads')
+          .update({ status: 'approved', updated_at: nowIso })
+          .eq('id', inviteCheck.invite.leadId);
+      }
+    } else {
+      const { error: lockErr } = await admin
+        .from('funnel_leads')
+        .update(lockPayload)
+        .eq('funnel_kind', 'student_apply')
+        .ilike('email', normalizedStudentEmail)
+        .in('status', ['approved', 'new', 'contacted']);
+
+      if (lockErr && (lockErr.code === '42703' || lockErr.code === 'PGRST204' || lockErr.code === '23514')) {
+        await admin
+          .from('funnel_leads')
+          .update({ status: 'approved', updated_at: nowIso })
+          .eq('funnel_kind', 'student_apply')
+          .ilike('email', normalizedStudentEmail);
+      }
+    }
+  } catch (lockErr) {
+    console.warn(
+      '[enroll] funnel_leads seat lock warning:',
+      lockErr instanceof Error ? lockErr.message : 'unknown'
+    );
+  }
+
+  // 7. Send instant corporate HTML email (06-payment-proof-received) to the candidate
+  try {
+    await sendFunnelTemplateEmail({
+      to: normalizedStudentEmail,
+      templateId: '06-payment-proof-received',
+      variables: {
+        nama_lengkap: input.full_name,
+      },
+    });
+  } catch (emailErr) {
+    console.warn(
+      '[enroll] 06-payment-proof-received email warning:',
+      emailErr instanceof Error ? emailErr.message : 'unknown'
+    );
+  }
+
+  // 8. Alert support@podsy.pro and serkan@podsy.pro immediately (non-blocking)
   const planName = pickI18n(plan.name_i18n as Record<string, string>, 'en', plan.slug);
   await sendAdminPaymentAlertEmail({
     requestId: payRow?.id,
     studentName: input.full_name,
-    studentEmail: input.email.toLowerCase(),
+    studentEmail: normalizedStudentEmail,
     studentPhone: input.phone,
     planName,
     amount: Number(authoritativeAmount),
@@ -484,7 +548,7 @@ export async function POST(request: NextRequest) {
     {
       ok: true,
       status: 'pending_payment',
-      email: input.email.toLowerCase(),
+      email: normalizedStudentEmail,
       planName,
       paymentMethod: methodLabel,
       message: 'Enrollment and payment proof received. Review within 24 hours.',

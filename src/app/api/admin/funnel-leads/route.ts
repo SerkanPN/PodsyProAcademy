@@ -8,7 +8,19 @@ export const runtime = 'nodejs';
 
 const PatchLeadSchema = z.object({
   id: z.string().uuid(),
-  status: z.enum(['new', 'contacted', 'approved', 'rejected', 'archived']).optional(),
+  status: z
+    .enum([
+      'new',
+      'contacted',
+      'approved',
+      'proof_received',
+      'enrolled',
+      'expired',
+      'quota_full',
+      'rejected',
+      'archived',
+    ])
+    .optional(),
   adminNote: z.string().trim().max(1000).optional(),
 });
 

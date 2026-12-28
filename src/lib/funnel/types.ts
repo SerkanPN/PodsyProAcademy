@@ -80,7 +80,22 @@ export const FunnelSubmissionSchema = z.discriminatedUnion('kind', [
 ]);
 
 export type FunnelKind = 'ebook' | 'student_apply' | 'highclass_waitlist';
-export type FunnelLeadStatus = 'new' | 'contacted' | 'approved' | 'rejected' | 'archived';
+export type FunnelLeadStatus =
+  | 'new'
+  | 'contacted'
+  | 'approved'
+  | 'proof_received'
+  | 'enrolled'
+  | 'expired'
+  | 'quota_full'
+  | 'rejected'
+  | 'archived';
+
+export type StudentAutoDecision =
+  | 'approved_2h'
+  | 'rejected_experienced'
+  | 'rejected_criteria'
+  | 'quota_full';
 
 export interface FunnelLeadRow {
   id: string;
@@ -103,6 +118,16 @@ export interface FunnelLeadRow {
   biggest_challenge: string | null;
   source_host: string | null;
   admin_note: string | null;
+  decision_code?: string | null;
+  reservation_expires_at?: string | null;
+  payment_proof_submitted_at?: string | null;
+  expired_notified_at?: string | null;
+  followup_24h_sent_at?: string | null;
+  followup_72h_sent_at?: string | null;
+  followup_cancelled_at?: string | null;
+  launch_email_sent_at?: string | null;
+  last_email_template?: string | null;
+  last_email_sent_at?: string | null;
   created_at: string;
 }
 

@@ -4,32 +4,32 @@ import { useMemo, useState } from 'react';
 import {
   BookOpen,
   Check,
+  Clock,
   Copy,
   ExternalLink,
   KeyRound,
   Link2,
-  MessageCircle,
+  Mail,
+  Play,
   Search,
+  Send,
   Sparkles,
   Users,
 } from 'lucide-react';
 import type { FunnelKind, FunnelLeadRow, FunnelLeadStatus } from '@/lib/funnel/types';
 import { getSubdomainUrl } from '@/lib/config/domains';
 
-const STATUS_OPTIONS: FunnelLeadStatus[] = [
-  'new',
-  'contacted',
-  'approved',
-  'rejected',
-  'archived',
+const STATUS_OPTIONS: Array<{ value: FunnelLeadStatus; label: string }> = [
+  { value: 'new', label: 'new' },
+  { value: 'contacted', label: 'contacted' },
+  { value: 'approved', label: 'approved (2s bekleme)' },
+  { value: 'proof_received', label: 'proof_received (kilitli)' },
+  { value: 'enrolled', label: 'enrolled (aktif)' },
+  { value: 'expired', label: 'expired (2s doldu)' },
+  { value: 'quota_full', label: 'quota_full (öncelik)' },
+  { value: 'rejected', label: 'rejected' },
+  { value: 'archived', label: 'archived' },
 ];
-
-function normalizeWhatsAppHref(raw: string): string | null {
-  const digits = raw.replace(/\D+/g, '');
-  if (digits.length < 8) return null;
-  const intl = digits.startsWith('0') ? `62${digits.slice(1)}` : digits;
-  return `https://wa.me/${intl}`;
-}
 
 export function AdminFunnelLeadsClient({
   initialLeads,
@@ -54,6 +54,13 @@ export function AdminFunnelLeadsClient({
   const [manualName, setManualName] = useState('');
   const [manualLocale, setManualLocale] = useState<'id' | 'tr' | 'en'>('id');
   const [manualPlan, setManualPlan] = useState('level_1');
+  const [runningAuto, setRunningAuto] = useState(false);
+  const [autoResult, setAutoResult] = useState<string | null>(null);
+  const [launchLink, setLaunchLink] = useState('https://podsy.pro/id/register?plan=level_2');
+  const [launchDeadline, setLaunchDeadline] = useState('');
+  const [onlyUnsentLaunch, setOnlyUnsentLaunch] = useState(true);
+  const [sendingLaunch, setSendingLaunch] = useState(false);
+  const [launchFeedback, setLaunchFeedback] = useState<string | null>(null);
 
   const counts = useMemo(() => {
     return {
@@ -174,6 +181,79 @@ export function AdminFunnelLeadsClient({
       locale: manualLocale,
       planSlug: manualPlan,
     });
+  }
+
+  async function handleRunAutomation() {
+    setRunningAuto(true);
+    setAutoResult(null);
+    try {
+      const res = await fetch('/api/admin/funnel-leads/run-automation', {
+        method: 'POST',
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        migrationRequired?: boolean;
+        expiredReservations?: { expiredAndNotified: number; rescuedWithProof: number };
+        ebook24h?: { sent: number; cancelledConverted: number };
+        ebook72h?: { sent: number; cancelledConverted: number };
+      };
+      if (!res.ok) {
+        setAutoResult(data.error || 'Otomasyon çalıştırılamadı.');
+        return;
+      }
+      if (data.migrationRequired) {
+        setAutoResult('0026_funnel_email_automation.sql migrasyonu henüz uygulanmamış.');
+        return;
+      }
+      const exp = data.expiredReservations?.expiredAndNotified ?? 0;
+      const e24 = data.ebook24h?.sent ?? 0;
+      const e72 = data.ebook72h?.sent ?? 0;
+      setAutoResult(
+        `Tamamlandı · 2s iptal (05): ${exp} · 24s hatırlatma (02): ${e24} · 72s son hatırlatma (03): ${e72}`
+      );
+    } catch {
+      setAutoResult('Otomasyon isteği başarısız oldu.');
+    } finally {
+      setRunningAuto(false);
+    }
+  }
+
+  async function handleSendWaitlistLaunch(e: React.FormEvent) {
+    e.preventDefault();
+    if (!launchLink.trim() || !launchDeadline.trim()) return;
+    setSendingLaunch(true);
+    setLaunchFeedback(null);
+    try {
+      const res = await fetch('/api/admin/funnel-leads/waitlist-launch', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          linkHighClass: launchLink.trim(),
+          batasWaktu: launchDeadline.trim(),
+          onlyUnsent: onlyUnsentLaunch,
+        }),
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        total?: number;
+        sent?: number;
+        failed?: number;
+        skipped?: number;
+      };
+      if (!res.ok) {
+        setLaunchFeedback(data.error || 'Launch duyurusu gönderilemedi.');
+        return;
+      }
+      setLaunchFeedback(
+        `12-waitlist-launch gönderildi · Toplam: ${data.total ?? 0}, Gönderilen: ${data.sent ?? 0}, Atlanan: ${data.skipped ?? 0}, Hata: ${data.failed ?? 0}`
+      );
+    } catch {
+      setLaunchFeedback('Launch gönderim isteği başarısız oldu.');
+    } finally {
+      setSendingLaunch(false);
+    }
   }
 
   return (
@@ -332,6 +412,102 @@ export function AdminFunnelLeadsClient({
         )}
       </div>
 
+      {/* Automated Email Cron Runner & High-Class Waitlist Launch Broadcast (12) */}
+      <div className="grid gap-4 lg:grid-cols-12">
+        <div className="lg:col-span-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <div className="flex items-center gap-2">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+              <Clock className="h-4 w-4" />
+            </span>
+            <div>
+              <h2 className="font-display text-sm font-bold text-slate-900 dark:text-white">
+                Zamanlı E-Posta Otomasyonu (02 / 03 / 05)
+              </h2>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                2 saatlik kontenjan iptali ile 24s / 72s e-kitap takiplerini anında kontrol eder.
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={runningAuto}
+              onClick={handleRunAutomation}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-slate-800 disabled:opacity-50 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-200"
+            >
+              <Play className="h-3.5 w-3.5" />
+              <span>{runningAuto ? 'Çalıştırılıyor...' : 'Otomasyonu Şimdi Çalıştır'}</span>
+            </button>
+          </div>
+
+          {autoResult && (
+            <p className="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-[11px] font-medium text-slate-700 dark:bg-slate-950 dark:text-slate-300">
+              {autoResult}
+            </p>
+          )}
+        </div>
+
+        <div className="lg:col-span-7 rounded-2xl border border-indigo-200 bg-white p-5 shadow-sm dark:border-indigo-500/30 dark:bg-slate-900">
+          <div className="flex items-center gap-2">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">
+              <Send className="h-4 w-4" />
+            </span>
+            <div>
+              <h2 className="font-display text-sm font-bold text-slate-900 dark:text-white">
+                High-Class Launch Daveti Gönder (Şablon 12)
+              </h2>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                Waitlist&apos;teki adaylara ({counts.highclass_waitlist} kayıt) 72 saatlik erken kayıt davet e-postasını gönderir.
+              </p>
+            </div>
+          </div>
+
+          <form onSubmit={handleSendWaitlistLaunch} className="mt-3 grid gap-2 sm:grid-cols-12">
+            <input
+              type="url"
+              required
+              value={launchLink}
+              onChange={(e) => setLaunchLink(e.target.value)}
+              placeholder="https://podsy.pro/id/register?plan=level_2"
+              className="sm:col-span-6 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+            />
+            <input
+              type="text"
+              required
+              value={launchDeadline}
+              onChange={(e) => setLaunchDeadline(e.target.value)}
+              placeholder="Batas waktu (örn: 15 Mei 2027 pukul 23:59 WIB)"
+              className="sm:col-span-4 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+            />
+            <button
+              type="submit"
+              disabled={sendingLaunch || counts.highclass_waitlist === 0}
+              className="sm:col-span-2 inline-flex items-center justify-center gap-1 rounded-lg bg-indigo-600 px-3 py-2 text-xs font-bold text-white transition hover:bg-indigo-700 disabled:opacity-50"
+            >
+              <Mail className="h-3.5 w-3.5" />
+              <span>{sendingLaunch ? '...' : 'Gönder'}</span>
+            </button>
+          </form>
+
+          <label className="mt-2.5 inline-flex items-center gap-2 text-[11px] text-slate-600 dark:text-slate-400">
+            <input
+              type="checkbox"
+              checked={onlyUnsentLaunch}
+              onChange={(e) => setOnlyUnsentLaunch(e.target.checked)}
+              className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+            />
+            <span>Sadece daha önce launch maili almamış waitlist kayıtlarına gönder</span>
+          </label>
+
+          {launchFeedback && (
+            <p className="mt-2.5 rounded-lg bg-indigo-50 px-3 py-2 text-[11px] font-medium text-indigo-800 dark:bg-indigo-500/15 dark:text-indigo-200">
+              {launchFeedback}
+            </p>
+          )}
+        </div>
+      </div>
+
       {/* Filter Tabs + Search */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
@@ -389,7 +565,6 @@ export function AdminFunnelLeadsClient({
             </thead>
             <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
               {filtered.map((lead) => {
-                const waHref = normalizeWhatsAppHref(lead.whatsapp);
                 return (
                   <tr key={lead.id} className="align-top">
                     <td className="px-4 py-3.5 whitespace-nowrap">
@@ -419,6 +594,20 @@ export function AdminFunnelLeadsClient({
                           {lead.priority_code}
                         </span>
                       )}
+                      {lead.last_email_template && (
+                        <div className="mt-1 font-mono text-[10px] text-slate-500">
+                          Mail: {lead.last_email_template}
+                        </div>
+                      )}
+                      {lead.reservation_expires_at && lead.status === 'approved' && (
+                        <div className="mt-0.5 font-mono text-[10px] text-[#F1641E]">
+                          2s Son:{' '}
+                          {new Date(lead.reservation_expires_at).toLocaleTimeString('tr-TR', {
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })}
+                        </div>
+                      )}
                     </td>
 
                     <td className="px-4 py-3.5">
@@ -426,20 +615,7 @@ export function AdminFunnelLeadsClient({
                         {lead.full_name}
                       </div>
                       <div className="text-slate-600 dark:text-slate-300">{lead.email}</div>
-                      <div className="mt-1 flex items-center gap-2">
-                        <span className="font-mono text-slate-500">{lead.whatsapp}</span>
-                        {waHref && (
-                          <a
-                            href={waHref}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 rounded bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-500/15 dark:text-emerald-300"
-                          >
-                            <MessageCircle className="h-3 w-3" />
-                            WA
-                          </a>
-                        )}
-                      </div>
+                      <div className="mt-1 font-mono text-slate-500">{lead.whatsapp}</div>
                       {lead.city && (
                         <div className="mt-0.5 text-[11px] text-slate-500">
                           Şehir: {lead.city}
@@ -501,8 +677,8 @@ export function AdminFunnelLeadsClient({
                           className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
                         >
                           {STATUS_OPTIONS.map((opt) => (
-                            <option key={opt} value={opt}>
-                              {opt}
+                            <option key={opt.value} value={opt.value}>
+                              {opt.label}
                             </option>
                           ))}
                         </select>

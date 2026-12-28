@@ -556,8 +556,8 @@ export function WaitlistFunnelClient() {
 
               <p className="mt-3 text-sm leading-relaxed text-neutral-600 sm:text-base">
                 Terima kasih, <strong className="text-[#212121]">{submittedName}</strong>. Anda sekarang berada di daftar prioritas{' '}
-                <strong className="text-[#212121]">High-Class Level — PodsyPro Academy</strong>. Saat pendaftaran resmi dibuka, Anda akan menjadi kelompok pertama yang menerima undangan langsung melalui{' '}
-                <strong className="text-[#212121]">WhatsApp &amp; Email</strong>.
+                <strong className="text-[#212121]">High-Class Level — PodsyPro Academy</strong>. Email konfirmasi telah dikirim ke kotak masuk Anda, dan saat pendaftaran resmi dibuka Anda akan menjadi kelompok pertama yang menerima undangan langsung melalui{' '}
+                <strong className="text-[#212121]">Email</strong>.
               </p>
 
               <div className="mt-7 flex flex-wrap items-center gap-3 border-t border-neutral-200 pt-6">

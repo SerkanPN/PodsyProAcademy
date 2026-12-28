@@ -91,14 +91,22 @@ export function createEnrollmentInviteToken(params: {
   planSlug?: string;
   leadId?: string;
   expiresInDays?: number;
+  expiresInMinutes?: number;
 }): { token: string; expiresAtIso: string } {
   const normalizedEmail = params.email.trim().toLowerCase();
-  const ttlDays = Math.min(
-    MAX_TTL_DAYS,
-    Math.max(1, Math.round(params.expiresInDays ?? DEFAULT_TTL_DAYS))
-  );
   const nowSec = Math.floor(Date.now() / 1000);
-  const expSec = nowSec + ttlDays * 24 * 60 * 60;
+  let ttlSec: number;
+  if (typeof params.expiresInMinutes === 'number' && Number.isFinite(params.expiresInMinutes)) {
+    const mins = Math.min(MAX_TTL_DAYS * 24 * 60, Math.max(5, Math.round(params.expiresInMinutes)));
+    ttlSec = mins * 60;
+  } else {
+    const ttlDays = Math.min(
+      MAX_TTL_DAYS,
+      Math.max(1, Math.round(params.expiresInDays ?? DEFAULT_TTL_DAYS))
+    );
+    ttlSec = ttlDays * 24 * 60 * 60;
+  }
+  const expSec = nowSec + ttlSec;
 
   const payload: EnrollmentInvitePayload = {
     e: normalizedEmail,
@@ -133,6 +141,7 @@ export function buildEnrollmentInviteUrl(params: {
   locale?: 'id' | 'tr' | 'en';
   leadId?: string;
   expiresInDays?: number;
+  expiresInMinutes?: number;
 }): { inviteUrl: string; token: string; expiresAtIso: string } {
   const planSlug = (params.planSlug || 'level_1').trim() || 'level_1';
   const locale = params.locale || 'id';
@@ -143,6 +152,7 @@ export function buildEnrollmentInviteUrl(params: {
     planSlug,
     leadId: params.leadId,
     expiresInDays: params.expiresInDays,
+    expiresInMinutes: params.expiresInMinutes,
   });
 
   const localePrefix = locale === 'en' ? '' : `/${locale}`;
@@ -223,8 +233,13 @@ export async function verifyEnrollmentInviteToken(
         .eq('id', parsed.l)
         .maybeSingle();
 
-      if (leadRow && (leadRow.status === 'rejected' || leadRow.status === 'archived')) {
-        return { ok: false, reason: 'revoked' };
+      if (leadRow) {
+        if (leadRow.status === 'expired') {
+          return { ok: false, reason: 'expired' };
+        }
+        if (leadRow.status === 'rejected' || leadRow.status === 'archived') {
+          return { ok: false, reason: 'revoked' };
+        }
       }
     } catch {
       // Fail open only if table is not migrated yet; cryptographic signature & expiry still enforced.

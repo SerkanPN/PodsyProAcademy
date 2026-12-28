@@ -5,12 +5,12 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { requireRole } from '@/lib/auth/guards';
 import { isSafeExternalUrl } from '@/lib/security/validation';
-import { getSubdomainUrl } from '@/lib/config/domains';
+import { getSubdomainUrl, ROOT_DOMAIN } from '@/lib/config/domains';
 import {
   sendBulkAnnouncementEmail,
-  sendStudentApprovalEmail,
   sendStudentRejectionEmail,
 } from '@/lib/notifications/email';
+import { sendFunnelTemplateEmail } from '@/lib/funnel/email-templates.server';
 import {
   pickI18n,
   type AnnouncementBanner,
@@ -45,7 +45,6 @@ export async function approvePaymentAction(formData: FormData) {
       .eq('id', requestId)
       .maybeSingle();
 
-    const planRel = Array.isArray(reqRow?.plans) ? reqRow?.plans[0] : reqRow?.plans;
     const { data: profRel } = reqRow?.user_id
       ? await admin
           .from('profiles')
@@ -55,16 +54,36 @@ export async function approvePaymentAction(formData: FormData) {
       : { data: null };
 
     if (profRel?.email) {
-      await sendStudentApprovalEmail({
-        studentEmail: profRel.email,
-        studentName: profRel.full_name || 'Student',
-        planName: pickI18n(
-          planRel?.name_i18n as Record<string, string> | undefined,
-          'en',
-          planRel?.slug || 'Podsy Pro'
-        ),
-        loginUrl: getSubdomainUrl('root', '/login'),
+      const normalizedEmail = profRel.email.trim().toLowerCase();
+      const nowIso = new Date().toISOString();
+
+      await sendFunnelTemplateEmail({
+        to: normalizedEmail,
+        templateId: '07-payment-approved-welcome',
+        variables: {
+          nama_lengkap: profRel.full_name || 'Siswa PodsyPro',
+          email_login: normalizedEmail,
+          link_dashboard: `https://academy.${ROOT_DOMAIN}`,
+          link_komunitas: `https://community.${ROOT_DOMAIN}`,
+        },
       });
+
+      // Mark corresponding student_apply funnel lead as enrolled (non-fatal if migration not yet applied)
+      try {
+        await admin
+          .from('funnel_leads')
+          .update({
+            status: 'enrolled',
+            decision_code: 'enrolled',
+            last_email_template: '07-payment-approved-welcome',
+            last_email_sent_at: nowIso,
+            updated_at: nowIso,
+          })
+          .eq('funnel_kind', 'student_apply')
+          .ilike('email', normalizedEmail);
+      } catch {
+        // Non-fatal
+      }
     }
   } catch (err) {
     console.warn('[approvePaymentAction] Approval email failed:', err instanceof Error ? err.message : 'unknown');
@@ -187,12 +206,35 @@ export async function reviewPaymentAction(input: {
       );
 
       if (input.decision === 'approved') {
-        await sendStudentApprovalEmail({
-          studentEmail: profRel.email,
-          studentName: profRel.full_name || 'Öğrenci',
-          planName,
-          loginUrl: getSubdomainUrl('root', `${prefix}/login`),
+        const normalizedEmail = profRel.email.trim().toLowerCase();
+        const nowIso = new Date().toISOString();
+
+        await sendFunnelTemplateEmail({
+          to: normalizedEmail,
+          templateId: '07-payment-approved-welcome',
+          variables: {
+            nama_lengkap: profRel.full_name || 'Siswa PodsyPro',
+            email_login: normalizedEmail,
+            link_dashboard: `https://academy.${ROOT_DOMAIN}`,
+            link_komunitas: `https://community.${ROOT_DOMAIN}`,
+          },
         });
+
+        try {
+          await admin
+            .from('funnel_leads')
+            .update({
+              status: 'enrolled',
+              decision_code: 'enrolled',
+              last_email_template: '07-payment-approved-welcome',
+              last_email_sent_at: nowIso,
+              updated_at: nowIso,
+            })
+            .eq('funnel_kind', 'student_apply')
+            .ilike('email', normalizedEmail);
+        } catch {
+          // Non-fatal if migration 0026 is not applied yet
+        }
       } else {
         await sendStudentRejectionEmail({
           studentEmail: profRel.email,
@@ -212,6 +254,7 @@ export async function reviewPaymentAction(input: {
 
   revalidatePath('/admin/payments');
   revalidatePath('/admin/users');
+  revalidatePath('/admin/leads');
   revalidatePath('/admin');
 
   return { ok: true, reviewedAt: new Date().toISOString() };

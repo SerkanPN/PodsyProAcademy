@@ -20,7 +20,11 @@ import {
 } from 'lucide-react';
 import { FunnelShell } from '@/components/funnel/FunnelShell';
 import { FaqAccordion, ScrollReveal, type FaqItem } from '@/components/LandingInteractive';
-import { buildFunnelLink, PRIORITY_READER_CODE } from '@/lib/funnel/types';
+import {
+  buildFunnelLink,
+  PRIORITY_READER_CODE,
+  type StudentAutoDecision,
+} from '@/lib/funnel/types';
 import type { FoundingSeatStats } from '@/lib/seats';
 
 const ACCEPTED_ITEMS = [
@@ -127,7 +131,12 @@ export function StudentJoinClient({ seatStats }: { seatStats: FoundingSeatStats 
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [submittedName, setSubmittedName] = useState<string | null>(null);
+  const [submissionResult, setSubmissionResult] = useState<{
+    name: string;
+    email: string;
+    decision: StudentAutoDecision;
+    deadlineLabel: string | null;
+  } | null>(null);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -191,13 +200,22 @@ export function StudentJoinClient({ seatStats }: { seatStats: FoundingSeatStats 
         }),
       });
 
-      const payload = await res.json().catch(() => ({}));
+      const payload = (await res.json().catch(() => ({}))) as {
+        error?: string;
+        decision?: StudentAutoDecision;
+        deadlineLabel?: string | null;
+      };
       if (!res.ok) {
         setError(payload.error || 'Gagal mengirim pendaftaran. Mohon periksa kembali data Anda.');
         return;
       }
 
-      setSubmittedName(fullName.trim());
+      setSubmissionResult({
+        name: fullName.trim(),
+        email: email.trim().toLowerCase(),
+        decision: payload.decision || 'approved_2h',
+        deadlineLabel: payload.deadlineLabel || null,
+      });
     } catch {
       setError('Terjadi kendala koneksi. Mohon coba beberapa saat lagi.');
     } finally {
@@ -468,17 +486,17 @@ export function StudentJoinClient({ seatStats }: { seatStats: FoundingSeatStats 
       {/* BÖLÜM 5 & 7: APPLICATION FORM / THANK YOU */}
       <section id="apply-form" className="bg-[#18181B] py-16 text-white sm:py-24">
         <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
-          {!submittedName ? (
+          {!submissionResult ? (
             <div className="overflow-hidden rounded-3xl border border-white/15 bg-white text-[#212121] shadow-2xl">
               <div className="border-b border-black/[0.08] bg-[#212121] px-6 py-7 text-white sm:px-10">
                 <p className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#FF9B6B]">
-                  FORMULIR SELEKSI • KUOTA 100 PEMULA
+                  SELEKSI OTOMATIS • KUOTA 100 PEMULA
                 </p>
                 <h2 className="mt-2 font-display text-2xl font-extrabold sm:text-3xl">
                   Formulir Seleksi Student Level (Batch 1)
                 </h2>
                 <p className="mt-2 text-sm text-neutral-300">
-                  Lengkapi data dengan jujur. Tim kami akan meninjau setiap pendaftaran sebelum mengirimkan tautan konfirmasi &amp; pembayaran.
+                  Lengkapi data dengan jujur. Sistem kami memeriksa kriteria secara otomatis dan langsung mengirimkan hasil seleksi serta tautan pembayaran ke email Anda dalam hitungan detik.
                 </p>
               </div>
 
@@ -791,22 +809,87 @@ export function StudentJoinClient({ seatStats }: { seatStats: FoundingSeatStats 
               </form>
             </div>
           ) : (
-            /* BÖLÜM 7: THANK YOU STATE */
+            /* BÖLÜM 7: INSTANT AUTOMATED SCREENING RESULT (EMAIL-ONLY) */
             <div className="animate-card-enter rounded-3xl border border-[#F1641E]/45 bg-white p-8 text-[#212121] shadow-2xl sm:p-10">
-              <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700">
-                <CheckCircle2 className="h-6 w-6" />
-              </div>
-
-              <h2 className="mt-5 font-display text-2xl font-extrabold text-[#212121] sm:text-3xl">
-                Pendaftaran Seleksi Anda Sudah Kami Terima!
-              </h2>
-
-              <p className="mt-3 text-sm leading-relaxed text-neutral-600 sm:text-base">
-                Terima kasih, <strong className="text-[#212121]">{submittedName}</strong>. Data pendaftaran Anda (termasuk kode prioritas jika diisi) sedang ditinjau oleh tim{' '}
-                <strong className="text-[#212121]">PodsyPro Academy</strong>. Jika Anda memenuhi kriteria Angkatan Pendiri, kami akan menghubungi Anda melalui{' '}
-                <strong className="text-[#212121]">WhatsApp &amp; Email</strong> maksimal dalam{' '}
-                <strong className="text-[#F1641E]">2×24 jam</strong> dengan langkah konfirmasi selanjutnya.
-              </p>
+              {submissionResult.decision === 'approved_2h' ? (
+                <>
+                  <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700">
+                    <CheckCircle2 className="h-6 w-6" />
+                  </div>
+                  <p className="mt-4 font-mono text-xs font-bold uppercase tracking-[0.14em] text-emerald-700">
+                    LOLOS SELEKSI OTOMATIS • KURSI DITAHAN 2 JAM
+                  </p>
+                  <h2 className="mt-2 font-display text-2xl font-extrabold text-[#212121] sm:text-3xl">
+                    Selamat, {submissionResult.name}! Cek Email Anda Sekarang.
+                  </h2>
+                  <p className="mt-3 text-sm leading-relaxed text-neutral-600 sm:text-base">
+                    Sistem kami telah menahan <strong>1 kursi dari kuota 100 orang</strong> untuk Anda selama{' '}
+                    <strong className="text-[#F1641E]">2 jam</strong>
+                    {submissionResult.deadlineLabel ? ` (hingga ${submissionResult.deadlineLabel})` : ''}. Tautan pribadi untuk pembayaran (Transfer Bank, GoPay, ShopeePay, atau USDT) dan unggah bukti transfer telah kami kirimkan ke email{' '}
+                    <strong className="text-[#212121]">{submissionResult.email}</strong>.
+                  </p>
+                  <div className="mt-5 rounded-xl border border-amber-300 bg-amber-50 p-4 text-xs leading-relaxed text-amber-950">
+                    <strong>Penting:</strong> Pembayaran dan unggah bukti transfer wajib diselesaikan melalui tautan di email Anda dalam waktu 2 jam agar reservasi kuota Anda tidak otomatis dibatalkan. Periksa juga folder Spam / Promotions bila belum terlihat di kotak masuk.
+                  </div>
+                </>
+              ) : submissionResult.decision === 'rejected_experienced' ? (
+                <>
+                  <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FFF1EB] text-[#F1641E]">
+                    <Sparkles className="h-6 w-6" />
+                  </div>
+                  <p className="mt-4 font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#C94B0F]">
+                    REKOMENDASI JALUR KHUSUS
+                  </p>
+                  <h2 className="mt-2 font-display text-2xl font-extrabold text-[#212121] sm:text-3xl">
+                    Jalur High-Class Level Lebih Tepat untuk Profil Anda
+                  </h2>
+                  <p className="mt-3 text-sm leading-relaxed text-neutral-600 sm:text-base">
+                    Halo <strong className="text-[#212121]">{submissionResult.name}</strong>, Student Level dikhususkan 100% untuk pemula murni dari nol. Detail hasil seleksi telah kami kirimkan ke{' '}
+                    <strong className="text-[#212121]">{submissionResult.email}</strong>. Silakan amankan posisi gratis di daftar tunggu prioritas <strong>High-Class Level</strong>:
+                  </p>
+                  <div className="mt-6">
+                    <a
+                      href={waitlistPrefillUrl}
+                      className="inline-flex items-center gap-2 rounded-xl bg-[#212121] px-6 py-3.5 text-sm font-bold text-white transition hover:bg-neutral-800"
+                    >
+                      <span>Daftar Waitlist High-Class (waitlist.podsy.pro)</span>
+                      <ArrowRight className="h-4 w-4 text-[#F1641E]" />
+                    </a>
+                  </div>
+                </>
+              ) : submissionResult.decision === 'quota_full' ? (
+                <>
+                  <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100 text-amber-700">
+                    <Users className="h-6 w-6" />
+                  </div>
+                  <p className="mt-4 font-mono text-xs font-bold uppercase tracking-[0.14em] text-amber-800">
+                    KUOTA BATCH 1 PENUH • DAFTAR PRIORITAS
+                  </p>
+                  <h2 className="mt-2 font-display text-2xl font-extrabold text-[#212121] sm:text-3xl">
+                    Anda Tercatat di Daftar Prioritas Student Level
+                  </h2>
+                  <p className="mt-3 text-sm leading-relaxed text-neutral-600 sm:text-base">
+                    Terima kasih, <strong className="text-[#212121]">{submissionResult.name}</strong>. Kuota 100 kursi Batch 1 saat ini sudah terisi penuh. Konfirmasi daftar prioritas telah dikirim ke{' '}
+                    <strong className="text-[#212121]">{submissionResult.email}</strong> — bila ada kursi yang dilepas setelah 2 jam atau saat Batch 2 dibuka, Anda akan langsung mendapat kabar melalui email.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-neutral-200 text-neutral-700">
+                    <AlertTriangle className="h-6 w-6" />
+                  </div>
+                  <p className="mt-4 font-mono text-xs font-bold uppercase tracking-[0.14em] text-neutral-600">
+                    HASIL SELEKSI OTOMATIS
+                  </p>
+                  <h2 className="mt-2 font-display text-2xl font-extrabold text-[#212121] sm:text-3xl">
+                    Belum Memenuhi Kriteria Student Level Saat Ini
+                  </h2>
+                  <p className="mt-3 text-sm leading-relaxed text-neutral-600 sm:text-base">
+                    Terima kasih, <strong className="text-[#212121]">{submissionResult.name}</strong>. Penjelasan lengkap telah kami kirimkan ke{' '}
+                    <strong className="text-[#212121]">{submissionResult.email}</strong>. Laptop/PC dengan internet stabil dan kesiapan disiplin 45–60 menit per hari merupakan syarat wajib untuk menjalankan 30+ software produksi PodsyPro.
+                  </p>
+                </>
+              )}
 
               <div className="mt-7 flex flex-wrap items-center gap-3 border-t border-neutral-200 pt-6">
                 <a
@@ -818,7 +901,7 @@ export function StudentJoinClient({ seatStats }: { seatStats: FoundingSeatStats 
                 </a>
                 <span className="inline-flex items-center gap-1.5 text-xs text-neutral-500">
                   <Laptop className="h-4 w-4 text-neutral-400" />
-                  Pastikan WhatsApp Anda aktif untuk menerima hasil seleksi.
+                  Semua hasil dan tautan resmi hanya dikirim melalui Email.
                 </span>
               </div>
             </div>
