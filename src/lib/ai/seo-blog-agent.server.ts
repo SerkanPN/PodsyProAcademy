@@ -34,6 +34,19 @@ const I18nBlockSchema = z.object({
   id: z.string().min(2),
 });
 
+const EditorialSectionSchema = z.object({
+  heading: z.string().min(3),
+  paragraphs: z.array(z.string().min(10)).min(1).max(4),
+  bullets: z.array(z.string().min(4)).max(6).optional().default([]),
+});
+
+const StructuredArticleSchema = z.object({
+  intro: z.string().min(30),
+  sections: z.array(EditorialSectionSchema).min(2).max(5),
+  pro_tip: z.string().min(15).optional().default(''),
+  conclusion: z.string().min(25),
+});
+
 const GeneratedBlogSchema = z.object({
   slug: z.string().min(3).max(120),
   category: z
@@ -44,7 +57,11 @@ const GeneratedBlogSchema = z.object({
   reading_minutes: z.number().int().min(2).max(20).default(5),
   title_i18n: I18nBlockSchema,
   excerpt_i18n: I18nBlockSchema,
-  content_i18n: I18nBlockSchema,
+  article_i18n: z.object({
+    tr: StructuredArticleSchema,
+    en: StructuredArticleSchema,
+    id: StructuredArticleSchema,
+  }),
   meta_title_i18n: I18nBlockSchema,
   meta_desc_i18n: I18nBlockSchema,
 });
@@ -78,6 +95,69 @@ function extractJsonObject(rawText: string): string {
   return candidate;
 }
 
+function cleanSentence(raw: string): string {
+  return raw.replace(/\s+/g, ' ').trim();
+}
+
+/**
+ * Deterministically converts a structured editorial article object into
+ * clean, properly punctuated multi-paragraph Markdown with headings,
+ * bullet lists, and an expert callout blockquote.
+ */
+function buildMarkdownFromStructuredArticle(
+  article: z.infer<typeof StructuredArticleSchema>,
+  locale: 'tr' | 'en' | 'id'
+): string {
+  const parts: string[] = [];
+
+  const intro = cleanSentence(article.intro);
+  if (intro) {
+    parts.push(intro);
+  }
+
+  for (const section of article.sections) {
+    const heading = cleanSentence(section.heading).replace(/^#+\s*/, '');
+    if (heading) {
+      parts.push(`## ${heading}`);
+    }
+
+    for (const para of section.paragraphs) {
+      const cleaned = cleanSentence(para);
+      if (cleaned) {
+        parts.push(cleaned);
+      }
+    }
+
+    const bullets = (section.bullets || [])
+      .map((b) => cleanSentence(b).replace(/^[-*•]\s*/, ''))
+      .filter(Boolean);
+    if (bullets.length > 0) {
+      parts.push(bullets.map((b) => `- ${b}`).join('\n'));
+    }
+  }
+
+  const tip = cleanSentence(article.pro_tip || '');
+  if (tip) {
+    const tipLabel =
+      locale === 'tr'
+        ? 'PodsyPro Uzman Notu'
+        : locale === 'id'
+          ? 'Catatan Praktis PodsyPro'
+          : 'PodsyPro Pro Tip';
+    parts.push(`> **${tipLabel}:** ${tip}`);
+  }
+
+  const conclusionHeading =
+    locale === 'tr' ? 'Sonuç ve Özet' : locale === 'id' ? 'Kesimpulan' : 'Key Takeaway';
+  const conclusion = cleanSentence(article.conclusion);
+  if (conclusion) {
+    parts.push(`## ${conclusionHeading}`);
+    parts.push(conclusion);
+  }
+
+  return parts.join('\n\n');
+}
+
 const ALLOWED_CATEGORIES = new Set([
   'guide',
   'seo',
@@ -87,6 +167,83 @@ const ALLOWED_CATEGORIES = new Set([
   'compliance',
   'news',
 ]);
+
+const STRUCTURED_ARTICLE_JSON_SCHEMA = {
+  type: 'object',
+  properties: {
+    intro: { type: 'string' },
+    sections: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          heading: { type: 'string' },
+          paragraphs: { type: 'array', items: { type: 'string' } },
+          bullets: { type: 'array', items: { type: 'string' } },
+        },
+        required: ['heading', 'paragraphs', 'bullets'],
+      },
+    },
+    pro_tip: { type: 'string' },
+    conclusion: { type: 'string' },
+  },
+  required: ['intro', 'sections', 'pro_tip', 'conclusion'],
+};
+
+const BLOG_RESPONSE_SCHEMA = {
+  type: 'object',
+  properties: {
+    slug: { type: 'string' },
+    category: {
+      type: 'string',
+      enum: ['guide', 'seo', 'niches', 'workflow', 'case-study', 'compliance', 'news'],
+    },
+    tags: { type: 'array', items: { type: 'string' } },
+    target_keywords: { type: 'array', items: { type: 'string' } },
+    reading_minutes: { type: 'integer' },
+    title_i18n: {
+      type: 'object',
+      properties: { tr: { type: 'string' }, en: { type: 'string' }, id: { type: 'string' } },
+      required: ['tr', 'en', 'id'],
+    },
+    excerpt_i18n: {
+      type: 'object',
+      properties: { tr: { type: 'string' }, en: { type: 'string' }, id: { type: 'string' } },
+      required: ['tr', 'en', 'id'],
+    },
+    article_i18n: {
+      type: 'object',
+      properties: {
+        tr: STRUCTURED_ARTICLE_JSON_SCHEMA,
+        en: STRUCTURED_ARTICLE_JSON_SCHEMA,
+        id: STRUCTURED_ARTICLE_JSON_SCHEMA,
+      },
+      required: ['tr', 'en', 'id'],
+    },
+    meta_title_i18n: {
+      type: 'object',
+      properties: { tr: { type: 'string' }, en: { type: 'string' }, id: { type: 'string' } },
+      required: ['tr', 'en', 'id'],
+    },
+    meta_desc_i18n: {
+      type: 'object',
+      properties: { tr: { type: 'string' }, en: { type: 'string' }, id: { type: 'string' } },
+      required: ['tr', 'en', 'id'],
+    },
+  },
+  required: [
+    'slug',
+    'category',
+    'tags',
+    'target_keywords',
+    'reading_minutes',
+    'title_i18n',
+    'excerpt_i18n',
+    'article_i18n',
+    'meta_title_i18n',
+    'meta_desc_i18n',
+  ],
+};
 
 export async function generateSeoBlogPostWithGemini(
   input: GenerateSeoBlogInput = {}
@@ -157,73 +314,29 @@ export async function generateSeoBlogPostWithGemini(
     httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
   });
 
-  const BLOG_RESPONSE_SCHEMA = {
-    type: 'object',
-    properties: {
-      slug: { type: 'string' },
-      category: {
-        type: 'string',
-        enum: ['guide', 'seo', 'niches', 'workflow', 'case-study', 'compliance', 'news'],
-      },
-      tags: { type: 'array', items: { type: 'string' } },
-      target_keywords: { type: 'array', items: { type: 'string' } },
-      reading_minutes: { type: 'integer' },
-      title_i18n: {
-        type: 'object',
-        properties: { tr: { type: 'string' }, en: { type: 'string' }, id: { type: 'string' } },
-        required: ['tr', 'en', 'id'],
-      },
-      excerpt_i18n: {
-        type: 'object',
-        properties: { tr: { type: 'string' }, en: { type: 'string' }, id: { type: 'string' } },
-        required: ['tr', 'en', 'id'],
-      },
-      content_i18n: {
-        type: 'object',
-        properties: { tr: { type: 'string' }, en: { type: 'string' }, id: { type: 'string' } },
-        required: ['tr', 'en', 'id'],
-      },
-      meta_title_i18n: {
-        type: 'object',
-        properties: { tr: { type: 'string' }, en: { type: 'string' }, id: { type: 'string' } },
-        required: ['tr', 'en', 'id'],
-      },
-      meta_desc_i18n: {
-        type: 'object',
-        properties: { tr: { type: 'string' }, en: { type: 'string' }, id: { type: 'string' } },
-        required: ['tr', 'en', 'id'],
-      },
-    },
-    required: [
-      'slug',
-      'category',
-      'tags',
-      'target_keywords',
-      'reading_minutes',
-      'title_i18n',
-      'excerpt_i18n',
-      'content_i18n',
-      'meta_title_i18n',
-      'meta_desc_i18n',
-    ],
-  };
+  const systemInstruction = `You are the Chief Editorial & Etsy SEO Strategist for Podsy Pro Digital Art Academy (https://podsy.pro, operated by Digital Art House LTD).
+Write ONE publication-grade, authoritative SEO blog article in 3 native languages: Turkish ("tr"), English ("en"), and Bahasa Indonesia ("id").
 
-  const systemInstruction = `You are the Senior Organic Growth & Etsy SEO Content Strategist for Podsy Pro Digital Art Academy (https://podsy.pro, operated by Digital Art House LTD).
-Your job is to inspect current search intent, Etsy marketplace algorithm updates, buyer trends for digital downloads, 300 DPI printable wall art, SVG/Canva templates, and print-on-demand workflows for 2026-2027, then write ONE authoritative, original SEO blog article in 3 languages (Turkish "tr", English "en", Indonesian "id").
-
-CRITICAL RULES:
-1. Return ONLY a valid JSON object matching the required schema — no extra text outside JSON.
-2. Pick high-intent, evergreen + timely search keywords. Do NOT repeat any existing article topic listed in the prompt.
-3. Educational & compliant tone ONLY: NEVER promise guaranteed income, effortless riches, or trademark infringement. Focus on actionable 300 DPI specs, listing SEO architecture, mockup clarity, niche validation, and marketplace compliance.
-4. Format "content_i18n" fields in clean Markdown using "## Headings", "- Bullet lists", and "**bold** emphasis" (avoid H1 "# ", avoid HTML tags, avoid unverified external links). Target 350-550 focused words per language.
-5. Keep "meta_title_i18n" <= 60 characters and "meta_desc_i18n" between 120-158 characters for every language.
+EDITORIAL QUALITY & FORMATTING RULES:
+1. Return ONLY a valid JSON object matching the required schema.
+2. Write natural, publication-ready prose with impeccable grammar, punctuation (periods, commas, colons), and clear paragraph rhythm in EVERY language.
+   - Turkish ("tr") must use proper Turkish characters (ç, ğ, ı, İ, ö, ş, ü), natural phrasing, and correct TDK punctuation.
+   - Bahasa Indonesia ("id") must read like a polished modern editorial guide (not a robotic translation).
+   - English ("en") must be crisp, expert, and clear.
+3. Structure each language inside "article_i18n.{lang}":
+   - "intro": 2-3 engaging sentences framing the reader's problem and what they will learn.
+   - "sections": Exactly 3 to 4 distinct sections. Each section MUST have a clear "heading" (NO "#" prefix), 1-2 well-crafted "paragraphs" (3-4 sentences each), and 2-4 concrete "bullets" formatted as "**Short Label:** Clear actionable explanation."
+   - "pro_tip": 1-2 sentences sharing a real, practical insider rule (no fluff).
+   - "conclusion": 2-3 sentences summarizing the key next steps cleanly.
+4. Educational & compliant tone ONLY: NEVER promise guaranteed income, overnight riches, or trademarked/copyrighted niches. Focus on concrete specs (300 DPI / 150 DPI, listing SEO, mockups, niche validation, Etsy policies, 2026-2027 buyer demand).
+5. Keep "meta_title_i18n" <= 60 characters and "meta_desc_i18n" between 120-158 characters per language.
 6. Set "category" to one of: "guide", "seo", "niches", "workflow", "case-study", "compliance", "news".`;
 
   const promptParts = [
     `Today's UTC date: ${todayUtcPrefix}.`,
     focusTopic
-      ? `Target Focus Topic / Keyword requested by Admin: "${focusTopic}". Craft the highest-converting SEO guide around it.`
-      : `Discover a fresh, high-demand search trend right now for Etsy digital downloads, printable wall art, digital planners, niche research, or automated listing workflows in 2026-2027.`,
+      ? `Target Focus Topic / Keyword requested by Admin: "${focusTopic}". Craft the highest-value editorial SEO guide around this topic.`
+      : `Choose a fresh, high-demand search topic for 2026-2027 Etsy digital downloads, printable wall art, digital planners, niche research, or automated listing workflows.`,
     requestedCategory
       ? `Required category field value: "${requestedCategory}".`
       : `Choose the most fitting category from: guide, seo, niches, workflow, case-study, compliance, news.`,
@@ -337,6 +450,10 @@ CRITICAL RULES:
     )
   );
 
+  const contentTr = buildMarkdownFromStructuredArticle(data.article_i18n.tr, 'tr');
+  const contentEn = buildMarkdownFromStructuredArticle(data.article_i18n.en, 'en');
+  const contentId = buildMarkdownFromStructuredArticle(data.article_i18n.id, 'id');
+
   const shouldPublish = input.publishImmediately !== false;
   const nowIso = new Date().toISOString();
 
@@ -349,29 +466,29 @@ CRITICAL RULES:
     author_name: 'Podsy Pro AI SEO Agent',
     reading_minutes: data.reading_minutes,
     title_i18n: {
-      tr: data.title_i18n.tr.trim(),
-      en: data.title_i18n.en.trim(),
-      id: data.title_i18n.id.trim(),
+      tr: cleanSentence(data.title_i18n.tr),
+      en: cleanSentence(data.title_i18n.en),
+      id: cleanSentence(data.title_i18n.id),
     },
     excerpt_i18n: {
-      tr: data.excerpt_i18n.tr.trim(),
-      en: data.excerpt_i18n.en.trim(),
-      id: data.excerpt_i18n.id.trim(),
+      tr: cleanSentence(data.excerpt_i18n.tr),
+      en: cleanSentence(data.excerpt_i18n.en),
+      id: cleanSentence(data.excerpt_i18n.id),
     },
     content_i18n: {
-      tr: data.content_i18n.tr.trim(),
-      en: data.content_i18n.en.trim(),
-      id: data.content_i18n.id.trim(),
+      tr: contentTr,
+      en: contentEn,
+      id: contentId,
     },
     meta_title_i18n: {
-      tr: data.meta_title_i18n.tr.trim().slice(0, 80),
-      en: data.meta_title_i18n.en.trim().slice(0, 80),
-      id: data.meta_title_i18n.id.trim().slice(0, 80),
+      tr: cleanSentence(data.meta_title_i18n.tr).slice(0, 80),
+      en: cleanSentence(data.meta_title_i18n.en).slice(0, 80),
+      id: cleanSentence(data.meta_title_i18n.id).slice(0, 80),
     },
     meta_desc_i18n: {
-      tr: data.meta_desc_i18n.tr.trim().slice(0, 170),
-      en: data.meta_desc_i18n.en.trim().slice(0, 170),
-      id: data.meta_desc_i18n.id.trim().slice(0, 170),
+      tr: cleanSentence(data.meta_desc_i18n.tr).slice(0, 170),
+      en: cleanSentence(data.meta_desc_i18n.en).slice(0, 170),
+      id: cleanSentence(data.meta_desc_i18n.id).slice(0, 170),
     },
     published_at: shouldPublish ? nowIso : null,
     updated_at: nowIso,
