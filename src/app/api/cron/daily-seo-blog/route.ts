@@ -41,6 +41,7 @@ async function handleCron(req: NextRequest) {
   });
 
   if (!result.ok) {
+    console.error('[cron/daily-seo-blog] generation failed:', result.error);
     return NextResponse.json(
       { ok: false, error: result.error || 'Daily SEO blog generation failed.' },
       { status: 500 }

@@ -157,36 +157,73 @@ export async function generateSeoBlogPostWithGemini(
     httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
   });
 
+  const BLOG_RESPONSE_SCHEMA = {
+    type: 'object',
+    properties: {
+      slug: { type: 'string' },
+      category: {
+        type: 'string',
+        enum: ['guide', 'seo', 'niches', 'workflow', 'case-study', 'compliance', 'news'],
+      },
+      tags: { type: 'array', items: { type: 'string' } },
+      target_keywords: { type: 'array', items: { type: 'string' } },
+      reading_minutes: { type: 'integer' },
+      title_i18n: {
+        type: 'object',
+        properties: { tr: { type: 'string' }, en: { type: 'string' }, id: { type: 'string' } },
+        required: ['tr', 'en', 'id'],
+      },
+      excerpt_i18n: {
+        type: 'object',
+        properties: { tr: { type: 'string' }, en: { type: 'string' }, id: { type: 'string' } },
+        required: ['tr', 'en', 'id'],
+      },
+      content_i18n: {
+        type: 'object',
+        properties: { tr: { type: 'string' }, en: { type: 'string' }, id: { type: 'string' } },
+        required: ['tr', 'en', 'id'],
+      },
+      meta_title_i18n: {
+        type: 'object',
+        properties: { tr: { type: 'string' }, en: { type: 'string' }, id: { type: 'string' } },
+        required: ['tr', 'en', 'id'],
+      },
+      meta_desc_i18n: {
+        type: 'object',
+        properties: { tr: { type: 'string' }, en: { type: 'string' }, id: { type: 'string' } },
+        required: ['tr', 'en', 'id'],
+      },
+    },
+    required: [
+      'slug',
+      'category',
+      'tags',
+      'target_keywords',
+      'reading_minutes',
+      'title_i18n',
+      'excerpt_i18n',
+      'content_i18n',
+      'meta_title_i18n',
+      'meta_desc_i18n',
+    ],
+  };
+
   const systemInstruction = `You are the Senior Organic Growth & Etsy SEO Content Strategist for Podsy Pro Digital Art Academy (https://podsy.pro, operated by Digital Art House LTD).
-Your job is to use Google Search grounding to inspect current search intent, Etsy marketplace algorithm updates, buyer trends for digital downloads, 300 DPI printable wall art, SVG/Canva templates, and print-on-demand workflows in 2026, then write ONE authoritative, original SEO blog article in 3 languages (Turkish "tr", English "en", Indonesian "id").
+Your job is to inspect current search intent, Etsy marketplace algorithm updates, buyer trends for digital downloads, 300 DPI printable wall art, SVG/Canva templates, and print-on-demand workflows for 2026-2027, then write ONE authoritative, original SEO blog article in 3 languages (Turkish "tr", English "en", Indonesian "id").
 
 CRITICAL RULES:
-1. Return ONLY a single raw JSON object matching the schema below — no prose outside JSON, no trailing comments.
-2. Pick high-intent, evergreen + timely search keywords backed by your Google Search research. Do NOT repeat any existing article topic listed in the prompt.
+1. Return ONLY a valid JSON object matching the required schema — no extra text outside JSON.
+2. Pick high-intent, evergreen + timely search keywords. Do NOT repeat any existing article topic listed in the prompt.
 3. Educational & compliant tone ONLY: NEVER promise guaranteed income, effortless riches, or trademark infringement. Focus on actionable 300 DPI specs, listing SEO architecture, mockup clarity, niche validation, and marketplace compliance.
-4. Format "content_i18n" fields in clean Markdown using "## Headings", "- Bullet lists", and "**bold** emphasis" (avoid H1 "# ", avoid HTML tags, avoid external unverified links). Target 450-750 words per language.
+4. Format "content_i18n" fields in clean Markdown using "## Headings", "- Bullet lists", and "**bold** emphasis" (avoid H1 "# ", avoid HTML tags, avoid unverified external links). Target 350-550 focused words per language.
 5. Keep "meta_title_i18n" <= 60 characters and "meta_desc_i18n" between 120-158 characters for every language.
-6. Set "category" to one of: "guide", "seo", "niches", "workflow", "case-study", "compliance", "news".
-
-REQUIRED JSON SHAPE:
-{
-  "slug": "lowercase-kebab-case-english-slug",
-  "category": "seo",
-  "tags": ["etsy-seo", "digital-downloads", "wall-art"],
-  "target_keywords": ["primary keyword", "secondary keyword 1", "secondary keyword 2"],
-  "reading_minutes": 5,
-  "title_i18n": { "tr": "...", "en": "...", "id": "..." },
-  "excerpt_i18n": { "tr": "...", "en": "...", "id": "..." },
-  "content_i18n": { "tr": "...", "en": "...", "id": "..." },
-  "meta_title_i18n": { "tr": "...", "en": "...", "id": "..." },
-  "meta_desc_i18n": { "tr": "...", "en": "...", "id": "..." }
-}`;
+6. Set "category" to one of: "guide", "seo", "niches", "workflow", "case-study", "compliance", "news".`;
 
   const promptParts = [
     `Today's UTC date: ${todayUtcPrefix}.`,
     focusTopic
-      ? `Target Focus Topic / Keyword requested by Admin: "${focusTopic}". Research live Google Search signals around this topic and craft the highest-converting SEO guide around it.`
-      : `Discover a fresh, high-demand search trend on Google right now for Etsy digital downloads, printable wall art, digital planners, niche research, or automated listing workflows in 2026.`,
+      ? `Target Focus Topic / Keyword requested by Admin: "${focusTopic}". Craft the highest-converting SEO guide around it.`
+      : `Discover a fresh, high-demand search trend right now for Etsy digital downloads, printable wall art, digital planners, niche research, or automated listing workflows in 2026-2027.`,
     requestedCategory
       ? `Required category field value: "${requestedCategory}".`
       : `Choose the most fitting category from: guide, seo, niches, workflow, case-study, compliance, news.`,
@@ -195,18 +232,44 @@ REQUIRED JSON SHAPE:
       : `No prior articles exist yet — pick a flagship pillar topic.`,
   ];
 
+  const userInput = promptParts.join('\n\n');
   let interaction;
   try {
     interaction = await ai.interactions.create({
-      model: 'gemini-4-hydrogen',
+      model: 'gemini-helium',
       system_instruction: systemInstruction,
-      input: promptParts.join('\n\n'),
+      input: userInput,
       tools: [{ type: 'google_search' }],
+      generation_config: { thinking_level: 'low' },
+      response_format: {
+        type: 'text',
+        mime_type: 'application/json',
+        schema: BLOG_RESPONSE_SCHEMA,
+      },
       store: false,
     });
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : 'PodsyPro AI çağrısı başarısız oldu.';
-    return { ok: false, error: `PodsyPro AI hatası: ${msg}` };
+  } catch (primaryErr) {
+    console.warn(
+      '[seo-blog-agent] Grounded JSON interaction failed, retrying without google_search tool:',
+      primaryErr instanceof Error ? primaryErr.message : 'unknown'
+    );
+    try {
+      interaction = await ai.interactions.create({
+        model: 'gemini-helium',
+        system_instruction: systemInstruction,
+        input: userInput,
+        generation_config: { thinking_level: 'low' },
+        response_format: {
+          type: 'text',
+          mime_type: 'application/json',
+          schema: BLOG_RESPONSE_SCHEMA,
+        },
+        store: false,
+      });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'PodsyPro AI çağrısı başarısız oldu.';
+      return { ok: false, error: `PodsyPro AI hatası: ${msg}` };
+    }
   }
 
   const rawOutput = (interaction.output_text || '').trim();
