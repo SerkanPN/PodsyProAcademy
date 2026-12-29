@@ -1,10 +1,11 @@
 {
   "brand": {
     "name": "Podsy Pro",
-    "division": "Digital Art Academy · By Digital Art House LTD"
+    "division": "Digital Art Academy · Digital Art House Community"
   },
   "nav": {
     "pricing": "Get Started",
+    "affiliate": "Affiliate",
     "login": "Sign In",
     "register": "Create Account",
     "account": "Dashboard",
@@ -15,8 +16,8 @@
     "heroSeatLeft": "seats left",
     "heroSeatFilled": "claimed",
     "heroTitleLead": "Target {goal} in 1 Year.",
-    "heroTitleAccent": "Built for beginners, powered by 10 apps.",
-    "heroSubtitle": "Start with zero experience using our 365-Day Workflow App, 10 product generator apps, one-click store setup, ready Mockups, and Listing Wizard—exclusively capped at 100 founding members.",
+    "heroTitleAccent": "Built for beginners, powered by 30+ apps.",
+    "heroSubtitle": "Start with zero experience using our 365-Day Workflow App, 30+ product generator apps (and growing), one-click store setup, ready Mockups, and Listing Wizard—exclusively capped at 100 founding members.",
     "heroPrimaryCta": "Claim Founder Seat",
     "heroSecondaryCta": "Member Sign In",
     "heroMeta": "Lifetime Student access · 80%+ margin potential · Certificate of Participation",
@@ -24,7 +25,7 @@
       "workspaceTitle": "Podsy Pro Studio",
       "edition": "Student Edition",
       "nav1": "365 App",
-      "nav2": "10 Apps",
+      "nav2": "30+ Apps",
       "nav3": "100 Niches",
       "nav4": "Mockups",
       "goalLabel": "1-Year Milestone Goal",
@@ -34,7 +35,7 @@
       "dayCount": "Day 14 of 365",
       "progressPct": "78%",
       "task1": "One-click store branding & policy setup complete",
-      "task2": "Generate product with 10 Creator Apps",
+      "task2": "Generate product with 30+ Creator Apps",
       "task3": "Publish via Mockups + Listing Wizard",
       "marginLabel": "Profit Margin Target",
       "marginValue": "80%+",
@@ -45,18 +46,18 @@
       "stat2Val": "One-Click",
       "stat3Label": "Certificate",
       "stat3Val": "Included",
-      "badgeReady": "10 Apps Ready"
+      "badgeReady": "30+ Apps Ready"
     },
     "metrics": [
       { "value": "100", "label": "Strict founding seat limit" },
       { "value": "{goal}", "label": "1-year milestone target" },
       { "value": "365 Days", "label": "Guided workflow app" },
-      { "value": "10 Apps", "label": "Product generator suite" },
+      { "value": "30+ Apps", "label": "Product generator suite" },
       { "value": "80%+", "label": "Profit margin target" }
     ],
-    "pillarsKicker": "10 Core Advantages",
+    "pillarsKicker": "Core System Advantages",
     "pillarsTitle": "Everything engineered to take you from zero to launched.",
-    "pillarsSubtitle": "No filler. Every single tool, dataset, and guarantee inside the Student founding cohort is built around 10 clear advantages.",
+    "pillarsSubtitle": "No filler. Every single tool, dataset, and workflow inside the Student founding cohort is built around clear, practical advantages.",
     "pillars": {
       "p1Tag": "01 · Limited Quota",
       "p1Title": "Strictly 100 Founding Seats",
@@ -69,8 +70,8 @@
       "p3Title": "365-Day Guided Workflow App",
       "p3Desc": "Never wake up wondering what to do next. Open your dashboard each day and follow one clear checklist designed to keep your store moving all year.",
       "p4Tag": "04 · Creator Suite",
-      "p4Title": "10 Product Generator Apps",
-      "p4Desc": "Create polished, market-ready products fast with ten dedicated generator apps inside one connected Podsy Pro workspace.",
+      "p4Title": "30+ Product Generator Apps",
+      "p4Desc": "Create polished, market-ready products fast with 30+ dedicated generator apps—and new tools continuously added inside your connected Podsy Pro workspace.",
       "p5Tag": "05 · High Margin",
       "p5Title": "80%+ Profit Margin Potential",
       "p5Desc": "Built to protect your upside with lean overhead, zero warehouse stock, and an operating structure engineered for 80%+ margins.",
@@ -85,8 +86,8 @@
       "p8Desc": "Skip endless guessing. Launch straight into 100 curated evergreen niches validated with real market demand insights.",
       "p9Tag": "09 · Recognition",
       "p9Title": "Certificate of Participation",
-      "p9Desc": "Complete your founding journey and earn a Certificate of Participation issued by Digital Art House LTD.",
-      "p10Tag": "10 · Sales Engine",
+      "p9Desc": "Complete your founding journey and earn a Certificate of Participation issued by Digital Art House.",
+      "p10Tag": "09 · Sales Engine",
       "p10Title": "Mockups + Listing Wizard",
       "p10Desc": "Turn creations into high-converting storefront galleries with ready Mockups and publish complete SEO-ready listings in seconds."
     },
@@ -106,7 +107,7 @@
         "initials": "RP"
       },
       {
-        "quote": "The 10 product generator apps paired with the Listing Wizard cut hours of repetitive work down to minutes—even with zero design experience.",
+        "quote": "The 30+ product generator apps paired with the Listing Wizard cut hours of repetitive work down to minutes—even with zero design experience.",
         "name": "Deniz Kaya",
         "role": "Student Member · Izmir",
         "result": "Zero design background",
@@ -181,14 +182,14 @@
     "offerPoints": [
       "Strictly limited to first 100 founding members",
       "365-Day Guided Workflow App (lifetime access)",
-      "10 automated Product Generator Apps",
+      "30+ automated Product Generator Apps (and growing)",
       "One-Click Store Setup & ready Mockups",
       "Listing Wizard & 100 data-backed winning niches",
       "Target {goal} roadmap & Participation Certificate"
     ],
     "offerCta": "Reserve Founding Seat",
     "offerSecondaryCta": "Sign In",
-    "offerTrust": "No auto-renewal · Digital Art House LTD (UK)",
+    "offerTrust": "No auto-renewal · Digital Art House Design & Tech Community",
     "faqKicker": "FAQ",
     "faqTitle": "Clear answers before you join.",
     "faqs": [
@@ -198,7 +199,7 @@
       },
       {
         "q": "Do I need prior e-commerce or design experience?",
-        "a": "Zero experience is required. One-click store setup, the 365-Day Workflow App, 10 product generator apps, Mockups, and the Listing Wizard guide you every step of the way."
+        "a": "Zero experience is required. One-click store setup, the 365-Day Workflow App, 30+ product generator apps, Mockups, and the Listing Wizard guide you every step of the way."
       },
       {
         "q": "Is this a monthly subscription or a one-time payment?",
@@ -206,7 +207,7 @@
       },
       {
         "q": "What does the Participation Certificate represent?",
-        "a": "Upon completion, Digital Art House LTD (United Kingdom) issues a Certificate of Participation recognizing your program completion. It is a private certificate, not an academic diploma."
+        "a": "Upon completion, Digital Art House (Design & Technology Community) issues a Certificate of Participation recognizing your program completion. It is a private community certificate, not an academic diploma."
       },
       {
         "q": "Are the {goal} target or 80%+ margin guaranteed?",
@@ -215,7 +216,7 @@
     ],
     "finalKicker": "First 100 People Only",
     "finalTitle": "Lock in founder pricing before the final seats are gone.",
-    "finalSubtitle": "Get the 365-Day App, 10 Product Generator Apps, 100 winning niches, Mockups + Listing Wizard, and your Participation Certificate at {price}.",
+    "finalSubtitle": "Get the 365-Day App, 30+ Product Generator Apps, 100 winning niches, Mockups + Listing Wizard, and your Participation Certificate at {price}.",
     "finalPrimaryCta": "Claim Founder Seat",
     "finalSecondaryCta": "Sign In"
   },
@@ -332,16 +333,16 @@
     "contact": "Contact & Support"
   },
   "footer": {
-    "description": "Global digital commerce education and SaaS automation workspace operated by Digital Art House LTD.",
+    "description": "Global digital commerce education and SaaS automation workspace developed by Digital Art House — a Design & Technology Community.",
     "colProgram": "Access",
     "colLegal": "Policies",
     "colCompliance": "Disclosures",
     "supportLabel": "Support",
     "hoursLabel": "Hours",
     "hoursValue": "Mon–Sat · 09:00–18:00 WIB (24h response)",
-    "entityNotice": "Operated by Digital Art House LTD (United Kingdom). Podsy Pro is an independent education and software provider and is not affiliated with or endorsed by Etsy, Amazon, Shopee, or any third-party marketplace or payment institution.",
+    "entityNotice": "Operated by Digital Art House — Design & Technology Community. Podsy Pro is an independent education and software ecosystem and is not affiliated with or endorsed by Etsy, Amazon, Shopee, or any third-party marketplace or payment institution.",
     "certificateNotice": "Certificates issued are non-academic Certificates of Participation, not government-accredited diplomas or university degrees. Individual results depend on execution and market demand; no specific earnings are guaranteed.",
-    "rights": "© 2026 Digital Art House LTD — Podsy Pro Digital Art Academy. All rights reserved.",
+    "rights": "© 2026 Digital Art House — Design & Technology Community · Podsy Pro. All rights reserved.",
     "accepted": "Secure Checkout · Live Local Currency"
   }
 }

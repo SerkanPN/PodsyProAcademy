@@ -83,7 +83,7 @@ const ACADEMY_COPY = {
       },
       {
         q: 'How do I receive the Certificate of Participation?',
-        a: 'Upon completing your structured track inside the Academy cockpit, you unlock an individually numbered digital Certificate of Participation issued by Digital Art House LTD.',
+        a: 'Upon completing your structured track inside the Academy cockpit, you unlock an individually numbered digital Certificate of Participation issued by Digital Art House.',
       },
     ] satisfies FaqItem[],
     finalKicker: 'Begin Structured Learning',
@@ -158,7 +158,7 @@ const ACADEMY_COPY = {
       },
       {
         q: 'Katılım Sertifikası nasıl alınır?',
-        a: 'Akademi kokpitindeki modül takibinizi tamamladığınızda Digital Art House LTD tarafından düzenlenen benzersiz numaralı Katılım Sertifikanız açılır.',
+        a: 'Akademi kokpitindeki modül takibinizi tamamladığınızda Digital Art House (Tasarım ve Teknoloji Topluluğu) tarafından düzenlenen benzersiz numaralı Katılım Sertifikanız açılır.',
       },
     ] satisfies FaqItem[],
     finalKicker: 'Planlı Eğitime Başlayın',
@@ -169,7 +169,7 @@ const ACADEMY_COPY = {
     finalSecondaryCta: 'Üye Girişi',
   },
   id: {
-    metaLine: 'Kurikulum Video Terstruktur · Rencana Harian 365 Hari · Sertifikat Resmi UK',
+    metaLine: 'Kurikulum Video Terstruktur · Rencana Harian 365 Hari · Sertifikat Partisipasi',
     heroTitle: 'Pelajari keterampilan toko Etsy langkah demi langkah—dari desain pertama hingga operasional harian.',
     heroSubtitle:
       'Podsy Pro Academy menggabungkan video tutorial praktis, rutinitas terpandu 365 Hari, studio personalisasi berbasis browser, dan Certificate of Participation bernomor unik.',
@@ -233,7 +233,7 @@ const ACADEMY_COPY = {
       },
       {
         q: 'Bagaimana cara memperoleh Certificate of Participation?',
-        a: 'Setelah menyelesaikan jalur pembelajaran di kokpit Akademi, sertifikat digital bernomor unik dari Digital Art House LTD otomatis terbuka.',
+        a: 'Setelah menyelesaikan jalur pembelajaran di kokpit Akademi, sertifikat digital bernomor unik dari Digital Art House (Komunitas Desain & Teknologi) otomatis terbuka.',
       },
     ] satisfies FaqItem[],
     finalKicker: 'Mulai Belajar Terarah',

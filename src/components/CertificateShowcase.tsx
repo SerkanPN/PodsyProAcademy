@@ -10,8 +10,8 @@ const CERT_COPY = {
     kicker: 'Flagship Program Credential',
     title: 'Certificate of Participation',
     subtitle:
-      'Every student who completes the 365-Day Guided Program receives a personalized Certificate of Participation issued by Digital Art House LTD (United Kingdom) — proving hands-on mastery of modern digital store systems.',
-    docIssuer: 'Digital Art House LTD · United Kingdom',
+      'Every student who completes the 365-Day Guided Program receives a personalized Certificate of Participation issued by Digital Art House (Design & Technology Community) — proving hands-on mastery of modern digital store systems.',
+    docIssuer: 'Digital Art House · Design & Tech Community',
     docAcademy: 'Podsy Pro Digital Art Academy',
     docLabel: 'Official Certificate of Participation',
     docPresentedTo: 'This certifies that',
@@ -32,8 +32,8 @@ const CERT_COPY = {
         desc: 'High-resolution digital document ready to attach to client proposals, agencies, and social profiles.',
       },
       {
-        title: 'UK Company Issued',
-        desc: 'Formally issued by Digital Art House LTD (United Kingdom) upon completion.',
+        title: 'Community Issued',
+        desc: 'Issued directly by Digital Art House (Design & Technology Community) upon completion.',
       },
       {
         title: 'Included With Enrollment',
@@ -48,10 +48,10 @@ const CERT_COPY = {
     kicker: 'Programın Öne Çıkan Değeri',
     title: 'Katılım Sertifikası',
     subtitle:
-      '365 Günlük Rehber Programı tamamlayan her öğrenci, Digital Art House LTD (Birleşik Krallık) tarafından düzenlenen kişiye özel Katılım Sertifikasına hak kazanır. Bu belge, uçtan uca dijital mağaza kurulum ve otomasyon sürecini tamamladığınızı resmen belgeler.',
-    docIssuer: 'Digital Art House LTD · Birleşik Krallık',
+      '365 Günlük Rehber Programı tamamlayan her öğrenci, Digital Art House (Tasarım ve Teknoloji Topluluğu) tarafından düzenlenen kişiye özel Katılım Sertifikasına hak kazanır. Bu belge, uçtan uca dijital mağaza kurulum ve otomasyon sürecini tamamladığınızı belgeler.',
+    docIssuer: 'Digital Art House · Tasarım ve Teknoloji Topluluğu',
     docAcademy: 'Podsy Pro Digital Art Academy',
-    docLabel: 'Resmi Katılım Sertifikası',
+    docLabel: 'Katılım Sertifikası',
     docPresentedTo: 'Bu belge aşağıda adı geçen katılımcıya verilmiştir',
     docStudentPlaceholder: 'Adınız Soyadınız',
     docBody:
@@ -70,8 +70,8 @@ const CERT_COPY = {
         desc: 'Yüksek çözünürlüklü dijital tasarım; özgeçmiş, LinkedIn ve müşteri sunumlarınızda paylaşmaya hazır.',
       },
       {
-        title: 'Birleşik Krallık Şirket Onaylı',
-        desc: 'Program sonunda Digital Art House LTD (UK) tarafından resmi olarak düzenlenir.',
+        title: 'Topluluk Onaylı Belge',
+        desc: 'Program sonunda Digital Art House (Tasarım ve Teknoloji Topluluğu) tarafından düzenlenir.',
       },
       {
         title: 'Üyeliğe Ücretsiz Dâhil',
@@ -86,8 +86,8 @@ const CERT_COPY = {
     kicker: 'Nilai Utama Program',
     title: 'Certificate of Participation',
     subtitle:
-      'Setiap siswa yang menyelesaikan Program Terpandu 365 Hari berhak menerima Certificate of Participation resmi yang diterbitkan oleh Digital Art House LTD (Inggris Raya) sebagai bukti penguasaan sistem toko digital.',
-    docIssuer: 'Digital Art House LTD · Inggris Raya',
+      'Setiap siswa yang menyelesaikan Program Terpandu 365 Hari berhak menerima Certificate of Participation yang diterbitkan oleh Digital Art House (Komunitas Desain & Teknologi) sebagai bukti penguasaan sistem toko digital.',
+    docIssuer: 'Digital Art House · Komunitas Desain & Teknologi',
     docAcademy: 'Podsy Pro Digital Art Academy',
     docLabel: 'Certificate of Participation',
     docPresentedTo: 'Diberikan dengan bangga kepada',
@@ -108,8 +108,8 @@ const CERT_COPY = {
         desc: 'Dokumen digital resolusi tinggi yang siap dilampirkan di CV, LinkedIn, maupun profil bisnis.',
       },
       {
-        title: 'Diterbitkan Perusahaan Inggris',
-        desc: 'Diterbitkan secara resmi oleh Digital Art House LTD (United Kingdom) saat program selesai.',
+        title: 'Diterbitkan Komunitas',
+        desc: 'Diterbitkan langsung oleh Digital Art House (Komunitas Desain & Teknologi) saat program selesai.',
       },
       {
         title: 'Sudah Termasuk di Paket',
@@ -204,7 +204,7 @@ export function CertificateShowcase({ locale }: CertificateShowcaseProps) {
                       {c.docSignLabel}
                     </p>
                     <p className="mt-1 font-display text-base font-bold italic text-amber-100">
-                      Digital Art House LTD
+                      Digital Art House
                     </p>
                   </div>
 

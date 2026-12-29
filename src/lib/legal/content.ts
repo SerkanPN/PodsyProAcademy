@@ -47,24 +47,24 @@ const LEGAL_UI_LABELS: Record<
   en: {
     backToHome: 'Back to overview',
     effectiveLabel: 'Effective Date',
-    entityLabel: 'Legal Operator',
-    entityValue: 'Digital Art House LTD (United Kingdom)',
+    entityLabel: 'Community & Operator',
+    entityValue: 'Digital Art House — Design & Technology Community',
     contactLabel: 'Official Contact',
     otherPolicies: 'All Legal & Compliance Policies',
   },
   tr: {
     backToHome: 'Ana sayfaya dön',
     effectiveLabel: 'Yürürlük Tarihi',
-    entityLabel: 'Yasal İşletmeci',
-    entityValue: 'Digital Art House LTD (Birleşik Krallık)',
+    entityLabel: 'Topluluk ve İşletmeci',
+    entityValue: 'Digital Art House — Tasarım ve Teknoloji Topluluğu',
     contactLabel: 'Resmî İletişim',
     otherPolicies: 'Tüm Yasal ve Uyum Politikaları',
   },
   id: {
     backToHome: 'Kembali ke beranda',
     effectiveLabel: 'Tanggal Berlaku',
-    entityLabel: 'Operator Hukum',
-    entityValue: 'Digital Art House LTD (Inggris Raya)',
+    entityLabel: 'Komunitas & Pengelola',
+    entityValue: 'Digital Art House — Komunitas Desain & Teknologi',
     contactLabel: 'Kontak Resmi',
     otherPolicies: 'Semua Kebijakan Hukum & Kepatuhan',
   },
@@ -75,67 +75,65 @@ export function getLegalUiLabels(locale: string) {
   return LEGAL_UI_LABELS.en;
 }
 
-const EFFECTIVE_DATE = '2026-01-01';
+const EFFECTIVE_DATE = '2026-03-01';
 
 const EN_DOCS: Record<LegalSlug, LegalDocument> = {
   terms: {
     slug: 'terms',
     title: 'Terms of Service',
     subtitle:
-      'Governing terms for access to Podsy Pro Digital Art Academy programs, workflow applications, templates, and member resources.',
+      'Binding participation, access, anti-fraud, and liability terms governing Podsy Pro Digital Art Academy and all tools provided by Digital Art House.',
     effectiveDate: EFFECTIVE_DATE,
     sections: [
       {
-        heading: '1. Agreement & Operator Identity',
+        heading: '1. Community Identity & Binding Acceptance',
         paragraphs: [
-          'These Terms of Service constitute a legally binding agreement between you and Digital Art House LTD, a company registered in the United Kingdom ("Company", "we", "us"), operating Podsy Pro Digital Art Academy at podsy.pro.',
-          'By creating an account, submitting a payment, or accessing any digital training module, software workflow, or resource library, you confirm that you are at least 18 years old and agree to comply with these Terms and all policies linked in our footer.',
+          'These Terms of Service form a strict, legally binding agreement between you ("Member", "User", or "Affiliate") and Digital Art House, an independent Design & Technology Community ("Digital Art House", "Community", "we", "us"), operating the Podsy Pro Digital Art Academy ecosystem at podsy.pro and its subdomains.',
+          'Digital Art House is a design and technology community—not a university, licensed financial advisor, brokerage, or third-party marketplace representative. By creating an account, registering an affiliate profile, submitting a payment or transfer receipt, or accessing any lesson, template, or web tool, you represent that you are at least 18 years old and irrevocably accept these Terms together with our Refund Policy, Acceptable Use & Anti-Fraud Policy, Earnings Disclaimer, Privacy Policy, and Affiliate Agreement.',
         ],
       },
       {
-        heading: '2. Scope of License & Permitted Use',
+        heading: '2. Strict Individual License & Revocation Rights',
         paragraphs: [
-          'Upon verified payment, we grant you a limited, non-exclusive, non-transferable, revocable license to access the specific tier of educational content, templates, and automation workflows assigned to your account.',
-          'Access is strictly individual and assigned per active member account. Purchasing a seat grants usage rights only—it does not transfer ownership of our curriculum, video lessons, source code, brand marks, or proprietary templates.',
+          'Upon verified payment confirmation, Digital Art House grants you a limited, personal, non-exclusive, non-transferable, non-sublicensable, and revocable license to access the specific tier of educational content, templates, and browser tools assigned to your account.',
+          'Purchasing access grants strictly personal usage rights only. All intellectual property—including curriculum structure, videos, 365-day workflows, generator applications, prompts, templates, source code, and brand assets—remains the exclusive property of Digital Art House.',
         ],
         bullets: [
-          'You may use the workflow and templates to operate your own independent online store.',
-          'You may not resell, sublicense, share credentials, record, mirror, or redistribute any course material or software output.',
-          'Attempting to bypass access controls, scrape content, or reverse-engineer our web tools will result in immediate termination without refund.',
+          'One account equals one individual user. Credential sharing, group-buys, account resale, or simultaneous multi-location access is strictly prohibited.',
+          'Recording, scraping, mirroring, redistributing, or republishing any course module, template, or software workflow is a material breach triggering immediate permanent termination without refund.',
+          'Digital Art House reserves the unilateral right to suspend or permanently revoke access without prior notice or refund upon detecting fraud, payment disputes, abusive conduct, or policy violations.',
         ],
       },
       {
-        heading: '3. Pricing, Billing & Direct Third-Party Costs',
+        heading: '3. Digital Performance, Final Sale & Waiver of Withdrawal Rights',
         paragraphs: [
-          'Program tuition is displayed in supported currencies (USD, TRY, or IDR) prior to purchase. Payment may be processed through authorized online payment channels or verified bank transfer with manual receipt confirmation.',
-          'Academy tuition covers only our educational program and included platform tools. External third-party expenses—such as Etsy shop registration fees (approximately $22–$25 USD paid directly to Etsy), domain names, print-on-demand production costs, or optional company formation services—are paid directly to those providers and are not included in tuition.',
+          'All Podsy Pro memberships, curriculum libraries, templates, and browser-based software workspaces are non-tangible digital services and digital content made available immediately upon verification.',
+          'By completing checkout or submitting payment verification, you expressly request immediate digital performance and irrevocably waive any statutory right of withdrawal or cooling-off period once your account access is activated or any digital asset, lesson, or tool becomes accessible.',
         ],
       },
       {
-        heading: '4. Certificates & Non-Academic Status',
+        heading: '4. Payment Verification, Fraud Prevention & Binding Audit Evidence',
         paragraphs: [
-          'Upon completing required milestones, members may receive a Certificate of Participation issued by Digital Art House LTD. This certificate recognizes practical workshop completion only and is not a government-accredited diploma, academic degree, or licensed professional credential.',
+          'Program contributions are displayed in supported currencies (USD, TRY, or IDR) prior to submission. External third-party costs—including Etsy shop fees, domain fees, print-on-demand production costs, or tax filings—are paid directly to those third parties and are never included.',
+          'To protect our community against fraud and abusive disputes, our servers automatically record and cryptographically retain binding transaction evidence, including IP address, timestamps, accepted policy versions, consent checkbox logs, receipt file SHA-256 hashes, and account/tool access telemetry.',
+        ],
+        bullets: [
+          'Submitting forged, edited, duplicated, or previously used payment receipts or transaction IDs (TXIDs) results in immediate permanent ban and blacklisting.',
+          'You expressly agree that Digital Art House server logs, consent timestamps, IP logs, and access telemetry constitute conclusive, binding proof of authorization and full digital delivery in any bank, card network, payment processor, or legal dispute.',
         ],
       },
       {
-        heading: '5. Account Security & Suspension',
+        heading: '5. Certificates & Non-Academic Status',
         paragraphs: [
-          'You are responsible for maintaining the confidentiality of your login credentials and all activity conducted through your account. Notify support@podsy.pro immediately if you suspect unauthorized access.',
-          'We reserve the right to suspend or permanently close accounts that violate these Terms, our Acceptable Use & IP Policy, or initiate fraudulent chargebacks without contacting support first.',
+          'Eligible members who complete required milestones may unlock a digital Certificate of Participation issued by Digital Art House (Design & Technology Community). This certificate recognizes practical community participation only and is not a government-accredited diploma, university degree, or state license.',
         ],
       },
       {
-        heading: '6. Limitation of Liability & Disclaimers',
+        heading: '6. Strict Limitation of Liability & Indemnification',
         paragraphs: [
-          'All educational content and software workflows are provided on an "as is" and "as available" basis without warranties of uninterrupted uptime or specific commercial outcomes. To the fullest extent permitted by applicable law, Digital Art House LTD shall not be liable for indirect, incidental, consequential, or lost-profit damages, including marketplace account suspensions caused by third-party policy violations.',
-          'Our aggregate liability for any claim arising from your use of the service shall not exceed the total amount paid by you to the Company during the 12 months preceding the claim.',
-        ],
-      },
-      {
-        heading: '7. Governing Law & Updates',
-        paragraphs: [
-          'These Terms are governed by and construed in accordance with the laws of England and Wales, without regard to conflict-of-law principles. Any dispute that cannot be resolved amicably through support shall be subject to the exclusive jurisdiction of the courts of England and Wales.',
-          'We may revise these Terms periodically. Updated versions take effect upon publication on this page with an updated effective date.',
+          'Podsy Pro and all community tools are provided strictly "AS IS" and "AS AVAILABLE" without warranties of any kind, express or implied, including merchantability, fitness for a particular purpose, or uninterrupted availability.',
+          'To the maximum extent permitted by applicable law, Digital Art House and its contributors shall never be liable for indirect, incidental, punitive, or consequential damages, lost profits, store suspensions, marketplace policy changes, or lost data. Total aggregate liability for any claim arising out of or related to the platform shall in no event exceed the exact net amount actually paid by you to Digital Art House during the thirty (30) days immediately preceding the event giving rise to the claim.',
+          'You agree to indemnify and hold harmless Digital Art House and its community operators from any claim, penalty, chargeback fee, copyright complaint, or legal cost arising from your store operations, marketing statements, or breach of these Terms.',
         ],
       },
     ],
@@ -144,139 +142,102 @@ const EN_DOCS: Record<LegalSlug, LegalDocument> = {
     slug: 'privacy',
     title: 'Privacy Policy',
     subtitle:
-      'How Digital Art House LTD collects, protects, processes, and retains personal data in line with UK GDPR and Indonesian PDP principles.',
+      'How Digital Art House collects, secures, and retains account, affiliate, and anti-fraud audit data.',
     effectiveDate: EFFECTIVE_DATE,
     sections: [
       {
         heading: '1. Data We Collect',
         paragraphs: [
-          'We collect only the information necessary to authenticate your account, verify enrollment payments, provide learning access, and respond to support requests.',
+          'Digital Art House collects only the data required to deliver platform access, verify payments, manage affiliate commissions, and maintain strict security against fraud.',
         ],
         bullets: [
-          'Identity & Account Data: full name, email address, chosen language preference, referral identifier, and assigned membership tier.',
-          'Transaction & Verification Data: selected plan, currency, amount, transfer reference notes, and uploaded payment receipt images/PDFs when manual verification is used.',
-          'Technical & Usage Data: essential session tokens, login timestamps, lesson completion progress, and security audit metadata.',
+          'Identity & Account Data: full name, email address, phone/WhatsApp number, preferred language, and optional store handles or social media channels.',
+          'Payment & Affiliate Verification Data: payment references, uploaded transfer receipts, receipt SHA-256 cryptographic hashes, and affiliate payout destination details (e.g., bank, Payoneer, e-wallet, or USDT address).',
+          'Security & Anti-Fraud Telemetry: signup and login IP addresses, user-agent headers, policy consent timestamps, accepted terms version numbers, referral attribution logs, and workspace access timestamps.',
         ],
       },
       {
-        heading: '2. How We Use Your Information',
+        heading: '2. Lawful Purposes of Processing',
         paragraphs: [
-          'We process your personal data strictly on lawful grounds (contract performance, legal obligation, and legitimate interest) to:',
-        ],
-        bullets: [
-          'Create and authenticate your member session across our learning ecosystem.',
-          'Verify manual or online payments, prevent fraud, and maintain accounting records.',
-          'Deliver course updates, security notifications, and customer support responses.',
-          'Improve curriculum clarity and platform reliability without selling personal data to third parties.',
+          'Your data is processed strictly for: (a) provisioning and securing your account and workspace tools, (b) manually or automatically verifying payments and preventing duplicate/forged receipts, (c) calculating and paying 30-day affiliate commissions and blocking self-referrals, (d) sending transactional operational emails, and (e) defending Digital Art House against chargebacks, fraud, and legal claims.',
+          'We never sell, rent, or trade member or affiliate personal data to third-party data brokers.',
         ],
       },
       {
-        heading: '3. Storage, Encryption & Third-Party Processors',
+        heading: '3. Security Retention & Chargeback Evidence Exception',
         paragraphs: [
-          'Authentication, structured data, and uploaded verification receipts are hosted using Supabase infrastructure with encryption in transit (TLS) and at rest. Manual payment receipts are stored in private access-restricted buckets accessible solely to authorized billing personnel for verification purposes.',
-          'We never store raw payment card numbers or banking passwords on our servers. We do not sell, rent, or trade your personal information to data brokers or advertising networks.',
-        ],
-      },
-      {
-        heading: '4. Data Retention',
-        paragraphs: [
-          'Active account data is retained while your membership remains open. Payment and invoice verification records are retained for up to 7 years where required by tax, accounting, and dispute-prevention obligations.',
-        ],
-      },
-      {
-        heading: '5. Your Privacy Rights',
-        paragraphs: [
-          'Depending on your jurisdiction (including the United Kingdom, EEA, Turkey, and Indonesia), you have the right to request access to, correction of, restriction of, portability of, or deletion of your personal data, subject to statutory record-keeping requirements.',
-          'To exercise any privacy right, email support@podsy.pro from your registered account address. We verify identity and respond within 30 calendar days.',
+          'Account data is stored on encrypted cloud infrastructure with role-based access controls and server-side authorization. You may request access, correction, or account closure by emailing support@podsy.pro.',
+          'Important Legal Retention Exception: Even if you request account deletion, Digital Art House reserves the right to retain anonymized or minimal legal audit records—including consent logs, IP addresses, payment references, receipt hashes, and access timestamps—for as long as reasonably required to prevent repeat fraud, enforce permanent bans, reconcile affiliate accounting, or defend against payment disputes and chargebacks.',
         ],
       },
     ],
   },
   refund: {
     slug: 'refund',
-    title: 'Refund & Cancellation Policy',
+    title: 'Refund, Cancellation & Chargeback Policy',
     subtitle:
-      'Clear eligibility rules, dispute resolution steps, and cancellation terms for digital education and software access.',
+      'Strict final-sale rules for immediately delivered digital access, narrow technical exceptions, and zero-tolerance chargeback protection.',
     effectiveDate: EFFECTIVE_DATE,
     sections: [
       {
-        heading: '1. Nature of Digital Products',
+        heading: '1. Strict Final-Sale Rule for Digital Access',
         paragraphs: [
-          'Podsy Pro Digital Art Academy delivers intangible digital services—including proprietary video training, downloadable templates, prompt frameworks, and web-based workflow tools—that cannot be physically returned once unlocked.',
+          'Because Podsy Pro provides immediate access to proprietary digital curriculum, downloadable templates, 365-day workflows, niche datasets, and browser-based generator applications that cannot be physically returned once viewed or unlocked, ALL APPROVED SALES ARE FINAL AND NON-REFUNDABLE.',
+          'Once your account is activated, your membership role is upgraded, or any digital asset, lesson, template, or tool is made accessible to your account, you expressly waive any statutory withdrawal, cooling-off, or cancellation right (including EU Consumer Rights Directive Art. 16(m), Turkish Distance Contracts Regulation Art. 15/ğ, and applicable digital commerce finality rules).',
         ],
       },
       {
-        heading: '2. When Refunds Are NOT Available',
+        heading: '2. Situations Strictly Ineligible for Refund',
         paragraphs: [
-          'Once a payment is verified and digital access has been provisioned to your account, tuition fees are generally non-refundable. In particular, refunds are not granted for:',
+          'To protect our community and prevent digital piracy ("buy-download-refund" abuse), refunds are strictly denied in all of the following cases:',
         ],
         bullets: [
-          'Change of mind or lack of personal time after access has been unlocked.',
-          'Disagreement with standard marketplace rules (such as Etsy verification fees or 90-day settlement holds).',
-          'Third-party store suspensions resulting from trademark infringement, VPN usage, or policy violations.',
-          'External expenses paid directly to third-party vendors (Etsy, Printify, LLC agents, banks, or payment apps).',
+          'Change of mind, lack of time, personal scheduling conflicts, or choosing not to log in after access has been granted.',
+          'Any account that has logged in, viewed lessons, opened software studios, exported templates, or accessed member resources.',
+          'Dissatisfaction with personal store revenue, Etsy account verification outcomes, third-party marketplace fees, or third-party store suspensions.',
+          'Accounts terminated or suspended for credential sharing, scraping, piracy, forged receipts, abusive conduct, or violation of our Terms.',
         ],
       },
       {
-        heading: '3. Eligible Refund Exceptions',
+        heading: '3. Exclusive Narrow Technical Exceptions',
         paragraphs: [
-          'We review refund requests fairly and approve full or partial refunds in the following verified situations:',
+          'A refund or credit adjustment may be considered solely at Digital Art House’s verified discretion in only two strictly documented circumstances:',
         ],
         bullets: [
-          'Duplicate Billing: accidental double payment for the same plan tier.',
-          'Verified Technical Failure: a documented platform defect on our side that prevents access to purchased core modules and remains unresolved for more than 7 business days after support is notified.',
-          'Non-Delivery Prior to Activation: if you cancel a pending order before account access is provisioned.',
+          'Verified Duplicate Payment: You were demonstrably charged twice for the exact same membership tier on the same account due to a processing error, reported within 7 calendar days with proof of both transactions.',
+          'Unresolved Non-Activation Failure: Your verified payment was received by us, zero account access was ever activated, and our support team fails to restore access within 72 business hours after receiving your written notice at support@podsy.pro.',
         ],
       },
       {
-        heading: '4. Dispute Resolution & Chargeback Policy',
+        heading: '4. Zero-Tolerance Chargeback & Payment Dispute Shield',
         paragraphs: [
-          'Before opening a bank dispute or card chargeback, you agree to contact support@podsy.pro with your account email, transaction reference, and a clear description of the issue. Our team responds within 24 hours and aims to resolve billing inquiries within 7 calendar days.',
-          'Approved refunds are issued back to the original payment method within 5–10 business days depending on bank clearing cycles. Filing an unverified chargeback for delivered access may result in immediate account suspension while the dispute is formally contested.',
+          'Initiating an unauthorized bank chargeback, card reversal, or false "item not received / unauthorized transaction" claim after submitting payment and receiving digital access is a severe breach of contract and constitutes payment fraud.',
         ],
-      },
-      {
-        heading: '5. Cancellations & One-Time Plans',
-        paragraphs: [
-          'One-time enrollment tiers do not auto-renew and require no cancellation. If you enroll in any recurring optional plan in the future, you may request cancellation prior to the next billing date by emailing support@podsy.pro; access remains active until the end of the paid period.',
+        bullets: [
+          'Immediate Permanent Termination: Any dispute or chargeback triggers immediate revocation of platform access, certificates, and all pending or approved affiliate commissions.',
+          'Binding Evidence Submission: We will submit your complete cryptographic audit dossier—including checkout IP address, timestamped consent logs, accepted waiver checkboxes, receipt hash, and account/tool access logs—directly to your bank or payment processor to contest and defeat the dispute.',
+          'Dispute Cost & Fraud Blacklisting: The disputing user remains responsible for any chargeback administration fees incurred, and their identity, email, phone, and IP fingerprint are permanently blacklisted across all Digital Art House services.',
         ],
       },
     ],
   },
   cookies: {
     slug: 'cookies',
-    title: 'Cookie Policy',
+    title: 'Cookie & Tracking Policy',
     subtitle:
-      'Transparent disclosure of essential cookies and browser storage required for secure authentication and language preferences.',
+      'Essential authentication, security, language, and referral attribution storage used on podsy.pro.',
     effectiveDate: EFFECTIVE_DATE,
     sections: [
       {
-        heading: '1. What Are Cookies?',
+        heading: '1. Strictly Necessary & Security Cookies',
         paragraphs: [
-          'Cookies are small text files stored by your browser when you visit a website. We keep cookie usage strictly minimal to operate authentication safely and remember your selected interface language.',
+          'Podsy Pro uses essential first-party cookies and local browser storage to maintain authenticated sessions, remember your chosen language (EN / TR / ID) and theme, enforce CSRF/rate-limit security protections, and prevent unauthorized account sharing.',
         ],
       },
       {
-        heading: '2. Strictly Necessary Cookies',
+        heading: '2. Affiliate Referral Attribution',
         paragraphs: [
-          'We use essential, first-party cookies that cannot be disabled without breaking core account login functionality:',
-        ],
-        bullets: [
-          'Authentication Session Cookie (scoped to .podsy.pro in production): maintains your signed-in session securely via Supabase SSR.',
-          'CSRF & Security Cookies: protect login forms and payment notice submissions against unauthorized cross-site requests.',
-          'Locale Preference Cookie (NEXT_LOCALE): remembers whether you browse in English (EN), Turkish (TR), or Indonesian (ID).',
-        ],
-      },
-      {
-        heading: '3. No Invasive Advertising Trackers',
-        paragraphs: [
-          'Podsy Pro does not sell browsing profiles or deploy intrusive third-party retargeting cookies on our authenticated member workspace. If optional analytics are ever enabled on public pages, they will be configured in privacy-preserving mode.',
-        ],
-      },
-      {
-        heading: '4. Managing Cookies',
-        paragraphs: [
-          'You can clear or block cookies through your browser settings at any time. Blocking strictly necessary cookies will prevent you from signing into your member account and accessing protected training modules.',
+          'When you visit podsy.pro, join.podsy.pro, or form.podsy.pro through a partner link containing a ?ref= code, we may store that referral code temporarily so the referring partner is properly credited if you later complete a verified enrollment. Blocking essential cookies may prevent login or referral attribution from functioning properly.',
         ],
       },
     ],
@@ -285,123 +246,89 @@ const EN_DOCS: Record<LegalSlug, LegalDocument> = {
     slug: 'delivery',
     title: 'Digital Delivery Policy',
     subtitle:
-      'How and when your Podsy Pro Digital Art Academy access, tools, and resources are delivered electronically.',
+      'Exact rules defining how and when digital access is delivered and legally completed.',
     effectiveDate: EFFECTIVE_DATE,
     sections: [
       {
-        heading: '1. Electronic Delivery Only',
+        heading: '1. 100% Electronic Fulfillment',
         paragraphs: [
-          'All products sold on podsy.pro are 100% digital educational programs, downloadable files, and web-based tools. No physical books, USB drives, prints, or merchandise are shipped by Digital Art House LTD.',
+          'All Podsy Pro memberships, curriculum modules, 365-day workflows, generator applications, templates, and digital certificates are delivered strictly online through podsy.pro and its official subdomains. No physical goods are shipped.',
         ],
       },
       {
-        heading: '2. Activation Timeline',
+        heading: '2. Verification Window & Completion of Delivery',
         paragraphs: [
-          'Delivery times depend on the payment verification method selected at checkout:',
-        ],
-        bullets: [
-          'Verified Manual Bank Transfers: reviewed by our billing team during support hours (Mon–Sat, 09:00–18:00 WIB). Standard activation occurs within 24 hours of receipt submission.',
-          'Automated Online Gateways (when enabled): access is typically provisioned within minutes of successful payment confirmation webhook receipt.',
+          'For bank transfers, e-wallet transfers, or crypto/manual payment verifications, activations are typically completed within 1 to 24 hours after our verification team validates the authentic receipt against incoming funds.',
+          'Legal Completion of Delivery: Digital delivery is legally complete at the exact timestamp our system upgrades your account role to active membership and sends your access confirmation email or dashboard unlock—regardless of when you choose to sign in or how many modules you consume.',
         ],
       },
       {
-        heading: '3. Confirmation & Access Instructions',
+        heading: '3. Accurate Contact & Receipt Integrity',
         paragraphs: [
-          'Once activated, your account status upgrades automatically and you can view your payment history inside your personal Dashboard after signing in at podsy.pro/login. All videos, templates, and workflow tools are accessed directly through your browser.',
-        ],
-      },
-      {
-        heading: '4. Direct Third-Party Setup Fees Excluded',
-        paragraphs: [
-          'Electronic delivery of our program does not include third-party service activations. Etsy shop registration fees, print-on-demand order fulfillment, optional LLC filings, and bank account verification requirements remain your responsibility and are settled directly with those external platforms.',
-        ],
-      },
-      {
-        heading: '5. Missing Access Support',
-        paragraphs: [
-          'If more than 24 hours have passed since submitting a valid payment receipt and your account has not been activated, please email support@podsy.pro with your registered email address and payment reference number.',
+          'You are solely responsible for providing a valid, accessible email address and genuine, unaltered payment proof. Submitting forged, cropped, manipulated, or recycled transfer receipts results in permanent rejection without activation and immediate anti-fraud blacklisting.',
         ],
       },
     ],
   },
   'acceptable-use': {
     slug: 'acceptable-use',
-    title: 'Acceptable Use & IP Policy',
+    title: 'Acceptable Use, IP & Anti-Fraud Policy',
     subtitle:
-      'Rules protecting original creative work, intellectual property, community safety, and marketplace compliance.',
+      'Strict community rules protecting Digital Art House intellectual property, platform integrity, and genuine members.',
     effectiveDate: EFFECTIVE_DATE,
     sections: [
       {
-        heading: '1. Zero Tolerance for Piracy & Account Sharing',
+        heading: '1. Zero-Tolerance Prohibited Activities',
         paragraphs: [
-          'Every video lesson, curriculum document, listing wizard prompt, PDF template, and software tool inside Podsy Pro is protected by copyright and intellectual property law owned or licensed by Digital Art House LTD.',
+          'Every member, visitor, and affiliate must strictly refrain from any of the following prohibited actions:',
         ],
         bullets: [
-          'Sharing login credentials with third parties or running group-buy accounts is strictly prohibited.',
-          'Downloading, screen-recording, leaking, reselling, or uploading our lessons or templates to external forums, Telegram/WhatsApp groups, or marketplaces is prohibited.',
-          'Automated scraping, bot access, or excessive API abuse of platform utilities will trigger permanent termination.',
+          'Account Sharing & Group-Buys: Sharing passwords, cookies, or active sessions with third parties, agencies, or group-buy pools.',
+          'Piracy & Redistribution: Copying, screen-recording, scraping, mirroring, reselling, or leaking Podsy Pro lessons, 365-day checklists, templates, niche datasets, or software outputs.',
+          'Payment & Receipt Fraud: Uploading edited screenshots, fake bank confirmations, replayed TXIDs, stolen payment instruments, or initiating fraudulent chargebacks.',
+          'Affiliate Manipulation: Self-referrals (matching email, phone, IP, device, or payout account), cookie stuffing, brand-bidding on "Podsy Pro" or "Digital Art House", fake income claims, or spam.',
+          'Technical Abuse: Attempting to bypass paywalls, probe APIs, automate bulk requests, reverse-engineer tools, or disrupt server stability.',
         ],
       },
       {
-        heading: '2. Marketplace Red Lines & Trademark Safety',
+        heading: '2. Intellectual Property Ownership',
         paragraphs: [
-          'Members agree to use our training and workflow systems ethically and in strict compliance with Etsy, Amazon, Shopee, and applicable intellectual property laws.',
-        ],
-        bullets: [
-          'Do not generate or sell artwork containing copyrighted characters, celebrity likenesses, protected logos, brand names, or trademarked phrases.',
-          'Do not use deceptive VPNs, falsified identities, or prohibited automation bots to evade platform safeguards.',
+          'You retain ownership of original digital designs you independently create for your own online store using our tools. However, you obtain zero ownership rights over the Podsy Pro platform, software source code, training curriculum, or Digital Art House branding. You are strictly responsible for ensuring your store listings do not infringe any third-party trademarks or copyrights.',
         ],
       },
       {
-        heading: '3. Community Conduct',
+        heading: '3. Immediate Enforcement Without Refund',
         paragraphs: [
-          'Harassment, spam, unsolicited affiliate dumping, misleading income claims, or illegal solicitation within any member discussion area are prohibited and may lead to immediate removal without refund.',
-        ],
-      },
-      {
-        heading: '4. Copyright & Takedown Notices',
-        paragraphs: [
-          'If you believe content hosted on our domain infringes your copyright or trademark, send a detailed written notice including proof of ownership and the exact URL to support@podsy.pro for prompt review.',
+          'Any breach of this policy authorizes Digital Art House to immediately suspend or permanently terminate your account, invalidate issued certificates, forfeit all unpaid affiliate commissions, block associated IP/device fingerprints, and pursue full recovery of actual damages and legal costs where warranted.',
         ],
       },
     ],
   },
   disclaimer: {
     slug: 'disclaimer',
-    title: 'Earnings & Income Disclaimer',
+    title: 'Earnings, Income & Independence Disclaimer',
     subtitle:
-      'Realistic expectations, financial risk disclosures, and independent brand notices for prospective students.',
+      'Transparent disclosure of zero income guarantees and strict independence from third-party marketplaces.',
     effectiveDate: EFFECTIVE_DATE,
     sections: [
       {
-        heading: '1. No Guaranteed Earnings',
+        heading: '1. No Guaranteed Income or Profit',
         paragraphs: [
-          'Podsy Pro Digital Art Academy provides structured education, workflow tools, and repeatable operating playbooks—not a guaranteed income program or investment product. Any revenue figures, order counts, profit margins (such as 80%+ potential margin), or milestone goals (such as the $6,500 USD 1-year target) shown on our site are strictly illustrative scenarios, not promises or typical guaranteed results.',
-          'Your actual results depend entirely on your execution consistency, creative quality, niche selection, local pricing, market demand, customer service, and ongoing marketplace conditions.',
+          'Digital Art House and Podsy Pro provide practical educational frameworks, workflow tools, and community resources. We do NOT promise, imply, or guarantee any specific revenue, profit margin, order volume, or timeframe.',
+          'Any milestone figures, profit calculators, or member examples displayed on our websites are strictly illustrative modeling tools—not predictions or promises of your individual results. Every business carries financial risk, and your outcomes depend exclusively on your own effort, product quality, market demand, pricing, and compliance.',
         ],
       },
       {
-        heading: '2. Marketplace Payout & Cash Flow Reality',
+        heading: '2. Strict Independence From Marketplaces',
         paragraphs: [
-          'Prospective members should review current Etsy Seller Payment policies prior to launching. New marketplace shops commonly experience settlement waiting periods and ongoing fee deductions from incoming balances during early operating months.',
+          'Digital Art House and Podsy Pro are completely independent and are NOT affiliated with, sponsored by, endorsed by, or partnered with Etsy, Inc., Amazon, Shopify, Shopee, Payoneer, or any banking/payment institution.',
+          'Third-party marketplaces independently control seller verification, listing policies, fees, reserves, and shop suspensions. Digital Art House bears zero liability for third-party account actions, fee changes, or algorithm shifts.',
         ],
       },
       {
-        heading: '3. Independent Business & Trademark Notice',
+        heading: '3. Not Financial, Legal, or Tax Advice',
         paragraphs: [
-          'Digital Art House LTD and Podsy Pro Digital Art Academy are completely independent entities. We are NOT affiliated with, sponsored by, endorsed by, or officially partnered with Etsy Inc., Amazon, Shopee, Printify, Bank Jago, Jenius, Payoneer, PayPal, Stripe, or 2Checkout/Verifone. All third-party product names, logos, and brands remain the property of their respective owners.',
-        ],
-      },
-      {
-        heading: '4. Professional & Tax Advice Disclaimer',
-        paragraphs: [
-          'Curriculum sections discussing tax numbers (such as NPWP/NIK), local banking, or optional US LLC structures are provided for general educational orientation only and do not constitute licensed legal, accounting, or tax advice. Always verify your obligations with a qualified professional in your jurisdiction.',
-        ],
-      },
-      {
-        heading: '5. Non-Academic Certificate Notice',
-        paragraphs: [
-          'Certificates issued upon completion of Podsy Pro programs are non-academic Certificates of Participation from Digital Art House LTD (United Kingdom) and carry no government accreditation, university credit, or regulated licensing authority.',
+          'Nothing on podsy.pro constitutes formal legal, accounting, investment, or tax advice. Members and affiliates are solely responsible for declaring their own income and complying with all local tax and business regulations.',
         ],
       },
     ],
@@ -410,126 +337,95 @@ const EN_DOCS: Record<LegalSlug, LegalDocument> = {
     slug: 'ai-disclosure',
     title: 'AI & Automation Disclosure',
     subtitle:
-      'Transparency statement on how artificial intelligence tools are used in our curriculum and recommended seller workflows.',
+      'Transparent explanation of AI-assisted workflows, creative tools, and user review responsibilities.',
     effectiveDate: EFFECTIVE_DATE,
     sections: [
       {
-        heading: '1. Transparent Use of AI-Assisted Tools',
+        heading: '1. How AI Tools Operate Inside Podsy Pro',
         paragraphs: [
-          'In alignment with global consumer transparency standards and Indonesian trade guidance (including Permendag 19/2026 principles regarding commercial transparency), we explicitly disclose that Podsy Pro Digital Art Academy incorporates AI-assisted tools for brainstorming, prompt engineering, layout ideation, translation support, and SEO drafting.',
+          'Selected browser tools, research assistants, mockup generators, and editorial guides within Podsy Pro utilize modern AI and algorithmic automation to accelerate drafting, research, and layout preparation.',
         ],
       },
       {
-        heading: '2. Human Review & Quality Control',
+        heading: '2. Mandatory Human Review & Marketplace Compliance',
         paragraphs: [
-          'AI output is never a substitute for human judgment. Every printable file taught in our curriculum undergoes manual quality checks—verifying 300 DPI print resolution, exact aspect ratios (2:3, 3:4, 4:5, ISO), artifact cleanup, accurate typography, and realistic mockup staging—before being listed on any marketplace.',
-        ],
-      },
-      {
-        heading: '3. Marketplace Disclosure Responsibility',
-        paragraphs: [
-          'Each seller is solely responsible for accurately declaring their creative process and AI assistance on Etsy, Amazon, Shopee, or any other sales channel according to that platform’s current Seller Policy and local consumer protection laws.',
-        ],
-      },
-      {
-        heading: '4. Intellectual Property Safeguards',
-        paragraphs: [
-          'Using AI tools does not exempt a seller from copyright or trademark compliance. Prompts must never intentionally replicate living artists’ protected works, branded characters, or registered trademarks.',
+          'Automated and AI-assisted outputs may occasionally contain inaccuracies or require creative refinement. You are solely responsible for inspecting, customizing, and verifying every design, title, tag, and description prior to publishing, and for complying with Etsy or any other marketplace’s AI disclosure and originality policies.',
         ],
       },
     ],
   },
   affiliate: {
     slug: 'affiliate',
-    title: 'Affiliate Program Rules & Disclosure',
+    title: 'Affiliate Partner Agreement & Payout Rules',
     subtitle:
-      'Binding partner agreement governing referral commissions, 60-day payout cycles (paid 1st–5th), anti-fraud rules, and third-party referral disclosures.',
-    effectiveDate: '2026-02-01',
+      'Open creator partnership terms, 30-day same-day-next-month payout schedule, strict compliance rules, and anti-fraud clawbacks.',
+    effectiveDate: EFFECTIVE_DATE,
     sections: [
       {
-        heading: '1. Program Participation & Agreement',
+        heading: '1. Open Participation Without Paid Enrollment',
         paragraphs: [
-          'By creating a Podsy Pro account or sharing your unique referral code/link, you agree to abide by these Affiliate Program Rules & Disclosure operated by Digital Art House LTD (United Kingdom). Participation is optional and grants a revocable, non-exclusive right to promote Podsy Pro honestly.',
+          'Anyone aged 18 or older—including content creators, community builders, and existing members—may create a free Affiliate Profile directly at podsy.pro/affiliate without purchasing a paid course or student membership.',
+          'Affiliates act strictly as independent promotional partners—never as employees, agents, legal representatives, or co-venturers of Digital Art House.',
         ],
       },
       {
-        heading: '2. Commission Structure & 60-Day Batch Payout Schedule',
+        heading: '2. 30-Day Same-Day-Next-Month Commission Maturity',
         paragraphs: [
-          'Commissions apply exclusively to verified, fully paid new student enrollments attributed to your referral code prior to registration. No commission is earned on unpaid, pending, rejected, duplicated, or refunded orders.',
+          'Eligible commissions are calculated on verified, net paid enrollments attributed to your unique referral link (?ref=CODE) at your active commission rate (default 20%, unless a custom tier is approved by Digital Art House).',
+          'Exact 30-Day Maturity Rule: Every approved referral payment enters a mandatory 30-day verification and anti-chargeback hold. A payment approved on a given calendar day matures and becomes payable on the exact same calendar day of the following month (for example, a payment approved on the 15th becomes payable on the 15th of the next month; end-of-month dates such as the 31st clamp to the final calendar day of the shorter following month).',
         ],
         bullets: [
-          'Mandatory 60-Day Holding Period: Every approved referral commission enters a 60-day clearing window from the date the student’s payment is verified to allow for refund, chargeback, and fraud review.',
-          'Batch Payout Dates (1st–5th of the Payout Month): Matured commissions are paid in consolidated batches every 60 days, strictly between the 1st and 5th calendar day of the applicable payout month (if a date falls on a weekend or UK bank holiday, disbursement proceeds on the next business day).',
-          'Minimum Payout Threshold: A minimum cleared balance equivalent to $50 USD is required to trigger a batch transfer. Smaller balances automatically roll over to the next 60-day payout cycle.',
-          'Accurate Payout Details: Partners must maintain a valid payout method and wallet/bank address inside Account → Profile before the end of the clearing period. Transfers sent to incorrect partner-supplied addresses cannot be recovered.',
+          'Minimum Payout Threshold: Matured commissions are transferred once your eligible payable balance reaches the equivalent of $50 USD (balances below threshold automatically roll over without expiring).',
+          'Supported Payout Channels: Bank Transfer, GoPay, ShopeePay, Payoneer, or USDT (TRC20 / BEP20), subject to accurate payout details provided in your Affiliate Profile.',
+          'Affiliates are solely responsible for verifying their payout destination address and fulfilling their own local tax obligations.',
         ],
       },
       {
-        heading: '3. Strict Anti-Abuse & Prohibited Practices',
+        heading: '3. Strict Promotional Standards & FTC/Consumer Compliance',
         paragraphs: [
-          'To protect the integrity of the academy and honest partners, we enforce zero-tolerance automated and manual anti-fraud screening. Any violation results in immediate suspension and forfeiture of unpaid commissions:',
+          'Protecting the reputation of Digital Art House is mandatory. All affiliate content (Reels, TikToks, YouTube videos, Stories, blogs, or private messages) must remain 100% honest and compliant:',
         ],
         bullets: [
-          'No Self-Referrals or Duplicate Accounts: Using your own referral code—or registering secondary accounts using matching email identities (including +aliases/dot variations), phone numbers, devices, payment wallets, or IP addresses—is strictly forbidden.',
-          'No Disposable Emails or Recycled Receipts: Temporary email addresses and reused/altered transaction references (TXIDs) are automatically blocked and flagged for permanent ban.',
-          'No Brand Bidding or Paid Search Hijacking: Bidding on "Podsy Pro", "podsy.pro", misspellings, or official brand trademarks in search ads (Google, Bing, YouTube, Meta) is prohibited.',
-          'No Spam or Misleading Income Claims: Unsolicited bulk messaging, cookie stuffing, coupon-site scraping, pretending to be official support, or promising guaranteed income violates both these rules and UK consumer standards.',
+          'Mandatory Disclosure: Clearly disclose your affiliate relationship (e.g., #affiliate or #partner) when sharing referral links.',
+          'Zero Fake Income Promises: You must NEVER promise guaranteed income, overnight wealth, "passive income guaranteed", or fabricate fake screenshots/sales dashboards.',
+          'No Brand-Bidding or Impersonation: You may not run paid search ads bidding on "Podsy Pro" or "Digital Art House" keywords, nor impersonate official support accounts.',
         ],
       },
       {
-        heading: '4. Refunds, Chargebacks & Commission Clawbacks',
+        heading: '4. Anti-Fraud Controls, Clawbacks & Commission Forfeiture',
         paragraphs: [
-          'If a referred student cancels prior to activation, receives a refund, or initiates a bank chargeback or payment dispute, the corresponding commission is automatically revoked—or deducted from future payouts if already disbursed.',
+          'Digital Art House enforces automated and manual anti-fraud screening on every referral event. Commissions are strictly voided, reversed, or permanently forfeited under any of the following conditions:',
         ],
-      },
-      {
-        heading: '5. Taxes, Independence & Governing Law',
-        paragraphs: [
-          'Partners act strictly as independent referrers and not employees, agents, or legal representatives of Digital Art House LTD. Each partner is solely responsible for reporting and paying any local income or value-added taxes applicable in their country of residence.',
-          'These rules are governed by the laws of England and Wales. Digital Art House LTD may update commission rates, thresholds, or anti-fraud controls upon notice on this page.',
-        ],
-      },
-      {
-        heading: '6. Third-Party Referral Link Disclosure',
-        paragraphs: [
-          'Certain external links shared inside Podsy Pro resources (such as Etsy 40 free listing invitations, Printify, Bank Jago/Jenius, domain registrars, or optional LLC/Payoneer formation services) may be affiliate links. Digital Art House LTD may receive a referral bonus at zero extra cost to you. Using external referral links is always optional.',
+        bullets: [
+          'Self-Referrals: Referring yourself, your own household, or accounts sharing matching email, phone number, IP address, device fingerprint, or payout details.',
+          'Refunded, Rejected, or Disputed Orders: If a referred buyer cancels, receives a technical refund, uses a forged receipt, or initiates a bank chargeback, the associated commission is automatically clawed back.',
+          'Policy Violation Forfeiture: Engaging in false income claims, spam, cookie stuffing, impersonation, or collusive fraud results in immediate termination of your affiliate profile and permanent forfeiture of all pending and unpaid commissions.',
         ],
       },
     ],
   },
   contact: {
     slug: 'contact',
-    title: 'Contact & Support',
+    title: 'Contact & Community Support',
     subtitle:
-      'Official customer support channels, response times, billing assistance, and legal entity details.',
+      'Official support channels, response schedule, and legal notice contact for Digital Art House.',
     effectiveDate: EFFECTIVE_DATE,
     sections: [
       {
-        heading: '1. Official Support Email',
+        heading: '1. Official Support & Compliance Desk',
         paragraphs: [
-          'For account activation, payment receipt confirmation, technical access issues, refund inquiries, privacy requests, or legal notices, contact our official support desk:',
+          'For account activations, payment receipt verification, affiliate payouts, technical assistance, privacy requests, or formal legal notices, contact us exclusively through our official email address:',
         ],
         bullets: [
-          'Email: support@podsy.pro',
+          'Official Email: support@podsy.pro',
           'Support Hours: Monday – Saturday, 09:00 – 18:00 WIB (UTC+7)',
-          'Standard Response SLA: within 24 hours on business days',
+          'Standard Response Target: Within 24 business hours',
         ],
       },
       {
-        heading: '2. Faster Billing & Access Verification',
+        heading: '2. Community Identity',
         paragraphs: [
-          'To help us resolve payment or account inquiries on the first reply, please include the following information in your message:',
-        ],
-        bullets: [
-          'The exact email address registered to your Podsy Pro account.',
-          'The selected program tier and currency paid (USD, TRY, or IDR).',
-          'Your transfer reference number, payment date, and a brief summary of your request.',
-        ],
-      },
-      {
-        heading: '3. Legal Entity Information',
-        paragraphs: [
-          'Podsy Pro Digital Art Academy is operated by Digital Art House LTD, registered in the United Kingdom. All official written notices should be directed to support@podsy.pro with "Legal Notice" in the subject line.',
+          'Podsy Pro Digital Art Academy is developed and operated by Digital Art House — a global Design & Technology Community. To expedite support or verification, please include your account email, referral code (if applicable), selected plan, and payment reference.',
         ],
       },
     ],
@@ -539,153 +435,164 @@ const EN_DOCS: Record<LegalSlug, LegalDocument> = {
 const TR_DOCS: Record<LegalSlug, LegalDocument> = {
   terms: {
     slug: 'terms',
-    title: 'Hizmet Şartları',
+    title: 'Hizmet Şartları ve Üyelik Sözleşmesi',
     subtitle:
-      'Podsy Pro Digital Art Academy eğitim programları, iş akışı araçları, şablonlar ve üye kaynaklarına erişimi düzenleyen yasal koşullar.',
+      'Digital Art House Tasarım ve Teknoloji Topluluğu tarafından sunulan Podsy Pro Digital Art Academy erişimi, anti-fraud kuralları ve sorumluluk sınırları.',
     effectiveDate: EFFECTIVE_DATE,
     sections: [
       {
-        heading: '1. Sözleşme ve İşletmeci Bilgileri',
+        heading: '1. Topluluk Kimliği ve Bağlayıcı Kabul',
         paragraphs: [
-          'İşbu Hizmet Şartları, Birleşik Krallık’ta kayıtlı Digital Art House LTD ("Şirket") tarafından işletilen podsy.pro / Podsy Pro Digital Art Academy ile sizin aranızda bağlayıcı bir sözleşme oluşturur.',
-          'Hesap oluşturarak, ödeme yaparak veya herhangi bir eğitim modülüne ya da yazılıma erişerek en az 18 yaşında olduğunuzu ve bu şartlar ile alt bilgide yer alan tüm politikaları kabul ettiğinizi beyan edersiniz.',
+          'İşbu Hizmet Şartları, siz ("Üye", "Kullanıcı" veya "İş Ortağı / Affiliate") ile podsy.pro ve alt alan adları üzerinden Podsy Pro Digital Art Academy ekosistemini işleten bağımsız bir Tasarım ve Teknoloji Topluluğu olan Digital Art House ("Digital Art House", "Topluluk", "biz") arasında hukuken bağlayıcı bir sözleşmedir.',
+          'Digital Art House bir ticari şirket, üniversite, finansal danışman veya pazaryeri temsilcisi değil; bir tasarım ve teknoloji topluluğudur. Hesap oluşturarak, affiliate profili açarak, ödeme/dekont bildirerek veya herhangi bir eğitim, şablon ya da yazılıma erişerek en az 18 yaşında olduğunuzu ve işbu Şartlar ile İade Politikası, Anti-Fraud & Kabul Edilebilir Kullanım Politikası, Kazanç Reddi, Gizlilik Politikası ve Affiliate Sözleşmesini gayrikabili rücu kabul ettiğinizi beyan edersiniz.',
         ],
       },
       {
-        heading: '2. Kullanım Lisansı ve Yasaklı Eylemler',
+        heading: '2. Sıkı Bireysel Kullanım Lisansı ve Fesih Yetkisi',
         paragraphs: [
-          'Doğrulanan ödeme sonrasında, seçtiğiniz paket kapsamındaki eğitimlere, şablonlara ve otomasyon araçlarına erişim için kişisel, münhasır olmayan, devredilemez ve iptal edilebilir bir kullanım lisansı tanımlanır.',
-          'Bu lisans mülkiyet devri anlamına gelmez; video içeriklerin, kaynak kodların veya şablonların hakları Şirket’e aittir.',
+          'Ödemeniz doğrulandığında Digital Art House, yalnızca sizin adınıza tanımlı eğitim modülleri, şablonlar ve web tabanlı üretim araçlarına erişim için sınırlı, kişiye özel, devredilemez, alt lisanslanamaz ve geri alınabilir bir kullanım hakkı tanır.',
+          'Üyelik yalnızca bireysel kullanım hakkı sağlar; müfredat, videolar, 365 günlük rehber akışları, yazılım kodları, promptlar, niş verileri ve marka unsurları üzerindeki tüm fikri mülkiyet hakları münhasıran Digital Art House topluluğuna aittir.',
         ],
         bullets: [
-          'Araçları ve şablonları yalnızca kendi bağımsız çevrimiçi mağazanızı yönetmek için kullanabilirsiniz.',
-          'Hesap bilgilerini paylaşmak, içerikleri kaydetmek, kopyalamak, yeniden satmak veya üçüncü kişilere dağıtmak yasaktır.',
-          'Erişim kontrollerini aşmaya veya sistemleri kazımaya (scraping) yönelik girişimler iade yapılmaksızın hesabın derhal kapatılmasına yol açar.',
+          'Bir hesap yalnızca tek bir gerçek kişi tarafından kullanılabilir. Şifre paylaşımı, ortak alım (group-buy), hesap devri veya eşzamanlı çoklu lokasyon paylaşımı kesinlikle yasaktır.',
+          'Herhangi bir ders, şablon, veri seti veya aracın ekran kaydını almak, kopyalamak, kazımak (scraping), yeniden satmak veya sızdırmak sözleşmenin ağır ihlalidir ve iadesiz kalıcı kapatma sebebidir.',
+          'Digital Art House; dolandırıcılık, sahte dekont, haksız chargeback (ters ibraz), hakaret/itibar zedeleme veya kural ihlali tespitinde önceden bildirimde bulunmaksızın erişimi iadesiz sonlandırma hakkını saklı tutar.',
         ],
       },
       {
-        heading: '3. Fiyatlandırma ve Üçüncü Taraf Giderleri',
+        heading: '3. Anında Dijital İfa ve Cayma Hakkından Açık Feragat',
         paragraphs: [
-          'Program ücretleri satın alma öncesinde desteklenen para birimlerinde (USD, TRY veya IDR) açıkça gösterilir. Ödemeler yetkili çevrimiçi ödeme kanalları veya dekont doğrulamalı banka transferi ile alınabilir.',
-          'Eğitim ücreti yalnızca akademi içeriğini ve dâhil edilen platform araçlarını kapsar. Etsy mağaza açılış ücreti (doğrudan Etsy’ye ödenen yaklaşık $22–$25 USD), alan adı, baskı-tedarik (POD) maliyetleri veya isteğe bağlı şirket kurulum giderleri ücrete dâhil değildir.',
+          'Podsy Pro bünyesindeki tüm üyelikler, eğitim içerikleri, dijital şablonlar ve tarayıcı içi araçlar elektronik ortamda anında ifa edilen gayrimaddi dijital içerik ve hizmetlerdir.',
+          'Ödeme adımını tamamlayarak veya ödeme doğrulaması göndererek hizmetin derhâl ifa edilmesini talep etmiş olursunuz. 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve Mesafeli Sözleşmeler Yönetmeliği’nin 15/ğ maddesi (elektronik ortamda anında ifa edilen hizmetler veya tüketiciye anında teslim edilen gayrimaddi mallar) ile uluslararası dijital ticaret istisnaları uyarınca, erişiminizin aktif edildiği andan itibaren cayma hakkınızın bulunmadığını açıkça kabul edersiniz.',
         ],
       },
       {
-        heading: '4. Sertifika Niteliği',
+        heading: '4. Ödeme Doğrulama, Anti-Fraud ve Kesin Delil Sözleşmesi',
         paragraphs: [
-          'Gerekli adımları tamamlayan üyelere Digital Art House LTD tarafından Katılım Sertifikası (Certificate of Participation) verilebilir. Bu belge akademik bir diploma, üniversite derecesi veya devlet onaylı resmî bir ruhsat değildir.',
+          'Program katkı payları işlem öncesinde desteklenen para birimlerinde (USD, TRY veya IDR) şeffaf biçimde gösterilir. Etsy mağaza açılış ücreti, alan adı, baskı/POD giderleri veya vergisel yükümlülükler gibi üçüncü taraf masraflar ilgili kurumlara doğrudan ödenir ve üyeliğe dâhil değildir.',
+          'Topluluğumuzu sahtecilik ve haksız itirazlara karşı korumak amacıyla sunucularımız; kayıt/onay IP adresi, tarih-saat damgaları, onaylanan politika sürümleri, onay kutusu logları, yüklenen dekontların SHA-256 kriptografik özetleri ve panel/araç erişim kayıtlarını otomatik olarak saklar.',
+        ],
+        bullets: [
+          'Üzerinde oynanmış, sahte, kırpılmış veya daha önce başka bir işlemde kullanılmış dekont / işlem kodu (TXID) gönderilmesi kalıcı yasaklama ve kara liste sebebidir.',
+          'Hukuk Muhakemeleri Kanunu (HMK) m. 193 kapsamında kesin delil sözleşmesi niteliğinde olmak üzere; banka itirazları, ters ibraz (chargeback) süreçleri ve tüm uyuşmazlıklarda Digital Art House sunucu loglarının, IP/zaman damgalarının, dekont hash kayıtlarının ve erişim kayıtlarının bağlayıcı ve kesin delil teşkil edeceğini kabul edersiniz.',
         ],
       },
       {
-        heading: '5. Sorumluluk Sınırı ve Uygulanacak Hukuk',
+        heading: '5. Katılım Sertifikası ve Akademik Olmayan Statü',
         paragraphs: [
-          'Eğitim ve araçlar "olduğu gibi" sunulur; kesintisiz çalışma veya belirli bir kazanç garanti edilmez. Üçüncü taraf pazaryeri kurallarının ihlalinden doğan mağaza askıya almalarından Şirket sorumlu tutulamaz.',
-          'İşbu şartlar İngiltere ve Galler hukukuna tabidir; uyuşmazlıkların çözümünde öncelikle support@podsy.pro üzerinden dostane uzlaşma aranır.',
+          'Gerekli aşamaları tamamlayan üyelere Digital Art House (Tasarım ve Teknoloji Topluluğu) tarafından dijital Katılım Sertifikası verilebilir. Bu belge yalnızca uygulamalı topluluk katılımını gösterir; devlet onaylı diploma, üniversite derecesi veya resmî meslek ruhsatı değildir.',
+        ],
+      },
+      {
+        heading: '6. Sorumluluğun Sınırlandırılması ve Tazminat',
+        paragraphs: [
+          'Podsy Pro ve tüm araçlar "OLDUĞU GİBİ" ve "MEVCUT OLDUĞU ŞEKİLDE" sunulur; kesintisiz çalışma, belirli bir ticari sonuç veya gelir elde edileceğine dair açık ya da zımni hiçbir garanti verilmez.',
+          'Yürürlükteki hukukun izin verdiği azami ölçüde, Digital Art House ve topluluk yöneticileri; dolaylı zararlardan, kâr kaybından, pazaryeri mağaza kapanmalarından veya üçüncü taraf platform değişikliklerinden sorumlu tutulamaz. Her hâlükârda Digital Art House’un toplam sorumluluğu, talebe konu olaydan önceki son otuz (30) gün içinde üye tarafından fiilen ödenmiş net tutarı hiçbir koşulda aşamaz.',
+          'Kendi mağaza faaliyetlerinizden, telif/marka ihlallerinizden, haksız chargeback girişimlerinizden veya yanıltıcı affiliate beyanlarınızdan doğabilecek tüm zarar, banka kesintisi ve hukuki masrafları tazmin etmeyi kabul edersiniz.',
         ],
       },
     ],
   },
   privacy: {
     slug: 'privacy',
-    title: 'Gizlilik Politikası',
+    title: 'Gizlilik Politikası ve Veri Güvenliği',
     subtitle:
-      'Kişisel verilerinizin UK GDPR ve uluslararası veri koruma ilkeleri doğrultusunda nasıl toplandığı, korunduğu ve saklandığı.',
+      'Digital Art House tarafından üyelik, affiliate ve anti-fraud denetim verilerinin nasıl işlendiği ve korunduğu.',
     effectiveDate: EFFECTIVE_DATE,
     sections: [
       {
         heading: '1. Toplanan Veriler',
         paragraphs: [
-          'Yalnızca kimlik doğrulama, ödeme kontrolü, eğitim erişimi ve destek süreçleri için zorunlu olan veriler işlenir:',
+          'Digital Art House yalnızca platform erişimini sağlamak, ödemeleri doğrulamak, affiliate komisyonlarını ödemek ve dolandırıcılığı önlemek için gerekli verileri işler.',
         ],
         bullets: [
-          'Hesap bilgileri: ad soyad, e-posta adresi, dil tercihi, referans kodu ve tanımlı üyelik seviyesi.',
-          'Ödeme doğrulama verileri: seçilen paket, para birimi, tutar, transfer açıklama notu ve manuel havalede yüklenen dekont dosyası.',
-          'Teknik veriler: güvenli oturum belirteçleri, giriş zamanları ve ders ilerleme kayıtları.',
+          'Kimlik ve Hesap Bilgileri: Ad soyad, e-posta adresi, telefon/WhatsApp numarası, tercih edilen dil ve isteğe bağlı mağaza/sosyal medya kanalları.',
+          'Ödeme ve Affiliate Bilgileri: Ödeme referansı, yüklenen dekont dosyası, dekont SHA-256 hash özeti ve affiliate ödeme kanalı bilgileri (banka, Payoneer, e-cüzdan veya USDT adresi).',
+          'Güvenlik ve Anti-Fraud Kayıtları: Kayıt/giriş IP adresleri, tarayıcı bilgisi (user-agent), politika onay tarihleri, onaylanan metin sürümleri, referans eşleşme kayıtları ve araç erişim zaman damgaları.',
         ],
       },
       {
-        heading: '2. Veri Saklama ve Güvenlik',
+        heading: '2. İşleme Amaçları ve Paylaşım Kısıtı',
         paragraphs: [
-          'Hesap verileri ve ödeme dekontları şifreli altyapıda (TLS ve durağan veri şifrelemesi) tutulur. Dekont dosyaları yalnızca yetkili ödeme doğrulama personelinin erişebildiği özel depolama alanlarında saklanır.',
-          'Sunucularımızda kredi kartı numarası veya banka şifresi saklanmaz. Kişisel verileriniz reklam ağlarına veya veri aracılarına satılmaz ve kiralanmaz.',
+          'Verileriniz yalnızca hesap aktivasyonu, sahte/mükerrer dekont tespiti, 30 günlük affiliate hak edişlerinin doğrulanması, self-referral (kendi kendini davet) engellemesi, işlem bildirim e-postalarının gönderilmesi ve haksız chargeback/hukuki itirazlara karşı savunma amacıyla işlenir.',
+          'Üye ve affiliate verileri kesinlikle üçüncü taraf veri simsarlarına satılmaz veya kiralanmaz.',
         ],
       },
       {
-        heading: '3. Saklama Süresi ve Kullanıcı Hakları',
+        heading: '3. Güvenlik Saklama İstisnası',
         paragraphs: [
-          'Aktif hesap verileri üyelik sürdüğü müddetçe; fatura ve ödeme kayıtları yasal vergi yükümlülükleri uyarınca 7 yıla kadar saklanabilir.',
-          'Verilerinize erişim, düzeltme, işleme kısıtlama veya silme taleplerinizi kayıtlı e-posta adresinizden support@podsy.pro adresine iletebilirsiniz. Talepler 30 takvim günü içinde yanıtlanır.',
+          'Verileriniz şifreli bulut altyapısında ve rol tabanlı erişim denetimiyle saklanır. Hesap kapatma veya bilgi talepleriniz için support@podsy.pro adresine yazabilirsiniz.',
+          'Önemli Hukuki Saklama İstisnası: Hesabınızın kapatılmasını talep etseniz dahi Digital Art House; tekrarlayan dolandırıcılığı önlemek, kara liste kurallarını uygulamak, affiliate muhasebesini doğrulamak ve olası banka itirazlarına (chargeback) karşı delil sunmak amacıyla asgari denetim kayıtlarını (IP, onay zaman damgası, ödeme referansı, dekont hash’i ve erişim logları) yasal süreler boyunca saklama hakkını muhafaza eder.',
         ],
       },
     ],
   },
   refund: {
     slug: 'refund',
-    title: 'İade ve İptal Politikası',
+    title: 'İade, İptal ve Chargeback (Ters İbraz) Politikası',
     subtitle:
-      'Dijital eğitim içerikleri ve yazılım araçları için iade koşulları, istisnalar ve itiraz çözüm süreci.',
+      'Anında teslim edilen dijital içerikler için kesin satış kuralı, dar teknik istisnalar ve sıfır toleranslı chargeback koruması.',
     effectiveDate: EFFECTIVE_DATE,
     sections: [
       {
-        heading: '1. Dijital Ürün Niteliği',
+        heading: '1. Dijital Erişimde Kesin Satış ve İadesizlik Kuralı',
         paragraphs: [
-          'Podsy Pro Digital Art Academy; video dersler, indirilebilir şablonlar ve web tabanlı iş akışı araçlarından oluşan tamamen dijital bir hizmet sunar. Erişim açıldıktan sonra fiziksel iade mümkün değildir.',
+          'Podsy Pro; onaylandığı anda erişime açılan özel eğitim içerikleri, 365 günlük iş akışları, indirilebilir şablonlar, doğrulanmış niş listeleri ve tarayıcı tabanlı üretim yazılımları sunar. Dijital içerik ve yazılımlar doğası gereği iade edilemeyeceğinden, ONAYLANAN TÜM SATIŞLAR KESİNDİR VE İADE EDİLMEZ.',
+          'Hesabınızın aktif edilmesi veya herhangi bir ders, şablon, veri seti ya da aracın erişiminize açılmasıyla birlikte Mesafeli Sözleşmeler Yönetmeliği m. 15/ğ ("elektronik ortamda anında ifa edilen hizmetler veya tüketiciye anında teslim edilen gayrimaddi mallar") ve uluslararası dijital içerik kuralları gereğince cayma ve iade hakkınız ortadan kalkar.',
         ],
       },
       {
-        heading: '2. İade Kapsamı Dışındaki Durumlar',
+        heading: '2. İadenin Kesinlikle Reddedildiği Durumlar',
         paragraphs: [
-          'Ödeme onaylanıp hesap erişimi aktif edildikten sonra aşağıdaki durumlarda iade yapılmaz:',
+          'Dijital korsanlığı ve "satın al-indir-iade iste" suistimalini engellemek için aşağıdaki durumlarda hiçbir koşulda iade yapılmaz:',
         ],
         bullets: [
-          'Erişim tanımlandıktan sonra fikir değişikliği veya zaman ayıramama.',
-          'Pazaryeri kurallarına (Etsy doğrulama ücreti veya 90 günlük ödeme bekleme süreci gibi) dair sonradan yapılan itirazlar.',
-          'Marka/telif ihlali, VPN kullanımı veya pazaryeri politikalarının çiğnenmesi sonucu oluşan mağaza kapanmaları.',
-          'Etsy, Printify, banka veya şirket kuruluş hizmetlerine doğrudan ödenen üçüncü taraf masraflar.',
+          'Fikir değişikliği, vakit ayıramama, kişisel plan değişikliği veya erişim tanımlandıktan sonra panele giriş yapmamayı tercih etme.',
+          'Panele giriş yapılmış, ders açılmış, araç/stüdyo kullanılmış, şablon görüntülenmiş veya indirilmiş tüm hesaplar.',
+          'Kişisel mağaza satış performansı, Etsy kimlik/mağaza onay süreçleri, pazaryeri kesintileri veya üçüncü taraf platform kısıtlamaları.',
+          'Şifre paylaşımı, içerik kopyalama, sahte dekont, dolandırıcılık veya kural ihlali nedeniyle kapatılan hesaplar.',
         ],
       },
       {
-        heading: '3. İade Onaylanan İstisnai Durumlar',
+        heading: '3. Yalnızca İki Dar Teknik İstisna',
         paragraphs: [
-          'Aşağıdaki doğrulanmış durumlarda tam veya kısmi iade sağlanır:',
+          'İade veya mahsup yalnızca aşağıdaki iki belgelenebilir teknik durumda Digital Art House doğrulamasıyla değerlendirilir:',
         ],
         bullets: [
-          'Mükerrer tahsilat (aynı paket için yanlışlıkla çift ödeme yapılması).',
-          'Kaynaklı teknik arıza nedeniyle satın alınan temel modüllere erişilememesi ve bildirimin ardından 7 iş günü içinde çözülememesi.',
-          'Henüz erişim açılmadan önce iptal edilen bekleyen siparişler.',
+          'Doğrulanmış Mükerrer Tahsilat: Teknik bir hata nedeniyle aynı hesap ve aynı paket için iki kez ödeme alınmış olması ve bunun her iki işlem belgesiyle birlikte 7 takvim günü içinde bildirilmesi.',
+          'Giderilemeyen Aktivasyon Hatası: Doğrulanmış ödemenizin hesabımıza ulaşmasına rağmen üyeliğinizin hiç aktif edilmemiş olması ve support@podsy.pro adresine yapılan yazılı bildirimden itibaren 72 iş saati içinde erişimin sağlanamaması.',
         ],
       },
       {
-        heading: '4. İtiraz ve Ters İbraz (Chargeback) Prosedürü',
+        heading: '4. Sıfır Toleranslı Chargeback (Ters İbraz) Kalkanı',
         paragraphs: [
-          'Bankanızda ters ibraz başvurusu başlatmadan önce hesap e-postanız ve işlem referansınızla support@podsy.pro adresine yazınız. Ekibimiz 24 saat içinde dönüş yapar ve çözüm için 7 takvim günü içinde değerlendirmeyi tamamlar.',
-          'Onaylanan iadeler banka süreçlerine bağlı olarak 5–10 iş günü içinde ödemenin yapıldığı yönteme aktarılır. Tek seferlik paketler otomatik yenilenmez ve iptal işlemi gerektirmez.',
+          'Ödeme yapıp dijital erişimi aldıktan sonra banka veya ödeme kuruluşu üzerinden haksız ters ibraz (chargeback), yetkisiz işlem iddiası veya "hizmet teslim edilmedi" itirazı başlatılması sözleşmenin ağır ihlali ve ödeme dolandırıcılığı teşkil eder.',
+        ],
+        bullets: [
+          'Anında Kalıcı İptal: Haksız itiraz tespit edildiği anda üyelik erişimi, katılım sertifikaları ve bekleyen/onaylı tüm affiliate komisyonları derhâl iptal edilir.',
+          'Kriptografik Delil Dosyası Sunumu: Onay IP adresiniz, zaman damgalı sözleşme ve cayma feragati onaylarınız, dekont SHA-256 özeti ve giriş/araç kullanım kayıtlarınız eksiksiz biçimde ilgili banka veya ödeme kuruluşuna sunulur.',
+          'Masraf Rücuu ve Kara Liste: Banka/ödeme kuruluşu tarafından yansıtılan ters ibraz işlem ücretleri itirazı başlatan kullanıcıya aittir; ilgili kimlik, e-posta, telefon ve IP bilgileri tüm Digital Art House ekosisteminde kalıcı kara listeye alınır.',
         ],
       },
     ],
   },
   cookies: {
     slug: 'cookies',
-    title: 'Çerez Politikası',
+    title: 'Çerez ve Oturum Politikası',
     subtitle:
-      'Güvenli oturum yönetimi ve dil tercihi için kullanılan zorunlu çerezlerin şeffaf açıklaması.',
+      'podsy.pro üzerinde kullanılan zorunlu oturum, güvenlik, dil ve affiliate referans çerezleri.',
     effectiveDate: EFFECTIVE_DATE,
     sections: [
       {
-        heading: '1. Zorunlu Çerezler',
+        heading: '1. Zorunlu ve Güvenlik Çerezleri',
         paragraphs: [
-          'Platformumuz yalnızca hesabınıza güvenle giriş yapmanız ve seçtiğiniz dili korumanız için gereken temel birinci taraf çerezleri kullanır:',
-        ],
-        bullets: [
-          'Oturum Çerezi (canlı ortamda .podsy.pro alanında): Supabase SSO giriş durumunuzu korur.',
-          'Güvenlik / CSRF Çerezleri: giriş ve ödeme bildirim formlarını yetkisiz isteklere karşı korur.',
-          'Dil Tercihi (NEXT_LOCALE): EN, TR veya ID seçiminizi hatırlar.',
+          'Podsy Pro; oturumunuzu güvenli biçimde açık tutmak, dil (TR / EN / ID) ve tema tercihinizi hatırlamak, CSRF/hız sınırı güvenliğini uygulamak ve yetkisiz hesap paylaşımını tespit etmek için zorunlu birinci taraf çerezleri ve tarayıcı depolaması kullanır.',
         ],
       },
       {
-        heading: '2. Takip ve Reklam Çerezleri',
+        heading: '2. Affiliate Referans Takibi',
         paragraphs: [
-          'Üye alanında üçüncü taraf reklam veya profil takip çerezleri kullanılmaz. Tarayıcı ayarlarınızdan çerezleri silebilir veya engelleyebilirsiniz; ancak zorunlu çerezlerin kapatılması oturum açmanızı engeller.',
+          'Bir iş ortağının ?ref= kodlu bağlantısıyla podsy.pro, join.podsy.pro veya form.podsy.pro adresine geldiğinizde, doğru komisyon eşleşmesi yapılabilmesi için referans kodu geçici olarak saklanabilir. Zorunlu çerezlerin engellenmesi giriş veya referans takibinin çalışmamasına yol açabilir.',
         ],
       },
     ],
@@ -694,74 +601,89 @@ const TR_DOCS: Record<LegalSlug, LegalDocument> = {
     slug: 'delivery',
     title: 'Dijital Teslimat Politikası',
     subtitle:
-      'Eğitim programlarına ve yazılım araçlarına elektronik erişimin nasıl ve ne sürede sağlandığı.',
+      'Dijital erişimin nasıl açıldığı ve teslimatın hukuken ne zaman tamamlandığına dair kurallar.',
     effectiveDate: EFFECTIVE_DATE,
     sections: [
       {
-        heading: '1. Yalnızca Elektronik Teslimat',
+        heading: '1. %100 Elektronik Teslimat',
         paragraphs: [
-          'podsy.pro üzerinden sunulan tüm ürünler %100 dijitaldir. Fiziksel kargo, basılı kitap veya donanım gönderimi yapılmaz.',
+          'Tüm Podsy Pro üyelikleri, video/yazılı eğitimler, 365 günlük rehber uygulaması, üretim araçları, şablonlar ve dijital sertifikalar yalnızca çevrimiçi olarak podsy.pro ve alt alan adları üzerinden teslim edilir. Fiziksel kargo gönderimi yapılmaz.',
         ],
       },
       {
-        heading: '2. Aktivasyon Süresi',
+        heading: '2. Doğrulama Süresi ve Teslimatın Tamamlanması',
         paragraphs: [
-          'Manuel banka transferi ve dekont bildirimleri çalışma saatleri içinde (Pazartesi–Cumartesi, 09:00–18:00 WIB) incelenir ve genellikle 24 saat içinde aktif edilir. Otomatik çevrimiçi ödeme kanalları aktif olduğunda erişim ödeme onayının ardından dakikalar içinde açılır.',
+          'Havale/EFT, e-cüzdan veya manuel dekontlu ödemelerde doğrulama ve hesap aktivasyonu, ödemenin hesabımıza yansıması ve dekontun teyit edilmesinin ardından genellikle 1 ila 24 saat içinde tamamlanır.',
+          'Teslimatın Hukuken Tamamlanması: Sistemimizde üyelik rolünüzün aktif edildiği ve erişim onay bildiriminin oluşturulduğu an dijital teslimat eksiksiz biçimde tamamlanmış sayılır; üyenin panele giriş yapma zamanı veya içeriği ne ölçüde kullandığı teslimatın gerçekleştiğini değiştirmez.',
         ],
       },
       {
-        heading: '3. Erişim ve Üçüncü Taraf Giderleri',
+        heading: '3. Dekont Bütünlüğü ve Doğru İletişim Bilgisi',
         paragraphs: [
-          'Aktivasyon tamamlandığında podsy.pro/login üzerinden giriş yaparak panelinizden tüm ödeme geçmişinizi ve eğitim erişiminizi görebilirsiniz. Etsy mağaza ücreti gibi üçüncü taraf platform ücretleri teslimat kapsamına dâhil değildir. 24 saati aşan gecikmelerde support@podsy.pro adresine ulaşabilirsiniz.',
+          'Geçerli bir e-posta adresi sağlamak ve üzerinde oynanmamış gerçek ödeme belgesi yüklemek kullanıcının sorumluluğundadır. Sahte, montajlanmış veya daha önce kullanılmış dekont yükleyen başvurular kalıcı olarak reddedilir ve güvenlik kara listesine eklenir.',
         ],
       },
     ],
   },
   'acceptable-use': {
     slug: 'acceptable-use',
-    title: 'Kabul Edilebilir Kullanım ve Fikri Mülkiyet Politikası',
+    title: 'Kabul Edilebilir Kullanım, Fikri Mülkiyet ve Anti-Fraud Politikası',
     subtitle:
-      'Özgün tasarım emeğini, telif haklarını ve pazaryeri uyumunu korumaya yönelik kullanım kuralları.',
+      'Digital Art House fikri mülkiyetini, platform güvenliğini ve dürüst üyeleri koruyan katı kurallar.',
     effectiveDate: EFFECTIVE_DATE,
     sections: [
       {
-        heading: '1. Korsan Kullanım ve Hesap Paylaşımı Yasağı',
+        heading: '1. Sıfır Toleranslı Yasak Faaliyetler',
         paragraphs: [
-          'Tüm video dersler, yazılı kaynaklar, prompt setleri, şablonlar ve web araçları telif koruması altındadır. Hesap bilgilerini paylaşmak, ekran kaydı alıp dış gruplarda yaymak, içerikleri satmak veya bot/scraping kullanmak kesinlikle yasaktır.',
+          'Her üye, ziyaretçi ve affiliate iş ortağı aşağıdaki eylemlerden kesinlikle kaçınmak zorundadır:',
+        ],
+        bullets: [
+          'Hesap Paylaşımı ve Ortak Alım: Şifre, oturum çerezi veya panel erişiminin üçüncü kişilerle ya da group-buy topluluklarıyla paylaşılması.',
+          'Korsanlık ve İzinsiz Dağıtım: Derslerin, 365 günlük görevlerin, niş verilerinin, şablonların veya araç çıktılarının kaydedilmesi, kazınması (scraping), yeniden satılması ya da internette paylaşılması.',
+          'Ödeme ve Dekont Sahteciliği: Düzenlenmiş/sahte ekran görüntüsü, mükerrer TXID yüklenmesi, çalıntı ödeme aracı kullanılması veya haksız chargeback açılması.',
+          'Affiliate Suistimali: Kendi kendini davet (aynı e-posta, telefon, IP, cihaz veya ödeme hesabı eşleşmesi), cookie stuffing, "Podsy Pro" / "Digital Art House" marka kelimelerine reklam verme, sahte gelir vaadi veya spam.',
+          'Teknik Saldırı ve Kısıtlama Aşımı: Ödeme duvarını aşma, API tarama, bot kullanımı, tersine mühendislik veya sunucu kararlılığını bozma girişimleri.',
         ],
       },
       {
-        heading: '2. Marka ve Telif Kırmızı Çizgileri',
+        heading: '2. Fikri Mülkiyet Sınırları',
         paragraphs: [
-          'Üyeler; telifli karakterler, ünlü yüzleri, tescilli logolar veya marka adları içeren ürünler üretmemeyi ve VPN ya da sahte kimlikle pazaryeri kurallarını aşmaya çalışmamayı kabul eder. Olası telif bildirimleri için support@podsy.pro adresine yazılı bildirim gönderilebilir.',
+          'Araçlarımızı kullanarak kendi mağazanız için ürettiğiniz özgün tasarımların ticari hakları size aittir; ancak Podsy Pro yazılımı, eğitim müfredatı, veri setleri ve Digital Art House markası üzerinde hiçbir mülkiyet hakkı kazanmazsınız. Mağazanızda yayımladığınız ürünlerin üçüncü taraf marka/telif haklarını ihlal etmemesi tamamen sizin sorumluluğunuzdadır.',
+        ],
+      },
+      {
+        heading: '3. İadesiz Derhâl Fesih ve Yaptırım',
+        paragraphs: [
+          'Bu politikanın ihlali hâlinde Digital Art House; hesabınızı iadesiz ve kalıcı olarak kapatma, düzenlenmiş sertifikaları iptal etme, bekleyen tüm affiliate komisyonlarını sıfırlama, IP/cihaz engeli uygulama ve doğan zararlar için hukuki yollara başvurma hakkına sahiptir.',
         ],
       },
     ],
   },
   disclaimer: {
     slug: 'disclaimer',
-    title: 'Kazanç ve Sorumluluk Reddi Beyanı',
+    title: 'Kazanç Reddi ve Bağımsızlık Beyanı',
     subtitle:
-      'Gelir beklentileri, 90 günlük nakit akışı gerçeği ve bağımsız marka bildirimi.',
+      'Gelir garantisi verilmediğine ve üçüncü taraf pazaryerlerinden tamamen bağımsız olunduğuna dair şeffaf beyan.',
     effectiveDate: EFFECTIVE_DATE,
     sections: [
       {
-        heading: '1. Kazanç Garantisi Yoktur',
+        heading: '1. Gelir veya Kâr Garantisi Yoktur',
         paragraphs: [
-          'Podsy Pro Digital Art Academy bir eğitim ve iş akışı sistemidir; garanti gelir veya yatırım vaadi değildir. Sayfalarda paylaşılan hedef ve örnek oranlar (%80+ kâr marjı potansiyeli, $6,500 USD hedefi vb.) yalnızca açıklayıcı senaryolardır. Gerçek sonuçlar uygulama disiplininize, tasarım kalitenize ve piyasa koşullarına bağlıdır.',
+          'Digital Art House ve Podsy Pro uygulamalı eğitim çerçeveleri, yazılım araçları ve topluluk kaynakları sunar. Hiçbir koşulda belirli bir ciro, kâr marjı, sipariş adedi veya kazanç süresi garanti edilmez.',
+          'Web sitemizde yer alan kâr hesaplayıcıları, hedef göstergeleri ve örnek hikâyeler yalnızca planlama amaçlı illüstrasyonlardır. Ticari sonuçlar tamamen kendi emeğinize, ürün kalitenize, pazar talebine, fiyatlamanıza ve istikrarınıza bağlıdır.',
         ],
       },
       {
-        heading: '2. Etsy 90 Günlük Nakit Akışı Gerçeği',
+        heading: '2. Pazaryerlerinden Tam Bağımsızlık',
         paragraphs: [
-          'Yeni Etsy mağazalarında ilk siparişten sonraki 90 gün boyunca satış gelirleri genellikle 14 gün sonra ödenir ve ilan/işlem ücretleri gelen en yakın bakiyeden kesilir. Bu nedenle Seviye 1’de ilk 90 gün dijital ve reklamsız ilerlenir; fiziksel baskılı (POD) üst satışlar bu süreden sonra devreye alınır.',
+          'Digital Art House ve Podsy Pro tamamen bağımsızdır; Etsy, Inc., Amazon, Shopify, Shopee, Payoneer veya herhangi bir banka/ödeme kuruluşuyla resmî ortaklığı, sponsorluğu veya yetkili temsilciliği yoktur.',
+          'Üçüncü taraf pazaryerlerinin kimlik doğrulama, komisyon oranları, ödeme bekletme veya mağaza askıya alma kararlarından Digital Art House hiçbir şekilde sorumlu tutulamaz.',
         ],
       },
       {
-        heading: '3. Bağımsız Marka ve Sertifika Uyarısı',
+        heading: '3. Finansal, Hukuki veya Vergi Danışmanlığı Değildir',
         paragraphs: [
-          'Digital Art House LTD; Etsy, Amazon, Shopee, Printify, Bank Jago, Jenius, Payoneer, PayPal, Stripe veya 2Checkout ile bağlantılı, sponsorlu ya da resmî ortak değildir. Verilen sertifikalar akademik diploma değil, özel bir Katılım Sertifikasıdır.',
-          'Vergi, banka veya şirket kurulumuna dair içerikler genel bilgilendirme amaçlıdır; hukuki veya mali müşavirlik yerine geçmez.',
+          'Platformda paylaşılan hiçbir içerik resmî hukuk, mali müşavirlik, yatırım veya vergi danışmanlığı değildir. Üyeler ve affiliate ortakları kendi kazançlarını beyan etmek ve yerel vergi mevzuatına uymakla yükümlüdür.',
         ],
       },
     ],
@@ -770,103 +692,95 @@ const TR_DOCS: Record<LegalSlug, LegalDocument> = {
     slug: 'ai-disclosure',
     title: 'Yapay Zekâ ve Otomasyon Beyanı',
     subtitle:
-      'Eğitim içeriğinde ve önerilen üretim akışlarında yapay zekâ araçlarının kullanımına ilişkin şeffaflık bildirimi.',
+      'Yapay zekâ destekli araçların işleyişi ve kullanıcının kontrol sorumluluğu.',
     effectiveDate: EFFECTIVE_DATE,
     sections: [
       {
-        heading: '1. Yapay Zekâ Destekli Araçlar',
+        heading: '1. Platform İçi Yapay Zekâ Kullanımı',
         paragraphs: [
-          'Tüketici şeffaflığı ilkeleri ve Permendag 19/2026 kapsamındaki ticari dürüstlük beklentileri doğrultusunda; fikir geliştirme, şablon/prompt hazırlama, çeviri ve SEO taslaklarında yapay zekâ destekli araçlardan yararlanıldığını açıkça beyan ederiz.',
+          'Podsy Pro bünyesindeki bazı tarayıcı araçları, araştırma asistanları, mockup üreticileri ve blog içerikleri; taslak oluşturma, SEO analizi ve üretim hızını artırmak amacıyla modern yapay zekâ ve otomasyon sistemlerinden yararlanır.',
         ],
       },
       {
-        heading: '2. İnsan Kontrolü ve Satıcı Sorumluluğu',
+        heading: '2. İnsan Denetimi ve Pazaryeri Uyumu',
         paragraphs: [
-          'Eğitimde öğretilen her dosya satış öncesinde 300 DPI çözünürlük, en-boy oranları (2:3, 3:4, 4:5, ISO) ve görsel kusur temizliği açısından manuel kontrolden geçirilir. Pazaryeri politikalarına göre AI beyanını yapmak ve telif/marka kurallarına uymak tamamen satıcının sorumluluğundadır.',
+          'Otomatik ve yapay zekâ destekli çıktılar her zaman kullanıcı tarafından gözden geçirilmeli, özgünleştirilmeli ve doğrulanmalıdır. Yayınlanan her tasarım, başlık ve açıklamanın Etsy ve diğer pazaryerlerinin yapay zekâ beyanı ve telif kurallarına uygun olması münhasıran kullanıcının sorumluluğundadır.',
         ],
       },
     ],
   },
   affiliate: {
     slug: 'affiliate',
-    title: 'İş Ortaklığı (Affiliate) Kuralları ve Sözleşmesi',
+    title: 'Affiliate (İş Ortaklığı) Sözleşmesi ve Ödeme Kuralları',
     subtitle:
-      'Referans komisyonları, 60 günlük bekleme ve ayın 1–5’i arası toplu ödeme takvimi, kötüye kullanım yasakları ve üçüncü taraf bildirimleri.',
-    effectiveDate: '2026-02-01',
+      'Kayıtsız/ücretsiz affiliate profili oluşturma, 30 günlük (gelecek ayın aynı günü) komisyon vadesi ve katı anti-fraud kesinti kuralları.',
+    effectiveDate: EFFECTIVE_DATE,
     sections: [
       {
-        heading: '1. Katılım ve Sözleşme Kapsamı',
+        heading: '1. Ücretli Üyelik Gerektirmeyen Açık Katılım',
         paragraphs: [
-          'Podsy Pro hesabı oluşturarak veya size özel referans kodunuzu/bağlantınızı paylaşarak, Birleşik Krallık’ta kayıtlı Digital Art House LTD tarafından işletilen işbu Affiliate Kurallarını ve Sözleşmesini kabul etmiş olursunuz. Program isteğe bağlıdır ve dürüst tanıtım koşuluyla iptal edilebilir bir hak sağlar.',
+          '18 yaşından büyük herkes—içerik üreticileri, topluluk liderleri ve mevcut üyeler—ücretli bir kurs veya öğrenci paketi satın almadan doğrudan podsy.pro/tr/affiliate sayfasından ücretsiz Affiliate Profili oluşturabilir.',
+          'Affiliate iş ortakları Digital Art House’un çalışanı, acentesi veya yasal temsilcisi değildir; tamamen bağımsız tanıtım ortağı statüsündedir.',
         ],
       },
       {
-        heading: '2. Komisyon Şartları ve 60 Günde Bir (Ayın 1–5’i) Toplu Ödeme Takvimi',
+        heading: '2. 30 Günlük Vade (Gelecek Ayın Aynı Günü Ödeme Kuralı)',
         paragraphs: [
-          'Komisyonlar yalnızca kayıt öncesinde referans kodunuzla eşleşen, ödemesi doğrulanmış ve onaylanmış yeni öğrenci kayıtları üzerinden hesaplanır. Bekleyen, reddedilen, mükerrer veya iade edilmiş ödemelerden hakediş doğmaz.',
+          'Komisyonlar, size özel referans bağlantınız (?ref=KOD) üzerinden gelen ve ödemesi doğrulanarak onaylanan net üyelik satışları üzerinden aktif komisyon oranınızla (varsayılan %20; özel anlaşma yoksa) hesaplanır.',
+          'Net 30 Gün / Gelecek Ayın Aynı Günü Kuralı: Onaylanan her referans ödemesi, olası iade/chargeback ve güvenlik kontrolleri için 30 günlük bekleme sürecine alınır. Bugün onaylanan bir ödemenin komisyonu, gelecek ayın aynı takvim gününde hak edişe dönüşerek hesabınıza ödenmeye hazır hâle gelir (örneğin ayın 15’inde onaylanan ödemenin komisyonu gelecek ayın 15’inde ödenir; 31’i gibi kısa aylarda bulunmayan tarihler ilgili ayın son gününe yuvarlanır).',
         ],
         bullets: [
-          '60 Günlük Zorunlu Bekleme Süresi: Her onaylı referans satışı; iade, ters ibraz (chargeback) ve güvenlik kontrolleri için ödeme onay tarihinden itibaren 60 gün bekleme süresine alınır.',
-          'Toplu Ödeme Günleri (Ayın 1–5’i Arası): 60 günlük süresini dolduran kesinleşmiş hakedişler toplu olarak 60 günde bir, ilgili ödeme ayının 1’i ile 5’i arasında ödenir (hafta sonu veya Birleşik Krallık resmî tatiline denk gelirse takip eden ilk iş günü işlenir).',
-          'Minimum Ödeme Alt Limiti: Toplu transferin başlatılabilmesi için kesinleşmiş bakiye en az $50 USD eşdeğeri olmalıdır. Alt limit altındaki tutarlar silinmez, bir sonraki 60 günlük ödeme dönemine devreder.',
-          'Ödeme Bilgilerinin Doğruluğu: İş ortakları, ödeme dönemi öncesinde Hesap → Profil ekranından geçerli ödeme yöntemi ve cüzdan/banka adresini eksiksiz tanımlamakla yükümlüdür. Hatalı girilen adreslere yapılan transferlerden Şirket sorumlu tutulamaz.',
+          'Minimum Ödeme Eşiği: Vadesi dolan komisyonlar, toplam ödenebilir bakiye 50 USD karşılığına ulaştığında hesabınıza aktarılır (eşiğin altındaki tutarlar yanmaz, sonraki ödemeye devreder).',
+          'Desteklenen Ödeme Kanalları: Banka Havalesi, Payoneer, GoPay, ShopeePay veya USDT (TRC20 / BEP20). Doğru ödeme bilgisi girmek tamamen affiliate ortağının sorumluluğundadır.',
+          'Affiliate ortakları kendi gelirlerine ilişkin yerel vergi yükümlülüklerinden bizzat sorumludur.',
         ],
       },
       {
-        heading: '3. Kötüye Kullanım ve Kesin Yasaklar (Anti-Fraud)',
+        heading: '3. Katı Tanıtım ve İçerik Uyum Kuralları',
         paragraphs: [
-          'Sistemi ve dürüst iş ortaklarını korumak amacıyla otomatik ve manuel güvenlik kontrolleri uygulanır. Aşağıdaki ihlallerden herhangi biri tespit edildiğinde hesap askıya alınır ve bekleyen tüm hakedişler iptal edilir:',
+          'Digital Art House itibarını ve tüketici haklarını korumak adına tüm tanıtım içerikleri (Reels, TikTok, YouTube, Story, blog vb.) aşağıdaki kurallara uymak zorundadır:',
         ],
         bullets: [
-          'Kendi Kendine Referans ve Çoklu Hesap Yasağı: Kendi referans kodunu kullanmak veya aynı e-posta kimliği (+etiket veya Gmail nokta varyasyonları dâhil), aynı telefon numarası, aynı cihaz, ödeme cüzdanı ya da IP adresiyle yan hesap açmak kesinlikle yasaktır.',
-          'Geçici E-posta ve Sahte/Mükerrer Dekont Yasağı: Tek kullanımlık (disposable) e-posta adresleri ile daha önce kullanılmış veya değiştirilmiş işlem numaraları (TXID) sistem tarafından otomatik olarak engellenir.',
-          'Marka Adına Reklam Verme Yasağı: Google, Bing, YouTube veya Meta reklamlarında "Podsy Pro", "podsy.pro" veya yanlış yazım varyasyonları üzerinde reklam teklifi (brand bidding) vermek yasaktır.',
-          'Spam ve Yanıltıcı Kazanç Vaadi: İzinsiz toplu mesaj, sahte yorum, resmî destek gibi davranmak veya kesin kazanç garantisi vererek yönlendirme yapmak yasaktır.',
+          'Açık İş Birliği Beyanı: Referans bağlantısı paylaşılan içeriklerde #işbirliği / #affiliate / #reklam ibaresi açıkça belirtilmelidir.',
+          'Sahte Kazanç Vaadi Yasağı: "Kesin kazanç", "garanti dolar geliri", "oturduğun yerden zengin ol" gibi yanıltıcı ifadeler veya sahte satış ekran görüntüleri kesinlikle yasaktır.',
+          'Marka İhlali Yasağı: "Podsy Pro" veya "Digital Art House" marka kelimelerine ücretli reklam çıkılamaz, resmî destek hesabı gibi davranılamaz.',
         ],
       },
       {
-        heading: '4. İade ve Ters İbraz (Chargeback) Kesintisi',
+        heading: '4. Anti-Fraud Denetimi, Geri Alma (Clawback) ve Hak Kaybı',
         paragraphs: [
-          'Referansınızla kaydolan bir öğrencinin ödemesi iade edilirse veya ters ibraz (chargeback) başlatılırsa ilgili hakediş otomatik olarak iptal edilir; ödeme daha önce aktarıldıysa bir sonraki hakediş bakiyesinden mahsup edilir.',
+          'Her referans işlemi otomatik ve manuel anti-fraud taramasından geçer. Aşağıdaki durumların herhangi birinde ilgili komisyon derhâl iptal edilir veya birikmiş tüm bakiye kalıcı olarak sıfırlanır:',
         ],
-      },
-      {
-        heading: '5. Vergi Sorumluluğu, Bağımsızlık ve Uygulanacak Hukuk',
-        paragraphs: [
-          'İş ortakları bağımsız katılımcıdır; Digital Art House LTD’nin çalışanı, temsilcisi veya ortağı değildir. Elde edilen komisyon gelirlerine ilişkin kendi ülkesindeki vergi beyan ve ödemeleri tamamen katılımcının sorumluluğundadır.',
-          'İşbu kurallar İngiltere ve Galler hukukuna tabidir. Digital Art House LTD güvenlik veya mevzuat gereklilikleri kapsamında program koşullarını bu sayfada güncelleyerek değiştirebilir.',
-        ],
-      },
-      {
-        heading: '6. Üçüncü Taraf Referans Bağlantısı Beyanı',
-        paragraphs: [
-          'Akademi kaynaklarında paylaşılan bazı haricî bağlantılar (40 ücretsiz Etsy ilan daveti, Printify, Bank Jago/Jenius veya isteğe bağlı LLC/Payoneer servisleri) iş ortaklığı bağlantısı olabilir. Bu bağlantılar size ek maliyet çıkarmaz ve kullanımları tamamen isteğe bağlıdır.',
+        bullets: [
+          'Self-Referral (Kendi Kendini Davet): Aynı e-posta, telefon, IP adresi, cihaz parmak izi veya aynı ödeme hesabıyla yapılan kendi kendine kayıtlar.',
+          'İptal, Sahte Dekont veya Chargeback: Referans edilen alıcının ödemesinin teknik olarak iade edilmesi, sahte dekont çıkması veya bankadan ters ibraz (chargeback) açması hâlinde komisyon otomatik olarak geri çekilir.',
+          'Kural İhlali Nedeniyle Hak Kaybı: Sahte kazanç vaadi, spam, cookie stuffing, marka taklidi veya organize dolandırıcılık tespitinde affiliate profili kalıcı olarak kapatılır ve ödenmemiş tüm komisyon hakları geri alınamaz biçimde düşer.',
         ],
       },
     ],
   },
   contact: {
     slug: 'contact',
-    title: 'İletişim ve Destek',
+    title: 'İletişim ve Topluluk Desteği',
     subtitle:
-      'Resmî destek kanalları, yanıt süreleri, ödeme doğrulama yardımı ve yasal işletmeci bilgileri.',
+      'Digital Art House resmî destek kanalı, çalışma saatleri ve yasal bildirim adresi.',
     effectiveDate: EFFECTIVE_DATE,
     sections: [
       {
-        heading: '1. Resmî Destek Kanalı',
+        heading: '1. Resmî Destek ve Uyum Masası',
         paragraphs: [
-          'Hesap aktivasyonu, ödeme onayı, teknik erişim, iade talepleri ve yasal bildirimler için tek resmî adresimiz:',
+          'Hesap aktivasyonu, ödeme dekontu doğrulaması, affiliate ödemeleri, teknik destek, gizlilik talepleri veya hukuki bildirimler için yalnızca resmî e-posta kanalımızdan bize ulaşın:',
         ],
         bullets: [
-          'E-posta: support@podsy.pro',
-          'Çalışma Saatleri: Pazartesi – Cumartesi, 09:00 – 18:00 WIB (UTC+7)',
-          'Yanıt Süresi: İş günlerinde en geç 24 saat içinde',
+          'Resmî E-posta: support@podsy.pro',
+          'Destek Saatleri: Pazartesi – Cumartesi, 09:00 – 18:00 WIB (UTC+7)',
+          'Ortalama Yanıt Süresi: İş günlerinde 24 saat içinde',
         ],
       },
       {
-        heading: '2. Yasal İşletmeci',
+        heading: '2. Topluluk Kimliği',
         paragraphs: [
-          'Podsy Pro Digital Art Academy, Birleşik Krallık’ta kayıtlı Digital Art House LTD tarafından işletilmektedir. Ödeme incelemelerinin hızlanması için e-postanızda kayıtlı e-posta adresinizi, seçtiğiniz paketi, para birimini ve referans bilgisini paylaşınız.',
+          'Podsy Pro Digital Art Academy, bir Tasarım ve Teknoloji Topluluğu olan Digital Art House tarafından geliştirilmekte ve işletilmektedir. İşleminizin hızlanması için mesajınızda hesap e-postanızı, varsa referans kodunuzu ve ödeme referans numaranızı belirtin.',
         ],
       },
     ],
@@ -878,37 +792,57 @@ const ID_DOCS: Record<LegalSlug, LegalDocument> = {
     slug: 'terms',
     title: 'Syarat & Ketentuan Layanan',
     subtitle:
-      'Ketentuan hukum penggunaan program pelatihan, alat alur kerja, templat, dan sumber daya Podsy Pro Digital Art Academy.',
+      'Ketentuan mengikat untuk akses Podsy Pro Digital Art Academy, perlindungan anti-penipuan, dan batasan tanggung jawab oleh Digital Art House.',
     effectiveDate: EFFECTIVE_DATE,
     sections: [
       {
-        heading: '1. Perjanjian & Identitas Operator',
+        heading: '1. Identitas Komunitas & Persetujuan Mengikat',
         paragraphs: [
-          'Syarat & Ketentuan ini merupakan perjanjian hukum antara Anda dan Digital Art House LTD, perusahaan terdaftar di Inggris Raya yang mengoperasikan podsy.pro / Podsy Pro Digital Art Academy.',
-          'Dengan membuat akun, melakukan pembayaran, atau mengakses materi pelatihan, Anda menyatakan berusia minimal 18 tahun dan menyetujui seluruh kebijakan yang tercantum di footer situs kami.',
+          'Syarat & Ketentuan ini merupakan perjanjian hukum yang mengikat antara Anda ("Anggota", "Pengguna", atau "Mitra Afiliasi") dan Digital Art House, sebuah Komunitas Desain & Teknologi independen ("Digital Art House", "Komunitas", "kami") yang mengelola ekosistem Podsy Pro Digital Art Academy di podsy.pro beserta seluruh subdomainnya.',
+          'Digital Art House adalah komunitas desain dan teknologi—bukan universitas, konsultan keuangan berlisensi, atau perwakilan resmi marketplace pihak ketiga. Dengan membuat akun, mendaftar profil afiliasi, mengirim bukti pembayaran, atau mengakses materi/aplikasi apa pun, Anda menyatakan berusia minimal 18 tahun dan menyetujui secara mutlak seluruh ketentuan ini beserta Kebijakan Refund, Anti-Fraud, Sanggahan Pendapatan, Privasi, dan Perjanjian Afiliasi.',
         ],
       },
       {
-        heading: '2. Lisensi Akses & Larangan',
+        heading: '2. Lisensi Pribadi Ketat & Hak Pencabutan Akses',
         paragraphs: [
-          'Setelah pembayaran terverifikasi, Anda memperoleh lisensi pribadi yang terbatas, non-eksklusif, dan tidak dapat dipindahtangankan untuk mengakses paket yang dipilih. Hak cipta materi, video, kode, dan templat tetap milik Perusahaan.',
+          'Setelah pembayaran terverifikasi, Digital Art House memberikan lisensi terbatas, pribadi, non-eksklusif, tidak dapat dipindahtangankan, dan dapat dicabut untuk mengakses materi edukasi, templat, dan aplikasi browser sesuai paket akun Anda.',
+          'Seluruh hak kekayaan intelektual atas kurikulum, video, alur kerja 365 hari, aplikasi generator, templat, kode sumber, dan identitas merek tetap menjadi milik eksklusif Digital Art House.',
         ],
         bullets: [
-          'Materi hanya boleh digunakan untuk mengoperasikan toko online milik Anda sendiri.',
-          'Dilarang keras berbagi akun, merekam layar, menyebarluaskan, atau menjual ulang konten dan alat.',
-          'Pelanggaran kontrol akses atau scraping mengakibatkan penghentian akun permanen tanpa pengembalian dana.',
+          'Satu akun hanya untuk satu individu. Berbagi kata sandi, patungan akun (group-buy), menjual kembali akun, atau akses massal dilarang keras.',
+          'Merekam layar, menyalin, scraping, mendistribusikan ulang, atau membocorkan materi/alat mengakibatkan pemutusan akses permanen tanpa pengembalian dana.',
+          'Digital Art House berhak membekukan atau menutup akun secara sepihak tanpa pengembalian dana jika terdeteksi penipuan, chargeback, bukti transfer palsu, atau pelanggaran aturan.',
         ],
       },
       {
-        heading: '3. Biaya Program & Biaya Pihak Ketiga',
+        heading: '3. Pemenuhan Digital Seketika & Pelepasan Hak Pembatalan',
         paragraphs: [
-          'Biaya program ditampilkan dalam mata uang lokal yang diperbarui secara otomatis dari basis USD sebelum transaksi. Biaya pendaftaran toko Etsy (sekitar $22–$25 USD dibayar langsung ke Etsy), domain, biaya produksi cetak (POD), atau pendirian LLC opsional tidak termasuk dalam biaya akademi.',
+          'Seluruh keanggotaan Podsy Pro, pustaka kurikulum, templat, dan alat otomatisasi berbasis web merupakan konten dan layanan digital non-fisik yang diserahkan secara elektronik segera setelah verifikasi.',
+          'Dengan menyelesaikan pembayaran atau mengirim konfirmasi transfer, Anda secara sadar meminta aktivasi digital segera dan melepaskan segala hak pembatalan atau pengembalian dana setelah akses akun dibuka atau materi digital tersedia.',
         ],
       },
       {
-        heading: '4. Sertifikat Non-Akademik & Hukum yang Berlaku',
+        heading: '4. Verifikasi Pembayaran, Anti-Fraud & Bukti Audit Mengikat',
         paragraphs: [
-          'Sertifikat yang diberikan merupakan Certificate of Participation non-akademik dari Digital Art House LTD, bukan ijazah atau gelar resmi pemerintah. Syarat ini tunduk pada hukum Inggris dan Wales.',
+          'Kontribusi program ditampilkan dalam mata uang yang didukung (USD, TRY, atau IDR) sebelum transaksi. Biaya eksternal pihak ketiga seperti biaya buka toko Etsy, domain, produksi POD, atau pajak dibayar langsung ke pihak terkait dan tidak termasuk.',
+          'Demi melindungi komunitas dari penipuan dan sengketa tidak sah, server kami mencatat dan menyimpan secara kriptografis alamat IP, stempel waktu (timestamp), versi kebijakan yang disetujui, log kotak persetujuan, hash SHA-256 bukti transfer, serta log aktivitas login dan penggunaan alat.',
+        ],
+        bullets: [
+          'Mengunggah bukti transfer palsu, hasil editan, duplikat, atau kode transaksi (TXID) yang sudah pernah dipakai akan langsung ditolak permanen dan masuk daftar hitam.',
+          'Anda menyetujui bahwa log server, catatan IP, hash bukti transfer, dan log akses Digital Art House merupakan alat bukti elektronik yang sah dan mengikat sesuai prinsip UU ITE dalam setiap sengketa bank, chargeback, atau proses hukum.',
+        ],
+      },
+      {
+        heading: '5. Sertifikat Partisipasi Non-Akademik',
+        paragraphs: [
+          'Anggota yang menyelesaikan tahapan program dapat memperoleh Certificate of Participation digital dari Digital Art House (Komunitas Desain & Teknologi). Sertifikat ini bukan ijazah resmi pemerintah, gelar universitas, atau lisensi profesi negara.',
+        ],
+      },
+      {
+        heading: '6. Pembatasan Tanggung Jawab & Ganti Rugi',
+        paragraphs: [
+          'Seluruh layanan disediakan "SEBAGAIMANA ADANYA" tanpa jaminan hasil komersial atau ketersediaan tanpa gangguan. Sejauh diizinkan hukum, Digital Art House tidak bertanggung jawab atas kerugian tidak langsung, kehilangan laba, penangguhan toko pihak ketiga, atau perubahan kebijakan marketplace.',
+          'Total tanggung jawab agregat Digital Art House untuk klaim apa pun tidak akan pernah melebihi jumlah bersih yang benar-benar Anda bayarkan dalam tiga puluh (30) hari terakhir sebelum kejadian klaim.',
         ],
       },
     ],
@@ -917,53 +851,79 @@ const ID_DOCS: Record<LegalSlug, LegalDocument> = {
     slug: 'privacy',
     title: 'Kebijakan Privasi',
     subtitle:
-      'Cara kami mengumpulkan, melindungi, dan mengelola data pribadi Anda sesuai prinsip UK GDPR dan UU PDP Indonesia.',
+      'Cara Digital Art House mengumpulkan, mengamankan, dan menyimpan data akun, afiliasi, dan audit keamanan.',
     effectiveDate: EFFECTIVE_DATE,
     sections: [
       {
         heading: '1. Data yang Dikumpulkan',
         paragraphs: [
-          'Kami hanya mengumpulkan informasi yang diperlukan untuk autentikasi akun, verifikasi pembayaran, akses belajar, dan layanan dukungan:',
+          'Digital Art House hanya mengumpulkan data yang dibutuhkan untuk membuka akses platform, memverifikasi pembayaran, memproses komisi afiliasi, dan mencegah penipuan.',
         ],
         bullets: [
-          'Data akun: nama lengkap, alamat email, pilihan bahasa, kode referensi, dan tingkat keanggotaan.',
-          'Data pembayaran: paket pilihan, mata uang, jumlah, catatan referensi, dan bukti transfer yang diunggah saat verifikasi manual.',
-          'Data teknis: token sesi aman, waktu masuk, dan progres penyelesaian pelajaran.',
+          'Data Identitas & Akun: nama lengkap, alamat email, nomor telepon/WhatsApp, bahasa pilihan, dan kanal media sosial/toko opsional.',
+          'Data Pembayaran & Afiliasi: referensi transfer, bukti transfer, hash SHA-256 file bukti, serta detail tujuan pencairan komisi afiliasi (Bank, GoPay, ShopeePay, Payoneer, atau USDT).',
+          'Telemetri Keamanan & Anti-Fraud: alamat IP pendaftaran/login, user-agent, stempel waktu persetujuan kebijakan, log atribusi referral, dan catatan akses ruang kerja.',
         ],
       },
       {
-        heading: '2. Penyimpanan & Hak Privasi Anda',
+        heading: '2. Tujuan Penggunaan & Larangan Penjualan Data',
         paragraphs: [
-          'Data disimpan dengan enkripsi saat transit (TLS) dan saat istirahat. Bukti pembayaran disimpan di ruang penyimpanan privat yang hanya dapat diakses oleh tim penagihan resmi. Kami tidak pernah menyimpan nomor kartu pembayaran atau menjual data pribadi Anda.',
-          'Anda berhak meminta akses, koreksi, atau penghapusan data dengan mengirim email dari alamat terdaftar ke support@podsy.pro. Permintaan diproses maksimal dalam 30 hari kalender.',
+          'Data digunakan semata-mata untuk aktivasi akun, pencegahan bukti transfer palsu/ganda, perhitungan komisi afiliasi 30 hari, pemblokiran self-referral, email operasional, dan pembelaan terhadap sengketa pembayaran/chargeback. Kami tidak pernah menjual data pribadi kepada pihak ketiga.',
+        ],
+      },
+      {
+        heading: '3. Retensi Bukti Keamanan & Sengketa',
+        paragraphs: [
+          'Anda dapat meminta koreksi data atau penutupan akun melalui support@podsy.pro. Namun, demi pencegahan penipuan berulang, penegakan daftar hitam, rekonsiliasi afiliasi, dan pembelaan terhadap chargeback, Digital Art House berhak menyimpan catatan audit minimal (IP, stempel waktu persetujuan, hash bukti pembayaran, dan log akses) sesuai ketentuan hukum yang berlaku.',
         ],
       },
     ],
   },
   refund: {
     slug: 'refund',
-    title: 'Kebijakan Pengembalian Dana & Pembatalan',
+    title: 'Kebijakan Refund, Pembatalan & Perlindungan Chargeback',
     subtitle:
-      'Ketentuan kelayakan refund, pengecualian produk digital, dan prosedur penyelesaian sengketa.',
+      'Aturan penjualan final untuk akses digital instan, pengecualian teknis ketat, dan sanksi tegas terhadap chargeback tidak sah.',
     effectiveDate: EFFECTIVE_DATE,
     sections: [
       {
-        heading: '1. Sifat Layanan Digital',
+        heading: '1. Aturan Final-Sale untuk Konten & Akses Digital',
         paragraphs: [
-          'Podsy Pro Digital Art Academy menyediakan produk digital (pelatihan video, templat, dan alat berbasis web). Setelah akses diaktifkan, biaya umumnya tidak dapat dikembalikan karena konten digital tidak dapat dikembalikan secara fisik.',
+          'Podsy Pro memberikan akses langsung ke kurikulum digital eksklusif, alur kerja 365 hari, templat, daftar niche, dan aplikasi pembuat produk berbasis web yang tidak dapat dikembalikan setelah terbuka. Oleh karena itu, SEMUA TRANSAKSI YANG TELAH DISETUJUI BERSIFAT FINAL DAN TIDAK DAPAT DIKEMBALIKAN (NON-REFUNDABLE).',
+          'Segera setelah akun diaktifkan atau materi/alat digital tersedia di dasbor Anda, hak pembatalan atau pengembalian dana dinyatakan berakhir sepenuhnya.',
         ],
       },
       {
-        heading: '2. Kondisi yang Tidak Memenuhi Syarat & Pengecualian',
+        heading: '2. Kondisi yang Mutlak Tidak Memenuhi Syarat Refund',
         paragraphs: [
-          'Refund tidak diberikan karena perubahan pikiran, keterbatasan waktu, aturan bawaan Etsy (biaya daftar atau penahanan dana 90 hari), atau penangguhan toko akibat pelanggaran merek dagang/VPN.',
-          'Refund penuh atau sebagian dapat disetujui untuk: (a) tagihan ganda yang terverifikasi, (b) gangguan teknis dari pihak kami yang mencegah akses modul inti selama lebih dari 7 hari kerja setelah laporan, atau (c) pembatalan sebelum akses diaktifkan.',
+          'Untuk mencegah pembajakan konten digital, pengembalian dana ditolak mutlak pada kondisi berikut:',
+        ],
+        bullets: [
+          'Berubah pikiran, kurang waktu, atau memilih tidak login setelah akses diberikan.',
+          'Akun yang sudah pernah login, membuka pelajaran, menjalankan aplikasi studio, atau mengakses templat.',
+          'Hasil penjualan pribadi, proses verifikasi akun Etsy, biaya marketplace, atau penangguhan toko oleh pihak ketiga.',
+          'Akun yang ditutup karena berbagi akun, pembajakan, bukti transfer palsu, atau pelanggaran Syarat & Ketentuan.',
         ],
       },
       {
-        heading: '3. Penyelesaian Sebelum Chargeback',
+        heading: '3. Dua Pengecualian Teknis Terbatas',
         paragraphs: [
-          'Sebelum mengajukan sengketa bank/chargeback, Anda setuju menghubungi support@podsy.pro beserta email akun dan nomor referensi transaksi. Kami merespons dalam 24 jam dan menargetkan penyelesaian dalam 7 hari kalender. Refund yang disetujui diproses dalam 5–10 hari kerja.',
+          'Pengembalian dana hanya dapat dipertimbangkan atas verifikasi resmi Digital Art House pada dua kondisi teknis berikut:',
+        ],
+        bullets: [
+          'Pembayaran Ganda Terverifikasi: Anda terbukti tertagih dua kali untuk paket dan akun yang sama akibat gangguan teknis, dilaporkan dalam 7 hari kalender beserta bukti kedua transaksi.',
+          'Kegagalan Aktivasi Teknis: Pembayaran sah telah kami terima, akses akun belum pernah dibuka sama sekali, dan tim kami gagal mengaktifkan akses dalam 72 jam kerja sejak laporan tertulis ke support@podsy.pro.',
+        ],
+      },
+      {
+        heading: '4. Kebijakan Nol Toleransi Chargeback & Sengketa Palsu',
+        paragraphs: [
+          'Mengajukan chargeback bank, pembalikan transaksi, atau klaim penipuan palsu setelah memperoleh akses digital merupakan pelanggaran berat dan bentuk penipuan pembayaran.',
+        ],
+        bullets: [
+          'Pemblokiran Permanen Seketika: Akses platform, sertifikat, dan seluruh komisi afiliasi tertunda langsung dibatalkan permanen.',
+          'Penyerahan Bukti Audit Lengkap: Kami akan menyerahkan seluruh berkas bukti kriptografis (IP, stempel waktu persetujuan, hash bukti transfer, dan log login/penggunaan alat) kepada bank atau penyedia pembayaran untuk mematahkan sengketa.',
+          'Biaya Sengketa & Daftar Hitam: Biaya administrasi sengketa menjadi tanggungan pelaku, dan identitas, email, nomor telepon, serta IP akan diblokir permanen di seluruh layanan Digital Art House.',
         ],
       },
     ],
@@ -972,19 +932,19 @@ const ID_DOCS: Record<LegalSlug, LegalDocument> = {
     slug: 'cookies',
     title: 'Kebijakan Cookie',
     subtitle:
-      'Penjelasan penggunaan cookie esensial untuk autentikasi aman dan preferensi bahasa.',
+      'Penyimpanan browser esensial untuk autentikasi, keamanan, bahasa, dan pelacakan referral afiliasi.',
     effectiveDate: EFFECTIVE_DATE,
     sections: [
       {
-        heading: '1. Cookie Esensial',
+        heading: '1. Cookie Esensial & Keamanan',
         paragraphs: [
-          'Kami hanya menggunakan cookie pihak pertama yang diperlukan untuk menjaga sesi masuk aman (.podsy.pro di lingkungan produksi), perlindungan keamanan formulir (CSRF), dan menyimpan pilihan bahasa (EN, TR, atau ID).',
+          'Podsy Pro menggunakan cookie pihak pertama dan penyimpanan browser esensial untuk menjaga sesi login, menyimpan preferensi bahasa (ID / EN / TR) dan tema, serta melindungi sistem dari penyalahgunaan akun.',
         ],
       },
       {
-        heading: '2. Tanpa Pelacak Iklan Invasif',
+        heading: '2. Pelacakan Kode Referral (?ref=)',
         paragraphs: [
-          'Kami tidak menempatkan cookie iklan pihak ketiga yang mengganggu di area anggota. Anda dapat mengelola atau menghapus cookie melalui pengaturan peramban kapan saja, namun menonaktifkan cookie esensial akan mencegah proses login.',
+          'Saat Anda mengunjungi podsy.pro, join.podsy.pro, atau form.podsy.pro melalui tautan mitra afiliasi (?ref=KODE), kode tersebut dapat disimpan sementara untuk memastikan komisi tercatat dengan benar saat pendaftaran diverifikasi.',
         ],
       },
     ],
@@ -993,67 +953,68 @@ const ID_DOCS: Record<LegalSlug, LegalDocument> = {
     slug: 'delivery',
     title: 'Kebijakan Pengiriman Digital',
     subtitle:
-      'Informasi waktu aktivasi dan metode akses elektronik untuk seluruh program Podsy Pro.',
+      'Prosedur aktivasi digital dan penetapan status penyelesaian pengiriman secara hukum.',
     effectiveDate: EFFECTIVE_DATE,
     sections: [
       {
-        heading: '1. Pengiriman 100% Elektronik',
+        heading: '1. Pemenuhan 100% Elektronik',
         paragraphs: [
-          'Tidak ada barang fisik yang dikirimkan. Seluruh pelajaran video, templat, dan alat alur kerja diakses secara langsung melalui browser setelah pembayaran terverifikasi.',
+          'Seluruh keanggotaan, pelajaran, aplikasi 365 hari, templat, dan sertifikat Podsy Pro dikirimkan secara digital melalui podsy.pro dan subdomain resminya tanpa pengiriman barang fisik.',
         ],
       },
       {
-        heading: '2. Waktu Aktivasi',
+        heading: '2. Waktu Verifikasi & Penyelesaian Pengiriman',
         paragraphs: [
-          'Transfer bank manual diverifikasi selama jam operasional (Senin–Sabtu, 09:00–18:00 WIB) dengan target aktivasi dalam 24 jam. Biaya pendaftaran pihak ketiga seperti Etsy tidak termasuk dalam pengiriman ini. Jika lebih dari 24 jam belum aktif, hubungi support@podsy.pro.',
+          'Pembayaran transfer bank, e-wallet, atau konfirmasi manual diverifikasi dan diaktifkan umumnya dalam 1 hingga 24 jam setelah dana dan bukti sah terkonfirmasi.',
+          'Status Selesai Pengiriman: Pengiriman digital dianggap selesai penuh secara hukum pada saat peran akun Anda ditingkatkan ke status aktif dan notifikasi akses diterbitkan oleh sistem kami.',
         ],
       },
     ],
   },
   'acceptable-use': {
     slug: 'acceptable-use',
-    title: 'Kebijakan Penggunaan yang Wajar & HKI',
+    title: 'Kebijakan Penggunaan, HKI & Anti-Fraud',
     subtitle:
-      'Aturan perlindungan hak cipta, merek dagang, keamanan akun, dan etika berjualan di marketplace.',
+      'Aturan tegas melindungi kekayaan intelektual Digital Art House dan integritas seluruh anggota.',
     effectiveDate: EFFECTIVE_DATE,
     sections: [
       {
-        heading: '1. Larangan Pembajakan & Berbagi Akun',
+        heading: '1. Aktivitas yang Dilarang Keras (Nol Toleransi)',
         paragraphs: [
-          'Dilarang keras berbagi kredensial login, melakukan perekaman layar, mendistribusikan ulang materi/templat di grup eksternal, atau melakukan scraping otomatis terhadap alat platform.',
+          'Setiap anggota, pengunjung, dan mitra afiliasi dilarang keras melakukan tindakan berikut:',
+        ],
+        bullets: [
+          'Berbagi akun, kata sandi, sesi login, atau patungan (group-buy) dengan pihak lain.',
+          'Merekam layar, menyalin, scraping, menjual ulang, atau membocorkan materi kursus, templat, data niche, dan aplikasi Podsy Pro.',
+          'Mengunggah bukti transfer palsu/editan, TXID duplikat, atau mengajukan chargeback tidak sah.',
+          'Manipulasi afiliasi: self-referral (email, nomor telepon, IP, perangkat, atau rekening pencairan yang sama), klaim penghasilan palsu, brand-bidding kata kunci "Podsy Pro" / "Digital Art House", atau spam.',
         ],
       },
       {
-        heading: '2. Kepatuhan Merek Dagang',
+        heading: '2. Sanksi Pemutusan Permanen',
         paragraphs: [
-          'Anggota wajib mematuhi aturan hak cipta Etsy, Amazon, dan Shopee—dilarang membuat atau menjual desain yang mengandung karakter berhak cipta, logo terdaftar, atau menggunakan VPN untuk menghindari verifikasi platform. Laporan pelanggaran hak cipta dapat dikirim ke support@podsy.pro.',
+          'Pelanggaran kebijakan ini memberi hak penuh kepada Digital Art House untuk menutup akun secara permanen tanpa pengembalian dana, mencabut sertifikat, menghanguskan seluruh komisi afiliasi tertunda, dan menempuh jalur hukum bila diperlukan.',
         ],
       },
     ],
   },
   disclaimer: {
     slug: 'disclaimer',
-    title: 'Sanggahan Pendapatan & Risiko',
+    title: 'Sanggahan Pendapatan & Independensi',
     subtitle:
-      'Transparansi hasil usaha, arus kas 90 hari Etsy, dan status independensi merek.',
+      'Pengungkapan transparan bahwa tidak ada jaminan penghasilan dan kami independen dari marketplace mana pun.',
     effectiveDate: EFFECTIVE_DATE,
     sections: [
       {
         heading: '1. Tidak Ada Jaminan Pendapatan',
         paragraphs: [
-          'Podsy Pro Digital Art Academy menyediakan pendidikan dan sistem kerja, bukan janji penghasilan tetap atau produk investasi. Target atau angka ilustrasi (seperti potensi margin 80%+ atau target $6,500 USD) hanyalah contoh skenario, bukan jaminan hasil nyata.',
+          'Digital Art House dan Podsy Pro menyediakan sistem edukasi, alat produktivitas, dan komunitas belajar. Kami TIDAK menjamin pendapatan, margin laba, atau jumlah pesanan tertentu. Kalkulator laba dan kisah anggota bersifat ilustratif semata.',
         ],
       },
       {
-        heading: '2. Kebijakan Pencairan Marketplace',
+        heading: '2. Independen dari Marketplace Pihak Ketiga',
         paragraphs: [
-          'Calon anggota disarankan meninjau kebijakan pembayaran penjual Etsy terbaru sebelum memulai. Toko baru umumnya memiliki masa tunggu pencairan dana serta pemotongan biaya platform dari saldo masuk.',
-        ],
-      },
-      {
-        heading: '3. Merek Independen & Sertifikat',
-        paragraphs: [
-          'Digital Art House LTD tidak berafiliasi dengan atau disponsori oleh Etsy, Amazon, Shopee, Printify, Bank Jago, Jenius, Payoneer, PayPal, Stripe, atau 2Checkout. Sertifikat kelulusan bersifat non-akademik (Certificate of Participation).',
+          'Digital Art House dan Podsy Pro bersifat independen dan tidak berafiliasi dengan, disponsori oleh, atau disahkan oleh Etsy, Amazon, Shopify, Shopee, atau lembaga keuangan mana pun. Segala keputusan verifikasi atau penangguhan toko sepenuhnya berada di tangan marketplace terkait.',
         ],
       },
     ],
@@ -1062,101 +1023,95 @@ const ID_DOCS: Record<LegalSlug, LegalDocument> = {
     slug: 'ai-disclosure',
     title: 'Pengungkapan AI & Otomasi',
     subtitle:
-      'Pernyataan transparansi penggunaan alat kecerdasan buatan sesuai prinsip Permendag 19/2026.',
+      'Penjelasan penggunaan alat bantu berbasis AI dan kewajiban peninjauan oleh pengguna.',
     effectiveDate: EFFECTIVE_DATE,
     sections: [
       {
-        heading: '1. Transparansi Penggunaan AI',
+        heading: '1. Penggunaan Alat Bantu AI',
         paragraphs: [
-          'Selaras dengan prinsip transparansi konsumen dan pedoman perdagangan termasuk Permendag 19/2026, kami mengungkapkan bahwa kurikulum dan alur kerja kami memanfaatkan alat bantu AI untuk eksplorasi konsep, penyusunan prompt, terjemahan, dan draf SEO.',
+          'Beberapa studio desain, riset kata kunci, dan panduan di Podsy Pro memanfaatkan teknologi AI dan otomasi untuk membantu penyusunan draf serta alur kerja kreatif.',
         ],
       },
       {
-        heading: '2. Kontrol Kualitas Manusia',
+        heading: '2. Tanggung Jawab Peninjauan Pengguna',
         paragraphs: [
-          'Setiap file cetak wajib melalui peninjauan manual sebelum dijual: pengecekan resolusi 300 DPI, rasio aspek (2:3, 3:4, 4:5, ISO), kebersihan visual, serta kepatuhan merek dagang. Penjual bertanggung jawab penuh mematuhi kebijakan pengungkapan AI di setiap marketplace.',
+          'Pengguna wajib memeriksa, memodifikasi, dan memverifikasi setiap keluaran sebelum menerbitkannya ke toko online, serta mematuhi seluruh kebijakan orisinalitas dan pengungkapan AI di Etsy atau marketplace lain.',
         ],
       },
     ],
   },
   affiliate: {
     slug: 'affiliate',
-    title: 'Aturan & Perjanjian Program Afiliasi',
+    title: 'Perjanjian Mitra Afiliasi & Aturan Pencairan',
     subtitle:
-      'Ketentuan komisi rujukan, masa tunggu 60 hari & jadwal pencairan massal tanggal 1–5, larangan penyalahgunaan, serta pengungkapan tautan mitra.',
-    effectiveDate: '2026-02-01',
+      'Pendaftaran afiliasi terbuka tanpa wajib membeli kursus, siklus pencairan 30 hari (tanggal sama bulan berikutnya), dan perlindungan anti-fraud ketat.',
+    effectiveDate: EFFECTIVE_DATE,
     sections: [
       {
-        heading: '1. Partisipasi Program',
+        heading: '1. Pendaftaran Terbuka Tanpa Wajib Daftar Siswa',
         paragraphs: [
-          'Dengan membuat akun Podsy Pro atau membagikan kode/tautan referral pribadi Anda, Anda menyetujui Aturan & Perjanjian Program Afiliasi yang dioperasikan oleh Digital Art House LTD (Inggris Raya).',
+          'Siapa pun yang berusia minimal 18 tahun—kreator konten, pegiat komunitas, maupun anggota aktif—dapat membuat Profil Afiliasi gratis langsung di podsy.pro/id/affiliate tanpa perlu membeli paket siswa terlebih dahulu.',
+          'Mitra Afiliasi berstatus sebagai mitra promosi independen dan bukan karyawan, agen, atau perwakilan resmi Digital Art House.',
         ],
       },
       {
-        heading: '2. Skema Komisi & Pencairan Massal 60 Hari (Tanggal 1–5)',
+        heading: '2. Siklus Matang Komisi 30 Hari (Tanggal Sama Bulan Berikutnya)',
         paragraphs: [
-          'Komisi hanya berlaku untuk pendaftaran siswa baru yang lunas dan terverifikasi menggunakan kode referral Anda sebelum mendaftar. Pesanan tertunda, ditolak, duplikat, atau refund tidak menghasilkan komisi.',
+          'Komisi dihitung dari pembayaran pendaftaran bersih yang terverifikasi dan disetujui melalui tautan referral unik Anda (?ref=KODE) sesuai tarif komisi aktif Anda (standar 20%).',
+          'Aturan 30 Hari / Tanggal Sama Bulan Berikutnya: Setiap pembayaran yang disetujui melewati masa verifikasi dan pengamanan anti-chargeback selama 30 hari. Komisi atas pembayaran yang masuk dan disetujui hari ini akan matang dan siap cair pada tanggal kalender yang sama di bulan berikutnya (misalnya pembayaran disetujui tanggal 15 akan cair pada tanggal 15 bulan berikutnya; tanggal akhir bulan seperti 31 menyesuaikan hari terakhir bulan berikutnya).',
         ],
         bullets: [
-          'Masa Tunggu Wajib 60 Hari: Setiap komisi yang disetujui melalui periode peninjauan 60 hari sejak tanggal verifikasi pembayaran untuk pencegahan refund, chargeback, dan penipuan.',
-          'Jadwal Pembayaran Massal (Tanggal 1–5): Komisi yang telah melewati 60 hari dibayarkan secara massal setiap 60 hari, khusus antara tanggal 1 hingga 5 bulan pencairan.',
-          'Ambang Minimum Pencairan: Saldo terkonfirmasi minimal setara $50 USD untuk diproses. Saldo di bawah ambang otomatis digabung ke siklus pembayaran 60 hari berikutnya.',
-          'Data Pembayaran Valid: Mitra wajib mengisi metode dan alamat payout yang benar di Akun → Profil sebelum jadwal pencairan. Kesalahan alamat yang diinput mitra bukan tanggung jawab Perusahaan.',
+          'Ambang Minimum Pencairan: Komisi yang telah matang ditransfer setelah saldo layak bayar mencapai setara $50 USD (saldo di bawah ambang otomatis terakumulasi ke siklus berikutnya).',
+          'Metode Pencairan: Transfer Bank, GoPay, ShopeePay, Payoneer, atau USDT (TRC20 / BEP20) sesuai data akurat di Profil Afiliasi Anda.',
+          'Mitra Afiliasi bertanggung jawab penuh atas keakuratan rekening pencairan dan kewajiban pajak masing-masing.',
         ],
       },
       {
-        heading: '3. Larangan Keras & Perlindungan Anti-Penipuan',
+        heading: '3. Standar Promosi Jujur & Kepatuhan',
         paragraphs: [
-          'Kami menerapkan deteksi otomatis dan pemeriksaan manual terhadap penyalahgunaan. Pelanggaran akan berakibat pembekuan akun dan hangusnya komisi tertunda:',
+          'Seluruh konten promosi (Reels, TikTok, YouTube, Story, atau artikel) wajib mematuhi etika transparansi Digital Art House:',
         ],
         bullets: [
-          'Larangan Self-Referral & Multi-Akun: Menggunakan kode referral sendiri atau membuat akun ganda dengan identitas email yang sama (termasuk variasi +alias/titik Gmail), nomor telepon, perangkat, wallet, atau alamat IP yang sama dilarang keras.',
-          'Larangan Email Sementara & Bukti Daur Ulang: Domain email sekali pakai dan nomor transaksi/TXID yang digunakan ulang diblokir otomatis.',
-          'Larangan Brand Bidding & Spam: Memasang iklan berbayar menggunakan kata kunci "Podsy Pro" atau "podsy.pro", mengirim spam, atau menjanjikan penghasilan pasti dilarang keras.',
+          'Cantumkan keterangan afiliasi yang jelas (misalnya #affiliate atau #partner) saat membagikan tautan referral.',
+          'Dilarang keras membuat janji penghasilan pasti, klaim cepat kaya, atau memalsukan tangkapan layar penjualan.',
+          'Dilarang memasang iklan berbayar pada kata kunci merek "Podsy Pro" atau "Digital Art House", maupun menyamar sebagai akun layanan resmi.',
         ],
       },
       {
-        heading: '4. Pembatalan Komisi akibat Refund / Chargeback',
+        heading: '4. Anti-Fraud, Pemotongan (Clawback) & Hangusnya Komisi',
         paragraphs: [
-          'Jika siswa yang dirujuk meminta refund atau mengajukan chargeback, komisi terkait otomatis dibatalkan atau dipotong dari pencairan berikutnya.',
+          'Setiap transaksi referral melewati pemeriksaan anti-fraud otomatis dan manual. Komisi dibatalkan atau seluruh saldo tertunda hangus permanen apabila terjadi:',
         ],
-      },
-      {
-        heading: '5. Pajak, Independensi & Hukum yang Berlaku',
-        paragraphs: [
-          'Mitra bertindak secara independen dan bertanggung jawab penuh atas kewajiban pajak masing-masing. Aturan ini tunduk pada hukum Inggris dan Wales.',
-        ],
-      },
-      {
-        heading: '6. Pengungkapan Tautan Rujukan Pihak Ketiga',
-        paragraphs: [
-          'Sebagian tautan sumber daya (seperti undangan 40 listing Etsy gratis, Bank Jago/Jenius, Printify, atau layanan LLC/Payoneer opsional) dapat berupa tautan afiliasi tanpa biaya tambahan bagi Anda dan penggunaannya bersifat sukarela.',
+        bullets: [
+          'Self-Referral: Mendaftar dengan tautan sendiri atau akun yang memiliki kesamaan email, nomor telepon, IP, perangkat, atau rekening pencairan.',
+          'Refund, Bukti Palsu, atau Chargeback: Jika pembeli yang dirujuk mengalami refund teknis, bukti transfer palsu, atau mengajukan chargeback, komisi terkait otomatis dibatalkan.',
+          'Pelanggaran Promosi: Klaim pendapatan palsu, spam, cookie stuffing, atau penipuan terorganisir menyebabkan penutupan profil afiliasi dan hangusnya seluruh komisi yang belum dibayarkan.',
         ],
       },
     ],
   },
   contact: {
     slug: 'contact',
-    title: 'Kontak & Dukungan',
+    title: 'Kontak & Dukungan Komunitas',
     subtitle:
-      'Saluran resmi layanan pelanggan, jam operasional, dan informasi badan hukum.',
+      'Saluran resmi layanan dukungan, jam operasional, dan identitas komunitas Digital Art House.',
     effectiveDate: EFFECTIVE_DATE,
     sections: [
       {
         heading: '1. Email Dukungan Resmi',
         paragraphs: [
-          'Untuk aktivasi akun, konfirmasi pembayaran, bantuan teknis, permintaan refund, atau pemberitahuan hukum:',
+          'Untuk aktivasi akun, konfirmasi pembayaran, pencairan afiliasi, bantuan teknis, atau pemberitahuan hukum, hubungi kami hanya melalui saluran resmi:',
         ],
         bullets: [
-          'Email: support@podsy.pro',
+          'Email Resmi: support@podsy.pro',
           'Jam Dukungan: Senin – Sabtu, 09:00 – 18:00 WIB (UTC+7)',
           'Target Balasan: dalam 24 jam pada hari kerja',
         ],
       },
       {
-        heading: '2. Badan Hukum',
+        heading: '2. Identitas Komunitas',
         paragraphs: [
-          'Podsy Pro Digital Art Academy dioperasikan oleh Digital Art House LTD, perusahaan terdaftar di Inggris Raya. Sertakan email akun, paket pilihan, mata uang, dan referensi pembayaran untuk mempercepat verifikasi.',
+          'Podsy Pro Digital Art Academy dikembangkan dan dikelola oleh Digital Art House — Komunitas Desain & Teknologi. Sertakan email akun, kode referral (jika ada), paket pilihan, dan referensi pembayaran untuk mempercepat verifikasi.',
         ],
       },
     ],

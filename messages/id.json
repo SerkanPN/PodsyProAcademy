@@ -1,10 +1,11 @@
 {
   "brand": {
     "name": "Podsy Pro",
-    "division": "Digital Art Academy · Digital Art House LTD"
+    "division": "Digital Art Academy · Komunitas Digital Art House"
   },
   "nav": {
     "pricing": "Mulai Sekarang",
+    "affiliate": "Afiliasi",
     "login": "Masuk",
     "register": "Daftar",
     "account": "Dasbor",
@@ -15,8 +16,8 @@
     "heroSeatLeft": "kursi tersisa",
     "heroSeatFilled": "terisi",
     "heroTitleLead": "Target {goal} dalam 1 Tahun.",
-    "heroTitleAccent": "Mulai dari nol dengan 10 aplikasi otomatis.",
-    "heroSubtitle": "Mulai tanpa pengalaman menggunakan Aplikasi Workflow 365 Hari, 10 aplikasi pembuat produk, setup toko sekali klik, Mockups & Listing Wizard—dibatasi ketat hanya 100 anggota pendiri.",
+    "heroTitleAccent": "Mulai dari nol dengan 30+ aplikasi otomatis.",
+    "heroSubtitle": "Mulai tanpa pengalaman menggunakan Aplikasi Workflow 365 Hari, 30+ aplikasi pembuat produk (dan terus bertambah), setup toko sekali klik, Mockups & Listing Wizard—dibatasi ketat hanya 100 anggota pendiri.",
     "heroPrimaryCta": "Amankan Harga Pendiri",
     "heroSecondaryCta": "Masuk Anggota",
     "heroMeta": "Akses Student seumur hidup · Potensi margin 80%+ · Sertifikat Partisipasi",
@@ -24,7 +25,7 @@
       "workspaceTitle": "Podsy Pro Studio",
       "edition": "Workspace Student",
       "nav1": "App 365",
-      "nav2": "10 App",
+      "nav2": "30+ App",
       "nav3": "100 Niche",
       "nav4": "Mockups",
       "goalLabel": "Target Tonggak 1 Tahun",
@@ -34,7 +35,7 @@
       "dayCount": "Hari 14 dari 365",
       "progressPct": "78%",
       "task1": "Branding & kebijakan toko sekali klik selesai",
-      "task2": "Buat produk dengan 10 Aplikasi Kreator",
+      "task2": "Buat produk dengan 30+ Aplikasi Kreator",
       "task3": "Terbitkan lewat Mockups + Listing Wizard",
       "marginLabel": "Target Margin Keuntungan",
       "marginValue": "80%+",
@@ -45,18 +46,18 @@
       "stat2Val": "Sekali Klik",
       "stat3Label": "Sertifikat",
       "stat3Val": "Termasuk",
-      "badgeReady": "10 App Siap"
+      "badgeReady": "30+ App Siap"
     },
     "metrics": [
       { "value": "100", "label": "Kuota ketat pendiri" },
       { "value": "{goal}", "label": "Target 1 tahun" },
       { "value": "365 Hari", "label": "Aplikasi workflow terpandu" },
-      { "value": "10 App", "label": "Suite pembuat produk" },
+      { "value": "30+ App", "label": "Suite pembuat produk" },
       { "value": "80%+", "label": "Target margin keuntungan" }
     ],
-    "pillarsKicker": "10 Keunggulan Utama",
+    "pillarsKicker": "Keunggulan Sistem Utama",
     "pillarsTitle": "Semua dirancang membawa Anda dari nol hingga siap jualan.",
-    "pillarsSubtitle": "Tanpa basa-basi. Setiap alat dan data di batch pendiri Student berpusat pada 10 keunggulan nyata.",
+    "pillarsSubtitle": "Tanpa basa-basi. Setiap alat dan data di batch pendiri Student berpusat pada keunggulan nyata yang langsung bisa dipakai.",
     "pillars": {
       "p1Tag": "01 · Kuota Terbatas",
       "p1Title": "Khusus 100 Kuota Pendiri",
@@ -69,8 +70,8 @@
       "p3Title": "Aplikasi Workflow 365 Hari",
       "p3Desc": "Tidak perlu bingung harus berbuat apa esok hari. Buka dasbor setiap pagi dan ikuti daftar kerja terarah sepanjang tahun.",
       "p4Tag": "04 · Suite Kreator",
-      "p4Title": "10 Aplikasi Pembuat Produk",
-      "p4Desc": "Hasilkan produk siap jual dengan cepat menggunakan sepuluh aplikasi pembuat produk khusus di dalam satu ruang kerja Podsy Pro.",
+      "p4Title": "30+ Aplikasi Pembuat Produk",
+      "p4Desc": "Hasilkan produk siap jual dengan cepat menggunakan 30+ aplikasi pembuat produk khusus—dan terus bertambah—di dalam satu ruang kerja Podsy Pro.",
       "p5Tag": "05 · Margin Tinggi",
       "p5Title": "Potensi Margin Minimal 80%+",
       "p5Desc": "Dirancang dengan biaya operasional ramping tanpa stok gudang untuk mengejar margin keuntungan minimal 80%.",
@@ -85,8 +86,8 @@
       "p8Desc": "Hentikan menebak-nebak. Mulai langsung dari 100 niche evergreen pilihan yang didukung data permintaan pasar nyata.",
       "p9Tag": "09 · Pengakuan",
       "p9Title": "Sertifikat Partisipasi",
-      "p9Desc": "Raih Certificate of Participation yang diterbitkan oleh Digital Art House LTD setelah menyelesaikan program.",
-      "p10Tag": "10 · Mesin Penjualan",
+      "p9Desc": "Raih Certificate of Participation yang diterbitkan oleh Digital Art House setelah menyelesaikan program.",
+      "p10Tag": "09 · Mesin Penjualan",
       "p10Title": "Mockups + Listing Wizard",
       "p10Desc": "Ubah karya menjadi galeri etalase menawan dengan Mockups siap pakai dan terbitkan listing SEO lewat Listing Wizard."
     },
@@ -106,7 +107,7 @@
         "initials": "RP"
       },
       {
-        "quote": "10 aplikasi pembuat produk bersama Listing Wizard memangkas pekerjaan berjam-jam menjadi beberapa menit meski tanpa pengalaman desain.",
+        "quote": "30+ aplikasi pembuat produk bersama Listing Wizard memangkas pekerjaan berjam-jam menjadi beberapa menit meski tanpa pengalaman desain.",
         "name": "Deniz Kaya",
         "role": "Anggota Student · Izmir",
         "result": "Tanpa latar desain",
@@ -181,14 +182,14 @@
     "offerPoints": [
       "Khusus untuk 100 anggota pendiri pertama",
       "Aplikasi Workflow Terpandu 365 Hari",
-      "10 Aplikasi Pembuat Produk otomatis",
+      "30+ Aplikasi Pembuat Produk otomatis (terus bertambah)",
       "Setup Toko Sekali Klik & Mockups siap pakai",
       "Listing Wizard & 100 niche terbukti berbasis data",
       "Peta jalan {goal} & Sertifikat Partisipasi"
     ],
     "offerCta": "Amankan Kursi Pendiri",
     "offerSecondaryCta": "Masuk",
-    "offerTrust": "Tanpa perpanjangan otomatis · Digital Art House LTD (UK)",
+    "offerTrust": "Tanpa perpanjangan otomatis · Komunitas Desain & Teknologi Digital Art House",
     "faqKicker": "FAQ",
     "faqTitle": "Jawaban jelas sebelum bergabung.",
     "faqs": [
@@ -198,7 +199,7 @@
       },
       {
         "q": "Apakah perlu pengalaman e-commerce atau desain?",
-        "a": "Tidak perlu pengalaman sama sekali. Setup toko sekali klik, Aplikasi 365 Hari, 10 aplikasi pembuat produk, Mockups, dan Listing Wizard memandu Anda."
+        "a": "Tidak perlu pengalaman sama sekali. Setup toko sekali klik, Aplikasi 365 Hari, 30+ aplikasi pembuat produk, Mockups, dan Listing Wizard memandu Anda."
       },
       {
         "q": "Apakah ini langganan bulanan atau sekali bayar?",
@@ -206,7 +207,7 @@
       },
       {
         "q": "Apa arti Sertifikat Partisipasi yang diberikan?",
-        "a": "Digital Art House LTD (Inggris Raya) menerbitkan Certificate of Participation sebagai bukti penyelesaian program—bukan ijazah akademik."
+        "a": "Digital Art House (Komunitas Desain & Teknologi) menerbitkan Certificate of Participation sebagai bukti penyelesaian program—bukan ijazah akademik."
       },
       {
         "q": "Apakah target {goal} atau margin 80%+ dijamin?",
@@ -215,7 +216,7 @@
     ],
     "finalKicker": "100 Orang Pertama Saja",
     "finalTitle": "Amankan harga pendiri sebelum sisa kursi habis.",
-    "finalSubtitle": "Dapatkan Aplikasi 365 Hari, 10 Aplikasi Pembuat Produk, 100 niche terbukti, Mockups + Listing Wizard, dan Sertifikat Partisipasi seharga {price}.",
+    "finalSubtitle": "Dapatkan Aplikasi 365 Hari, 30+ Aplikasi Pembuat Produk, 100 niche terbukti, Mockups + Listing Wizard, dan Sertifikat Partisipasi seharga {price}.",
     "finalPrimaryCta": "Amankan Harga Pendiri",
     "finalSecondaryCta": "Masuk"
   },
@@ -332,16 +333,16 @@
     "contact": "Kontak & Dukungan"
   },
   "footer": {
-    "description": "Edukasi perdagangan digital global dan ruang kerja otomasi SaaS yang dioperasikan oleh Digital Art House LTD.",
+    "description": "Edukasi perdagangan digital global dan ruang kerja otomasi SaaS yang dikembangkan oleh Digital Art House — Komunitas Desain & Teknologi.",
     "colProgram": "Akses",
     "colLegal": "Kebijakan",
     "colCompliance": "Pengungkapan",
     "supportLabel": "Dukungan",
     "hoursLabel": "Jam",
     "hoursValue": "Sen–Sab · 09:00–18:00 WIB (balasan 24 jam)",
-    "entityNotice": "Dioperasikan oleh Digital Art House LTD (Inggris Raya). Podsy Pro adalah penyedia edukasi dan perangkat lunak independen yang tidak berafiliasi dengan Etsy, Amazon, Shopee, atau lembaga pembayaran pihak ketiga mana pun.",
+    "entityNotice": "Dikelola oleh Digital Art House — Komunitas Desain & Teknologi. Podsy Pro adalah ekosistem edukasi dan perangkat lunak independen yang tidak berafiliasi dengan Etsy, Amazon, Shopee, atau lembaga pembayaran pihak ketiga mana pun.",
     "certificateNotice": "Sertifikat yang diterbitkan adalah Certificate of Participation non-akademik, bukan ijazah atau gelar resmi pemerintah. Hasil individu bergantung pada eksekusi dan permintaan pasar; tidak ada jaminan penghasilan tertentu.",
-    "rights": "© 2026 Digital Art House LTD — Podsy Pro Digital Art Academy. Hak cipta dilindungi.",
+    "rights": "© 2026 Digital Art House — Komunitas Desain & Teknologi · Podsy Pro. Hak cipta dilindungi.",
     "accepted": "Pembayaran Aman · Mata Uang Lokal Live"
   }
 }

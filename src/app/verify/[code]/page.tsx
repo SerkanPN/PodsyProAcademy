@@ -52,7 +52,9 @@ export default async function VerifyCertificatePage({
             </span>
             <div>
               <p className="font-display text-sm font-bold text-white">Podsy Pro</p>
-              <p className="text-[11px] text-neutral-400">Digital Art House LTD — UK</p>
+              <p className="text-[11px] text-neutral-400">
+                Digital Art House — Design &amp; Tech Community
+              </p>
             </div>
           </div>
           <Award className="h-6 w-6 text-[#F1641E]" />
@@ -127,9 +129,9 @@ export default async function VerifyCertificatePage({
                   </dd>
                 </div>
                 <div className="sm:col-span-2">
-                  <dt className="text-neutral-500">Issued By / Düzenleyen Kurum</dt>
+                  <dt className="text-neutral-500">Issued By / Düzenleyen Topluluk</dt>
                   <dd className="mt-1 font-semibold text-white">
-                    Podsy Pro Digital Art Academy · Digital Art House LTD — United Kingdom
+                    Podsy Pro Digital Art Academy · Digital Art House (Design &amp; Technology Community)
                   </dd>
                 </div>
               </dl>

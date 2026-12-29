@@ -264,7 +264,8 @@ export function IndonesiaLandingView({ locale, geoPricing }: IndonesiaLandingVie
   const idrCurrency = 'IDR';
   const idrRate =
     geoPricing.currency === 'IDR' ? geoPricing.rate : FALLBACK_FX_RATES.IDR || 16200;
-  const formattedGoalIdr = formatMoneyFromUsd(YEARLY_GOAL_USD, idrCurrency, idrRate, 'id');
+  const formattedGoalIdr = 'Rp 100.000.000';
+  const idrGoalUsd = Math.round(100_000_000 / idrRate);
 
   return (
     <div className="bg-[#F5F5F5] text-[#212121] dark:bg-[#0E0E10] dark:text-[#F5F5F5]">
@@ -439,7 +440,7 @@ export function IndonesiaLandingView({ locale, geoPricing }: IndonesiaLandingVie
             currency={idrCurrency}
             rate={idrRate}
             locale="id"
-            goalUsd={YEARLY_GOAL_USD}
+            goalUsd={idrGoalUsd}
           />
         </div>
       </section>

@@ -11,7 +11,7 @@ export async function GET() {
     '# Podsy Pro Digital Art Academy — Complete AI Knowledge Index',
     '',
     `Canonical Domain: ${baseUrl}`,
-    'Operator: Digital Art House LTD (United Kingdom)',
+    'Operator: Digital Art House — Design & Technology Community',
     'Languages Supported: English (en), Turkish (tr), Indonesian (id)',
     'Contact: support@podsy.pro',
     '',

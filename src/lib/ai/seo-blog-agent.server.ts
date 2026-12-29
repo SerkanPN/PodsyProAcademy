@@ -314,7 +314,7 @@ export async function generateSeoBlogPostWithGemini(
     httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
   });
 
-  const systemInstruction = `You are the Chief Editorial & Etsy SEO Strategist for Podsy Pro Digital Art Academy (https://podsy.pro, operated by Digital Art House LTD).
+  const systemInstruction = `You are the Chief Editorial & Etsy SEO Strategist for Podsy Pro Digital Art Academy (https://podsy.pro, operated by Digital Art House — Design & Technology Community).
 Write ONE publication-grade, authoritative SEO blog article in 3 native languages: Turkish ("tr"), English ("en"), and Bahasa Indonesia ("id").
 
 EDITORIAL QUALITY & FORMATTING RULES:

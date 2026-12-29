@@ -300,7 +300,7 @@ export async function sendBulkAnnouncementEmail(input: {
             ? `<div style="margin-top: 24px;"><a href="${escapeHtml(safeCtaUrl)}" style="display: inline-block; background: #F1641E; color: #ffffff; text-decoration: none; font-weight: 700; font-size: 13px; padding: 12px 22px; border-radius: 8px;">${safeCtaLabel} →</a></div>`
             : ''
         }
-        <p style="margin-top: 24px; font-size: 12px; color: #71717a;">Podsy Pro · Digital Art House LTD · support@podsy.pro</p>
+        <p style="margin-top: 24px; font-size: 12px; color: #71717a;">Podsy Pro · Digital Art House · support@podsy.pro</p>
       </div>
     </div>
   `.trim();

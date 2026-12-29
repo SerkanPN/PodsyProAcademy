@@ -669,10 +669,10 @@ export function AdminAffiliateClient({
         </div>
       )}
 
-      {/* 60 Günlük Toplu Ödeme Kuralı */}
+      {/* 30 Günlük (Gelecek Ayın Aynı Günü) Ödeme Kuralı */}
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-indigo-50/70 px-4 py-2.5 text-xs text-indigo-900 dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-200">
         <span>
-          <strong>Ödeme Takvimi Kuralı:</strong> Onaylı hakedişler güvenlik ve iade kontrolü için <strong>60 gün</strong> bekletilir ve toplu olarak <strong>60 günde bir, ayın 1–5&apos;i arasında</strong> ödenir (min. $50 USD eşdeğeri).
+          <strong>Ödeme Takvimi Kuralı:</strong> Onaylı hakedişler güvenlik ve iade kontrolü için <strong>30 gün</strong> bekletilir; bugün onaylanan ödemenin komisyonu <strong>gelecek ayın aynı gününde</strong> hesaba ödenmeye hazır olur (min. $50 USD eşdeğeri).
         </span>
       </div>
 

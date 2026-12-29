@@ -38,24 +38,24 @@ const PRESET_META: Record<
     en: {
       title: 'Podsy Pro – Automated Etsy Store System & 365-Day App',
       description:
-        'Start from zero with the 365-Day Guided App, 10 product generator apps, 100 winning niches, and Listing Wizard. Strictly 100 founding seats.',
+        'Start from zero with the 365-Day Guided App, 30+ product generator apps, 100 winning niches, and Listing Wizard. Strictly 100 founding seats.',
     },
     tr: {
       title: 'Podsy Pro – 365 Günlük Uygulama ve Dijital Mağaza Sistemi',
       description:
-        'Sıfır bilgiyle 365 günlük rehber uygulama, 10 ürün üretici uygulama, 100 kazanan niş ve Listing Wizard ile başlayın. İlk 100 kurucu kontenjan.',
+        'Sıfır bilgiyle 365 günlük rehber uygulama, 30+ ürün üretici uygulama, 100 kazanan niş ve Listing Wizard ile başlayın. İlk 100 kurucu kontenjan.',
     },
     id: {
       title: 'Podsy Pro – Aplikasi 365 Hari & Sistem Toko Digital',
       description:
-        'Mulai dari nol dengan Aplikasi 365 Hari, 10 aplikasi pembuat produk, 100 niche terbukti, dan Listing Wizard. Khusus 100 kursi pendiri.',
+        'Mulai dari nol dengan Aplikasi 365 Hari, 30+ aplikasi pembuat produk, 100 niche terbukti, dan Listing Wizard. Khusus 100 kursi pendiri.',
     },
   },
   academy: {
     en: {
       title: 'Podsy Pro Academy – Step-by-Step Etsy Video Curriculum & Certificate',
       description:
-        'Learn Etsy storefront foundations, buyer personalization design labs, SEO pricing fundamentals, and 365-day daily routines with a UK-issued Certificate of Participation.',
+        'Learn Etsy storefront foundations, buyer personalization design labs, SEO pricing fundamentals, and 365-day daily routines with a Digital Art House Certificate of Participation.',
     },
     tr: {
       title: 'Podsy Pro Akademi – Adım Adım Etsy Eğitim Müfredatı ve Sertifika',

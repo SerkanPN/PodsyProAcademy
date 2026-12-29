@@ -95,7 +95,7 @@ export default async function BlogArticlePage({
           minRead: 'dk okuma',
           related: 'İlgili Rehberler',
           ctaTitle: 'Öğrendiklerinizi hemen uygulayın',
-          ctaDesc: '365 günlük rehber uygulama ve 10 üretici araçla dijital mağazanızı kurun.',
+          ctaDesc: '365 günlük rehber uygulama ve 30+ üretici araçla dijital mağazanızı kurun.',
           ctaBtn: 'Hemen Başla',
         }
       : locale === 'id'
@@ -104,7 +104,7 @@ export default async function BlogArticlePage({
             minRead: 'menit baca',
             related: 'Artikel Terkait',
             ctaTitle: 'Terapkan strategi ini sekarang',
-            ctaDesc: 'Mulai toko digital Anda dengan Aplikasi 365 Hari & 10 alat pembuat produk.',
+            ctaDesc: 'Mulai toko digital Anda dengan Aplikasi 365 Hari & 30+ alat pembuat produk.',
             ctaBtn: 'Mulai Sekarang',
           }
         : {
@@ -112,7 +112,7 @@ export default async function BlogArticlePage({
             minRead: 'min read',
             related: 'Related Guides',
             ctaTitle: 'Put this strategy into action',
-            ctaDesc: 'Launch your digital store with the 365-Day App & 10 generator tools.',
+            ctaDesc: 'Launch your digital store with the 365-Day App & 30+ generator tools.',
             ctaBtn: 'Get Started',
           };
 

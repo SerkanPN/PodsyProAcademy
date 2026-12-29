@@ -2674,7 +2674,7 @@ function buildPhaseCreationMission(day: number, phase: AssistantPhaseMeta, local
       }[locale],
       objective: {
         en: 'Review your full 365-day store transformation, audit your top 20% evergreen winners, and claim your Podsy Pro Participation Certificate.',
-        tr: '365 günlük mağaza dönüşümünüzü gözden geçirin, en çok satan %20 kazanan ürününüzü işaretleyin ve Digital Art House LTD Katılım Sertifikanızı alın.',
+        tr: '365 günlük mağaza dönüşümünüzü gözden geçirin, en çok satan %20 kazanan ürününüzü işaretleyin ve Digital Art House Katılım Sertifikanızı alın.',
         id: 'Tinjau transformasi toko 365 hari penuh Anda, catat 20% produk pemenang teratas, dan klaim Sertifikat Partisipasi Anda.',
       }[locale],
       whyItMatters: {

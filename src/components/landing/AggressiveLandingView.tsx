@@ -1,7 +1,6 @@
 import { Link } from '@/i18n/navigation';
 import {
   ArrowRight,
-  Award,
   BarChart3,
   CalendarCheck2,
   CheckCircle2,
@@ -9,7 +8,6 @@ import {
   Grid2x2,
   MousePointerClick,
   Percent,
-  ShieldCheck,
   Sparkles,
   Target,
   Users,
@@ -35,7 +33,6 @@ import {
 } from '@/components/LandingInteractive';
 import { CertificateShowcase } from '@/components/CertificateShowcase';
 import {
-  AnimatedCertificateMiniCard,
   AnimatedHeroStudioMockup,
   AnimatedMockupWizardFlow,
   AnimatedNicheBars,
@@ -174,24 +171,19 @@ export function AggressiveLandingView({
   seatStats,
   geoPricing,
 }: AggressiveLandingViewProps) {
-  const goalFormatted = formatMoneyFromUsd(
-    YEARLY_GOAL_USD,
-    geoPricing.currency,
-    geoPricing.rate,
-    locale
-  );
-  const priceFormatted = formatMoneyFromUsd(
-    65,
-    geoPricing.currency,
-    geoPricing.rate,
-    locale
-  );
-  const normalPriceFormatted = formatMoneyFromUsd(
-    199,
-    geoPricing.currency,
-    geoPricing.rate,
-    locale
-  );
+  const isIdr = geoPricing.currency === 'IDR';
+  const goalFormatted = isIdr
+    ? 'Rp 100.000.000'
+    : formatMoneyFromUsd(YEARLY_GOAL_USD, geoPricing.currency, geoPricing.rate, locale);
+  const priceFormatted = isIdr
+    ? 'Rp 1.000.000'
+    : formatMoneyFromUsd(65, geoPricing.currency, geoPricing.rate, locale);
+  const normalPriceFormatted = isIdr
+    ? 'Rp 3.000.000'
+    : formatMoneyFromUsd(199, geoPricing.currency, geoPricing.rate, locale);
+  const effectiveGoalUsd = isIdr
+    ? Math.round(100_000_000 / (geoPricing.rate || 16200))
+    : YEARLY_GOAL_USD;
 
   const tokens = {
     goal: goalFormatted,
@@ -282,11 +274,6 @@ export function AggressiveLandingView({
                 {c.heroSecondaryCta}
               </Link>
             </div>
-
-            <p className="animate-hero-fade delay-400 mt-6 inline-flex items-center justify-center gap-2 text-xs font-medium text-neutral-500 dark:text-neutral-400">
-              <ShieldCheck className="h-4 w-4 shrink-0 text-[#F1641E]" />
-              <span>{c.heroMeta}</span>
-            </p>
           </div>
 
           <div className="animate-hero-scale-up delay-500 relative mx-auto mt-14 max-w-5xl">
@@ -530,46 +517,21 @@ export function AggressiveLandingView({
             </div>
           </ScrollReveal>
 
-          <ScrollReveal className="lg:col-span-3" delayMs={270}>
-            <a
-              href="#certificate"
-              className="group flex h-full flex-col justify-between rounded-2xl border border-[#F1641E]/30 bg-gradient-to-br from-white to-[#FFF6F1] p-7 shadow-[0_2px_16px_rgba(241,100,30,0.08)] transition hover:border-[#F1641E] dark:border-[#F1641E]/40 dark:from-[#1A1614] dark:to-[#151518] dark:shadow-none"
-            >
+          <ScrollReveal className="lg:col-span-6" delayMs={270}>
+            <div className="flex h-full flex-col justify-between rounded-2xl border border-black/[0.07] bg-white p-7 shadow-[0_2px_12px_rgba(0,0,0,0.03)] sm:p-8 dark:border-white/10 dark:bg-[#151518] dark:shadow-none">
               <div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#F1641E] text-white shadow-sm">
-                    <Award className="h-5 w-5" />
-                  </span>
-                  <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#F1641E]">
-                    {p.p9Tag}
-                  </span>
-                </div>
-                <h3 className="mt-5 font-display text-lg font-bold tracking-tight dark:text-white">
-                  {p.p9Title}
-                </h3>
-                <p className="mt-2 text-xs leading-relaxed text-neutral-600 dark:text-neutral-300">
-                  {p.p9Desc}
-                </p>
-              </div>
-              <AnimatedCertificateMiniCard />
-            </a>
-          </ScrollReveal>
-
-          <ScrollReveal className="lg:col-span-3" delayMs={300}>
-            <div className="flex h-full flex-col justify-between rounded-2xl border border-black/[0.07] bg-white p-7 shadow-[0_2px_12px_rgba(0,0,0,0.03)] dark:border-white/10 dark:bg-[#151518] dark:shadow-none">
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFF1EB] text-[#F1641E] dark:bg-[#F1641E]/15">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#FFF1EB] text-[#F1641E] dark:bg-[#F1641E]/15">
                     <Wand2 className="h-5 w-5" />
                   </span>
-                  <span className="font-mono text-[10px] uppercase tracking-wider text-neutral-400">
+                  <span className="font-mono text-[11px] uppercase tracking-wider text-neutral-400">
                     {p.p10Tag}
                   </span>
                 </div>
-                <h3 className="mt-5 font-display text-lg font-bold tracking-tight dark:text-white">
+                <h3 className="mt-6 font-display text-2xl font-bold tracking-tight dark:text-white">
                   {p.p10Title}
                 </h3>
-                <p className="mt-2 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
+                <p className="mt-2.5 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
                   {p.p10Desc}
                 </p>
               </div>
@@ -583,7 +545,7 @@ export function AggressiveLandingView({
               currency={geoPricing.currency}
               rate={geoPricing.rate}
               locale={locale}
-              goalUsd={YEARLY_GOAL_USD}
+              goalUsd={effectiveGoalUsd}
             />
           </ScrollReveal>
         </div>

@@ -34,7 +34,7 @@ const COPY: Record<
     all: 'Tümü',
     empty: 'Bu kategoride henüz yayınlanmış yazı bulunmuyor.',
     ctaTitle: 'Sistemli bir başlangıç yapmaya hazır mısınız?',
-    ctaBody: '365 günlük rehber uygulama, 10 ürün üretici araç ve tüm şablonlara hemen katılın.',
+    ctaBody: '365 günlük rehber uygulama, 30+ ürün üretici araç ve tüm şablonlara hemen katılın.',
     ctaBtn: 'Paketleri İncele',
   },
   id: {
@@ -47,7 +47,7 @@ const COPY: Record<
     all: 'Semua',
     empty: 'Belum ada artikel yang diterbitkan pada kategori ini.',
     ctaTitle: 'Siap membangun toko digital secara terarah?',
-    ctaBody: 'Akses Aplikasi 365 Hari, 10 pembuat produk, dan seluruh templat siap pakai.',
+    ctaBody: 'Akses Aplikasi 365 Hari, 30+ pembuat produk, dan seluruh templat siap pakai.',
     ctaBtn: 'Lihat Paket',
   },
   en: {
@@ -60,7 +60,7 @@ const COPY: Record<
     all: 'All',
     empty: 'No published articles in this category yet.',
     ctaTitle: 'Ready to launch your digital store systematically?',
-    ctaBody: 'Unlock the 365-Day Guided App, 10 generator tools, and complete template vault.',
+    ctaBody: 'Unlock the 365-Day Guided App, 30+ generator tools, and complete template vault.',
     ctaBtn: 'View Plans',
   },
 };

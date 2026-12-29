@@ -15,17 +15,17 @@ const PRICING_META: Record<string, { title: string; description: string }> = {
   en: {
     title: 'Pricing & Founder Access – 100 Seats Only',
     description:
-      'Claim founder pricing for lifetime Starter access with the 365-Day Guided App, 10 product generator apps, and 100 winning niches.',
+      'Claim founder pricing for lifetime Starter access with the 365-Day Guided App, 30+ product generator apps, and 100 winning niches.',
   },
   tr: {
     title: 'Fiyatlandırma ve Kurucu Erişim – 100 Kontenjan',
     description:
-      '365 günlük rehber uygulama, 10 ürün üretici uygulama ve 100 kazanan niş ile ömür boyu Başlangıç erişimine kurucu fiyatıyla katılın.',
+      '365 günlük rehber uygulama, 30+ ürün üretici uygulama ve 100 kazanan niş ile ömür boyu Başlangıç erişimine kurucu fiyatıyla katılın.',
   },
   id: {
     title: 'Harga & Akses Pendiri – Khusus 100 Kursi',
     description:
-      'Amankan harga pendiri untuk akses seumur hidup dengan Aplikasi 365 Hari, 10 aplikasi pembuat produk, dan 100 niche terbukti.',
+      'Amankan harga pendiri untuk akses seumur hidup dengan Aplikasi 365 Hari, 30+ aplikasi pembuat produk, dan 100 niche terbukti.',
   },
 };
 

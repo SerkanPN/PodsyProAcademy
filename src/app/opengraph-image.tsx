@@ -1,7 +1,7 @@
 import { ImageResponse } from 'next/og';
 
 export const runtime = 'edge';
-export const alt = 'Podsy Pro Digital Art Academy — 365-Day Guided App & 10 Product Generators';
+export const alt = 'Podsy Pro Digital Art Academy — 365-Day Guided App & 30+ Product Generators';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -65,7 +65,7 @@ export default async function OpenGraphImage() {
             Build your global digital store from zero.
           </div>
           <div style={{ fontSize: '26px', color: '#D4D4D4', lineHeight: 1.4 }}>
-            365-Day Guided App · 10 Product Generators · 100 Winning Niches · Mockups &amp; Listing Wizard
+            365-Day Guided App · 30+ Product Generators · 100 Winning Niches · Mockups &amp; Listing Wizard
           </div>
         </div>
 

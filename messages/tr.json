@@ -1,10 +1,11 @@
 {
   "brand": {
     "name": "Podsy Pro",
-    "division": "Digital Art Academy · Digital Art House LTD"
+    "division": "Digital Art Academy · Digital Art House Topluluğu"
   },
   "nav": {
     "pricing": "Hemen Başla",
+    "affiliate": "Affiliate",
     "login": "Giriş Yap",
     "register": "Kayıt Ol",
     "account": "Panelim",
@@ -15,8 +16,8 @@
     "heroSeatLeft": "koltuk kaldı",
     "heroSeatFilled": "alındı",
     "heroTitleLead": "1 Yılda {goal} Hedefi.",
-    "heroTitleAccent": "Sıfır bilgiyle başlayın, 10 uygulamayla yönetin.",
-    "heroSubtitle": "365 günlük Workflow uygulaması, 10 ürün üretici uygulama, tek tıkla mağaza hazırlama, hazır Mockup ve Listing Wizard ile sıfırdan başlayın. Yalnızca ilk 100 kurucu üye için.",
+    "heroTitleAccent": "Sıfır bilgiyle başlayın, 30+ uygulamayla yönetin.",
+    "heroSubtitle": "365 günlük Workflow uygulaması, en az 30+ ürün üretici uygulama, tek tıkla mağaza hazırlama, hazır Mockup ve Listing Wizard ile sıfırdan başlayın. Yalnızca ilk 100 kurucu üye için.",
     "heroPrimaryCta": "Kurucu Koltuğunu Al",
     "heroSecondaryCta": "Üye Girişi",
     "heroMeta": "Ömür boyu Student erişimi · %80+ kâr marjı hedefi · Katılım Sertifikası dâhil",
@@ -24,7 +25,7 @@
       "workspaceTitle": "Podsy Pro Studio",
       "edition": "Student Paneli",
       "nav1": "365 App",
-      "nav2": "10 App",
+      "nav2": "30+ App",
       "nav3": "100 Niş",
       "nav4": "Mockup",
       "goalLabel": "1 Yıllık Ana Hedef",
@@ -34,7 +35,7 @@
       "dayCount": "Gün 14 / 365",
       "progressPct": "78%",
       "task1": "Tek tıkla mağaza kimliği ve politikalar hazır",
-      "task2": "10 üretici uygulamayla yeni ürün oluştur",
+      "task2": "30+ üretici uygulamayla yeni ürün oluştur",
       "task3": "Mockups + Listing Wizard ile yayına al",
       "marginLabel": "Kâr Marjı Hedefi",
       "marginValue": "%80+",
@@ -45,18 +46,18 @@
       "stat2Val": "Tek Tık",
       "stat3Label": "Sertifika",
       "stat3Val": "Dahil",
-      "badgeReady": "10 Uygulama Hazır"
+      "badgeReady": "30+ Uygulama Hazır"
     },
     "metrics": [
       { "value": "100", "label": "Sıkı kurucu kontenjan" },
       { "value": "{goal}", "label": "1 yıllık ana hedef" },
       { "value": "365 Gün", "label": "Rehber Workflow app" },
-      { "value": "10 App", "label": "Ürün üretici seti" },
+      { "value": "30+ App", "label": "Ürün üretici seti" },
       { "value": "%80+", "label": "Kâr marjı potansiyeli" }
     ],
-    "pillarsKicker": "10 Temel Avantaj",
-    "pillarsTitle": "Sıfırdan yayına çıkmak için ihtiyacınız olan 10 güç.",
-    "pillarsSubtitle": "Gereksiz kalabalık yok. Student kurucu grubundaki her araç ve veri doğrudan şu 10 somut avantaj için tasarlandı.",
+    "pillarsKicker": "Temel Sistem Avantajları",
+    "pillarsTitle": "Sıfırdan yayına çıkmak için ihtiyacınız olan tüm güç.",
+    "pillarsSubtitle": "Gereksiz kalabalık yok. Student kurucu grubundaki her araç ve veri doğrudan ölçülebilir, pratik avantajlar için tasarlandı.",
     "pillars": {
       "p1Tag": "01 · Sınırlı Kontenjan",
       "p1Title": "Sadece 100 Kurucu Kontenjan",
@@ -69,8 +70,8 @@
       "p3Title": "365 Günlük Rehber App",
       "p3Desc": "Her sabah ne yapacağınızı düşünmeyin. Uygulamayı açın, günlük net listenizi uygulayın ve yıl boyu istikrarlı ivme yakalayın.",
       "p4Tag": "04 · Üretim Seti",
-      "p4Title": "10 Adet Ürün Üretici Uygulama",
-      "p4Desc": "Tek bir Podsy Pro paneli içindeki 10 özel ürün üretici uygulamayla hızlı ve profesyonel ürünler oluşturun.",
+      "p4Title": "30+ Ürün Üretici Uygulama",
+      "p4Desc": "Tek bir Podsy Pro paneli içindeki 30+ özel ürün üretici uygulamayla — ve sürekli eklenen yeni araçlarla — hızlı ve profesyonel ürünler oluşturun.",
       "p5Tag": "05 · Yüksek Marj",
       "p5Title": "En Az %80+ Kâr Marjı",
       "p5Desc": "Stok maliyeti olmayan yalın yapı sayesinde en az %80 kâr marjı potansiyeliyle yüksek verimli büyüyün.",
@@ -85,8 +86,8 @@
       "p8Desc": "Tahmin ederek zaman yakmayın. Gerçek pazar verisiyle doğrulanmış 100 kazanan niş arasından doğrudan başlayın.",
       "p9Tag": "09 · Katılım Belgesi",
       "p9Title": "Katılım Sertifikası",
-      "p9Desc": "Programı tamamladığınızda Digital Art House LTD tarafından düzenlenen özel Katılım Sertifikası almaya hak kazanın.",
-      "p10Tag": "10 · Satış Motoru",
+      "p9Desc": "Programı tamamladığınızda Digital Art House tarafından düzenlenen özel Katılım Sertifikası almaya hak kazanın.",
+      "p10Tag": "09 · Satış Motoru",
       "p10Title": "Mockups + Listing Wizard",
       "p10Desc": "Hazır Mockup kütüphanesiyle göz alıcı vitrinler oluşturun ve Listing Wizard ile saniyeler içinde SEO uyumlu yayına alın."
     },
@@ -106,7 +107,7 @@
         "initials": "RP"
       },
       {
-        "quote": "10 ürün üretici uygulama ve Listing Wizard saatler süren işleri dakikalara indirdi. Sıfır tasarım deneyimim olmasına rağmen sonuçlar harika görünüyor.",
+        "quote": "30+ ürün üretici uygulama ve Listing Wizard saatler süren işleri dakikalara indirdi. Sıfır tasarım deneyimim olmasına rağmen sonuçlar harika görünüyor.",
         "name": "Deniz Kaya",
         "role": "Student Üyesi · İzmir",
         "result": "Sıfır tasarım bilgisi",
@@ -181,14 +182,14 @@
     "offerPoints": [
       "Yalnızca ilk 100 kurucu üye için özel fiyat",
       "365 Günlük Rehber Workflow Uygulaması",
-      "10 Adet Otomatik Ürün Üretici Uygulama",
+      "30+ Otomatik Ürün Üretici Uygulama (sürekli büyüyen)",
       "Tek Tıkla Mağaza Hazırlama ve hazır Mockups",
       "Listing Wizard ve 100 veri destekli kazanan niş",
       "{goal} hedefi ve Katılım Sertifikası dâhil"
     ],
     "offerCta": "Kurucu Koltuğunu Ayırt",
     "offerSecondaryCta": "Giriş Yap",
-    "offerTrust": "Otomatik yenileme yok · Digital Art House LTD (UK)",
+    "offerTrust": "Otomatik yenileme yok · Digital Art House Tasarım ve Teknoloji Topluluğu",
     "faqKicker": "Sık Sorulan Sorular",
     "faqTitle": "Katılmadan önce net yanıtlar.",
     "faqs": [
@@ -198,7 +199,7 @@
       },
       {
         "q": "E-ticaret veya tasarım deneyimi gerekiyor mu?",
-        "a": "0 bilgiyle başlayabilirsiniz. Tek tıkla mağaza hazırlama, 365 günlük Workflow app, 10 ürün üretici uygulama, Mockups ve Listing Wizard her adımda yanınızdadır."
+        "a": "0 bilgiyle başlayabilirsiniz. Tek tıkla mağaza hazırlama, 365 günlük Workflow app, 30+ ürün üretici uygulama, Mockups ve Listing Wizard her adımda yanınızdadır."
       },
       {
         "q": "Aylık abonelik mi, tek seferlik ödeme mi?",
@@ -206,7 +207,7 @@
       },
       {
         "q": "Katılım Sertifikası neyi ifade eder?",
-        "a": "Program tamamlandığında Digital Art House LTD (Birleşik Krallık) tarafından özel bir Katılım Sertifikası verilir; akademik diploma değildir."
+        "a": "Program tamamlandığında Digital Art House (Tasarım ve Teknoloji Topluluğu) tarafından özel bir Katılım Sertifikası verilir; akademik diploma değildir."
       },
       {
         "q": "{goal} hedefi veya %80+ kâr marjı garanti mi?",
@@ -215,7 +216,7 @@
     ],
     "finalKicker": "Yalnızca İlk 100 Kişi",
     "finalTitle": "Son koltuklar dolmadan kurucu fiyatını kilitleyin.",
-    "finalSubtitle": "365 Günlük App, 10 Ürün Üretici Uygulama, 100 kazanan niş, Mockups + Listing Wizard ve Katılım Sertifikası {price} avantajıyla.",
+    "finalSubtitle": "365 Günlük App, 30+ Ürün Üretici Uygulama, 100 kazanan niş, Mockups + Listing Wizard ve Katılım Sertifikası {price} avantajıyla.",
     "finalPrimaryCta": "Kurucu Koltuğunu Al",
     "finalSecondaryCta": "Giriş Yap"
   },
@@ -332,16 +333,16 @@
     "contact": "İletişim ve Destek"
   },
   "footer": {
-    "description": "Digital Art House LTD tarafından işletilen küresel dijital ticaret eğitimi ve SaaS otomasyon platformu.",
+    "description": "Digital Art House — Tasarım ve Teknoloji Topluluğu tarafından geliştirilen küresel dijital ticaret eğitimi ve SaaS otomasyon platformu.",
     "colProgram": "Erişim",
     "colLegal": "Politikalar",
     "colCompliance": "Yasal Beyanlar",
     "supportLabel": "Destek",
     "hoursLabel": "Saatler",
     "hoursValue": "Pzt–Cmt · 09:00–18:00 WIB (24 saat yanıt)",
-    "entityNotice": "Digital Art House LTD (Birleşik Krallık) tarafından işletilmektedir. Podsy Pro bağımsız bir eğitim ve yazılım sağlayıcısıdır; Etsy, Amazon, Shopee veya herhangi bir üçüncü taraf pazaryeri ya da ödeme kuruluşuyla resmi bağı yoktur.",
+    "entityNotice": "Digital Art House — Tasarım ve Teknoloji Topluluğu tarafından işletilmektedir. Podsy Pro bağımsız bir eğitim ve yazılım ekosistemidir; Etsy, Amazon, Shopee veya herhangi bir üçüncü taraf pazaryeri ya da ödeme kuruluşuyla resmî bağı yoktur.",
     "certificateNotice": "Verilen belgeler akademik diploma veya üniversite derecesi değil, özel Katılım Sertifikasıdır. Bireysel sonuçlar uygulamaya ve piyasa talebine bağlıdır; belirli bir kazanç garanti edilmez.",
-    "rights": "© 2026 Digital Art House LTD — Podsy Pro Digital Art Academy. Tüm hakları saklıdır.",
+    "rights": "© 2026 Digital Art House — Tasarım ve Teknoloji Topluluğu · Podsy Pro. Tüm hakları saklıdır.",
     "accepted": "Güvenli Ödeme · Canlı Yerel Para Birimi"
   }
 }

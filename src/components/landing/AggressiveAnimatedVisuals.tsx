@@ -139,15 +139,6 @@ export function AnimatedHeroStudioMockup({ copy }: { copy: HeroMockupCopy }) {
               </span>
             </div>
           </div>
-          <div className="flex items-center gap-2">
-            <span className="hidden items-center gap-1.5 rounded-md bg-[#FFF1EB] px-2.5 py-1 text-[10px] font-semibold text-[#C94B0F] sm:inline-flex dark:bg-[#F1641E]/15 dark:text-[#FFA273]">
-              <span className="animate-step-pulse h-1.5 w-1.5 rounded-full bg-[#F1641E]" />
-              {copy.badgeReady}
-            </span>
-            <span className="rounded-md bg-[#212121] px-2.5 py-1 font-mono text-[10px] font-medium text-white dark:bg-white/10">
-              {copy.edition}
-            </span>
-          </div>
         </div>
 
         <div className="grid gap-4 p-4 sm:p-5 lg:grid-cols-12">
@@ -387,7 +378,20 @@ export function AnimatedStreakGrid() {
   );
 }
 
-/** Card 04: 10 Product Generator Apps — animated spotlight sweep */
+/** Card 04: 30+ Product Generator Apps — animated spotlight sweep */
+const APP_SHOWCASE_TILES = [
+  'APP 01',
+  'APP 04',
+  'APP 08',
+  'APP 12',
+  'APP 16',
+  'APP 20',
+  'APP 24',
+  'APP 27',
+  'APP 29',
+  '30+ APPS',
+];
+
 export function AnimatedTenAppsGrid() {
   const { ref, inView } = useInViewOnce(0.2);
   const reduced = useReducedMotion();
@@ -396,7 +400,7 @@ export function AnimatedTenAppsGrid() {
   useEffect(() => {
     if (!inView || reduced) return;
     const id = window.setInterval(() => {
-      setActiveIdx((prev) => (prev + 1) % 10);
+      setActiveIdx((prev) => (prev + 1) % APP_SHOWCASE_TILES.length);
     }, 680);
     return () => window.clearInterval(id);
   }, [inView, reduced]);
@@ -407,17 +411,17 @@ export function AnimatedTenAppsGrid() {
       className="mt-6 grid grid-cols-5 gap-2.5 sm:gap-3"
       aria-hidden="true"
     >
-      {Array.from({ length: 10 }, (_, idx) => {
-        const num = String(idx + 1).padStart(2, '0');
-        const isActive = reduced ? idx === 0 || idx === 9 : idx === activeIdx;
-        const isTrail = !reduced && idx === (activeIdx + 9) % 10;
+      {APP_SHOWCASE_TILES.map((label, idx) => {
+        const isFinalPlus = idx === APP_SHOWCASE_TILES.length - 1;
+        const isActive = reduced ? idx === 0 || isFinalPlus : idx === activeIdx;
+        const isTrail = !reduced && idx === (activeIdx + APP_SHOWCASE_TILES.length - 1) % APP_SHOWCASE_TILES.length;
 
         return (
           <div
-            key={num}
+            key={label}
             className={`relative flex flex-col items-center justify-center overflow-hidden rounded-xl border py-3.5 transition-all duration-300 ${
-              isActive
-                ? '-translate-y-1 border-[#F1641E] bg-[#FFF1EB] text-[#C94B0F] shadow-[0_8px_22px_-8px_rgba(241,100,30,0.55)] dark:border-[#F1641E] dark:bg-[#F1641E]/20 dark:text-[#FFA273]'
+              isActive || isFinalPlus
+                ? '-translate-y-0.5 border-[#F1641E] bg-[#FFF1EB] text-[#C94B0F] shadow-[0_8px_22px_-8px_rgba(241,100,30,0.55)] dark:border-[#F1641E] dark:bg-[#F1641E]/20 dark:text-[#FFA273]'
                 : isTrail
                 ? 'border-[#F1641E]/35 bg-[#FFF1EB]/50 text-[#C94B0F] dark:border-[#F1641E]/35 dark:bg-[#F1641E]/10 dark:text-[#FFA273]'
                 : 'border-neutral-200/80 bg-[#F5F5F5] text-[#212121] dark:border-white/10 dark:bg-[#0E0E10] dark:text-neutral-200'
@@ -425,11 +429,11 @@ export function AnimatedTenAppsGrid() {
           >
             <Zap
               className={`h-4 w-4 text-[#F1641E] transition-transform duration-300 ${
-                isActive ? 'scale-125 fill-[#F1641E]' : 'opacity-80'
+                isActive || isFinalPlus ? 'scale-125 fill-[#F1641E]' : 'opacity-80'
               }`}
             />
             <span className="mt-1 font-mono text-[10px] font-bold">
-              APP {num}
+              {label}
             </span>
           </div>
         );

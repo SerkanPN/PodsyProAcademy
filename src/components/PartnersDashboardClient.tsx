@@ -219,14 +219,14 @@ export function PartnersDashboardClient({
         </div>
       )}
 
-      {/* 60-Day Batch Payout Schedule Notice */}
+      {/* 30-Day Same-Day-Next-Month Payout Schedule Notice */}
       <div className="flex flex-col justify-between gap-2 rounded-2xl border border-indigo-200 bg-indigo-50/70 px-4 py-3 text-xs text-indigo-900 sm:flex-row sm:items-center dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-200">
         <span>
           {locale === 'tr'
-            ? 'Ödeme Takvimi: Onaylı hakedişler 60 gün bekleme süresinden sonra toplu olarak ayın 1–5’i arasında ödenir (min. $50 USD eşdeğeri).'
+            ? 'Ödeme Takvimi: Onaylı her ödemenin komisyonu 30 gün sonra, gelecek ayın aynı gününde hesabınıza ödenmeye hazır olur (min. $50 USD eşdeğeri).'
             : locale === 'id'
-              ? 'Jadwal Pembayaran: Komisi terkonfirmasi dibayar massal setiap 60 hari antara tanggal 1–5 (min. $50 USD).'
-              : 'Payout Schedule: Cleared commissions are paid in consolidated batches every 60 days between the 1st–5th ($50 USD min threshold).'}
+              ? 'Jadwal Pembayaran: Komisi dari setiap pembayaran terverifikasi matang 30 hari kemudian pada tanggal yang sama bulan berikutnya (min. $50 USD).'
+              : 'Payout Schedule: Commissions mature 30 days after payment approval—payable on the exact same calendar day next month ($50 USD min threshold).'}
         </span>
         <a
           href={getSubdomainUrl('root', `${locale === 'en' ? '' : `/${locale}`}/legal/affiliate`)}

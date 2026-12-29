@@ -61,44 +61,9 @@ export function computeReferenceHash(rawReference: string): string {
   return crypto.createHash('sha256').update(normalized).digest('hex');
 }
 
-export const AFFILIATE_PAYOUT_HOLD_DAYS = 60;
-export const AFFILIATE_TERMS_VERSION = '2026-02';
-
-/**
- * Computes the earliest batch payout window date (1st–5th of the month)
- * after the mandatory 60-day holding period.
- */
-export function getNextAffiliatePayoutWindow(createdAtIso: string): {
-  eligibleAt: Date;
-  isEligibleNow: boolean;
-  daysRemaining: number;
-  windowLabelTr: string;
-  windowLabelEn: string;
-  windowLabelId: string;
-} {
-  const created = new Date(createdAtIso);
-  const eligibleAt = new Date(created.getTime() + AFFILIATE_PAYOUT_HOLD_DAYS * 24 * 60 * 60 * 1000);
-  const now = new Date();
-  const diffMs = eligibleAt.getTime() - now.getTime();
-  const daysRemaining = Math.max(0, Math.ceil(diffMs / (24 * 60 * 60 * 1000)));
-  const isEligibleNow = diffMs <= 0;
-
-  // Next 1st–5th batch window on or after eligibleAt
-  const batchMonth =
-    eligibleAt.getDate() <= 5
-      ? new Date(eligibleAt.getFullYear(), eligibleAt.getMonth(), 1)
-      : new Date(eligibleAt.getFullYear(), eligibleAt.getMonth() + 1, 1);
-
-  const trMonth = batchMonth.toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' });
-  const enMonth = batchMonth.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
-  const idMonth = batchMonth.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
-
-  return {
-    eligibleAt,
-    isEligibleNow,
-    daysRemaining,
-    windowLabelTr: `1–5 ${trMonth}`,
-    windowLabelEn: `1–5 ${enMonth}`,
-    windowLabelId: `1–5 ${idMonth}`,
-  };
-}
+export {
+  AFFILIATE_PAYOUT_HOLD_DAYS,
+  AFFILIATE_TERMS_VERSION,
+  getNextAffiliatePayoutWindow,
+  type PayoutWindowInfo,
+} from '@/lib/affiliate/payout-window';

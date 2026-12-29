@@ -27,6 +27,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }> = [
     { subPath: '', changeFrequency: 'weekly', priority: 1.0 },
     { subPath: '/pricing', changeFrequency: 'weekly', priority: 0.9 },
+    { subPath: '/affiliate', changeFrequency: 'weekly', priority: 0.9 },
     { subPath: '/blog', changeFrequency: 'daily', priority: 0.9 },
     { subPath: '/register', changeFrequency: 'weekly', priority: 0.8 },
     ...LEGAL_SLUGS.map((slug) => ({

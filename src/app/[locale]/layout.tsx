@@ -72,8 +72,8 @@ export default async function LocaleLayout({
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Organization',
-    name: 'Podsy Pro Digital Art Academy',
-    legalName: 'Digital Art House LTD',
+    name: 'Podsy Pro — Digital Art House',
+    description: 'Digital Art House — Design & Technology Community',
     url: baseUrl,
     email: 'support@podsy.pro',
     sameAs: [`https://${ROOT_DOMAIN}`],
@@ -135,6 +135,11 @@ export default async function LocaleLayout({
                     <a href={getSubdomainUrl('join')} className="transition-colors hover:text-white">
                       {tNav('pricing')}
                     </a>
+                  </li>
+                  <li>
+                    <Link href="/affiliate" className="transition-colors hover:text-white">
+                      {tNav('affiliate')}
+                    </Link>
                   </li>
                   <li>
                     <Link href="/blog" className="transition-colors hover:text-white">
@@ -224,10 +229,6 @@ export default async function LocaleLayout({
               <p>{tFooter('certificateNotice')}</p>
               <div className="flex flex-col justify-between gap-3 pt-4 text-xs text-neutral-400 sm:flex-row sm:items-center">
                 <p>{tFooter('rights')}</p>
-                <p className="inline-flex items-center gap-2 rounded-md border border-neutral-700 bg-neutral-900/60 px-3 py-1 font-mono text-[11px] text-neutral-200">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#F1641E]" aria-hidden="true" />
-                  {tFooter('accepted')}
-                </p>
               </div>
             </div>
           </div>
