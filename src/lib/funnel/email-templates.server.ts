@@ -40,9 +40,9 @@ export interface RenderedFunnelEmail {
 const DEFAULT_FROM =
   process.env.FUNNEL_EMAIL_FROM?.trim() ||
   process.env.EMAIL_FROM?.trim() ||
-  'PodsyPro Academy <hello@podsy.pro>';
+  'PodsyPro Academy <support@podsy.pro>';
 
-const DEFAULT_REPLY_TO = 'hello@podsy.pro';
+const DEFAULT_REPLY_TO = 'support@podsy.pro';
 
 function escapeHtml(raw: string): string {
   return raw
@@ -190,7 +190,7 @@ function wrapCorporateLayout(params: {
                 PodsyPro Academy &bull; Digital Art House
               </p>
               <p style="margin: 0;">
-                Email ini dikirim secara otomatis dari sistem resmi <a href="https://${escapeHtml(ROOT_DOMAIN)}" style="color: #F1641E; text-decoration: none; font-weight: 600;">${escapeHtml(ROOT_DOMAIN)}</a>. Jika ada pertanyaan, cukup balas email ini langsung ke <a href="mailto:hello@podsy.pro" style="color: #525252; text-decoration: underline;">hello@podsy.pro</a>.
+                Email ini dikirim secara otomatis dari sistem resmi <a href="https://${escapeHtml(ROOT_DOMAIN)}" style="color: #F1641E; text-decoration: none; font-weight: 600;">${escapeHtml(ROOT_DOMAIN)}</a>. Jika ada pertanyaan, cukup balas email ini langsung ke <a href="mailto:support@podsy.pro" style="color: #525252; text-decoration: underline;">support@podsy.pro</a>.
               </p>
             </td>
           </tr>

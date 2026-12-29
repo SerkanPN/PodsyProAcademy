@@ -42,7 +42,7 @@ async function sendEmail(payload: SendEmailPayload): Promise<{ ok: boolean; skip
   const from =
     payload.from?.trim() ||
     process.env.EMAIL_FROM?.trim() ||
-    'PodsyPro Academy <hello@podsy.pro>';
+    'PodsyPro Academy <support@podsy.pro>';
 
   try {
     const res = await fetch('https://api.resend.com/emails', {

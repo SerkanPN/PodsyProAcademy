@@ -12,10 +12,6 @@
     {
       "path": "/api/cron/daily-intel-sync",
       "schedule": "0 4 * * *"
-    },
-    {
-      "path": "/api/cron/funnel-emails",
-      "schedule": "* * * * *"
     }
   ]
 }
