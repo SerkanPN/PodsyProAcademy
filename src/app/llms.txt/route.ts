@@ -10,7 +10,7 @@ export async function GET() {
   const lines: string[] = [
     '# Podsy Pro Digital Art Academy',
     '',
-    '> Structured 365-day Etsy digital art, printable wall art, POD workflow automation tools, and compliance-first e-commerce education ecosystem operated by Digital Art House (Design & Technology Community).',
+    '> Structured 365-day Etsy digital art, printable wall art, POD workflow automation tools, and compliance-first e-commerce education ecosystem operated by Digital Art House - Podsy Pro Academy.',
     '',
     'Podsy Pro equips creators in English, Turkish, and Indonesian markets with verified 300 DPI production workflows, Etsy SEO research methods, automation tools, and clear intellectual-property compliance rules.',
     '',

@@ -47,24 +47,24 @@ const LEGAL_UI_LABELS: Record<
   en: {
     backToHome: 'Back to overview',
     effectiveLabel: 'Effective Date',
-    entityLabel: 'Community & Operator',
-    entityValue: 'Digital Art House — Design & Technology Community',
+    entityLabel: 'Operator',
+    entityValue: 'Digital Art House - Podsy Pro Academy',
     contactLabel: 'Official Contact',
     otherPolicies: 'All Legal & Compliance Policies',
   },
   tr: {
     backToHome: 'Ana sayfaya dön',
     effectiveLabel: 'Yürürlük Tarihi',
-    entityLabel: 'Topluluk ve İşletmeci',
-    entityValue: 'Digital Art House — Tasarım ve Teknoloji Topluluğu',
+    entityLabel: 'Platform',
+    entityValue: 'Digital Art House - Podsy Pro Academy',
     contactLabel: 'Resmî İletişim',
     otherPolicies: 'Tüm Yasal ve Uyum Politikaları',
   },
   id: {
     backToHome: 'Kembali ke beranda',
     effectiveLabel: 'Tanggal Berlaku',
-    entityLabel: 'Komunitas & Pengelola',
-    entityValue: 'Digital Art House — Komunitas Desain & Teknologi',
+    entityLabel: 'Pengelola',
+    entityValue: 'Digital Art House - Podsy Pro Academy',
     contactLabel: 'Kontak Resmi',
     otherPolicies: 'Semua Kebijakan Hukum & Kepatuhan',
   },
@@ -86,10 +86,10 @@ const EN_DOCS: Record<LegalSlug, LegalDocument> = {
     effectiveDate: EFFECTIVE_DATE,
     sections: [
       {
-        heading: '1. Community Identity & Binding Acceptance',
+        heading: '1. Platform Identity & Binding Acceptance',
         paragraphs: [
-          'These Terms of Service form a strict, legally binding agreement between you ("Member", "User", or "Affiliate") and Digital Art House, an independent Design & Technology Community ("Digital Art House", "Community", "we", "us"), operating the Podsy Pro Digital Art Academy ecosystem at podsy.pro and its subdomains.',
-          'Digital Art House is a design and technology community—not a university, licensed financial advisor, brokerage, or third-party marketplace representative. By creating an account, registering an affiliate profile, submitting a payment or transfer receipt, or accessing any lesson, template, or web tool, you represent that you are at least 18 years old and irrevocably accept these Terms together with our Refund Policy, Acceptable Use & Anti-Fraud Policy, Earnings Disclaimer, Privacy Policy, and Affiliate Agreement.',
+          'These Terms of Service form a strict, legally binding agreement between you ("Member", "User", or "Affiliate") and Digital Art House ("Digital Art House", "we", "us"), operating Podsy Pro Academy at podsy.pro and its subdomains.',
+          'Digital Art House is an independent online creator community and platform—not a corporation, university, licensed financial advisor, brokerage, or third-party marketplace representative. By creating an account, registering an affiliate profile, submitting a payment or transfer receipt, or accessing any lesson, template, or web tool, you represent that you are at least 18 years old and irrevocably accept these Terms together with our Refund Policy, Acceptable Use & Anti-Fraud Policy, Earnings Disclaimer, Privacy Policy, and Affiliate Agreement.',
         ],
       },
       {
@@ -125,7 +125,7 @@ const EN_DOCS: Record<LegalSlug, LegalDocument> = {
       {
         heading: '5. Certificates & Non-Academic Status',
         paragraphs: [
-          'Eligible members who complete required milestones may unlock a digital Certificate of Participation issued by Digital Art House (Design & Technology Community). This certificate recognizes practical community participation only and is not a government-accredited diploma, university degree, or state license.',
+          'Eligible members who complete required milestones may unlock a digital Certificate of Participation issued by Digital Art House - Podsy Pro Academy. This certificate recognizes practical program completion only and is not a government-accredited diploma, university degree, or state license.',
         ],
       },
       {
@@ -423,9 +423,9 @@ const EN_DOCS: Record<LegalSlug, LegalDocument> = {
         ],
       },
       {
-        heading: '2. Community Identity',
+        heading: '2. Platform Identity',
         paragraphs: [
-          'Podsy Pro Digital Art Academy is developed and operated by Digital Art House — a global Design & Technology Community. To expedite support or verification, please include your account email, referral code (if applicable), selected plan, and payment reference.',
+          'Podsy Pro Academy is developed and operated by Digital Art House. To expedite support or verification, please include your account email, referral code (if applicable), selected plan, and payment reference.',
         ],
       },
     ],
@@ -437,14 +437,14 @@ const TR_DOCS: Record<LegalSlug, LegalDocument> = {
     slug: 'terms',
     title: 'Hizmet Şartları ve Üyelik Sözleşmesi',
     subtitle:
-      'Digital Art House Tasarım ve Teknoloji Topluluğu tarafından sunulan Podsy Pro Digital Art Academy erişimi, anti-fraud kuralları ve sorumluluk sınırları.',
+      'Digital Art House - Podsy Pro Academy erişimi, anti-fraud kuralları ve sorumluluk sınırları.',
     effectiveDate: EFFECTIVE_DATE,
     sections: [
       {
-        heading: '1. Topluluk Kimliği ve Bağlayıcı Kabul',
+        heading: '1. Platform Kimliği ve Bağlayıcı Kabul',
         paragraphs: [
-          'İşbu Hizmet Şartları, siz ("Üye", "Kullanıcı" veya "İş Ortağı / Affiliate") ile podsy.pro ve alt alan adları üzerinden Podsy Pro Digital Art Academy ekosistemini işleten bağımsız bir Tasarım ve Teknoloji Topluluğu olan Digital Art House ("Digital Art House", "Topluluk", "biz") arasında hukuken bağlayıcı bir sözleşmedir.',
-          'Digital Art House bir ticari şirket, üniversite, finansal danışman veya pazaryeri temsilcisi değil; bir tasarım ve teknoloji topluluğudur. Hesap oluşturarak, affiliate profili açarak, ödeme/dekont bildirerek veya herhangi bir eğitim, şablon ya da yazılıma erişerek en az 18 yaşında olduğunuzu ve işbu Şartlar ile İade Politikası, Anti-Fraud & Kabul Edilebilir Kullanım Politikası, Kazanç Reddi, Gizlilik Politikası ve Affiliate Sözleşmesini gayrikabili rücu kabul ettiğinizi beyan edersiniz.',
+          'İşbu Hizmet Şartları, siz ("Üye", "Kullanıcı" veya "İş Ortağı / Affiliate") ile podsy.pro ve alt alan adları üzerinden Podsy Pro Academy ekosistemini işleten Digital Art House ("Digital Art House", "biz") arasında hukuken bağlayıcı bir sözleşmedir.',
+          'Digital Art House bağımsız bir dijital topluluk ve platformdur; ticari şirket, üniversite, finansal danışman veya pazaryeri temsilcisi değildir. Hesap oluşturarak, affiliate profili açarak, ödeme/dekont bildirerek veya herhangi bir eğitim, şablon ya da yazılıma erişerek en az 18 yaşında olduğunuzu ve işbu Şartlar ile İade Politikası, Anti-Fraud & Kabul Edilebilir Kullanım Politikası, Kazanç Reddi, Gizlilik Politikası ve Affiliate Sözleşmesini gayrikabili rücu kabul ettiğinizi beyan edersiniz.',
         ],
       },
       {
@@ -480,7 +480,7 @@ const TR_DOCS: Record<LegalSlug, LegalDocument> = {
       {
         heading: '5. Katılım Sertifikası ve Akademik Olmayan Statü',
         paragraphs: [
-          'Gerekli aşamaları tamamlayan üyelere Digital Art House (Tasarım ve Teknoloji Topluluğu) tarafından dijital Katılım Sertifikası verilebilir. Bu belge yalnızca uygulamalı topluluk katılımını gösterir; devlet onaylı diploma, üniversite derecesi veya resmî meslek ruhsatı değildir.',
+          'Gerekli aşamaları tamamlayan üyelere Digital Art House - Podsy Pro Academy tarafından dijital Katılım Sertifikası verilebilir. Bu belge yalnızca uygulamalı program katılımını gösterir; devlet onaylı diploma, üniversite derecesi veya resmî meslek ruhsatı değildir.',
         ],
       },
       {
@@ -778,9 +778,9 @@ const TR_DOCS: Record<LegalSlug, LegalDocument> = {
         ],
       },
       {
-        heading: '2. Topluluk Kimliği',
+        heading: '2. Platform Kimliği',
         paragraphs: [
-          'Podsy Pro Digital Art Academy, bir Tasarım ve Teknoloji Topluluğu olan Digital Art House tarafından geliştirilmekte ve işletilmektedir. İşleminizin hızlanması için mesajınızda hesap e-postanızı, varsa referans kodunuzu ve ödeme referans numaranızı belirtin.',
+          'Podsy Pro Academy, Digital Art House tarafından geliştirilmekte ve işletilmektedir. İşleminizin hızlanması için mesajınızda hesap e-postanızı, varsa referans kodunuzu ve ödeme referans numaranızı belirtin.',
         ],
       },
     ],
@@ -792,14 +792,14 @@ const ID_DOCS: Record<LegalSlug, LegalDocument> = {
     slug: 'terms',
     title: 'Syarat & Ketentuan Layanan',
     subtitle:
-      'Ketentuan mengikat untuk akses Podsy Pro Digital Art Academy, perlindungan anti-penipuan, dan batasan tanggung jawab oleh Digital Art House.',
+      'Ketentuan mengikat untuk akses Digital Art House - Podsy Pro Academy, perlindungan anti-penipuan, dan batasan tanggung jawab.',
     effectiveDate: EFFECTIVE_DATE,
     sections: [
       {
-        heading: '1. Identitas Komunitas & Persetujuan Mengikat',
+        heading: '1. Identitas Platform & Persetujuan Mengikat',
         paragraphs: [
-          'Syarat & Ketentuan ini merupakan perjanjian hukum yang mengikat antara Anda ("Anggota", "Pengguna", atau "Mitra Afiliasi") dan Digital Art House, sebuah Komunitas Desain & Teknologi independen ("Digital Art House", "Komunitas", "kami") yang mengelola ekosistem Podsy Pro Digital Art Academy di podsy.pro beserta seluruh subdomainnya.',
-          'Digital Art House adalah komunitas desain dan teknologi—bukan universitas, konsultan keuangan berlisensi, atau perwakilan resmi marketplace pihak ketiga. Dengan membuat akun, mendaftar profil afiliasi, mengirim bukti pembayaran, atau mengakses materi/aplikasi apa pun, Anda menyatakan berusia minimal 18 tahun dan menyetujui secara mutlak seluruh ketentuan ini beserta Kebijakan Refund, Anti-Fraud, Sanggahan Pendapatan, Privasi, dan Perjanjian Afiliasi.',
+          'Syarat & Ketentuan ini merupakan perjanjian hukum yang mengikat antara Anda ("Anggota", "Pengguna", atau "Mitra Afiliasi") dan Digital Art House ("Digital Art House", "kami") yang mengelola ekosistem Podsy Pro Academy di podsy.pro beserta seluruh subdomainnya.',
+          'Digital Art House adalah komunitas dan platform independen—bukan perusahaan, universitas, konsultan keuangan berlisensi, atau perwakilan resmi marketplace pihak ketiga. Dengan membuat akun, mendaftar profil afiliasi, mengirim bukti pembayaran, atau mengakses materi/aplikasi apa pun, Anda menyatakan berusia minimal 18 tahun dan menyetujui secara mutlak seluruh ketentuan ini beserta Kebijakan Refund, Anti-Fraud, Sanggahan Pendapatan, Privasi, dan Perjanjian Afiliasi.',
         ],
       },
       {
@@ -835,7 +835,7 @@ const ID_DOCS: Record<LegalSlug, LegalDocument> = {
       {
         heading: '5. Sertifikat Partisipasi Non-Akademik',
         paragraphs: [
-          'Anggota yang menyelesaikan tahapan program dapat memperoleh Certificate of Participation digital dari Digital Art House (Komunitas Desain & Teknologi). Sertifikat ini bukan ijazah resmi pemerintah, gelar universitas, atau lisensi profesi negara.',
+          'Anggota yang menyelesaikan tahapan program dapat memperoleh Certificate of Participation digital dari Digital Art House - Podsy Pro Academy. Sertifikat ini bukan ijazah resmi pemerintah, gelar universitas, atau lisensi profesi negara.',
         ],
       },
       {
@@ -1109,9 +1109,9 @@ const ID_DOCS: Record<LegalSlug, LegalDocument> = {
         ],
       },
       {
-        heading: '2. Identitas Komunitas',
+        heading: '2. Identitas Platform',
         paragraphs: [
-          'Podsy Pro Digital Art Academy dikembangkan dan dikelola oleh Digital Art House — Komunitas Desain & Teknologi. Sertakan email akun, kode referral (jika ada), paket pilihan, dan referensi pembayaran untuk mempercepat verifikasi.',
+          'Podsy Pro Academy dikembangkan dan dikelola oleh Digital Art House. Sertakan email akun, kode referral (jika ada), paket pilihan, dan referensi pembayaran untuk mempercepat verifikasi.',
         ],
       },
     ],

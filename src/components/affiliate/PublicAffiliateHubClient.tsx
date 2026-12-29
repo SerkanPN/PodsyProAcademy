@@ -22,6 +22,7 @@ interface PublicAffiliateHubClientProps {
   locale: 'en' | 'tr' | 'id';
   defaultCommissionPercent: number;
   partnersUrl: string;
+  initialCurrency?: 'IDR' | 'USD';
 }
 
 interface CreatedAffiliateProfile {
@@ -37,6 +38,13 @@ interface CreatedAffiliateProfile {
 }
 
 type ContentTab = 'hooks' | 'captions' | 'faq';
+type SimTier = 'founder' | 'standard';
+type SimCurrency = 'IDR' | 'USD';
+
+const TUITION_PRICES: Record<SimCurrency, Record<SimTier, number>> = {
+  IDR: { founder: 1_000_000, standard: 3_000_000 },
+  USD: { founder: 65, standard: 199 },
+};
 
 const PAYOUT_METHODS = [
   { value: 'bank', label: { tr: 'Banka Havalesi / IBAN', en: 'Bank Transfer / IBAN', id: 'Transfer Bank' } },
@@ -51,10 +59,10 @@ const PAYOUT_METHODS = [
 function getCopy(locale: 'en' | 'tr' | 'id', rate: number) {
   if (locale === 'tr') {
     return {
-      kicker: 'Digital Art House · Tasarım ve Teknoloji Topluluğu',
+      kicker: 'Digital Art House · Podsy Pro Academy',
       heroTitle: 'Siteye ücretli kayıt olmadan kendi Affiliate profilini oluştur.',
       heroSubtitle:
-        'İçerik üreticisi, topluluk yöneticisi veya tasarımcı olman yeterli. Ücretsiz affiliate profilini 60 saniyede aç, özel referans kodunu anında al ve onaylanan her satıştan net %' +
+        'İçerik üreticisi, topluluk yöneticisi veya tasarımcı olman yeterli. Ücretsiz affiliate profilini hemen aç, özel referans kodunu anında al ve onaylanan her satıştan net %' +
         rate +
         ' komisyon kazan.',
       heroPrimaryCta: 'Affiliate Profili Oluştur',
@@ -62,7 +70,7 @@ function getCopy(locale: 'en' | 'tr' | 'id', rate: number) {
       cycleLabel: '30 Günlük Vade · Gelecek Ayın Aynı Günü',
       cycleTitle: 'Bugün onaylanan ödeme → Gelecek ayın aynı günü hesapta',
       cycleBody:
-        'Eski 60 günlük bekleme yok. Onaylanan her ödemenin komisyonu 30 gün güvenlik ve chargeback kontrolü sonrası tam olarak gelecek ayın aynı takvim gününde ödenmeye hazır olur.',
+        'Onaylanan her ödemenin komisyonu 30 gün güvenlik ve chargeback kontrolü sonrası tam olarak gelecek ayın aynı takvim gününde ödenmeye hazır olur.',
       cycleExampleToday: 'Bugün onaylanırsa',
       cycleExamplePayout: 'Komisyon ödeme tarihi',
       cycleThreshold: 'Min. ödeme eşiği: $50 USD eşdeğeri · Destek: Banka, Payoneer, GoPay, ShopeePay, USDT',
@@ -120,129 +128,136 @@ function getCopy(locale: 'en' | 'tr' | 'id', rate: number) {
       copied: 'Kopyalandı',
 
       infoKicker: 'Sistem Bilgi Kartları',
-      infoTitle: 'İçerik üretirken bilmen gereken tüm gerçek sistem bilgileri',
+      infoTitle: 'İçerik üretirken bilmen gereken gerçek Podsy Pro modülleri ve fiyatlar',
       infoSubtitle:
-        'Takipçilerine doğru, şeffaf ve ikna edici içerik üretebilmen için Digital Art House ve Podsy Pro ekosisteminin özet bilgi kartları.',
+        'Takipçilerine tahminle değil, doğrudan sistemin içindeki gerçek araçlara ve resmi fiyatlara dayanarak içerik üretmen için özet bilgi kartları.',
       infoCards: [
         {
           index: '01',
-          title: 'Digital Art House Kimdir?',
-          body: 'Bir şirket veya üniversite değil; uluslararası ölçekte dijital ürün, tasarım ve teknoloji araçları geliştiren bağımsız bir Tasarım ve Teknoloji Topluluğudur.',
-          fact: 'Topluluk odaklı · Bağımsız ekosistem',
+          title: '365 Günlük Rehber Workflow App',
+          body: 'Sıfırdan Etsy dijital ürün mağazası kuranlar için 1. günden 365. güne kadar adım adım günlük görev listesi, seri takibi ve sezonluk ürün takvimi tek uygulamada sunulur.',
+          fact: 'Gün 1 → Gün 365 · Yapılandırılmış Akış',
         },
         {
           index: '02',
-          title: 'Podsy Pro İçinde Neler Var?',
-          body: '365 Günlük Rehber Workflow Uygulaması, 30+ tarayıcı içi ürün üretici ve kişiselleştirme stüdyosu, 100 veri destekli niş, hazır Mockups ve Listing Wizard tek panelde toplanır.',
-          fact: '365 Gün App + 30+ Üretim Stüdyosu',
+          title: '30+ Tarayıcı İçi Ürün Üretici Uygulama',
+          body: 'Photoshop veya ekstra ücretli program kurmadan doğrudan tarayıcıda 300 DPI baskıya hazır dijital ürünler ve kişiselleştirilebilir tasarımlar üretilir; araç kütüphanesi sürekli genişler.',
+          fact: '30+ Üretim Stüdyosu · 300 DPI Çıktı',
         },
         {
           index: '03',
-          title: 'Kimler İçin Uygun?',
-          body: 'Tasarım veya e-ticaret geçmişi olmadan Etsy gibi global pazarlarda 300 DPI dijital ürünler (wall art, planlayıcı, kişiselleştirilmiş baskı) satmak isteyen yeni başlayanlar ve üreticiler için.',
-          fact: '0 deneyimle başlangıç · Günde 20–30 dk',
+          title: '100 Veri Destekli Niş & Etsy Winner Radar',
+          body: 'Rastgele ürün denemek yerine pazar verisiyle doğrulanmış 100 kazanan niş, canlı Etsy mağaza/ürün analizi yapan Winner Radar ve Chrome uzantısı panelin içinde hazırdır.',
+          fact: '100 Kazanan Niş + Chrome Uzantısı',
         },
         {
           index: '04',
-          title: 'Tek Seferlik Üyelik & Sertifika',
-          body: 'Student kurucu grubu tek seferlik ödeme ile ömür boyu çalışma alanı erişimi sunar; otomatik aylık yenileme tuzağı yoktur. Programı bitirenler QR doğrulamalı Katılım Sertifikası alır.',
-          fact: 'Abonelik tuzağı yok · QR Katılım Belgesi',
+          title: 'Tek Tıkla Mağaza Kurulumu, Mockups & Listing Wizard',
+          body: 'Mağaza kimliği ve politikalar tek tıkla hazırlanır; stüdyo Mockup aracı, SEO başlık ve 13 etiket üreten Listing Wizard ile Etsy Kâr Hesaplayıcı tüm listeleme sürecini tek panelde toplar.',
+          fact: 'Mockup + Listing Wizard + Kâr Hesaplayıcı',
         },
         {
           index: '05',
-          title: '30 Günlük Komisyon & Ödeme',
-          body: 'Referans kodunla gelen ve ödemesi onaylanan net kayıtlardan %' + rate + ' komisyon kazanırsın. Bugün onaylanan ödemenin komisyonu gelecek ayın aynı günü hesabına ödenir (min. $50).',
-          fact: '%' + rate + ' komisyon · Gelecek ayın aynı günü',
+          title: 'Resmî Fiyatlandırma & Ömür Boyu Erişim',
+          body: 'İlk 100 kurucu üye için tek seferlik ödeme Rp 1.000.000 ($65 USD); kontenjan dolduğunda normal ücret Rp 3.000.000 ($199 USD) olur. Aylık abonelik yoktur; ömür boyu Student erişimi ve Katılım Sertifikası dâhildir.',
+          fact: 'Kurucu: Rp 1.000.000 ($65) · Normal: Rp 3.000.000 ($199)',
         },
         {
           index: '06',
-          title: 'Zorunlu Şeffaflık & Uyum',
-          body: 'Etsy, Amazon veya Shopee ile resmî bağımız yoktur. Hiçbir gelir veya satış garantisi verilmez; tüm içerikler gerçek araçlara, zamandan tasarrufa ve sistem disiplinine odaklanmalıdır.',
-          fact: 'Sıfır abartı · %100 şeffaf tanıtım',
+          title: 'Bağımsız Ekosistem & Şeffaf Tanıtım',
+          body: 'Digital Art House · Podsy Pro Academy, Etsy, Amazon veya Shopee’den bağımsız bir eğitim ve yazılım platformudur. Gelir garantisi verilmez; içerikler gerçek araçlara odaklanmalıdır.',
+          fact: 'Digital Art House · %100 Şeffaf Tanıtım',
         },
       ],
 
       kitKicker: 'İçerik Üretici Kiti',
-      kitTitle: 'Kopyala, çek, paylaş: Hazır video kancaları ve metinler',
+      kitTitle: 'Sistemin içinden hazır video konuları, paylaşım metinleri ve öğrenci SSS yanıtları',
       kitSubtitle:
-        'Aşağıdaki şablonlar Digital Art House uyum kurallarına %100 uygundur. Profil oluşturduğunda kendi referans kodun otomatik olarak metinlere yerleşir.',
-      tabHooks: 'Reels / TikTok Kancaları',
+        'Her konu doğrudan Podsy Pro içindeki gerçek bir modülü anlatır. Yukarıdan profilini oluşturduğunda referans kodun tüm metinlere otomatik yerleşir.',
+      tabHooks: 'Sistem İçi Video Konuları',
       tabCaptions: 'Story & Açıklama Şablonları',
       tabFaq: 'Takipçi Sorularına Yanıtlar',
 
       hooks: [
         {
-          tag: 'Problem → Çözüm · 30 sn Reels',
-          title: '“Etsy’de ne satacağımı bilmiyorum” diyenler için',
-          text: 'Kanca (0-3 sn): "Etsy’de dijital ürün satmak isteyip 3 haftadır hâlâ ilk ürününü yükleyemeyenler buradaysa durun."\n\nGelişme (3-20 sn): "Çoğu kişi Photoshop bilmediği ya da ne üreteceğini kestiremediği için başlıyor ama yarıda bırakıyor. Digital Art House topluluğunun geliştirdiği Podsy Pro’da 365 günlük görev uygulaması, 100 hazır niş listesi ve tarayıcıdan çalışan 30+ ürün üretici stüdyo tek panelde toplanmış."\n\nKapanış (20-30 sn): "Gelir garantisi yok, işin özü düzenli üretim; ama sıfırdan başlayanlar için bütün teknik karmaşayı kaldırıyor. Detayları biyografimdeki linkten inceleyebilirsin. #işbirliği"',
+          tag: 'Modül 01 · 30+ Tarayıcı İçi Ürün Üretici',
+          title: 'Photoshop bilmeden 300 DPI dijital ürün üretimi',
+          text: 'Konu: Podsy Pro içindeki 30+ tarayıcı tabanlı ürün üretici ve kişiselleştirme uygulamasını tanıt.\n\nKanca: "Etsy’de dijital ürün satmak isteyip Photoshop öğrenemediği için ertelenenler için doğrudan tarayıcıda çalışan 30+ üretim stüdyosu var."\n\nAnlatılacak Sistem Özelliği: "Podsy Pro Academy içinde bilgisayar kurulumu veya ekstra program aboneliği gerektirmeyen 30+ ürün üretici uygulama ile doğrudan 300 DPI baskıya hazır wall art, planlayıcı ve kişiselleştirilebilir dijital ürünler hazırlanabiliyor."\n\nKapanış: "Sistemi kendi gözünle incelemek için biyografimdeki bağlantıya bakabilirsin. Referans kodum: {CODE} #işbirliği"',
         },
         {
-          tag: 'Ekran Kaydı · 45 sn TikTok',
-          title: 'Günde 20 dakika kuralı ile 365 günlük sistem',
-          text: 'Kanca (0-3 sn): "İşten veya okuldan sonra günde sadece 20-30 dakika ayırarak Etsy mağazası nasıl sistemli büyütülür?"\n\nGelişme (3-30 sn): "Dağınık YouTube videolarında kaybolmak yerine Podsy Pro’nun 365 günlük rehber uygulamasında her gün tam olarak hangi adımı atacağın hazır geliyor. Hazır mockup kütüphanesi ve Listing Wizard ile tasarım + listeleme tarafı saatler yerine dakikalara iniyor."\n\nKapanış (30-45 sn): "Kendi mağazanı kurmayı düşünüyorsan biyografimdeki referans bağlantısından sistemi incele, kayıt olurken kodum: {CODE} #affiliate"',
+          tag: 'Modül 02 · 100 Kazanan Niş + Winner Radar + Chrome Uzantısı',
+          title: 'Etsy’de ne satacağını tahmin etme: Veri destekli niş ve mağaza analizi',
+          text: 'Konu: 100 veri destekli kazanan niş listesini, Etsy Winner Radar’ı ve Chrome uzantısını anlat.\n\nKanca: "Etsy mağazalarının çoğunun satış yapamama sebebi tasarım değil, kimsenin aramadığı nişlere ürün yüklemesi."\n\nAnlatılacak Sistem Özelliği: "Podsy Pro’da rastgele fikir aramak yerine pazar verisiyle seçilmiş 100 kazanan niş hazır geliyor. Üstelik Etsy Winner Radar ve Chrome uzantısıyla gerçek Etsy mağazalarını, talep gören listelemeleri ve anahtar kelimeleri doğrudan inceleyebiliyorsun."\n\nKapanış: "Tüm araştırma ve üretim araçlarını incelemek için link biyografide · Kod: {CODE} #affiliate"',
         },
         {
-          tag: 'Dürüst İnceleme · YouTube Shorts',
-          title: 'Gerçekçi yaklaşım: Stok yok, kargo yok, ama disiplin şart',
-          text: 'Kanca (0-3 sn): "İnternetteki \'oturduğun yerden zengin ol\' masallarını unut. Dijital ürün işi gerçek bir sistem işi."\n\nGelişme (3-25 sn): "300 DPI baskıya hazır planlayıcı, wall art ve kişiselleştirilmiş dijital tasarımlarda stok ve kargo derdi yok ama doğru niş + tutarlı vitrin şart. Podsy Pro, tek seferlik erişimle hem eğitim hem 30+ üretim aracını bir arada veriyor."\n\nKapanış (25-35 sn): "Sistemi kendi gözünle incelemek için açıklamadaki linke bakabilirsin. Kod: {CODE} #işbirliği"',
+          tag: 'Modül 03 · Tek Tık Kurulum + Mockups + Listing Wizard + Kâr Hesaplayıcı',
+          title: 'Ürünü üretmekten Etsy’de yayına almaya kadar tek panel iş akışı',
+          text: 'Konu: Tek Tıkla Mağaza Hazırlama, Mockup Composer, Listing Wizard ve Etsy Kâr Hesaplayıcı akışını göster.\n\nKanca: "Dijital ürünü çizmek işin sadece %30’u; asıl zaman yiyen kısım mockup hazırlamak, SEO başlık/13 etiket yazmak ve Etsy kesintilerini hesaplamak."\n\nAnlatılacak Sistem Özelliği: "Podsy Pro panelinde tek tıkla mağaza kimliği ve politikaları kuruluyor, hazır Mockup stüdyosuyla vitrin görseli çıkıyor, Listing Wizard SEO başlık ve 13 etiketi üretiyor, Etsy Kâr Hesaplayıcı da komisyon sonrası net kâr marjını anında gösteriyor."\n\nKapanış: "Detayları incelemek için açıklamadaki linke bakabilirsin · Referans Kodu: {CODE} #işbirliği"',
         },
         {
-          tag: 'Hızlı Liste · Carousel / Reels',
-          title: 'Podsy Pro’yu diğer eğitimlerden ayıran 4 somut şey',
-          text: '1) Sadece video değil: 30+ tarayıcı içi ürün üretici stüdyo ve hazır mockup aracı dâhil.\n2) 365 Günlük Rehber App: Her gün "bugün ne yapacağım?" sorusunu bitiriyor.\n3) 100 Veri Destekli Niş: Tahmin yerine talep gören kategorilerle başlangıç.\n4) Aylık abonelik tuzağı yok: Tek seferlik kurucu erişimi.\n\nDetaylar için link biyografide · Referans Kodu: {CODE} #affiliate',
+          tag: 'Modül 04 · 365 Günlük App + Kurucu Fiyat (Rp 1.000.000 / $65)',
+          title: 'Aylık yazılım abonelikleri yerine tek seferlik ömür boyu Student erişimi',
+          text: 'Konu: 365 Günlük Rehber Workflow App ile tek seferlik kurucu fiyat avantajını karşılaştır.\n\nKanca: "Tasarım uygulaması, mockup sitesi, Etsy SEO aracı ve eğitim için her ay ayrı ayrı abonelik ödemek yerine hepsini tek seferde açan bir sistem düşün."\n\nAnlatılacak Sistem Özelliği: "Podsy Pro Academy’nin ilk 100 kişilik kurucu grubunda 365 Günlük Rehber Uygulama, 30+ ürün üretici, 100 niş, Mockups, Listing Wizard ve Katılım Sertifikası tek seferlik Rp 1.000.000 ($65 USD) — aylık yenileme yok. 100 kontenjan dolunca normal ücret Rp 3.000.000 ($199 USD)."\n\nKapanış: "Gelir garantisi yok, sonuç düzenli uygulamaya bağlı; ama sıfırdan başlayanlar için tüm altyapı tek yerde. Link biyografide · Kod: {CODE} #affiliate"',
         },
       ],
       captions: [
         {
           tag: 'Instagram Story (3 Kare)',
-          title: 'Doğal sohbet akışı',
-          text: 'Kare 1: "Etsy dijital ürün tarafında en çok gelen soru: Tasarım bilmeden nasıl başlarım?"\n\nKare 2: "Digital Art House tasarım ve teknoloji topluluğunun kurduğu Podsy Pro panelinde 365 günlük rehber + 30+ tarayıcı içi tasarım aracı tek yerde toplanmış. Stok yok, karmaşık program kurulumu yok."\n\nKare 3 (Link etiketi): "Sistemi detaylı incelemek isteyenler için linki buraya bırakıyorum 👇 (Referans kodum: {CODE} · #işbirliği)"',
+          title: 'Sistemin içindeki araçları tanıtan akış',
+          text: 'Kare 1: "Etsy dijital ürün mağazası açmak isteyip tasarım, mockup ve SEO araçlarına ayrı ayrı aylık ödeme yapmak istemeyenler için:"\n\nKare 2: "Podsy Pro Academy tek panelde 365 Günlük Rehber App, 30+ tarayıcı içi ürün üretici, 100 kazanan niş, Etsy Winner Radar, Mockups ve Listing Wizard sunuyor."\n\nKare 3 (Link etiketi): "İlk 100 kişiye tek seferlik Rp 1.000.000 ($65) kurucu fiyatla ömür boyu Student erişimi 👇 Kod: {CODE} · #işbirliği"',
         },
         {
           tag: 'X / LinkedIn Gönderisi',
-          title: 'Profesyonel ve sade paylaşım',
-          text: 'Dijital ürün ve Etsy tarafında sıfırdan başlayanların en büyük engeli bilgi eksikliği değil, dağınıklık.\n\nDigital Art House topluluğunun geliştirdiği Podsy Pro, 365 günlük günlük görev akışı, 100 doğrulanmış niş ve 30+ tarayıcı tabanlı üretim stüdyosunu tek çalışma alanında birleştiriyor.\n\nElbette hiçbir sistem otomatik gelir vaat etmez; ama haftalar süren teknik kurulumu saatlere indirmek isteyenler için sağlam bir altyapı.\n\nİncelemek için: {LINK} (Kod: {CODE} · #işbirliği)',
+          title: 'Modül modül Podsy Pro özeti',
+          text: 'Etsy’de dijital ürün mağazası kurarken en çok zaman kaybettiren 4 şey: niş bulmak, 300 DPI ürün üretmek, mockup/SEO listeleme hazırlamak ve her gün hangi adımı atacağını planlamak.\n\nPodsy Pro Academy bunları tek çalışma alanında topluyor:\n• 365 Günlük Rehber Workflow App\n• 30+ tarayıcı içi 300 DPI ürün üretici uygulama\n• 100 veri destekli niş + Etsy Winner Radar & Chrome uzantısı\n• Tek Tıkla Mağaza Kurulumu, Mockups, Listing Wizard & Kâr Hesaplayıcı\n\nİlk 100 kurucu koltuk için tek seferlik Rp 1.000.000 ($65 USD), normal fiyat Rp 3.000.000 ($199 USD).\n\nİncelemek için: {LINK} (Kod: {CODE} · #işbirliği)',
         },
         {
           tag: 'WhatsApp / Telegram Topluluk Mesajı',
-          title: 'Kısa ve net duyuru',
-          text: 'Selam arkadaşlar, dijital ürün (wall art, planlayıcı, kişiselleştirilebilir baskılar) ve Etsy mağaza kurulumu üzerine çalışanlar için güzel bir ekosistem paylaşmak istiyorum.\n\nPodsy Pro (Digital Art House topluluğu): 365 günlük adım adım yol haritası + 30+ üretim aracı + hazır mockup ve listeleme sihirbazı tek panelde.\n\nDetaylı inceleme linki: {LINK}\nReferans kodu: {CODE}\n(#işbirliği — gelir garantisi içermez, tamamen uygulamalı sistemdir.)',
+          title: 'Kısa ve net sistem tanıtımı',
+          text: 'Selam arkadaşlar, Etsy dijital ürün (wall art, planlayıcı, kişiselleştirilebilir 300 DPI baskılar) üzerine çalışanlar için tüm araçları tek panelde toplayan Podsy Pro Academy’yi paylaşmak istiyorum.\n\nİçerikte neler var?\n- 365 Günlük Rehber Workflow App\n- 30+ tarayıcı içi ürün üretici uygulama (Photoshop gerektirmez)\n- 100 veri destekli niş + Etsy Winner Radar + Chrome uzantısı\n- Tek tıkla mağaza hazırlama, Mockups, Listing Wizard & Etsy Kâr Hesaplayıcı\n\nİlk 100 kurucu üye için tek seferlik Rp 1.000.000 ($65 USD), aylık abonelik yok.\nİnceleme linki: {LINK}\nReferans kodu: {CODE}\n(#işbirliği — gelir garantisi içermez, uygulamalı eğitim ve yazılım ekosistemidir.)',
         },
       ],
       faqs: [
         {
-          q: 'Takipçim "Tasarım veya İngilizce bilmeden yapabilir miyim?" derse ne demeliyim?',
-          a: 'Arayüz ve 365 günlük rehber Türkçe, İngilizce ve Endonezce olarak kullanılabiliyor. Karmaşık masaüstü programları yerine tarayıcı içinde çalışan hazır üretim stüdyoları olduğu için sıfırdan başlayanlar rahatça ilerleyebilir.',
+          q: 'Takipçim "Hiç tasarım, Photoshop veya Etsy deneyimim yok, yapabilir miyim?" derse ne demeliyim?',
+          a: '"Photoshop veya önceki e-ticaret tecrübesi gerekmiyor. Podsy Pro içinde doğrudan tarayıcıda çalışan 30+ ürün üretici stüdyo, tek tıkla mağaza hazırlama aracı ve Türkçe/İngilizce/Endonezce 365 günlük adım adım rehber uygulaması hazır geliyor."',
         },
         {
-          q: 'Takipçim "Kesin ne kadar kazanırım?" diye sorarsa ne demeliyim?',
-          a: 'Kesinlikle net bir kazanç sözü verme. "Podsy Pro bir gelir garantisi vermez; ancak yüksek marjlı dijital ürün modeli için araçları, niş verilerini ve 365 günlük disiplini sunar. Sonuçlar tamamen kendi istikrarına ve pazar talebine bağlıdır." şeklinde dürüst yanıt ver.',
+          q: 'Takipçim "Bunun yanında Photoshop, Canva Pro veya ayrı Etsy SEO aracı satın almam gerekir mi?" derse ne demeliyim?',
+          a: '"Hayır, ek ücretli yazılım aboneliği zorunlu değil. 30+ ürün üretici uygulama, hazır Mockup stüdyosu, SEO başlık ve 13 etiket üreten Listing Wizard, Etsy Winner Radar, Chrome uzantısı ve Etsy Kâr Hesaplayıcı doğrudan Podsy Pro panelinin içinde yer alıyor."',
         },
         {
-          q: 'Takipçim "İade politikası nasıl?" diye sorarsa ne demeliyim?',
-          a: 'Anında erişime açılan dijital yazılım, şablon ve eğitim içerikleri olduğu için onaylanan satışlar kesindir ve iade edilmez. Bu yüzden katılmadan önce sistemi iyice inceleyip karar vermelerini öner.',
+          q: 'Takipçim "Eğitimin ücreti ne kadar, her ay para mı kesiliyor?" derse ne demeliyim?',
+          a: '"Aylık abonelik veya otomatik yenileme yok. İlk 100 kişilik kurucu dönem ücreti tek seferlik Rp 1.000.000 ($65 USD). Kontenjan dolduğunda normal ücret Rp 3.000.000 ($199 USD) oluyor. Tek ödemeyle ömür boyu Student çalışma alanı erişimi ve Katılım Sertifikası dâhildir."',
         },
         {
-          q: 'Komisyonum hesabıma ne zaman ve nasıl geçer?',
-          a: 'Referansınla gelen öğrencinin ödemesi onaylandıktan 30 gün sonra—yani gelecek ayın aynı takvim gününde—komisyonun ödenmeye hazır olur. Ödenebilir bakiyen $50 USD eşdeğerine ulaştığında seçtiğin Banka, Payoneer, GoPay, ShopeePay veya USDT hesabına aktarılır.',
+          q: 'Takipçim "Katılırsam kesin ne kadar kazanırım, satış garantisi var mı?" derse ne demeliyim?',
+          a: 'Kesinlikle net kazanç sözü verme. "Podsy Pro satış veya gelir garantisi vermez; ancak 100 veri destekli niş, 30+ üretim uygulaması ve 365 günlük yol haritası ile teknik engelleri kaldırır. Sonuçlar tamamen düzenli çalışmana ve pazar talebine bağlıdır." şeklinde dürüst yanıt ver.',
+        },
+        {
+          q: 'Takipçim "İade politikası nasıl işliyor?" derse ne demeliyim?',
+          a: '"Ödeme onaylandığı anda 30+ yazılım aracı, şablonlar ve eğitim içerikleri anında açıldığı için satın alımlar kesindir ve iade edilmez. Bu yüzden katılmadan önce sistem içeriğini inceleyip net karar vermeni öneririm."',
         },
       ],
 
       simKicker: '30 Günlük Kazanç Simülatörü',
-      simTitle: 'Aylık potansiyel komisyonunu hesapla',
-      simStudents: 'Aylık onaylı öğrenci referansı',
-      simPrice: 'Ortalama paket tutarı (USD)',
+      simTitle: 'Gerçek eğitim fiyatına göre komisyonunu hesapla',
+      simStudents: 'Aylık onaylı öğrenci kaydı',
+      simTierLabel: 'Öğrenci kayıt dönemi',
+      simTierFounder: 'Kurucu Fiyat (İlk 100)',
+      simTierStandard: 'Normal Fiyat',
+      simPerSale: 'Satış başı komisyon',
       simRate: 'Komisyon oranı',
       simMonthly: 'Tahmini aylık komisyon',
       simYearly: '12 aylık potansiyel toplam',
-      simNote: 'Örnek hesaplamadır; gerçek komisyon onaylanan net satış adedine bağlıdır.',
+      simNote: 'Gerçek Student kayıt ücretleri (Rp 1.000.000 / $65 kurucu, Rp 3.000.000 / $199 normal) üzerinden hesaplanır.',
 
       doTitle: 'Yapılması Gerekenler',
       dontTitle: 'Kesinlikle Yasak Olanlar',
       dos: [
         'İçeriklerinde #işbirliği veya #affiliate beyanını açıkça paylaş',
-        '365 günlük uygulama, 30+ üretim aracı ve zamandan tasarrufu öne çıkar',
-        'Digital Art House’un bağımsız bir Tasarım ve Teknoloji Topluluğu olduğunu belirt',
+        '365 günlük uygulama, 30+ üretim aracı, Winner Radar ve tek seferlik Rp 1.000.000 ($65) kurucu fiyatı doğru aktar',
+        'Podsy Pro Academy’nin bağımsız bir eğitim ve yazılım ekosistemi olduğunu belirt',
         'Takipçilere gerçekçi beklenti ve düzenli çalışma vurgusu yap',
       ],
       donts: [
@@ -256,10 +271,10 @@ function getCopy(locale: 'en' | 'tr' | 'id', rate: number) {
 
   if (locale === 'id') {
     return {
-      kicker: 'Digital Art House · Komunitas Desain & Teknologi',
+      kicker: 'Digital Art House · Podsy Pro Academy',
       heroTitle: 'Buat Profil Afiliasi gratis—tanpa wajib daftar kelas berbayar.',
       heroSubtitle:
-        'Terbuka untuk kreator konten, pegiat komunitas, dan siapa saja yang ingin berbagi ekosistem Podsy Pro. Buat profil afiliasi dalam 60 detik, dapatkan kode referral unik, dan raih komisi ' +
+        'Terbuka untuk kreator konten, pegiat komunitas, dan siapa saja yang ingin berbagi ekosistem Podsy Pro. Buat profil afiliasi dengan cepat, dapatkan kode referral unik, dan raih komisi ' +
         rate +
         '% dari setiap penjualan terverifikasi.',
       heroPrimaryCta: 'Buat Profil Afiliasi',
@@ -267,7 +282,7 @@ function getCopy(locale: 'en' | 'tr' | 'id', rate: number) {
       cycleLabel: 'Siklus 30 Hari · Tanggal Sama Bulan Berikutnya',
       cycleTitle: 'Pembayaran hari ini → Komisi cair tanggal sama bulan depan',
       cycleBody:
-        'Tidak perlu menunggu 60 hari. Komisi atas setiap pembayaran yang disetujui melewati masa verifikasi 30 hari dan siap cair pada tanggal kalender yang sama di bulan berikutnya.',
+        'Komisi atas setiap pembayaran yang disetujui melewati masa verifikasi 30 hari dan siap cair pada tanggal kalender yang sama di bulan berikutnya.',
       cycleExampleToday: 'Jika disetujui hari ini',
       cycleExamplePayout: 'Tanggal matang komisi',
       cycleThreshold: 'Min. pencairan: setara $50 USD · Bank, GoPay, ShopeePay, Payoneer, USDT',
@@ -325,106 +340,136 @@ function getCopy(locale: 'en' | 'tr' | 'id', rate: number) {
       copied: 'Tersalin',
 
       infoKicker: 'Kartu Informasi Sistem',
-      infoTitle: 'Semua fakta sistem yang Anda butuhkan untuk membuat konten',
+      infoTitle: 'Modul nyata Podsy Pro dan harga resmi untuk bahan konten Anda',
       infoSubtitle:
-        'Ringkasan akurat tentang komunitas Digital Art House dan ekosistem Podsy Pro agar konten Anda informatif dan terpercaya.',
+        'Ringkasan akurat fitur di dalam sistem Podsy Pro Academy dan biaya resmi agar promosi Anda jelas, faktual, dan tepercaya.',
       infoCards: [
         {
           index: '01',
-          title: 'Siapa Digital Art House?',
-          body: 'Bukan perusahaan tradisional atau universitas—Digital Art House adalah Komunitas Desain & Teknologi independen yang membangun alat kreatif dan sistem edukasi praktis.',
-          fact: 'Komunitas Desain & Teknologi independen',
+          title: 'Aplikasi Workflow 365 Hari',
+          body: 'Panduan langkah demi langkah dari Hari 1 sampai Hari 365 untuk membangun toko produk digital Etsy dari nol, lengkap dengan pelacak progres dan kalender produk musiman.',
+          fact: 'Hari 1 → Hari 365 · Alur Terstruktur',
         },
         {
           index: '02',
-          title: 'Isi Ekosistem Podsy Pro',
-          body: 'Aplikasi Workflow 365 Hari, 30+ studio pembuat produk digital & personalisasi di browser, 100 niche berbasis data, Mockups siap pakai, serta Listing Wizard.',
-          fact: 'App 365 Hari + 30+ Studio Produksi',
+          title: '30+ Studio Pembuat Produk di Browser',
+          body: 'Buat produk digital 300 DPI siap cetak dan desain personalisasi langsung di browser tanpa Photoshop atau software berbayar tambahan; koleksi aplikasi terus bertambah.',
+          fact: '30+ Studio Produksi · Output 300 DPI',
         },
         {
           index: '03',
-          title: 'Cocok Untuk Siapa?',
-          body: 'Pemula tanpa latar belakang desain maupun kreator yang ingin membangun toko produk digital 300 DPI di Etsy dengan rutinitas terpandu 20–30 menit per hari.',
-          fact: 'Ramah pemula · 20–30 menit/hari',
+          title: '100 Niche Teruji & Etsy Winner Radar',
+          body: 'Tersedia 100 niche berbasis data pasar, fitur Etsy Winner Radar untuk riset toko/listing aktif, serta ekstensi Chrome agar siswa tidak menebak-nebak produk.',
+          fact: '100 Niche Berbasis Data + Ekstensi Chrome',
         },
         {
           index: '04',
-          title: 'Sekali Bayar & Sertifikat',
-          body: 'Batch pendiri Student menggunakan model sekali bayar untuk akses seumur hidup tanpa langganan bulanan otomatis, dilengkapi Certificate of Participation ber-QR.',
-          fact: 'Tanpa auto-renewal · Sertifikat QR',
+          title: 'Setup Toko Sekali Klik, Mockups & Listing Wizard',
+          body: 'Identitas dan kebijakan toko siap dalam sekali klik, dilengkapi Mockup Composer, Listing Wizard (judul SEO & 13 tag), serta Kalkulator Profit Etsy.',
+          fact: 'Mockup + Listing Wizard + Kalkulator Profit',
         },
         {
           index: '05',
-          title: 'Komisi ' + rate + '% · Siklus 30 Hari',
-          body: 'Pembayaran yang disetujui hari ini akan mematangkan komisi Anda tepat 30 hari kemudian pada tanggal yang sama bulan berikutnya (ambang min. $50 USD).',
-          fact: 'Komisi ' + rate + '% · Tanggal sama bulan depan',
+          title: 'Harga Resmi & Akses Seumur Hidup',
+          body: 'Khusus 100 kursi pendiri pertama: sekali bayar Rp 1.000.000 ($65 USD); harga normal Rp 3.000.000 ($199 USD). Tanpa langganan bulanan, akses Student seumur hidup plus Sertifikat Partisipasi.',
+          fact: 'Pendiri: Rp 1.000.000 ($65) · Normal: Rp 3.000.000',
         },
         {
           index: '06',
-          title: 'Transparansi & Kepatuhan',
-          body: 'Podsy Pro independen dari Etsy, Amazon, dan Shopee. Tidak ada jaminan pendapatan—konten promosi wajib menonjolkan alat kerja, efisiensi, dan disiplin praktik.',
-          fact: 'Jujur · Tanpa janji cepat kaya',
+          title: 'Independen & Promosi Transparan',
+          body: 'Digital Art House · Podsy Pro Academy independen dari Etsy, Amazon, dan Shopee. Tidak ada jaminan penghasilan—konten wajib menyoroti fitur dan sistem kerja nyata.',
+          fact: 'Digital Art House · 100% Transparan',
         },
       ],
 
       kitKicker: 'Kit Konten Kreator',
-      kitTitle: 'Skrip video, caption & jawaban FAQ siap salin',
+      kitTitle: 'Topik video dari dalam sistem, caption & jawaban FAQ calon siswa',
       kitSubtitle:
-        'Seluruh templat sudah sesuai pedoman kepatuhan Digital Art House. Setelah membuat profil, kode referral Anda otomatis terisi.',
-      tabHooks: 'Hook TikTok / Reels',
+        'Setiap topik membahas fitur nyata di dalam Podsy Pro. Setelah membuat profil di atas, kode referral Anda otomatis terisi di semua templat.',
+      tabHooks: 'Topik Video Dari Dalam Sistem',
       tabCaptions: 'Caption & Story',
       tabFaq: 'Jawaban FAQ Audiens',
 
       hooks: [
         {
-          tag: 'Masalah → Solusi · 30 dtk TikTok',
-          title: 'Untuk pemula yang bingung mulai toko digital Etsy',
-          text: 'Hook (0-3 dtk): "Pengen jualan produk digital di Etsy tapi 3 minggu masih bingung mau bikin produk apa?"\n\nIsi (3-20 dtk): "Masalah utamanya biasanya kebanyakan teori tapi nggak punya alat praktik. Di Podsy Pro dari komunitas Digital Art House, ada Aplikasi 365 Hari, 100 niche teruji, plus 30+ studio pembuat produk langsung di browser."\n\nPenutup (20-30 dtk): "Nggak ada janji kaya instan, tetap butuh konsistensi—tapi alurnya jauh lebih rapi. Cek detailnya di link bio, kode referral: {CODE} #affiliate"',
+          tag: 'Modul 01 · 30+ Studio Pembuat Produk di Browser',
+          title: 'Cara bikin produk digital 300 DPI tanpa Photoshop',
+          text: 'Topik: Tunjukkan 30+ aplikasi pembuat produk & personalisasi langsung di browser Podsy Pro.\n\nHook: "Mau jualan produk digital di Etsy tapi nggak bisa Photoshop dan malas bayar software desain tiap bulan?"\n\nFitur Sistem: "Di Podsy Pro Academy sudah tersedia 30+ studio produksi langsung di browser untuk bikin printable wall art, planner, dan desain personalisasi beresolusi 300 DPI tanpa install aplikasi berat."\n\nPenutup: "Cek isi sistem lengkapnya di link bio. Kode referral: {CODE} #affiliate"',
         },
         {
-          tag: 'Demo Alur Kerja · 45 dtk Reels',
-          title: 'Rutinitas 20 menit sehari setelah kerja/kuliah',
-          text: 'Hook (0-3 dtk): "Gimana cara bangun toko produk digital 300 DPI cukup 20–30 menit sepulang kerja?"\n\nIsi (3-30 dtk): "Dengan Aplikasi Workflow 365 Hari di Podsy Pro, kamu nggak perlu nebak tugas harian. Tinggal buka studio desain di browser, pasang Mockups siap pakai, lalu susun listing lewat Listing Wizard."\n\nPenutup (30-45 dtk): "Info lengkap sistemnya ada di link bio ya. Gunakan kode {CODE} saat mendaftar. #affiliate"',
+          tag: 'Modul 02 · 100 Niche Teruji + Etsy Winner Radar + Ekstensi Chrome',
+          title: 'Berhenti menebak produk: riset 100 niche & analisis toko Etsy nyata',
+          text: 'Topik: Jelaskan daftar 100 niche berbasis data, Etsy Winner Radar, dan ekstensi Chrome Podsy Pro.\n\nHook: "Banyak toko Etsy sepi bukan karena desainnya jelek, tapi karena jual produk di niche yang tidak dicari pembeli."\n\nFitur Sistem: "Di Podsy Pro ada 100 niche tervalidasi data plus Etsy Winner Radar dan ekstensi Chrome untuk mengecek permintaan listing, kata kunci, dan kompetitor secara langsung."\n\nPenutup: "Lihat semua alat riset dan produksinya di link bio · Kode: {CODE} #affiliate"',
+        },
+        {
+          tag: 'Modul 03 · Setup Sekali Klik + Mockups + Listing Wizard + Kalkulator Profit',
+          title: 'Alur lengkap dari nol sampai listing SEO siap terbit di satu panel',
+          text: 'Topik: Bahas Setup Toko Sekali Klik, Mockup Composer, Listing Wizard (judul + 13 tag), dan Kalkulator Profit Etsy.\n\nHook: "Bikin file produk itu baru sebagian—yang bikin pemula berhenti biasanya mockup, SEO 13 tag Etsy, dan hitung biaya potongan."\n\nFitur Sistem: "Podsy Pro menyatukan setup identitas toko sekali klik, studio Mockup, Listing Wizard otomatis untuk judul & 13 tag, serta Kalkulator Profit Etsy agar margin bersih langsung terlihat."\n\nPenutup: "Detail workspace lengkapnya ada di link bio · Kode: {CODE} #affiliate"',
+        },
+        {
+          tag: 'Modul 04 · Aplikasi 365 Hari + Harga Pendiri Rp 1.000.000',
+          title: 'Tanpa langganan bulanan: 30+ aplikasi + App 365 Hari sekali bayar Rp 1.000.000',
+          text: 'Topik: Bandingkan biaya langganan bulanan banyak alat terpisah vs harga pendiri sekali bayar Rp 1.000.000 (kuota 100 orang).\n\nHook: "Daripada tiap bulan bayar aplikasi desain, situs mockup, dan tools SEO Etsy secara terpisah..."\n\nFitur Sistem: "Untuk 100 peserta pendiri pertama, Podsy Pro Academy memberikan Aplikasi Workflow 365 Hari, 30+ studio produk, 100 niche, Mockups, Listing Wizard, dan Sertifikat Partisipasi cukup sekali bayar Rp 1.000.000 (normal Rp 3.000.000), akses seumur hidup."\n\nPenutup: "Tidak ada janji kaya instan, hasil tetap tergantung konsistensi—tapi seluruh sistemnya rapi di satu tempat. Link di bio · Kode: {CODE} #affiliate"',
         },
       ],
       captions: [
         {
           tag: 'Instagram Story (3 Slide)',
-          title: 'Alur edukatif santai',
-          text: 'Slide 1: "Banyak yang tanya: bisa nggak mulai produk digital Etsy tanpa jago Photoshop?"\n\nSlide 2: "Di ekosistem Podsy Pro (Komunitas Desain & Teknologi Digital Art House), tersedia 30+ studio desain langsung di browser + panduan harian 365 hari."\n\nSlide 3 (Stiker Link): "Cek detail sistemnya di sini 👇 Kode: {CODE} (#affiliate — bukan jaminan penghasilan, fokus alat & proses)"',
+          title: 'Kenalkan fitur inti Podsy Pro',
+          text: 'Slide 1: "Yang bikin pemula mandek saat mulai toko produk digital Etsy: bingung niche, nggak bisa Photoshop, dan ribet bikin mockup + SEO."\n\nSlide 2: "Di Podsy Pro Academy, Aplikasi 365 Hari, 30+ studio browser 300 DPI, 100 niche, Etsy Winner Radar, Mockups, dan Listing Wizard ada di satu panel."\n\nSlide 3 (Stiker Link): "Khusus 100 kursi pendiri: sekali bayar Rp 1.000.000 (normal Rp 3.000.000), tanpa biaya bulanan 👇 Kode: {CODE} · #affiliate"',
         },
         {
-          tag: 'Postingan Komunitas / WhatsApp',
-          title: 'Ringkasan informatif',
-          text: 'Buat teman-teman yang sedang belajar produk digital (planner, printable wall art, desain personalisasi) untuk pasar global Etsy:\n\nPodsy Pro dari komunitas Digital Art House menyatukan Aplikasi 365 Hari, 100 niche berbasis data, dan 30+ studio produksi dalam satu workspace.\n\nTautan info: {LINK}\nKode Referral: {CODE}\n(#affiliate)',
+          tag: 'Postingan X / LinkedIn / Threads',
+          title: 'Ringkasan modul sistem Podsy Pro',
+          text: 'Membangun toko produk digital Etsy dari nol jauh lebih terarah kalau alat riset dan produksinya ada di satu tempat.\n\nIsi Podsy Pro Academy:\n• Aplikasi Workflow 365 Hari\n• 30+ studio pembuat produk 300 DPI langsung di browser\n• 100 niche teruji + Etsy Winner Radar & ekstensi Chrome\n• Setup toko sekali klik, Mockups, Listing Wizard & Kalkulator Profit Etsy\n\nBiaya pendiri (kuota 100 orang): sekali bayar Rp 1.000.000 (normal Rp 3.000.000), akses seumur hidup.\n\nCek detailnya: {LINK} (Kode: {CODE} · #affiliate)',
+        },
+        {
+          tag: 'Pesan Komunitas / WhatsApp',
+          title: 'Ringkasan informatif untuk grup',
+          text: 'Halo teman-teman, buat yang sedang membangun toko produk digital Etsy (printable wall art, planner, desain personalisasi 300 DPI), ini ekosistem yang cukup lengkap:\n\nPodsy Pro Academy:\n- Aplikasi Workflow 365 Hari\n- 30+ studio pembuat produk di browser (tanpa Photoshop)\n- 100 niche berbasis data + Etsy Winner Radar + ekstensi Chrome\n- Setup toko sekali klik, Mockups, Listing Wizard & Kalkulator Profit\n\nKhusus 100 peserta pendiri: sekali bayar Rp 1.000.000 (normal Rp 3.000.000), tanpa langganan bulanan.\nLink info: {LINK}\nKode Referral: {CODE}\n(#affiliate — tanpa jaminan penghasilan, fokus edukasi & alat kerja)',
         },
       ],
       faqs: [
         {
-          q: 'Kalau audiens bertanya: "Apakah ada jaminan pasti laris?"',
-          a: 'Jawab jujur bahwa tidak ada jaminan penghasilan. Podsy Pro menyediakan alat produksi, data niche, dan panduan 365 hari agar proses lebih efisien—hasil akhir bergantung pada konsistensi dan permintaan pasar.',
+          q: 'Kalau audiens bertanya: "Saya nol pengalaman desain & Etsy, apakah bisa ikut?"',
+          a: '"Bisa. Tidak butuh keahlian Photoshop atau pengalaman e-commerce sebelumnya. Di dalam Podsy Pro sudah ada 30+ studio pembuat produk langsung di browser, setup toko sekali klik, dan Aplikasi 365 Hari berbahasa Indonesia, Inggris, dan Turki."',
         },
         {
-          q: 'Kapan komisi afiliasi saya cair?',
-          a: 'Setiap pembayaran siswa yang disetujui melalui kode Anda memiliki masa tunggu keamanan 30 hari, lalu cair pada tanggal kalender yang sama di bulan berikutnya setelah saldo mencapai setara $50 USD.',
+          q: 'Kalau audiens bertanya: "Apakah nanti harus beli Photoshop, Canva Pro, atau tools SEO lain?"',
+          a: '"Tidak wajib berlangganan software tambahan. 30+ aplikasi pembuat produk, Mockup Composer, Listing Wizard, Etsy Winner Radar, ekstensi Chrome, dan Kalkulator Profit Etsy sudah termasuk di dalam panel Podsy Pro."',
+        },
+        {
+          q: 'Kalau audiens bertanya: "Berapa biayanya? Apakah ada tagihan bulanan?"',
+          a: '"Tidak ada biaya bulanan atau auto-renewal. Untuk 100 kursi pendiri pertama, biayanya sekali bayar Rp 1.000.000 ($65 USD) untuk akses Student seumur hidup dan Sertifikat Partisipasi. Setelah kuota habis, harga kembali normal Rp 3.000.000 ($199 USD)."',
+        },
+        {
+          q: 'Kalau audiens bertanya: "Apakah ada jaminan pasti laris atau penghasilan pasti?"',
+          a: 'Jawab jujur bahwa tidak ada jaminan penghasilan. "Podsy Pro menyediakan 30+ alat produksi, 100 niche berbasis data, dan panduan 365 hari—hasil akhir sepenuhnya bergantung pada konsistensi praktik dan permintaan pasar."',
+        },
+        {
+          q: 'Kalau audiens bertanya: "Bagaimana kebijakan refund-nya?"',
+          a: '"Karena seluruh 30+ aplikasi digital, templat, dan materi langsung terbuka seketika setelah pembayaran diverifikasi, semua pembelian bersifat final dan tidak dapat di-refund. Pastikan pelajari isi programnya dulu sebelum mendaftar."',
         },
       ],
 
       simKicker: 'Kalkulator Komisi 30 Hari',
-      simTitle: 'Simulasikan potensi komisi bulanan Anda',
+      simTitle: 'Hitung komisi dari harga resmi kelas',
       simStudents: 'Siswa terverifikasi per bulan',
-      simPrice: 'Rata-rata harga paket (USD)',
+      simTierLabel: 'Periode harga siswa',
+      simTierFounder: 'Harga Pendiri (100 Kursi)',
+      simTierStandard: 'Harga Normal',
+      simPerSale: 'Komisi per penjualan',
       simRate: 'Tarif komisi',
       simMonthly: 'Estimasi komisi bulanan',
       simYearly: 'Potensi total 12 bulan',
-      simNote: 'Hanya simulasi ilustratif; komisi nyata bergantung pada penjualan bersih terverifikasi.',
+      simNote: 'Dihitung dari biaya resmi Student (Pendiri Rp 1.000.000 / $65, Normal Rp 3.000.000 / $199).',
 
       doTitle: 'Wajib Dilakukan',
       dontTitle: 'Dilarang Keras',
       dos: [
         'Sertakan keterangan #affiliate atau #partner dengan jelas',
-        'Fokus pada fitur nyata: Aplikasi 365 Hari, 30+ studio browser, dan 100 niche',
-        'Jelaskan Digital Art House sebagai Komunitas Desain & Teknologi independen',
+        'Fokus pada fitur nyata: Aplikasi 365 Hari, 30+ studio browser, Winner Radar & harga pendiri Rp 1.000.000',
+        'Jelaskan Podsy Pro Academy secara jujur sebagai ekosistem edukasi & alat independen',
       ],
       donts: [
         'Menjanjikan penghasilan pasti atau memalsukan tangkapan layar penjualan',
@@ -435,10 +480,10 @@ function getCopy(locale: 'en' | 'tr' | 'id', rate: number) {
   }
 
   return {
-    kicker: 'Digital Art House · Design & Technology Community',
+    kicker: 'Digital Art House · Podsy Pro Academy',
     heroTitle: 'Create your Affiliate Profile — no paid student registration required.',
     heroSubtitle:
-      'Open to content creators, educators, designers, and community builders. Activate your free affiliate profile in 60 seconds, claim your unique referral code, and earn ' +
+      'Open to content creators, educators, designers, and community builders. Activate your free affiliate profile in minutes, claim your unique referral code, and earn ' +
       rate +
       '% commission on every verified enrollment.',
     heroPrimaryCta: 'Create Affiliate Profile',
@@ -446,7 +491,7 @@ function getCopy(locale: 'en' | 'tr' | 'id', rate: number) {
     cycleLabel: '30-Day Maturity · Same Day Next Month',
     cycleTitle: 'Payment approved today → Commission payable on the same day next month',
     cycleBody:
-      'No 60-day delays. Every approved referral payment clears a 30-day anti-fraud and chargeback hold, maturing for payout on the exact same calendar day of the following month.',
+      'Every approved referral payment clears a 30-day anti-fraud and chargeback hold, maturing for payout on the exact same calendar day of the following month.',
     cycleExampleToday: 'If approved today',
     cycleExamplePayout: 'Commission maturity date',
     cycleThreshold: 'Min payout threshold: $50 USD equivalent · Bank, Payoneer, GoPay, ShopeePay, USDT',
@@ -504,106 +549,136 @@ function getCopy(locale: 'en' | 'tr' | 'id', rate: number) {
     copied: 'Copied',
 
     infoKicker: 'System Information Cards',
-    infoTitle: 'Every verified fact creators need to explain Podsy Pro accurately',
+    infoTitle: 'Real Podsy Pro modules and official pricing for accurate content',
     infoSubtitle:
-      'Use these reference cards to build high-trust educational content about Digital Art House and Podsy Pro without guesswork.',
+      'Use these verified reference cards to build high-trust educational content directly around the real tools and pricing inside Podsy Pro Academy.',
     infoCards: [
       {
         index: '01',
-        title: 'Who Is Digital Art House?',
-        body: 'An independent Design & Technology Community—not a university or corporate brokerage—building practical browser tools and structured e-commerce workflows.',
-        fact: 'Design & Technology Community',
+        title: '365-Day Guided Workflow App',
+        body: 'A structured Day 1 to Day 365 operating roadmap for building an Etsy digital product store from scratch, complete with daily checklists, streaks, and seasonal calendars.',
+        fact: 'Day 1 → Day 365 · Structured Roadmap',
       },
       {
         index: '02',
-        title: 'What Is Inside Podsy Pro?',
-        body: 'The 365-Day Guided Workflow App, 30+ browser-based product & personalization studios, 100 data-backed evergreen niches, ready Mockups, and the Listing Wizard.',
-        fact: '365-Day App + 30+ Creator Studios',
+        title: '30+ Browser Product Generator Apps',
+        body: 'Create 300 DPI print-ready digital products and personalized designs directly inside the browser with zero Photoshop or paid desktop software required; the library keeps expanding.',
+        fact: '30+ Browser Studios · 300 DPI Export',
       },
       {
         index: '03',
-        title: 'Who Is It Built For?',
-        body: 'Complete beginners and independent creators who want to launch 300 DPI digital products (wall art, planners, personalized prints) on Etsy in 20–30 minutes a day.',
-        fact: 'Zero design background required',
+        title: '100 Data-Backed Niches & Etsy Winner Radar',
+        body: 'Skip guessing what to sell with 100 validated winning niches, live Etsy shop and listing analysis in Etsy Winner Radar, plus the companion Chrome Extension.',
+        fact: '100 Winning Niches + Chrome Extension',
       },
       {
         index: '04',
-        title: 'One-Time Access & Certificate',
-        body: 'The Student founding batch uses a one-time payment model for lifetime workspace access—no recurring subscription traps—plus a QR-verifiable Certificate of Participation.',
-        fact: 'No auto-renewal · QR Certificate',
+        title: 'One-Click Store Setup, Mockups & Listing Wizard',
+        body: 'Generate shop identity and policies in one click, stage designs in the Mockup Composer, generate SEO titles & 13 tags in the Listing Wizard, and check margins in the Etsy Profit Calculator.',
+        fact: 'Mockups + Listing Wizard + Profit Calculator',
       },
       {
         index: '05',
-        title: rate + '% Commission · 30-Day Cycle',
-        body: 'Approved net enrollments credited to your code mature 30 days later—payable on the exact same calendar day next month ($50 USD min threshold).',
-        fact: rate + '% rate · Same day next month',
+        title: 'Official Tuition & Lifetime Access',
+        body: 'Founder pricing for the first 100 seats is a one-time payment of Rp 1.000.000 ($65 USD); standard tuition is Rp 3.000.000 ($199 USD). No monthly subscriptions—includes lifetime Student access and a QR Certificate.',
+        fact: 'Founder: Rp 1.000.000 ($65) · Standard: Rp 3.000.000 ($199)',
       },
       {
         index: '06',
-        title: 'Strict Compliance & Transparency',
-        body: 'Podsy Pro is completely independent from Etsy, Amazon, and Shopee. Zero income is ever guaranteed; authentic content highlights workflow speed and daily discipline.',
-        fact: '100% honest · Zero hype claims',
+        title: 'Independent Platform & Strict Compliance',
+        body: 'Digital Art House · Podsy Pro Academy is completely independent from Etsy, Amazon, and Shopee. Zero income is ever guaranteed; content must focus on real workspace tools.',
+        fact: 'Digital Art House · 100% Honest Promotion',
       },
     ],
 
     kitKicker: 'Creator Content Kit',
-    kitTitle: 'Copy-ready video hooks, captions & audience FAQ scripts',
+    kitTitle: 'In-system video topics, captions & prospective-student FAQ replies',
     kitSubtitle:
-      'Every script follows Digital Art House compliance guidelines. Once you create your profile above, your referral code auto-fills inside every template.',
-    tabHooks: 'Reels / TikTok Hooks',
+      'Every topic highlights a real module inside Podsy Pro Academy. Once you create your profile above, your referral code auto-fills inside every template.',
+    tabHooks: 'In-System Video Topics',
     tabCaptions: 'Stories & Captions',
     tabFaq: 'Audience FAQ Replies',
 
     hooks: [
       {
-        tag: 'Problem → Solution · 30s Reels/TikTok',
-        title: 'For beginners stuck researching Etsy digital products',
-        text: 'Hook (0-3s): "If you’ve been thinking about selling digital products on Etsy for weeks and still haven’t published listing #1, stop scrolling."\n\nBody (3-20s): "Most beginners stall because they don’t know Photoshop or what niche to pick. Podsy Pro by the Digital Art House community puts a 365-Day Guided App, 100 data-backed niches, and 30+ browser product studios inside one workspace."\n\nCTA (20-30s): "No magic income promises—you still have to put in the work—but it strips out the tech overwhelm. Check the link in my bio with code {CODE}. #affiliate"',
+        tag: 'Module 01 · 30+ Browser Product Generator Apps',
+        title: 'Create 300 DPI digital products in your browser without Photoshop',
+        text: 'Topic: Showcase the 30+ browser-based product & personalization generator studios inside Podsy Pro.\n\nHook: "Want to sell digital products on Etsy without learning Photoshop or paying monthly for design software?"\n\nReal System Feature: "Podsy Pro Academy gives you 30+ browser-based generator studios that output print-ready 300 DPI wall art, planners, and personalized designs directly from one workspace."\n\nCTA: "Explore the full workspace via the link in my bio — referral code: {CODE}. #affiliate"',
       },
       {
-        tag: 'Workflow Demo · 45s Short',
-        title: 'The 20-minute daily Etsy workflow',
-        text: 'Hook (0-3s): "Here is how beginners build a 300 DPI Etsy digital art catalog in 20–30 minutes after work."\n\nBody (3-30s): "Instead of bouncing between random tutorials, Podsy Pro’s 365-Day App gives you one focused daily checklist, plus built-in design studios, staging mockups, and a Listing Wizard."\n\nCTA (30-45s): "Link in bio to explore the full workspace — referral code: {CODE}. #partner"',
+        tag: 'Module 02 · 100 Winning Niches + Etsy Winner Radar + Chrome Extension',
+        title: 'Stop guessing what to sell: 100 niches & live Etsy shop intelligence',
+        text: 'Topic: Walk through the 100 data-backed niches, Etsy Winner Radar, and Chrome Extension.\n\nHook: "Most new Etsy digital shops stall not because of bad designs, but because they launch in niches nobody searches for."\n\nReal System Feature: "Inside Podsy Pro, you start from 100 data-backed winning niches and inspect live Etsy shops, listings, and keywords with Etsy Winner Radar and the built-in Chrome Extension."\n\nCTA: "Check out the full research & production toolkit in my bio · Code: {CODE} #affiliate"',
+      },
+      {
+        tag: 'Module 03 · One-Click Store Setup + Mockups + Listing Wizard + Profit Calculator',
+        title: 'From blank shop to SEO-ready Etsy listing in one workspace',
+        text: 'Topic: Highlight One-Click Store Setup, Mockup Composer, SEO Listing Wizard (13 tags), and Etsy Profit Calculator.\n\nHook: "Making a digital file is only part of the job—staging mockups, writing SEO titles and 13 tags, and calculating Etsy fees is where beginners get stuck."\n\nReal System Feature: "Podsy Pro bundles One-Click Store Setup, studio Mockups, an SEO Listing Wizard with 13 tags, and an Etsy Profit Calculator so the entire publishing workflow happens in one dashboard."\n\nCTA: "See everything inside via the link in my bio · Referral code: {CODE} #partner"',
+      },
+      {
+        tag: 'Module 04 · 365-Day Workflow App + One-Time Founder Rate ($65 / Rp 1.000.000)',
+        title: 'No monthly software stack: one-time lifetime Student access',
+        text: 'Topic: Compare monthly SaaS subscriptions vs Podsy Pro’s one-time founder cohort (first 100 seats).\n\nHook: "Instead of paying monthly subscriptions for design software, mockup tools, and Etsy SEO apps separately..."\n\nReal System Feature: "Podsy Pro Academy’s 100-seat founding batch includes the 365-Day Workflow App, 30+ product apps, 100 niches, Mockups, Listing Wizard, and Participation Certificate for a one-time $65 USD (Rp 1.000.000) — standard tuition is $199 (Rp 3.000.000)."\n\nCTA: "No guaranteed income—results depend on execution—but every tool is built in. Link in bio · Code: {CODE} #affiliate"',
       },
     ],
     captions: [
       {
         tag: 'Instagram Story (3 Frames)',
-        title: 'High-trust conversational flow',
-        text: 'Frame 1: "Most common DM I get: Do I need graphic design skills to start selling printable digital art on Etsy?"\n\nFrame 2: "Podsy Pro (built by the Digital Art House Design & Tech Community) includes 30+ browser design studios, 100 researched niches, and a 365-day step-by-step app."\n\nFrame 3 (Link sticker): "Explore the full system here 👇 Code: {CODE} (#affiliate — educational workflow tools, no guaranteed earnings)"',
+        title: 'Inside-the-system feature walkthrough',
+        text: 'Frame 1: "Trying to launch an Etsy digital shop without juggling 5 separate monthly subscriptions?"\n\nFrame 2: "Podsy Pro Academy combines the 365-Day Workflow App, 30+ browser 300 DPI product apps, 100 winning niches, Etsy Winner Radar, Mockups, and Listing Wizard in one dashboard."\n\nFrame 3 (Link sticker): "First 100 founding seats are one-time $65 (Rp 1.000.000), no monthly fee 👇 Code: {CODE} (#affiliate)"',
       },
       {
         tag: 'X / LinkedIn Post',
-        title: 'Clean builder overview',
-        text: 'The hardest part of launching a digital product shop isn’t talent—it’s staying consistent past week two.\n\nPodsy Pro (Digital Art House community) combines a 365-Day Guided Workflow App, 100 vetted niches, and 30+ browser production studios so creators can ship faster.\n\nExplore it here: {LINK} (Code: {CODE} · #affiliate)',
+        title: 'Module-by-module Podsy Pro overview',
+        text: 'Launching an Etsy digital product shop gets much simpler when research, design, and listing live in one workspace.\n\nWhat is inside Podsy Pro Academy:\n• 365-Day Guided Workflow App\n• 30+ browser-based 300 DPI product generator apps\n• 100 data-backed niches + Etsy Winner Radar & Chrome Extension\n• One-Click Store Setup, Mockups, Listing Wizard & Etsy Profit Calculator\n\nFounder rate (first 100 seats): one-time $65 USD / Rp 1.000.000 (standard $199 / Rp 3.000.000), lifetime Student access.\n\nExplore it here: {LINK} (Code: {CODE} · #affiliate)',
+      },
+      {
+        tag: 'WhatsApp / Telegram Community Post',
+        title: 'Clear system summary',
+        text: 'Sharing an all-in-one workspace for anyone building a 300 DPI digital product shop on Etsy (wall art, planners, personalized printables):\n\nPodsy Pro Academy includes:\n- 365-Day Guided Workflow App\n- 30+ browser product generator apps (no Photoshop required)\n- 100 validated niches + Etsy Winner Radar + Chrome Extension\n- One-Click Store Setup, Mockups, Listing Wizard & Profit Calculator\n\nFounder batch (100 seats): one-time $65 / Rp 1.000.000, no recurring fees.\nDetails: {LINK}\nReferral code: {CODE}\n(#affiliate — educational & software tools, no guaranteed earnings)',
       },
     ],
     faqs: [
       {
-        q: 'What if someone asks: "How much money am I guaranteed to make?"',
-        a: 'Always state clearly that no income is guaranteed. Podsy Pro provides tools, niche datasets, and a 365-day workflow—actual results depend entirely on execution, design quality, and marketplace demand.',
+        q: 'What if a follower asks: "I have zero Photoshop or Etsy experience—can I use this?"',
+        a: '"Yes. No Photoshop or e-commerce background is needed. Podsy Pro includes 30+ browser-based product generator studios, One-Click Store Setup, and the 365-Day Guided App in English, Turkish, and Indonesian."',
       },
       {
-        q: 'When are affiliate commissions paid out?',
-        a: 'Commissions mature 30 days after a referred payment is approved—payable on the exact same calendar day of the next month once your eligible balance reaches $50 USD equivalent.',
+        q: 'What if a follower asks: "Do I also need to buy Photoshop, Canva Pro, or separate Etsy SEO apps?"',
+        a: '"No extra paid subscriptions are required. The 30+ product apps, Mockup Composer, SEO Listing Wizard (titles & 13 tags), Etsy Winner Radar, Chrome Extension, and Etsy Profit Calculator are all built directly into Podsy Pro."',
+      },
+      {
+        q: 'What if a follower asks: "How much does it cost—is it a monthly subscription?"',
+        a: '"There is no monthly subscription or auto-renewal. The first 100 founding seats are a one-time payment of $65 USD (Rp 1.000.000) for lifetime Student workspace access and a Participation Certificate. Standard tuition is $199 USD (Rp 3.000.000)."',
+      },
+      {
+        q: 'What if a follower asks: "How much money am I guaranteed to make?"',
+        a: 'Always state clearly that no income is guaranteed. "Podsy Pro provides 30+ production tools, 100 niche datasets, and a 365-day workflow—actual results depend entirely on consistency, product quality, and marketplace demand."',
+      },
+      {
+        q: 'What if a follower asks: "What is the refund policy?"',
+        a: '"Because all 30+ browser tools, templates, and training modules unlock immediately upon verification, all approved purchases are final and non-refundable. Review the full workspace details carefully before enrolling."',
       },
     ],
 
     simKicker: '30-Day Commission Estimator',
-    simTitle: 'Estimate your monthly creator earnings',
+    simTitle: 'Calculate earnings from real tuition rates',
     simStudents: 'Verified enrollments per month',
-    simPrice: 'Average enrollment price (USD)',
+    simTierLabel: 'Student enrollment tier',
+    simTierFounder: 'Founder Rate (First 100)',
+    simTierStandard: 'Standard Rate',
+    simPerSale: 'Commission per sale',
     simRate: 'Commission rate',
     simMonthly: 'Estimated monthly commission',
     simYearly: 'Estimated 12-month total',
-    simNote: 'Illustrative calculation only; actual commissions depend on verified net sales.',
+    simNote: 'Calculated from official Student tuition (Founder $65 / Rp 1.000.000, Standard $199 / Rp 3.000.000).',
 
     doTitle: 'Recommended Practices',
     dontTitle: 'Strictly Prohibited',
     dos: [
       'Always include clear #affiliate or #partner disclosure on posts and videos',
-      'Highlight concrete tools: 365-Day App, 30+ browser studios, and 100 niches',
-      'Describe Digital Art House accurately as a Design & Technology Community',
+      'Highlight real modules: 365-Day App, 30+ browser studios, Winner Radar, and the one-time $65 / Rp 1.000.000 founder rate',
+      'Describe Podsy Pro Academy accurately as an independent education & software platform',
     ],
     donts: [
       'Promising guaranteed income, passive wealth, or using fake sales screenshots',
@@ -617,6 +692,7 @@ export function PublicAffiliateHubClient({
   locale,
   defaultCommissionPercent,
   partnersUrl,
+  initialCurrency,
 }: PublicAffiliateHubClientProps) {
   const c = useMemo(
     () => getCopy(locale, defaultCommissionPercent),
@@ -661,16 +737,28 @@ export function PublicAffiliateHubClient({
   // Content kit + copy + simulator state
   const [activeTab, setActiveTab] = useState<ContentTab>('hooks');
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [simReferrals, setSimReferrals] = useState(12);
-  const [simAvgOrder, setSimAvgOrder] = useState(99);
+  const [simReferrals, setSimReferrals] = useState(10);
+  const [simTier, setSimTier] = useState<SimTier>('founder');
+  const [simCurrency, setSimCurrency] = useState<SimCurrency>(
+    initialCurrency ?? (locale === 'en' ? 'USD' : 'IDR')
+  );
 
   const activeCode = created?.referralCode || 'YOURCODE';
   const activeLink =
     created?.links.home ||
     `https://podsy.pro/${locale === 'en' ? '' : `${locale}/`}?ref=${activeCode}`;
 
-  const monthlyEst = Math.round(simReferrals * simAvgOrder * (defaultCommissionPercent / 100));
+  const unitPrice = TUITION_PRICES[simCurrency][simTier];
+  const perSaleEst = Math.round(unitPrice * (defaultCommissionPercent / 100));
+  const monthlyEst = perSaleEst * simReferrals;
   const yearlyEst = monthlyEst * 12;
+
+  function formatSimMoney(amount: number, currency: SimCurrency): string {
+    if (currency === 'IDR') {
+      return `Rp ${amount.toLocaleString('id-ID')}`;
+    }
+    return `$${amount.toLocaleString('en-US')}`;
+  }
 
   function hydrateTemplate(raw: string): string {
     return raw.replaceAll('{CODE}', activeCode).replaceAll('{LINK}', activeLink);
@@ -1321,14 +1409,67 @@ export function PublicAffiliateHubClient({
           {/* Right 4 cols: Interactive Commission Estimator */}
           <div className="lg:col-span-4">
             <div className="sticky top-24 rounded-2xl border border-neutral-200 bg-white p-6 dark:border-white/10 dark:bg-[#151518]">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-[#F1641E]">
-                {c.simKicker}
-              </p>
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#F1641E]">
+                  {c.simKicker}
+                </p>
+                <div className="inline-flex rounded-lg border border-neutral-200 bg-[#FAFAFA] p-0.5 text-[11px] font-bold dark:border-white/10 dark:bg-[#111114]">
+                  {(['IDR', 'USD'] as const).map((cur) => (
+                    <button
+                      key={cur}
+                      type="button"
+                      onClick={() => setSimCurrency(cur)}
+                      className={`rounded-md px-2 py-0.5 transition ${
+                        simCurrency === cur
+                          ? 'bg-[#212121] text-white dark:bg-white dark:text-[#111113]'
+                          : 'text-neutral-500 hover:text-[#212121] dark:text-neutral-400 dark:hover:text-white'
+                      }`}
+                    >
+                      {cur}
+                    </button>
+                  ))}
+                </div>
+              </div>
               <h3 className="mt-1.5 font-display text-xl font-bold text-[#212121] dark:text-white">
                 {c.simTitle}
               </h3>
 
               <div className="mt-6 space-y-5">
+                <div>
+                  <span className="block text-xs font-medium text-neutral-600 dark:text-neutral-400">
+                    {c.simTierLabel}
+                  </span>
+                  <div className="mt-2 grid grid-cols-2 gap-2">
+                    {(
+                      [
+                        { id: 'founder', label: c.simTierFounder },
+                        { id: 'standard', label: c.simTierStandard },
+                      ] as const
+                    ).map((tier) => {
+                      const active = simTier === tier.id;
+                      return (
+                        <button
+                          key={tier.id}
+                          type="button"
+                          onClick={() => setSimTier(tier.id)}
+                          className={`rounded-xl border px-3 py-2.5 text-left transition ${
+                            active
+                              ? 'border-[#F1641E] bg-[#FFF6F1] dark:bg-[#F1641E]/15'
+                              : 'border-neutral-200 bg-[#FAFAFA] hover:border-neutral-300 dark:border-white/10 dark:bg-[#111114]'
+                          }`}
+                        >
+                          <p className="text-[11px] font-semibold text-neutral-600 dark:text-neutral-300">
+                            {tier.label}
+                          </p>
+                          <p className="mt-0.5 font-mono text-sm font-extrabold tabular-nums text-[#212121] dark:text-white">
+                            {formatSimMoney(TUITION_PRICES[simCurrency][tier.id], simCurrency)}
+                          </p>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
                 <div>
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-medium text-neutral-600 dark:text-neutral-400">
@@ -1348,42 +1489,30 @@ export function PublicAffiliateHubClient({
                   />
                 </div>
 
-                <div>
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-medium text-neutral-600 dark:text-neutral-400">
-                      {c.simPrice}
-                    </span>
-                    <span className="font-mono font-bold tabular-nums text-[#212121] dark:text-white">
-                      ${simAvgOrder}
+                <div className="space-y-2 border-t border-neutral-200 pt-4 text-xs dark:border-white/10">
+                  <div className="flex items-center justify-between">
+                    <span className="text-neutral-500">{c.simRate}</span>
+                    <span className="font-mono font-bold text-[#F1641E]">
+                      %{defaultCommissionPercent}
                     </span>
                   </div>
-                  <input
-                    type="range"
-                    min={49}
-                    max={299}
-                    step={10}
-                    value={simAvgOrder}
-                    onChange={(e) => setSimAvgOrder(Number(e.target.value))}
-                    className="mt-2 w-full accent-[#F1641E]"
-                  />
-                </div>
-
-                <div className="flex items-center justify-between border-t border-neutral-200 pt-4 text-xs dark:border-white/10">
-                  <span className="text-neutral-500">{c.simRate}</span>
-                  <span className="font-mono font-bold text-[#F1641E]">
-                    %{defaultCommissionPercent}
-                  </span>
+                  <div className="flex items-center justify-between">
+                    <span className="text-neutral-500">{c.simPerSale}</span>
+                    <span className="font-mono font-bold tabular-nums text-[#212121] dark:text-white">
+                      {formatSimMoney(perSaleEst, simCurrency)}
+                    </span>
+                  </div>
                 </div>
 
                 <div className="rounded-xl bg-[#212121] p-4 text-white dark:bg-[#0E0E10]">
                   <p className="text-[11px] text-neutral-400">{c.simMonthly}</p>
-                  <p className="mt-1 font-mono text-3xl font-extrabold tabular-nums text-[#FF8A4C]">
-                    ${monthlyEst.toLocaleString()}
+                  <p className="mt-1 font-mono text-2xl font-extrabold tabular-nums text-[#FF8A4C] sm:text-3xl">
+                    {formatSimMoney(monthlyEst, simCurrency)}
                   </p>
                   <p className="mt-3 border-t border-white/10 pt-2.5 text-[11px] text-neutral-400">
                     {c.simYearly}:{' '}
                     <strong className="font-mono text-white">
-                      ${yearlyEst.toLocaleString()}
+                      {formatSimMoney(yearlyEst, simCurrency)}
                     </strong>
                   </p>
                 </div>

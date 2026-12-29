@@ -72,8 +72,8 @@ export default async function LocaleLayout({
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Organization',
-    name: 'Podsy Pro — Digital Art House',
-    description: 'Digital Art House — Design & Technology Community',
+    name: 'Digital Art House - Podsy Pro Academy',
+    description: 'Podsy Pro Academy — Digital Art House',
     url: baseUrl,
     email: 'support@podsy.pro',
     sameAs: [`https://${ROOT_DOMAIN}`],

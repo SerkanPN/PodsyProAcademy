@@ -1,7 +1,7 @@
 {
   "brand": {
     "name": "Podsy Pro",
-    "division": "Digital Art Academy · Komunitas Digital Art House"
+    "division": "Digital Art House · Podsy Pro Academy"
   },
   "nav": {
     "pricing": "Mulai Sekarang",
@@ -98,18 +98,18 @@
     "testimonials": [
       {
         "quote": "Aplikasi 365 hari benar-benar memberi tahu apa yang harus saya selesaikan sepulang kerja. Toko saya tayang rapi di minggu pertama.",
-        "name": "Rina Pratama",
-        "role": "Anggota Student · Jakarta",
+        "name": "Emily Carter",
+        "role": "Anggota Student · Austin, AS",
         "result": "Tayang dalam 7 hari",
         "revenueUsd": 1200,
         "revenueBadge": "$1,200 / bln",
         "verifiedLabel": "Toko Terverifikasi",
-        "initials": "RP"
+        "initials": "EC"
       },
       {
         "quote": "30+ aplikasi pembuat produk bersama Listing Wizard memangkas pekerjaan berjam-jam menjadi beberapa menit meski tanpa pengalaman desain.",
         "name": "Deniz Kaya",
-        "role": "Anggota Student · Izmir",
+        "role": "Anggota Student · Izmir, Turki",
         "result": "Tanpa latar desain",
         "revenueUsd": 1420,
         "revenueBadge": "$1,420 / bln",
@@ -118,33 +118,33 @@
       },
       {
         "quote": "Setup toko sekali klik dan pustaka mockup siap pakai membuat toko saya terlihat profesional sejak hari pertama.",
-        "name": "Budi Santoso",
-        "role": "Anggota Student · Surabaya",
+        "name": "Liam Thompson",
+        "role": "Anggota Student · Toronto, Kanada",
         "result": "Setup sekali klik",
         "revenueUsd": 1600,
         "revenueBadge": "$1,600 / bln",
         "verifiedLabel": "Toko Terverifikasi",
-        "initials": "BS"
+        "initials": "LT"
       },
       {
         "quote": "Memulai dari 100 niche berbasis data menghapus semua tebakan. Saya tidak membuang waktu pada ide yang sepi pencarian.",
-        "name": "Merve Aydın",
-        "role": "Anggota Student · Istanbul",
+        "name": "Hannah Weber",
+        "role": "Anggota Student · Berlin, Jerman",
         "result": "Hemat 20+ jam/minggu",
         "revenueUsd": 1890,
         "revenueBadge": "$1,890 / bln",
         "verifiedLabel": "Toko Terverifikasi",
-        "initials": "MA"
+        "initials": "HW"
       },
       {
         "quote": "Berada di grup pendiri kecil berisi 100 orang sangat terasa bedanya. Target {goal} jelas dan ritme kerja terjaga.",
-        "name": "Dinda Kusuma",
-        "role": "Anggota Student · Bandung",
+        "name": "Oliver Bennett",
+        "role": "Anggota Student · London, Inggris",
         "result": "Anggota pendiri",
         "revenueUsd": 2020,
         "revenueBadge": "$2,020 / bln",
         "verifiedLabel": "Toko Terverifikasi",
-        "initials": "DK"
+        "initials": "OB"
       }
     ],
     "calculator": {
@@ -189,7 +189,7 @@
     ],
     "offerCta": "Amankan Kursi Pendiri",
     "offerSecondaryCta": "Masuk",
-    "offerTrust": "Tanpa perpanjangan otomatis · Komunitas Desain & Teknologi Digital Art House",
+    "offerTrust": "Tanpa perpanjangan otomatis · Digital Art House · Podsy Pro Academy",
     "faqKicker": "FAQ",
     "faqTitle": "Jawaban jelas sebelum bergabung.",
     "faqs": [
@@ -207,7 +207,7 @@
       },
       {
         "q": "Apa arti Sertifikat Partisipasi yang diberikan?",
-        "a": "Digital Art House (Komunitas Desain & Teknologi) menerbitkan Certificate of Participation sebagai bukti penyelesaian program—bukan ijazah akademik."
+        "a": "Digital Art House menerbitkan Certificate of Participation sebagai bukti penyelesaian program—bukan ijazah akademik."
       },
       {
         "q": "Apakah target {goal} atau margin 80%+ dijamin?",
@@ -333,16 +333,16 @@
     "contact": "Kontak & Dukungan"
   },
   "footer": {
-    "description": "Edukasi perdagangan digital global dan ruang kerja otomasi SaaS yang dikembangkan oleh Digital Art House — Komunitas Desain & Teknologi.",
+    "description": "Edukasi perdagangan digital global dan ruang kerja otomasi SaaS oleh Digital Art House - Podsy Pro Academy.",
     "colProgram": "Akses",
     "colLegal": "Kebijakan",
     "colCompliance": "Pengungkapan",
     "supportLabel": "Dukungan",
     "hoursLabel": "Jam",
     "hoursValue": "Sen–Sab · 09:00–18:00 WIB (balasan 24 jam)",
-    "entityNotice": "Dikelola oleh Digital Art House — Komunitas Desain & Teknologi. Podsy Pro adalah ekosistem edukasi dan perangkat lunak independen yang tidak berafiliasi dengan Etsy, Amazon, Shopee, atau lembaga pembayaran pihak ketiga mana pun.",
+    "entityNotice": "Dikelola oleh Digital Art House - Podsy Pro Academy. Podsy Pro adalah ekosistem edukasi dan perangkat lunak independen yang tidak berafiliasi dengan Etsy, Amazon, Shopee, atau lembaga pembayaran pihak ketiga mana pun.",
     "certificateNotice": "Sertifikat yang diterbitkan adalah Certificate of Participation non-akademik, bukan ijazah atau gelar resmi pemerintah. Hasil individu bergantung pada eksekusi dan permintaan pasar; tidak ada jaminan penghasilan tertentu.",
-    "rights": "© 2026 Digital Art House — Komunitas Desain & Teknologi · Podsy Pro. Hak cipta dilindungi.",
+    "rights": "© 2027 Digital Art House · Podsy Pro. Hak cipta dilindungi.",
     "accepted": "Pembayaran Aman · Mata Uang Lokal Live"
   }
 }

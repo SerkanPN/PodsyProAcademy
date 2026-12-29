@@ -208,7 +208,7 @@ export function CertificateCardClient({
           subheading:
             'Tüm yayınlanan akademi derslerini tamamladığınızda QR doğrulamalı özel tasarım katılım sertifikanızı oluşturabilirsiniz.',
           disclaimer:
-            'Resmi diploma değildir; Digital Art House (Tasarım ve Teknoloji Topluluğu) tarafından düzenlenen dijital katılım belgesidir.',
+            'Resmi diploma değildir; Digital Art House - Podsy Pro Academy tarafından düzenlenen dijital katılım belgesidir.',
           progressLabel: 'Ders Tamamlama İlerlemesi',
           lessonsUnit: 'ders',
           issueBtn: 'Sertifikamı Oluştur',
@@ -230,7 +230,7 @@ export function CertificateCardClient({
             subheading:
               'Setelah menyelesaikan semua pelajaran, buat sertifikat partisipasi mewah lengkap dengan kode QR verifikasi.',
             disclaimer:
-              'Bukan ijazah akademik; sertifikat partisipasi digital oleh Digital Art House (Komunitas Desain & Teknologi).',
+              'Bukan ijazah akademik; sertifikat partisipasi digital oleh Digital Art House - Podsy Pro Academy.',
             progressLabel: 'Progres Pelajaran',
             lessonsUnit: 'pelajaran',
             issueBtn: 'Terbitkan Sertifikat',
@@ -251,7 +251,7 @@ export function CertificateCardClient({
             subheading:
               'Complete all published academy lessons to unlock your luxury QR-verified Certificate of Participation.',
             disclaimer:
-              'Non-academic digital Certificate of Participation issued by Digital Art House (Design & Technology Community).',
+              'Non-academic digital Certificate of Participation issued by Digital Art House - Podsy Pro Academy.',
             progressLabel: 'Lesson Completion Progress',
             lessonsUnit: 'lessons',
             issueBtn: 'Generate My Certificate',
@@ -390,7 +390,7 @@ export function CertificateCardClient({
 
     ctx.fillStyle = '#a89a78';
     ctx.font = '500 22px Inter, Arial, sans-serif';
-    ctx.fillText('DIGITAL ART HOUSE  —  DESIGN & TECHNOLOGY COMMUNITY', W / 2, 358);
+    ctx.fillText('DIGITAL ART HOUSE  •  PODSY PRO ACADEMY', W / 2, 358);
 
     // Ornamental divider line
     const lineGrad = ctx.createLinearGradient(720, 0, 1680, 0);
@@ -487,9 +487,9 @@ export function CertificateCardClient({
     ctx.fillText('Curriculum Board', 1800, 1252);
     ctx.fillStyle = '#a89a78';
     ctx.font = 'bold 18px Inter, Arial, sans-serif';
-    ctx.fillText('COMMUNITY STANDARDS', 1800, 1308);
+    ctx.fillText('ACADEMY STANDARDS', 1800, 1308);
     ctx.font = '400 17px Inter, Arial, sans-serif';
-    ctx.fillText('Design & Tech Community', 1800, 1336);
+    ctx.fillText('Podsy Pro Academy', 1800, 1336);
 
     // 12. Bottom Metadata Bar + Scannable QR Code
     const issuedStr = new Date(cert.issued_at).toLocaleDateString('en-GB', {
@@ -542,7 +542,7 @@ export function CertificateCardClient({
     ctx.fillStyle = '#78716c';
     ctx.font = '400 18px Inter, Arial, sans-serif';
     ctx.fillText(
-      'Non-academic digital Certificate of Participation issued by Digital Art House (Design & Technology Community). Not a government-accredited diploma or university degree.',
+      'Non-academic digital Certificate of Participation issued by Digital Art House - Podsy Pro Academy. Not a government-accredited diploma or university degree.',
       W / 2,
       1618
     );
@@ -630,7 +630,7 @@ export function CertificateCardClient({
                   Podsy Pro • Digital Art Academy
                 </p>
                 <p className="mt-1 text-[9px] uppercase tracking-[0.2em] text-[#a89a78]">
-                  Digital Art House — Design &amp; Technology Community
+                  Digital Art House
                 </p>
 
                 <div className="mx-auto mt-4 h-px w-48 bg-gradient-to-r from-transparent via-[#f5d78e] to-transparent" />
@@ -696,9 +696,9 @@ export function CertificateCardClient({
                     <p className="font-serif text-lg italic text-[#f5d78e]">Curriculum Board</p>
                     <div className="mx-auto mt-1 h-px w-36 bg-[#9b7225]" />
                     <p className="mt-1 text-[9px] font-bold uppercase tracking-wider text-[#a89a78]">
-                      Community Standards
+                      Academy Standards
                     </p>
-                    <p className="text-[9px] text-[#8a7d60]">Design &amp; Tech Community</p>
+                    <p className="text-[9px] text-[#8a7d60]">Podsy Pro Academy</p>
                   </div>
                 </div>
 

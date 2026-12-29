@@ -1,7 +1,7 @@
 {
   "brand": {
     "name": "Podsy Pro",
-    "division": "Digital Art Academy · Digital Art House Topluluğu"
+    "division": "Digital Art House · Podsy Pro Academy"
   },
   "nav": {
     "pricing": "Hemen Başla",
@@ -98,18 +98,18 @@
     "testimonials": [
       {
         "quote": "365 günlük uygulama işten sonra akşamları tam olarak ne yapacağımı gösterdi. Dağınık tavsiyelerde kaybolmak yerine mağazamı ilk haftada yayına aldım.",
-        "name": "Rina Pratama",
-        "role": "Student Üyesi · Jakarta",
+        "name": "Emily Carter",
+        "role": "Student Üyesi · Austin, ABD",
         "result": "7 günde yayında",
         "revenueUsd": 1200,
         "revenueBadge": "$1,200 / ay",
         "verifiedLabel": "Doğrulanmış Mağaza",
-        "initials": "RP"
+        "initials": "EC"
       },
       {
         "quote": "30+ ürün üretici uygulama ve Listing Wizard saatler süren işleri dakikalara indirdi. Sıfır tasarım deneyimim olmasına rağmen sonuçlar harika görünüyor.",
         "name": "Deniz Kaya",
-        "role": "Student Üyesi · İzmir",
+        "role": "Student Üyesi · İzmir, Türkiye",
         "result": "Sıfır tasarım bilgisi",
         "revenueUsd": 1420,
         "revenueBadge": "$1,420 / ay",
@@ -118,33 +118,33 @@
       },
       {
         "quote": "Tek tıkla mağaza hazırlama ve hazır mockup kütüphanesi mağazamı ilk günden profesyonel gösterdi. Her şey tek bir çalışma alanında toplanmış.",
-        "name": "Budi Santoso",
-        "role": "Student Üyesi · Surabaya",
+        "name": "Liam Thompson",
+        "role": "Student Üyesi · Toronto, Kanada",
         "result": "Tek tık kurulum tamam",
         "revenueUsd": 1600,
         "revenueBadge": "$1,600 / ay",
         "verifiedLabel": "Doğrulanmış Mağaza",
-        "initials": "BS"
+        "initials": "LT"
       },
       {
         "quote": "100 veri destekli nişle başlamak tüm tahmin yükünü kaldırdı. Kimsenin aramadığı rastgele fikirlerle haftalarca vakit kaybetmedim.",
-        "name": "Merve Aydın",
-        "role": "Student Üyesi · İstanbul",
+        "name": "Hannah Weber",
+        "role": "Student Üyesi · Berlin, Almanya",
         "result": "Haftada 20+ saat tasarruf",
         "revenueUsd": 1890,
         "revenueBadge": "$1,890 / ay",
         "verifiedLabel": "Doğrulanmış Mağaza",
-        "initials": "MA"
+        "initials": "HW"
       },
       {
         "quote": "100 kişilik sıkı bir kurucu grupta olmak büyük fark yaratıyor. Net {goal} hedefi, disiplinli tempo ve doğrudan geri bildirim bir arada.",
-        "name": "Dinda Kusuma",
-        "role": "Student Üyesi · Bandung",
+        "name": "Oliver Bennett",
+        "role": "Student Üyesi · Londra, İngiltere",
         "result": "Kurucu grup üyesi",
         "revenueUsd": 2020,
         "revenueBadge": "$2,020 / ay",
         "verifiedLabel": "Doğrulanmış Mağaza",
-        "initials": "DK"
+        "initials": "OB"
       }
     ],
     "calculator": {
@@ -189,7 +189,7 @@
     ],
     "offerCta": "Kurucu Koltuğunu Ayırt",
     "offerSecondaryCta": "Giriş Yap",
-    "offerTrust": "Otomatik yenileme yok · Digital Art House Tasarım ve Teknoloji Topluluğu",
+    "offerTrust": "Otomatik yenileme yok · Digital Art House · Podsy Pro Academy",
     "faqKicker": "Sık Sorulan Sorular",
     "faqTitle": "Katılmadan önce net yanıtlar.",
     "faqs": [
@@ -207,7 +207,7 @@
       },
       {
         "q": "Katılım Sertifikası neyi ifade eder?",
-        "a": "Program tamamlandığında Digital Art House (Tasarım ve Teknoloji Topluluğu) tarafından özel bir Katılım Sertifikası verilir; akademik diploma değildir."
+        "a": "Program tamamlandığında Digital Art House tarafından özel bir Katılım Sertifikası verilir; akademik diploma değildir."
       },
       {
         "q": "{goal} hedefi veya %80+ kâr marjı garanti mi?",
@@ -333,16 +333,16 @@
     "contact": "İletişim ve Destek"
   },
   "footer": {
-    "description": "Digital Art House — Tasarım ve Teknoloji Topluluğu tarafından geliştirilen küresel dijital ticaret eğitimi ve SaaS otomasyon platformu.",
+    "description": "Digital Art House - Podsy Pro Academy tarafından geliştirilen küresel dijital ticaret eğitimi ve SaaS otomasyon platformu.",
     "colProgram": "Erişim",
     "colLegal": "Politikalar",
     "colCompliance": "Yasal Beyanlar",
     "supportLabel": "Destek",
     "hoursLabel": "Saatler",
     "hoursValue": "Pzt–Cmt · 09:00–18:00 WIB (24 saat yanıt)",
-    "entityNotice": "Digital Art House — Tasarım ve Teknoloji Topluluğu tarafından işletilmektedir. Podsy Pro bağımsız bir eğitim ve yazılım ekosistemidir; Etsy, Amazon, Shopee veya herhangi bir üçüncü taraf pazaryeri ya da ödeme kuruluşuyla resmî bağı yoktur.",
+    "entityNotice": "Digital Art House - Podsy Pro Academy tarafından işletilmektedir. Podsy Pro bağımsız bir eğitim ve yazılım ekosistemidir; Etsy, Amazon, Shopee veya herhangi bir üçüncü taraf pazaryeri ya da ödeme kuruluşuyla resmî bağı yoktur.",
     "certificateNotice": "Verilen belgeler akademik diploma veya üniversite derecesi değil, özel Katılım Sertifikasıdır. Bireysel sonuçlar uygulamaya ve piyasa talebine bağlıdır; belirli bir kazanç garanti edilmez.",
-    "rights": "© 2026 Digital Art House — Tasarım ve Teknoloji Topluluğu · Podsy Pro. Tüm hakları saklıdır.",
+    "rights": "© 2027 Digital Art House · Podsy Pro. Tüm hakları saklıdır.",
     "accepted": "Güvenli Ödeme · Canlı Yerel Para Birimi"
   }
 }

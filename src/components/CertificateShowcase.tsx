@@ -10,9 +10,9 @@ const CERT_COPY = {
     kicker: 'Flagship Program Credential',
     title: 'Certificate of Participation',
     subtitle:
-      'Every student who completes the 365-Day Guided Program receives a personalized Certificate of Participation issued by Digital Art House (Design & Technology Community) — proving hands-on mastery of modern digital store systems.',
-    docIssuer: 'Digital Art House · Design & Tech Community',
-    docAcademy: 'Podsy Pro Digital Art Academy',
+      'Every student who completes the 365-Day Guided Program receives a personalized Certificate of Participation issued by Digital Art House — proving hands-on mastery of modern digital store systems.',
+    docIssuer: 'Digital Art House',
+    docAcademy: 'Podsy Pro Academy',
     docLabel: 'Official Certificate of Participation',
     docPresentedTo: 'This certifies that',
     docStudentPlaceholder: 'Your Full Name',
@@ -32,8 +32,8 @@ const CERT_COPY = {
         desc: 'High-resolution digital document ready to attach to client proposals, agencies, and social profiles.',
       },
       {
-        title: 'Community Issued',
-        desc: 'Issued directly by Digital Art House (Design & Technology Community) upon completion.',
+        title: 'Digital Art House Issued',
+        desc: 'Issued directly by Digital Art House - Podsy Pro Academy upon completion.',
       },
       {
         title: 'Included With Enrollment',
@@ -48,9 +48,9 @@ const CERT_COPY = {
     kicker: 'Programın Öne Çıkan Değeri',
     title: 'Katılım Sertifikası',
     subtitle:
-      '365 Günlük Rehber Programı tamamlayan her öğrenci, Digital Art House (Tasarım ve Teknoloji Topluluğu) tarafından düzenlenen kişiye özel Katılım Sertifikasına hak kazanır. Bu belge, uçtan uca dijital mağaza kurulum ve otomasyon sürecini tamamladığınızı belgeler.',
-    docIssuer: 'Digital Art House · Tasarım ve Teknoloji Topluluğu',
-    docAcademy: 'Podsy Pro Digital Art Academy',
+      '365 Günlük Rehber Programı tamamlayan her öğrenci, Digital Art House tarafından düzenlenen kişiye özel Katılım Sertifikasına hak kazanır. Bu belge, uçtan uca dijital mağaza kurulum ve otomasyon sürecini tamamladığınızı belgeler.',
+    docIssuer: 'Digital Art House',
+    docAcademy: 'Podsy Pro Academy',
     docLabel: 'Katılım Sertifikası',
     docPresentedTo: 'Bu belge aşağıda adı geçen katılımcıya verilmiştir',
     docStudentPlaceholder: 'Adınız Soyadınız',
@@ -70,8 +70,8 @@ const CERT_COPY = {
         desc: 'Yüksek çözünürlüklü dijital tasarım; özgeçmiş, LinkedIn ve müşteri sunumlarınızda paylaşmaya hazır.',
       },
       {
-        title: 'Topluluk Onaylı Belge',
-        desc: 'Program sonunda Digital Art House (Tasarım ve Teknoloji Topluluğu) tarafından düzenlenir.',
+        title: 'Digital Art House Onaylı',
+        desc: 'Program sonunda Digital Art House - Podsy Pro Academy tarafından düzenlenir.',
       },
       {
         title: 'Üyeliğe Ücretsiz Dâhil',
@@ -86,9 +86,9 @@ const CERT_COPY = {
     kicker: 'Nilai Utama Program',
     title: 'Certificate of Participation',
     subtitle:
-      'Setiap siswa yang menyelesaikan Program Terpandu 365 Hari berhak menerima Certificate of Participation yang diterbitkan oleh Digital Art House (Komunitas Desain & Teknologi) sebagai bukti penguasaan sistem toko digital.',
-    docIssuer: 'Digital Art House · Komunitas Desain & Teknologi',
-    docAcademy: 'Podsy Pro Digital Art Academy',
+      'Setiap siswa yang menyelesaikan Program Terpandu 365 Hari berhak menerima Certificate of Participation yang diterbitkan oleh Digital Art House sebagai bukti penguasaan sistem toko digital.',
+    docIssuer: 'Digital Art House',
+    docAcademy: 'Podsy Pro Academy',
     docLabel: 'Certificate of Participation',
     docPresentedTo: 'Diberikan dengan bangga kepada',
     docStudentPlaceholder: 'Nama Lengkap Anda',
@@ -108,8 +108,8 @@ const CERT_COPY = {
         desc: 'Dokumen digital resolusi tinggi yang siap dilampirkan di CV, LinkedIn, maupun profil bisnis.',
       },
       {
-        title: 'Diterbitkan Komunitas',
-        desc: 'Diterbitkan langsung oleh Digital Art House (Komunitas Desain & Teknologi) saat program selesai.',
+        title: 'Resmi Digital Art House',
+        desc: 'Diterbitkan langsung oleh Digital Art House - Podsy Pro Academy saat program selesai.',
       },
       {
         title: 'Sudah Termasuk di Paket',

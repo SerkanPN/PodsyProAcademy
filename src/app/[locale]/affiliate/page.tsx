@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getSubdomainUrl } from '@/lib/config/domains';
+import { getVisitorGeoPricing } from '@/lib/currency.server';
 import { buildPublicMetadata } from '@/lib/seo';
 import { PublicAffiliateHubClient } from '@/components/affiliate/PublicAffiliateHubClient';
 
@@ -70,11 +71,22 @@ export default async function AffiliatePublicPage({
     // Fallback to default 20%
   }
 
+  let initialCurrency: 'IDR' | 'USD' = safeLocale === 'en' ? 'USD' : 'IDR';
+  try {
+    const geoPricing = await getVisitorGeoPricing(safeLocale);
+    if (geoPricing.currency === 'IDR') {
+      initialCurrency = 'IDR';
+    }
+  } catch {
+    // Keep locale fallback
+  }
+
   return (
     <PublicAffiliateHubClient
       locale={safeLocale}
       defaultCommissionPercent={defaultCommissionPercent}
       partnersUrl={getSubdomainUrl('partners', '/')}
+      initialCurrency={initialCurrency}
     />
   );
 }

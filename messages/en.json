@@ -1,7 +1,7 @@
 {
   "brand": {
     "name": "Podsy Pro",
-    "division": "Digital Art Academy · Digital Art House Community"
+    "division": "Digital Art House · Podsy Pro Academy"
   },
   "nav": {
     "pricing": "Get Started",
@@ -98,18 +98,18 @@
     "testimonials": [
       {
         "quote": "Having the 365-day app told me exactly what to finish each evening after work. Instead of drowning in scattered advice, my store launched cleanly in week one.",
-        "name": "Rina Pratama",
-        "role": "Student Member · Jakarta",
+        "name": "Emily Carter",
+        "role": "Student Member · Austin, USA",
         "result": "Launched in 7 days",
         "revenueUsd": 1200,
         "revenueBadge": "$1,200 / mo",
         "verifiedLabel": "Verified Store",
-        "initials": "RP"
+        "initials": "EC"
       },
       {
         "quote": "The 30+ product generator apps paired with the Listing Wizard cut hours of repetitive work down to minutes—even with zero design experience.",
         "name": "Deniz Kaya",
-        "role": "Student Member · Izmir",
+        "role": "Student Member · Izmir, Turkey",
         "result": "Zero design background",
         "revenueUsd": 1420,
         "revenueBadge": "$1,420 / mo",
@@ -118,33 +118,33 @@
       },
       {
         "quote": "One-click store setup and the ready mockup library gave my shop a polished look on day one. Everything just sits neatly inside one workspace.",
-        "name": "Budi Santoso",
-        "role": "Student Member · Surabaya",
+        "name": "Liam Thompson",
+        "role": "Student Member · Toronto, Canada",
         "result": "One-click setup done",
         "revenueUsd": 1600,
         "revenueBadge": "$1,600 / mo",
         "verifiedLabel": "Verified Store",
-        "initials": "BS"
+        "initials": "LT"
       },
       {
         "quote": "Starting from the 100 data-backed niches removed all the guesswork. I didn't waste weeks testing random ideas that nobody searches for.",
-        "name": "Merve Aydın",
-        "role": "Student Member · Istanbul",
+        "name": "Hannah Weber",
+        "role": "Student Member · Berlin, Germany",
         "result": "Saved 20+ hrs/week",
         "revenueUsd": 1890,
         "revenueBadge": "$1,890 / mo",
         "verifiedLabel": "Verified Store",
-        "initials": "MA"
+        "initials": "HW"
       },
       {
         "quote": "Being inside a tight 100-person founding group made all the difference. Clear milestones, real focus toward the {goal} goal, and fast feedback.",
-        "name": "Dinda Kusuma",
-        "role": "Student Member · Bandung",
+        "name": "Oliver Bennett",
+        "role": "Student Member · London, UK",
         "result": "Founding cohort member",
         "revenueUsd": 2020,
         "revenueBadge": "$2,020 / mo",
         "verifiedLabel": "Verified Store",
-        "initials": "DK"
+        "initials": "OB"
       }
     ],
     "calculator": {
@@ -189,7 +189,7 @@
     ],
     "offerCta": "Reserve Founding Seat",
     "offerSecondaryCta": "Sign In",
-    "offerTrust": "No auto-renewal · Digital Art House Design & Tech Community",
+    "offerTrust": "No auto-renewal · Digital Art House · Podsy Pro Academy",
     "faqKicker": "FAQ",
     "faqTitle": "Clear answers before you join.",
     "faqs": [
@@ -207,7 +207,7 @@
       },
       {
         "q": "What does the Participation Certificate represent?",
-        "a": "Upon completion, Digital Art House (Design & Technology Community) issues a Certificate of Participation recognizing your program completion. It is a private community certificate, not an academic diploma."
+        "a": "Upon completion, Digital Art House issues a Certificate of Participation recognizing your program completion. It is a private certificate of participation, not an academic diploma."
       },
       {
         "q": "Are the {goal} target or 80%+ margin guaranteed?",
@@ -333,16 +333,16 @@
     "contact": "Contact & Support"
   },
   "footer": {
-    "description": "Global digital commerce education and SaaS automation workspace developed by Digital Art House — a Design & Technology Community.",
+    "description": "Global digital commerce education and SaaS automation workspace by Digital Art House - Podsy Pro Academy.",
     "colProgram": "Access",
     "colLegal": "Policies",
     "colCompliance": "Disclosures",
     "supportLabel": "Support",
     "hoursLabel": "Hours",
     "hoursValue": "Mon–Sat · 09:00–18:00 WIB (24h response)",
-    "entityNotice": "Operated by Digital Art House — Design & Technology Community. Podsy Pro is an independent education and software ecosystem and is not affiliated with or endorsed by Etsy, Amazon, Shopee, or any third-party marketplace or payment institution.",
+    "entityNotice": "Operated by Digital Art House - Podsy Pro Academy. Podsy Pro is an independent education and software ecosystem and is not affiliated with or endorsed by Etsy, Amazon, Shopee, or any third-party marketplace or payment institution.",
     "certificateNotice": "Certificates issued are non-academic Certificates of Participation, not government-accredited diplomas or university degrees. Individual results depend on execution and market demand; no specific earnings are guaranteed.",
-    "rights": "© 2026 Digital Art House — Design & Technology Community · Podsy Pro. All rights reserved.",
+    "rights": "© 2027 Digital Art House · Podsy Pro. All rights reserved.",
     "accepted": "Secure Checkout · Live Local Currency"
   }
 }

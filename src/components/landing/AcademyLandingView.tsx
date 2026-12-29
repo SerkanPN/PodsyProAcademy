@@ -158,7 +158,7 @@ const ACADEMY_COPY = {
       },
       {
         q: 'Katılım Sertifikası nasıl alınır?',
-        a: 'Akademi kokpitindeki modül takibinizi tamamladığınızda Digital Art House (Tasarım ve Teknoloji Topluluğu) tarafından düzenlenen benzersiz numaralı Katılım Sertifikanız açılır.',
+        a: 'Akademi kokpitindeki modül takibinizi tamamladığınızda Digital Art House tarafından düzenlenen benzersiz numaralı Katılım Sertifikanız açılır.',
       },
     ] satisfies FaqItem[],
     finalKicker: 'Planlı Eğitime Başlayın',
@@ -233,7 +233,7 @@ const ACADEMY_COPY = {
       },
       {
         q: 'Bagaimana cara memperoleh Certificate of Participation?',
-        a: 'Setelah menyelesaikan jalur pembelajaran di kokpit Akademi, sertifikat digital bernomor unik dari Digital Art House (Komunitas Desain & Teknologi) otomatis terbuka.',
+        a: 'Setelah menyelesaikan jalur pembelajaran di kokpit Akademi, sertifikat digital bernomor unik dari Digital Art House otomatis terbuka.',
       },
     ] satisfies FaqItem[],
     finalKicker: 'Mulai Belajar Terarah',
