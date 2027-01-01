@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { resolveWorkspaceUser } from '@/lib/etsy/extension-auth.server';
 import { checkRateLimit } from '@/lib/security/validation';
 import { isMissingTableError } from '@/lib/etsy/server';
 import { pushToCpanelIngest } from '@/lib/etsy/cpanel-sync.server';
@@ -33,13 +33,8 @@ const CreateDesignSchema = z.object({
 });
 
 export async function GET(request: NextRequest) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError || !user) {
+  const auth = await resolveWorkspaceUser(request);
+  if (!auth) {
     return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
   }
 
@@ -56,7 +51,7 @@ export async function GET(request: NextRequest) {
     .select(
       'id, user_id, title, niche, tool_slug, source, status, listing_type, description, tags, price_usd, quantity, design_image_url, mockup_image_url, design_state_json, ai_prompt, ai_result_json, etsy_listing_id, etsy_listing_url, admin_note, revision_count, created_at, updated_at'
     )
-    .eq('user_id', user.id)
+    .eq('user_id', auth.userId)
     .order('updated_at', { ascending: false })
     .limit(limit);
 
@@ -82,17 +77,12 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError || !user) {
+  const auth = await resolveWorkspaceUser(request);
+  if (!auth) {
     return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
   }
 
-  const rate = checkRateLimit(`etsy:designs:create:${user.id}`, 40, 60_000);
+  const rate = checkRateLimit(`etsy:designs:create:${auth.userId}`, 40, 60_000);
   if (!rate.allowed) {
     return NextResponse.json(
       { error: 'Too many save requests. Please wait a moment.' },
@@ -146,7 +136,7 @@ export async function POST(request: NextRequest) {
   const { data: inserted, error } = await admin
     .from('user_designs')
     .insert({
-      user_id: user.id,
+      user_id: auth.userId,
       title,
       niche: data.niche?.trim() || null,
       tool_slug: data.tool_slug?.trim() || null,

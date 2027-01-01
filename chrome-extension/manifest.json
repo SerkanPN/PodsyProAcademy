@@ -1,15 +1,16 @@
 {
   "manifest_version": 3,
-  "name": "PodsyPro Etsy Analyzer",
-  "version": "2.1.0",
-  "description": "Analyze Etsy listings, shops, sold pages, search niches, and Etsy Ads directly from Chrome's Side Panel and sync with PodsyPro.",
+  "name": "Podsy Pro — Etsy Side Panel Cockpit",
+  "version": "3.0.1",
+  "description": "Etsy Side Panel Cockpit & Seller Assistant: AI message reply & translation, smart listing form filler, passive & 1-click safe shop sync, SEO intelligence, and 365-Day Seller Assistant.",
   "permissions": [
+    "storage",
     "sidePanel",
-    "activeTab",
     "tabs",
-    "storage"
+    "activeTab"
   ],
   "host_permissions": [
+    "https://www.etsy.com/*",
     "*://*.etsy.com/*",
     "https://podsy.pro/*",
     "*://*.podsy.pro/*",
@@ -24,22 +25,35 @@
   },
   "content_scripts": [
     {
-      "js": [
-        "content.js"
-      ],
       "matches": [
+        "https://www.etsy.com/*"
+      ],
+      "js": [
+        "interceptor.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://www.etsy.com/*",
         "*://*.etsy.com/*",
         "https://podsy.pro/*",
         "*://*.podsy.pro/*",
         "http://localhost/*"
-      ]
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle",
+      "world": "ISOLATED"
     }
   ],
   "side_panel": {
     "default_path": "sidepanel.html"
   },
   "action": {
-    "default_title": "Open PodsyPro Analyzer",
+    "default_title": "Open Podsy Pro Side Panel",
     "default_icon": {
       "48": "logo.png",
       "128": "logo.png"

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { resolveWorkspaceUser } from '@/lib/etsy/extension-auth.server';
 import { checkRateLimit } from '@/lib/security/validation';
 import { isMissingTableError } from '@/lib/etsy/server';
 
@@ -12,14 +12,9 @@ const FavoriteSchema = z.object({
   metadata_json: z.record(z.unknown()).optional().default({}),
 });
 
-export async function GET() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError || !user) {
+export async function GET(request: NextRequest) {
+  const auth = await resolveWorkspaceUser(request);
+  if (!auth) {
     return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
   }
 
@@ -27,7 +22,7 @@ export async function GET() {
   const { data, error } = await admin
     .from('etsy_favorites')
     .select('id, item_type, item_key, title, metadata_json, created_at')
-    .eq('user_id', user.id)
+    .eq('user_id', auth.userId)
     .order('created_at', { ascending: false })
     .limit(200);
 
@@ -45,17 +40,12 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError || !user) {
+  const auth = await resolveWorkspaceUser(request);
+  if (!auth) {
     return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
   }
 
-  const rate = checkRateLimit(`etsy:fav:${user.id}`, 40, 60_000);
+  const rate = checkRateLimit(`etsy:fav:${auth.userId}`, 40, 60_000);
   if (!rate.allowed) {
     return NextResponse.json(
       { error: 'Too many requests' },
@@ -83,7 +73,7 @@ export async function POST(request: NextRequest) {
     .from('etsy_favorites')
     .upsert(
       {
-        user_id: user.id,
+        user_id: auth.userId,
         item_type: parsed.data.item_type,
         item_key: parsed.data.item_key,
         title: parsed.data.title,
@@ -108,13 +98,8 @@ export async function POST(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError || !user) {
+  const auth = await resolveWorkspaceUser(request);
+  if (!auth) {
     return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
   }
 
@@ -130,7 +115,7 @@ export async function DELETE(request: NextRequest) {
       .from('etsy_favorites')
       .delete()
       .eq('id', id)
-      .eq('user_id', user.id);
+      .eq('user_id', auth.userId);
 
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 });
@@ -142,7 +127,7 @@ export async function DELETE(request: NextRequest) {
     const { error } = await admin
       .from('etsy_favorites')
       .delete()
-      .eq('user_id', user.id)
+      .eq('user_id', auth.userId)
       .eq('item_type', itemType)
       .eq('item_key', itemKey);
 

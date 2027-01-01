@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { resolveWorkspaceUser } from '@/lib/etsy/extension-auth.server';
 import { checkRateLimit } from '@/lib/security/validation';
 import {
   buildEtsyHeaders,
@@ -194,17 +194,12 @@ async function resolveOptionalUserEtsyToken(userId: string): Promise<string | nu
 }
 
 export async function GET(request: NextRequest) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError || !user) {
+  const auth = await resolveWorkspaceUser(request);
+  if (!auth) {
     return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
   }
 
-  const rate = checkRateLimit(`etsy:search:${user.id}`, 35, 60_000);
+  const rate = checkRateLimit(`etsy:search:${auth.userId}`, 35, 60_000);
   if (!rate.allowed) {
     return NextResponse.json(
       { error: 'Too many search requests. Please wait a moment.' },
@@ -270,7 +265,7 @@ export async function GET(request: NextRequest) {
     // Still log this user's analysis event into the central pool so their personal history & admin analytics stay complete
     const analysisType = cached.kind === 'shop' ? 'shop' : mapViewToAnalysisType(analysisView, 'keyword');
     const savedId = await saveAnalysisToPool({
-      userId: user.id,
+      userId: auth.userId,
       analysisType,
       query: rawQuery,
       filters,
@@ -283,7 +278,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ ...cached, analysisId: savedId });
   }
 
-  const userToken = await resolveOptionalUserEtsyToken(user.id);
+  const userToken = await resolveOptionalUserEtsyToken(auth.userId);
   const headers = buildEtsyHeaders(userToken);
 
   const { listingId, shopNameFromUrl } = extractListingIdOrShopName(rawQuery);
@@ -313,7 +308,7 @@ export async function GET(request: NextRequest) {
     };
     setCachedSearch(cacheKey, payload);
     const savedId = await saveAnalysisToPool({
-      userId: user.id,
+      userId: auth.userId,
       analysisType: 'listing',
       query: String(item.listing_id || rawQuery),
       filters,
@@ -396,7 +391,7 @@ export async function GET(request: NextRequest) {
     setCachedSearch(cacheKey, payload);
 
     const savedId = await saveAnalysisToPool({
-      userId: user.id,
+      userId: auth.userId,
       analysisType: 'shop',
       query: normalizedShop.shop_name || rawQuery,
       filters,
@@ -509,7 +504,7 @@ export async function GET(request: NextRequest) {
 
   const analysisType = mapViewToAnalysisType(analysisView, 'keyword');
   const savedId = await saveAnalysisToPool({
-    userId: user.id,
+    userId: auth.userId,
     analysisType,
     query: rawQuery,
     filters,

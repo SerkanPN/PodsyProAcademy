@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
+import { resolveWorkspaceUser } from '@/lib/etsy/extension-auth.server';
 import { checkRateLimit } from '@/lib/security/validation';
 import { buildEtsyHeaders, isEtsyApiConfigured } from '@/lib/etsy/server';
 import { pushToCpanelIngest } from '@/lib/etsy/cpanel-sync.server';
@@ -17,20 +17,15 @@ import { saveAnalysisToPool } from '@/lib/etsy/pool.server';
 import type { EtsySearchListing } from '@/components/etsy/EtsyShellTypes';
 
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError || !user) {
+  const auth = await resolveWorkspaceUser(request);
+  if (!auth) {
     return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
   }
 
-  const rate = checkRateLimit(`etsy:shop:${user.id}`, 30, 60_000);
+  const rate = checkRateLimit(`etsy:shop:${auth.userId}`, 30, 60_000);
   if (!rate.allowed) {
     return NextResponse.json(
       { error: 'Too many requests' },
@@ -147,7 +142,7 @@ export async function GET(
 
   const summary = computeAnalysisSummary(listings);
   const analysisId = await saveAnalysisToPool({
-    userId: user.id,
+    userId: auth.userId,
     analysisType: 'shop',
     query: normalizedShop.shop_name || id,
     filters: { lookup: 'full_shop_detail' },

@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { GoogleGenAI } from '@google/genai';
 import { z } from 'zod';
-import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { resolveWorkspaceUser } from '@/lib/etsy/extension-auth.server';
 import { checkRateLimit } from '@/lib/security/validation';
 import { saveAnalysisToPool } from '@/lib/etsy/pool.server';
 
@@ -135,18 +135,49 @@ function languageInstruction(locale: 'en' | 'tr' | 'id'): string {
   return 'Write all explanations, summaries, titles, 13 tags (each <= 20 chars), and descriptions in clear, high-converting English.';
 }
 
-export async function POST(request: NextRequest) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
+function normalizeEtsySeoTitle(rawTitle: string): string {
+  const cleaned = rawTitle.replace(/\s+/g, ' ').trim();
+  if (!cleaned) return '';
+  const words = cleaned.split(' ').slice(0, 14);
+  let out = '';
+  for (const w of words) {
+    const candidate = out ? `${out} ${w}` : w;
+    if (candidate.length <= 100) {
+      out = candidate;
+    } else {
+      break;
+    }
+  }
+  return out || cleaned.slice(0, 100).trim();
+}
 
-  if (authError || !user) {
+function normalizeEtsySeoTags(rawTags: unknown): string[] {
+  if (!Array.isArray(rawTags)) return [];
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const item of rawTags) {
+    const tag = String(item || '')
+      .replace(/[,;|]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 20)
+      .trim();
+    const key = tag.toLowerCase();
+    if (!tag || seen.has(key)) continue;
+    seen.add(key);
+    out.push(tag);
+    if (out.length >= 13) break;
+  }
+  return out;
+}
+
+export async function POST(request: NextRequest) {
+  const auth = await resolveWorkspaceUser(request);
+  if (!auth) {
     return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
   }
 
-  const rate = checkRateLimit(`etsy:ai:${user.id}`, 20, 60_000);
+  const rate = checkRateLimit(`etsy:ai:${auth.userId}`, 20, 60_000);
   if (!rate.allowed) {
     return NextResponse.json(
       { error: 'Too many AI requests. Please wait a minute.' },
@@ -187,8 +218,9 @@ export async function POST(request: NextRequest) {
 ${languageInstruction(data.locale)}
 
 Rules:
-- Strictly respect Etsy SEO constraints: Etsy titles max 140 chars (ideal front-loaded 80-115 chars), exactly 13 unique tags where every single tag is <= 20 characters and does not repeat words unnecessarily.
-- When generating listing descriptions, write at least 900-1500 characters covering item story, file specs or garment sizing, digital/shipping expectations, and call-to-action.
+- Strictly respect modern Etsy SEO 2025/2026 standards: Etsy listing titles MUST be <= 100 characters and <= 14 words, natural buyer-friendly English, front-loading the primary keyword with ZERO repeated words and no keyword stuffing.
+- Generate at most 13 unique multi-word tags where EVERY SINGLE tag is strictly <= 20 characters and avoids repeating the exact same phrase.
+- When generating listing descriptions, write 900-1500 characters covering item value, file specs or garment sizing, delivery expectations, and clear call-to-action.
 - Never promote trademarked brands, celebrity IP, or misleading income claims.
 - Return valid JSON strictly matching the requested schema.`;
 
@@ -244,6 +276,16 @@ Rules:
       }
     }
 
+    if (typeof resultJson.optimizedTitle === 'string') {
+      resultJson.optimizedTitle = normalizeEtsySeoTitle(resultJson.optimizedTitle);
+    }
+    if (Array.isArray(resultJson.optimizedTags)) {
+      resultJson.optimizedTags = normalizeEtsySeoTags(resultJson.optimizedTags);
+    }
+    if (Array.isArray(resultJson.recommendedTags)) {
+      resultJson.recommendedTags = normalizeEtsySeoTags(resultJson.recommendedTags);
+    }
+
     const promptSummary = (
       data.prompt ||
       data.title ||
@@ -259,7 +301,7 @@ Rules:
       const { data: inserted } = await admin
         .from('etsy_ai_generations')
         .insert({
-          user_id: user.id,
+          user_id: auth.userId,
           studio_type: data.mode,
           prompt: promptSummary,
           result_json: resultJson,
@@ -275,7 +317,7 @@ Rules:
     }
 
     await saveAnalysisToPool({
-      userId: user.id,
+      userId: auth.userId,
       analysisType: 'ai',
       query: promptSummary,
       filters: { mode: data.mode, locale: data.locale },

@@ -1,454 +1,884 @@
-// PodsyPro Etsy Analyzer — Content Script (Rich DOM Extractor + Web App Bridge)
+/**
+ * Podsy Pro v3.0.0 — ISOLATED World Content Script
+ *
+ * Responsibilities:
+ * 1. Podsy Pro web panel bridge (PODSY_EXT_PING & PODSY_EXT_TOKEN_SYNC).
+ * 2. Etsy SPA route + DOM observer building rich EtsyPageContext for Side Panel.
+ * 3. Relay remote config & passive JSON captures between MAIN interceptor.js and background.js.
+ * 4. Smart Message Reply Inserter (React-compatible native setter — NEVER clicks Send).
+ * 5. Smart Listing Form Filler (title, description, up to 13 tags, price, qty, DataTransfer images — NEVER clicks Publish/Save).
+ * 6. Compact floating side-edge toggle button on Etsy pages to open Chrome Side Panel.
+ */
+(function initPodsyContentScript() {
+  'use strict';
 
-(() => {
-  const host = window.location.hostname.toLowerCase();
-  const isPodsyHost =
-    host.includes('podsy.pro') ||
-    host === 'localhost' ||
-    host === '127.0.0.1' ||
-    host.endsWith('.run.app');
+  var host = (window.location.hostname || '').toLowerCase();
+  var isEtsy = host === 'www.etsy.com' || host.endsWith('.etsy.com');
+  var isPodsyWeb = !isEtsy;
 
-  if (isPodsyHost) {
-    window.addEventListener('message', (event) => {
+  /* -------------------------------------------------------------------------- */
+  /* 1. PODSY PRO WEB PANEL BRIDGE (Token Handshake)                            */
+  /* -------------------------------------------------------------------------- */
+  if (isPodsyWeb) {
+    window.addEventListener('message', function (event) {
       if (event.source !== window || event.origin !== window.location.origin) return;
-      const data = event.data;
+      var data = event.data;
       if (!data || typeof data !== 'object') return;
 
       if (data.type === 'PODSY_EXT_PING') {
-        window.postMessage(
-          { type: 'PODSY_EXT_PING_ACK', version: '2.1.0' },
-          window.location.origin
+        window.postMessage({ type: 'PODSY_EXT_PING_ACK', version: '3.0.1' }, window.location.origin);
+      } else if (data.type === 'PODSY_EXT_TOKEN_SYNC' && typeof data.token === 'string' && data.token) {
+        chrome.runtime.sendMessage(
+          {
+            type: 'SAVE_AUTH_TOKEN',
+            token: data.token,
+            apiBase: typeof data.apiBase === 'string' && data.apiBase ? data.apiBase : window.location.origin,
+          },
+          function () {
+            window.postMessage({ type: 'PODSY_EXT_CONNECTED', version: '3.0.1' }, window.location.origin);
+          }
         );
-        return;
-      }
-
-      if (data.type === 'PODSY_EXT_TOKEN_SYNC' && typeof data.token === 'string') {
-        const update = { podsy_ext_token: data.token.trim() };
-        if (typeof data.apiBase === 'string' && data.apiBase.startsWith('http')) {
-          update.podsy_api_base = data.apiBase.replace(/\/+$/, '');
-        }
-        chrome.storage.local.set(update, () => {
-          window.postMessage(
-            { type: 'PODSY_EXT_CONNECTED', version: '2.1.0' },
-            window.location.origin
-          );
-        });
       }
     });
     return;
   }
 
-  if (!host.endsWith('etsy.com')) return;
+  if (!isEtsy) return;
 
-  function detectPageMode() {
-    const url = window.location.href;
-    const pathname = window.location.pathname;
-    if (pathname.startsWith('/listing/')) return 'listing';
-    if (url.includes('etsy.com/your/shops')) return 'dashboard';
-    if (pathname.startsWith('/search')) return 'search';
-    if (pathname.startsWith('/shop/')) return 'shop';
+  var ETSY_ORIGIN = 'https://www.etsy.com';
+  var remoteConfig = null;
+  var passiveEnabled = true;
+  var pendingControlledFetches = new Map();
+  var lastContextSignature = '';
+  var contextDebounceTimer = null;
+
+  var DEFAULT_SELECTORS = {
+    messages: {
+      thread_container: ['[data-conversation-id]', '[data-test-id="conversation-thread"]', 'main'],
+      buyer_name: ['[data-test-id="conversation-header-name"]', '[data-testid="buyer-name"]', 'header h1', 'header h2', 'a[href*="/people/"]'],
+      message_bubbles: ['[data-test-id="message-body"]', '[data-testid="message-content"]', '[data-message-id] p', '.message-body', 'article p'],
+      reply_input: [
+        'textarea[name="message"]',
+        'textarea[data-test-id="message-input"]',
+        'textarea[placeholder*="Reply"]',
+        'textarea[placeholder*="message"]',
+        'textarea[placeholder*="Mesaj"]',
+        'textarea[aria-label*="message" i]',
+        'textarea[aria-label*="reply" i]',
+        'form textarea',
+      ],
+      order_id_links: ['a[href*="/your/orders/sold/"]', 'a[href*="order_id="]', 'a[href*="/receipt/"]'],
+      listing_links: ['a[href*="/listing/"]'],
+    },
+    listing_editor: {
+      title_input: [
+        'input[name="title"]',
+        'textarea[name="title"]',
+        'input#listing-title-input',
+        'textarea#listing-title-input',
+        'input[data-field="title"]',
+        'textarea[data-field="title"]',
+        '[data-testid="listing-title-input"]',
+        'input[aria-label*="Title" i]',
+        'textarea[aria-label*="Title" i]',
+      ],
+      description_input: [
+        'textarea[name="description"]',
+        'textarea#listing-description-textarea',
+        'textarea[data-field="description"]',
+        '[data-testid="listing-description-textarea"]',
+        'textarea[aria-label*="Description" i]',
+      ],
+      tag_input: [
+        'input#listing-tags-input',
+        'input[name="tags"]',
+        'input[data-field="tags"]',
+        'input[placeholder*="tag" i]',
+        'input[placeholder*="shape, color, style" i]',
+        'input[aria-label*="tag" i]',
+      ],
+      tag_add_button: ['button#listing-tags-button', 'button[data-field="tags-add"]', 'button[data-testid="add-tag-button"]'],
+      price_input: ['input[name="price"]', 'input#listing-price-input', 'input[data-field="price"]', 'input[aria-label*="Price" i]'],
+      quantity_input: ['input[name="quantity"]', 'input#listing-quantity-input', 'input[data-field="quantity"]', 'input[aria-label*="Quantity" i]'],
+      file_input: [
+        'input[type="file"][name*="photo" i]',
+        'input[type="file"][accept*="image"]',
+        'input#listing-edit-image-upload',
+        'input[type="file"]',
+      ],
+    },
+    seller_header: {
+      shop_link: ['a[href*="/shop/"]', 'a[data-shop-id]', '[data-shop-name]'],
+      shop_id_attrs: ['data-shop-id', 'data-etsy-shop-id'],
+    },
+  };
+
+  function getSelectors() {
+    if (remoteConfig && remoteConfig.dom_selectors) {
+      return remoteConfig.dom_selectors;
+    }
+    return DEFAULT_SELECTORS;
+  }
+
+  function queryFirst(selectors, root) {
+    var base = root || document;
+    if (!Array.isArray(selectors)) return null;
+    for (var i = 0; i < selectors.length; i++) {
+      try {
+        var el = base.querySelector(selectors[i]);
+        if (el) return el;
+      } catch {
+        // Ignore invalid CSS selector
+      }
+    }
     return null;
   }
 
-  function createSparkleSvg() {
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('width', '18');
-    svg.setAttribute('height', '18');
-    svg.setAttribute('viewBox', '0 0 24 24');
-    svg.setAttribute('fill', 'none');
-    svg.setAttribute('stroke', 'currentColor');
-    svg.setAttribute('stroke-width', '2');
-    svg.setAttribute('stroke-linecap', 'round');
-    svg.setAttribute('stroke-linejoin', 'round');
-    svg.style.marginRight = '7px';
-    const dPaths = [
-      'M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z',
-      'M20 3v4',
-      'M22 5h-4',
-    ];
-    for (const d of dPaths) {
-      const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      p.setAttribute('d', d);
-      svg.appendChild(p);
+  function queryAllFirstMatch(selectors, root) {
+    var base = root || document;
+    if (!Array.isArray(selectors)) return [];
+    for (var i = 0; i < selectors.length; i++) {
+      try {
+        var list = base.querySelectorAll(selectors[i]);
+        if (list && list.length > 0) return Array.from(list);
+      } catch {
+        // Ignore
+      }
     }
-    return svg;
+    return [];
   }
 
-  function injectAnalyzerButton() {
-    if (document.getElementById('podsypro-analyzer-fab')) return;
-    if (!detectPageMode()) return;
+  function parseNumber(raw) {
+    if (typeof raw === 'number' && isFinite(raw)) return raw;
+    if (!raw) return 0;
+    var cleaned = String(raw).replace(/[^0-9.,]/g, '');
+    if (!cleaned) return 0;
+    if (cleaned.indexOf(',') !== -1 && cleaned.indexOf('.') !== -1) {
+      cleaned = cleaned.replace(/,/g, '');
+    } else if (cleaned.indexOf(',') !== -1 && cleaned.split(',')[1] && cleaned.split(',')[1].length === 3) {
+      cleaned = cleaned.replace(/,/g, '');
+    } else if (cleaned.indexOf(',') !== -1) {
+      cleaned = cleaned.replace(',', '.');
+    }
+    var n = Number(cleaned);
+    return isFinite(n) ? n : 0;
+  }
 
-    const btn = document.createElement('button');
-    btn.id = 'podsypro-analyzer-fab';
+  function sleep(ms) {
+    return new Promise(function (resolve) {
+      window.setTimeout(resolve, ms);
+    });
+  }
+
+  /* -------------------------------------------------------------------------- */
+  /* 2. REACT-COMPATIBLE NATIVE VALUE SETTER (NEVER CLICKS SEND OR PUBLISH)     */
+  /* -------------------------------------------------------------------------- */
+  function setNativeInputValue(element, value) {
+    if (!element) return false;
+    try {
+      var tag = element.tagName;
+      var proto =
+        tag === 'TEXTAREA'
+          ? window.HTMLTextAreaElement.prototype
+          : tag === 'INPUT'
+            ? window.HTMLInputElement.prototype
+            : null;
+
+      element.focus();
+      var descriptor = proto ? Object.getOwnPropertyDescriptor(proto, 'value') : null;
+      if (descriptor && typeof descriptor.set === 'function') {
+        descriptor.set.call(element, String(value));
+      } else {
+        element.value = String(value);
+      }
+
+      element.dispatchEvent(new Event('input', { bubbles: true }));
+      element.dispatchEvent(new Event('change', { bubbles: true }));
+      element.dispatchEvent(new Event('blur', { bubbles: true }));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  /* -------------------------------------------------------------------------- */
+  /* 3. DETECT SELLER SHOP ID & NAME                                            */
+  /* -------------------------------------------------------------------------- */
+  function detectSellerShopIdentity() {
+    var shopId = null;
+    var shopName = null;
+
+    try {
+      var pathMatch = window.location.pathname.match(/\/your\/shops\/([^/]+)/i);
+      if (pathMatch && pathMatch[1] && pathMatch[1].toLowerCase() !== 'me') {
+        shopName = decodeURIComponent(pathMatch[1]);
+      }
+
+      var attrs = (getSelectors().seller_header && getSelectors().seller_header.shop_id_attrs) || ['data-shop-id'];
+      for (var i = 0; i < attrs.length; i++) {
+        var el = document.querySelector('[' + attrs[i] + ']');
+        if (el) {
+          var val = Number(el.getAttribute(attrs[i]));
+          if (val > 0) {
+            shopId = val;
+            break;
+          }
+        }
+      }
+
+      if (!shopName) {
+        var shopLinks = document.querySelectorAll('a[href*="/shop/"]');
+        for (var j = 0; j < shopLinks.length; j++) {
+          var href = shopLinks[j].getAttribute('href') || '';
+          var m = href.match(/\/shop\/([A-Za-z0-9_-]+)/);
+          if (m && m[1]) {
+            if (window.location.pathname.indexOf('/your/') === 0) {
+              shopName = m[1];
+              break;
+            }
+          }
+        }
+      }
+
+      // Check inline JSON scripts for shop_id when in seller dashboard
+      if (!shopId && window.location.pathname.indexOf('/your/') === 0) {
+        var htmlSnippet = document.head ? document.head.innerHTML : '';
+        var idMatch = htmlSnippet.match(/"shop_id"\s*:\s*(\d{4,12})/);
+        if (idMatch && idMatch[1]) {
+          shopId = Number(idMatch[1]);
+        }
+      }
+    } catch {
+      // Ignore
+    }
+
+    return { sellerShopId: shopId, sellerShopName: shopName };
+  }
+
+  /* -------------------------------------------------------------------------- */
+  /* 4. CONTEXT EXTRACTION FOR ALL ETSY PAGE KINDS                              */
+  /* -------------------------------------------------------------------------- */
+  function extractJsonLdObjects() {
+    var scripts = document.querySelectorAll('script[type="application/ld+json"]');
+    var out = [];
+    for (var i = 0; i < scripts.length; i++) {
+      try {
+        var parsed = JSON.parse(scripts[i].textContent || '');
+        if (Array.isArray(parsed)) {
+          out = out.concat(parsed);
+        } else if (parsed && typeof parsed === 'object') {
+          out.push(parsed);
+        }
+      } catch {
+        // Ignore malformed ld+json
+      }
+    }
+    return out;
+  }
+
+  function detectPageKind(pathname) {
+    var p = pathname.toLowerCase();
+    if (p.indexOf('/messages') !== -1 || p.indexOf('/conversations') !== -1 || p.indexOf('/your/conversations') !== -1) {
+      return 'messages';
+    }
+    if (
+      (p.indexOf('/your/shops/') !== -1 && (p.indexOf('/listings/create') !== -1 || /\/listings\/\d+/.test(p) || p.indexOf('/tools/listings/create') !== -1)) ||
+      p.indexOf('/listing-editor') !== -1
+    ) {
+      return 'listing_editor';
+    }
+    if (p.indexOf('/your/orders') !== -1) return 'seller_orders';
+    if (p.indexOf('/your/shops/') !== -1 && (p.indexOf('/advertising') !== -1 || p.indexOf('/etsy-ads') !== -1)) {
+      return 'seller_ads';
+    }
+    if (p.indexOf('/your/') === 0) return 'seller_dashboard';
+    if (/\/listing\/\d+/.test(p)) return 'listing';
+    if (/\/shop\/[^/]+/.test(p)) return 'shop';
+    if (p.indexOf('/search') !== -1 || p.indexOf('/market/') !== -1) return 'search';
+    return 'idle';
+  }
+
+  function extractListingContext(base) {
+    var m = window.location.pathname.match(/\/listing\/(\d+)/);
+    base.listingId = m ? Number(m[1]) : null;
+
+    var ldList = extractJsonLdObjects();
+    var product = ldList.find(function (obj) {
+      return obj && (obj['@type'] === 'Product' || (Array.isArray(obj['@type']) && obj['@type'].indexOf('Product') !== -1));
+    });
+
+    var h1 = document.querySelector('h1');
+    base.title = (product && product.name) || (h1 && h1.textContent ? h1.textContent.trim() : document.title);
+
+    if (product && product.offers) {
+      var offers = Array.isArray(product.offers) ? product.offers[0] : product.offers;
+      base.price = parseNumber(offers && (offers.price || offers.lowPrice));
+      base.currency = (offers && offers.priceCurrency) || 'USD';
+    } else {
+      var priceEl = document.querySelector('[data-buy-box-region="price"] p, .wt-text-title-03');
+      if (priceEl) base.price = parseNumber(priceEl.textContent);
+      base.currency = 'USD';
+    }
+
+    if (product && product.image) {
+      base.imageUrl = Array.isArray(product.image) ? product.image[0] : typeof product.image === 'string' ? product.image : null;
+    }
+
+    if (product && product.aggregateRating) {
+      base.totalReviews = Number(product.aggregateRating.reviewCount || product.aggregateRating.ratingCount) || null;
+      base.itemAverage = Number(product.aggregateRating.ratingValue) || null;
+    }
+
+    if (product && product.brand && product.brand.name) {
+      base.shopName = String(product.brand.name);
+    } else {
+      var shopAnchor = document.querySelector('a[href*="/shop/"]');
+      if (shopAnchor) {
+        var sm = (shopAnchor.getAttribute('href') || '').match(/\/shop\/([A-Za-z0-9_-]+)/);
+        if (sm) base.shopName = sm[1];
+      }
+    }
+
+    // Extract tags from listing tag links / meta keywords
+    var tagSet = new Set();
+    var tagAnchors = document.querySelectorAll('a[href*="/market/"], a[data-tag-name], ul.tag-cards-with-image a');
+    for (var i = 0; i < tagAnchors.length; i++) {
+      var txt = (tagAnchors[i].textContent || '').trim();
+      if (txt && txt.length >= 2 && txt.length <= 28) {
+        tagSet.add(txt);
+      }
+      if (tagSet.size >= 13) break;
+    }
+    base.tags = Array.from(tagSet).slice(0, 13);
+
+    var bodyText = document.body ? document.body.innerText.slice(0, 12000) : '';
+    var favMatch = bodyText.match(/([\d,]+)\s+(?:favorites|favori|likes)/i);
+    if (favMatch) base.numFavorers = parseNumber(favMatch[1]);
+    var viewMatch = bodyText.match(/([\d,]+)\s+(?:views|görüntülenme)/i);
+    if (viewMatch) base.views = parseNumber(viewMatch[1]);
+
+    base.isDigital = /instant download|digital download|dijital indirme/i.test(bodyText);
+    return base;
+  }
+
+  function extractShopContext(base) {
+    var m = window.location.pathname.match(/\/shop\/([A-Za-z0-9_-]+)/);
+    base.shopName = m ? m[1] : '';
+    var bodyText = document.body ? document.body.innerText.slice(0, 12000) : '';
+    var salesMatch = bodyText.match(/([\d,]+)\s+(?:Sales|Satış)/i);
+    base.totalSales = salesMatch ? parseNumber(salesMatch[1]) : 0;
+
+    var soldLink = document.querySelector('a[href*="/sold"]');
+    base.isSalesPublic = Boolean(soldLink);
+    base.salesUrl = soldLink ? new URL(soldLink.getAttribute('href'), ETSY_ORIGIN).href : null;
+
+    var activeMatch = bodyText.match(/All\s*\((\d+)\)/i);
+    base.activeListings = activeMatch ? Number(activeMatch[1]) : 0;
+
+    var iconImg = document.querySelector('img[alt*="' + base.shopName + '"], .shop-icon-external img');
+    if (iconImg) base.iconUrl = iconImg.getAttribute('src');
+    return base;
+  }
+
+  function extractSearchContext(base) {
+    var urlObj = new URL(window.location.href);
+    var q = urlObj.searchParams.get('q') || '';
+    if (!q && window.location.pathname.indexOf('/market/') !== -1) {
+      q = decodeURIComponent(window.location.pathname.split('/market/')[1] || '').replace(/_/g, ' ');
+    }
+    base.keyword = q.trim();
+
+    var cards = document.querySelectorAll('[data-listing-id], a.listing-link[data-listing-id]');
+    var items = [];
+    var seen = new Set();
+    for (var i = 0; i < cards.length && items.length < 24; i++) {
+      var card = cards[i];
+      var lid = Number(card.getAttribute('data-listing-id'));
+      if (!lid || seen.has(lid)) continue;
+      seen.add(lid);
+      var titleEl = card.querySelector('h3, h2, .v2-listing-card__title');
+      var priceEl = card.querySelector('.currency-value');
+      var imgEl = card.querySelector('img');
+      var linkEl = card.tagName === 'A' ? card : card.querySelector('a[href*="/listing/"]');
+      items.push({
+        listingId: lid,
+        title: titleEl ? titleEl.textContent.trim().slice(0, 140) : 'Listing #' + lid,
+        price: priceEl ? parseNumber(priceEl.textContent) : 0,
+        currency: 'USD',
+        imageUrl: imgEl ? imgEl.getAttribute('src') : null,
+        url: linkEl ? linkEl.href : ETSY_ORIGIN + '/listing/' + lid,
+      });
+    }
+    base.searchListings = items;
+    return base;
+  }
+
+  function extractMessagesContext(base) {
+    var sel = getSelectors().messages || DEFAULT_SELECTORS.messages;
+    var convoMatch = window.location.pathname.match(/\/(?:messages|conversations)\/(\d+)/i);
+    base.conversationId = convoMatch ? convoMatch[1] : undefined;
+
+    var buyerEl = queryFirst(sel.buyer_name);
+    base.buyerName = buyerEl && buyerEl.textContent ? buyerEl.textContent.trim().slice(0, 80) : '';
+
+    var bubbles = queryAllFirstMatch(sel.message_bubbles);
+    var thread = [];
+    for (var i = Math.max(0, bubbles.length - 8); i < bubbles.length; i++) {
+      var text = (bubbles[i].textContent || '').replace(/\s+/g, ' ').trim();
+      if (!text || text.length < 2) continue;
+      // Heuristic: messages aligned right / authored by seller vs buyer
+      var parentClasses = (bubbles[i].parentElement && bubbles[i].parentElement.className) || '';
+      var isSeller = /self|outgoing|sent|seller|right/i.test(String(parentClasses));
+      thread.push({
+        sender: isSeller ? 'seller' : 'buyer',
+        text: text.slice(0, 1200),
+      });
+    }
+    base.recentThread = thread;
+    var lastBuyerMsg = null;
+    for (var b = thread.length - 1; b >= 0; b--) {
+      if (thread[b].sender === 'buyer') {
+        lastBuyerMsg = thread[b].text;
+        break;
+      }
+    }
+    base.buyerMessage = lastBuyerMsg || (thread.length ? thread[thread.length - 1].text : '');
+
+    var orderLink = queryFirst(sel.order_id_links);
+    if (orderLink) {
+      var om = (orderLink.getAttribute('href') || '').match(/(\d{7,14})/);
+      if (om) base.linkedOrderId = om[1];
+    }
+
+    var listingLink = queryFirst(sel.listing_links);
+    if (listingLink) {
+      var lm = (listingLink.getAttribute('href') || '').match(/\/listing\/(\d+)/);
+      if (lm) base.linkedListingId = Number(lm[1]);
+      var ltxt = (listingLink.textContent || '').trim();
+      if (ltxt) base.linkedListingTitle = ltxt.slice(0, 120);
+    }
+
+    base.hasReplyBox = Boolean(queryFirst(sel.reply_input));
+    return base;
+  }
+
+  function extractListingEditorContext(base) {
+    var sel = getSelectors().listing_editor || DEFAULT_SELECTORS.listing_editor;
+    base.editorDetectedFields = {
+      title: Boolean(queryFirst(sel.title_input)),
+      description: Boolean(queryFirst(sel.description_input)),
+      tags: Boolean(queryFirst(sel.tag_input)),
+      price: Boolean(queryFirst(sel.price_input)),
+      quantity: Boolean(queryFirst(sel.quantity_input)),
+      fileInput: Boolean(queryFirst(sel.file_input)),
+    };
+    return base;
+  }
+
+  function extractAdsContext(base) {
+    var text = document.body ? document.body.innerText.slice(0, 8000) : '';
+    var spendM = text.match(/(?:Spend|Harcama)[^\d$€£]*[\$€£]?\s*([\d,.]+)/i);
+    var revM = text.match(/(?:Revenue|Ciro)[^\d$€£]*[\$€£]?\s*([\d,.]+)/i);
+    var clicksM = text.match(/(?:Clicks|Tıklama)[^\d]*([\d,]+)/i);
+    var viewsM = text.match(/(?:Views|Görüntülenme)[^\d]*([\d,]+)/i);
+    var ordersM = text.match(/(?:Orders|Sipariş)[^\d]*([\d,]+)/i);
+    var spend = spendM ? parseNumber(spendM[1]) : 0;
+    var revenue = revM ? parseNumber(revM[1]) : 0;
+    base.adsMetrics = {
+      spend: spend,
+      revenueFromAds: revenue,
+      clicks: clicksM ? parseNumber(clicksM[1]) : 0,
+      views: viewsM ? parseNumber(viewsM[1]) : 0,
+      ordersFromAds: ordersM ? parseNumber(ordersM[1]) : 0,
+      roas: spend > 0 ? Number((revenue / spend).toFixed(2)) : 0,
+      currency: 'USD',
+    };
+    return base;
+  }
+
+  function buildPageContext() {
+    var kind = detectPageKind(window.location.pathname);
+    var identity = detectSellerShopIdentity();
+    var base = {
+      pageKind: kind,
+      url: window.location.href,
+      pageTitle: document.title || '',
+      sellerShopId: identity.sellerShopId,
+      sellerShopName: identity.sellerShopName,
+    };
+
+    try {
+      if (kind === 'listing') return extractListingContext(base);
+      if (kind === 'shop') return extractShopContext(base);
+      if (kind === 'search') return extractSearchContext(base);
+      if (kind === 'messages') return extractMessagesContext(base);
+      if (kind === 'listing_editor') return extractListingEditorContext(base);
+      if (kind === 'seller_ads') return extractAdsContext(base);
+    } catch {
+      // Return partial safe context
+    }
+    return base;
+  }
+
+  function broadcastPageContext(force) {
+    var ctx = buildPageContext();
+    var sig = JSON.stringify([
+      ctx.pageKind,
+      ctx.url,
+      ctx.listingId || '',
+      ctx.shopName || '',
+      ctx.buyerMessage ? ctx.buyerMessage.slice(0, 80) : '',
+      ctx.hasReplyBox || false,
+      ctx.editorDetectedFields ? JSON.stringify(ctx.editorDetectedFields) : '',
+    ]);
+    if (!force && sig === lastContextSignature) return;
+    lastContextSignature = sig;
+    try {
+      chrome.runtime.sendMessage({ type: 'CONTEXT_UPDATED', context: ctx });
+    } catch {
+      // Ignore extension context invalidated
+    }
+  }
+
+  function scheduleContextRefresh(delayMs) {
+    if (contextDebounceTimer) window.clearTimeout(contextDebounceTimer);
+    contextDebounceTimer = window.setTimeout(function () {
+      broadcastPageContext(false);
+    }, delayMs || 400);
+  }
+
+  /* -------------------------------------------------------------------------- */
+  /* 5. MESSAGE REPLY INSERTER (NEVER CLICKS SEND)                              */
+  /* -------------------------------------------------------------------------- */
+  async function handleInsertMessageReply(text) {
+    var cleanText = String(text || '').trim();
+    if (!cleanText) return { ok: false, error: 'Empty reply text' };
+
+    var sel = (getSelectors().messages && getSelectors().messages.reply_input) || DEFAULT_SELECTORS.messages.reply_input;
+    var textarea = queryFirst(sel);
+    if (textarea) {
+      var ok = setNativeInputValue(textarea, cleanText);
+      if (ok) {
+        textarea.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return { ok: true };
+      }
+    }
+
+    // Fallback: copy to clipboard safely
+    try {
+      await navigator.clipboard.writeText(cleanText);
+      return { ok: false, error: 'Reply box not found on page — copied to clipboard instead.' };
+    } catch {
+      return { ok: false, error: 'Reply box not found on page.' };
+    }
+  }
+
+  /* -------------------------------------------------------------------------- */
+  /* 6. SMART LISTING FORM FILLER (NEVER CLICKS PUBLISH OR SAVE)                */
+  /* -------------------------------------------------------------------------- */
+  function dataUrlToFile(dataUrl, filename) {
+    var parts = String(dataUrl).split(',');
+    var mimeMatch = parts[0].match(/:(.*?);/);
+    var mime = (mimeMatch && mimeMatch[1]) || 'image/jpeg';
+    var binary = atob(parts[1] || '');
+    var len = binary.length;
+    var bytes = new Uint8Array(len);
+    for (var i = 0; i < len; i++) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    return new File([bytes], filename, { type: mime });
+  }
+
+  async function fetchImageDataUrlViaBackground(url) {
+    return new Promise(function (resolve) {
+      chrome.runtime.sendMessage({ type: 'FETCH_IMAGE_AS_DATAURL', url: url }, function (resp) {
+        if (chrome.runtime.lastError || !resp || !resp.ok || !resp.dataUrl) {
+          resolve(null);
+          return;
+        }
+        resolve(resp.dataUrl);
+      });
+    });
+  }
+
+  async function handleFillListingForm(draft) {
+    var sel = getSelectors().listing_editor || DEFAULT_SELECTORS.listing_editor;
+    var results = [];
+
+    if (!draft || typeof draft !== 'object') {
+      return { ok: false, results: [], error: 'Invalid listing draft' };
+    }
+
+    // 1. Title
+    var titleEl = queryFirst(sel.title_input);
+    if (titleEl && draft.title) {
+      var titleOk = setNativeInputValue(titleEl, String(draft.title).slice(0, 100));
+      results.push({ field: 'title', ok: titleOk, detail: titleOk ? 'Filled' : 'Failed' });
+    } else {
+      results.push({ field: 'title', ok: false, detail: 'Field not found' });
+    }
+
+    // 2. Description
+    var descEl = queryFirst(sel.description_input);
+    if (descEl && draft.description) {
+      var descOk = setNativeInputValue(descEl, String(draft.description));
+      results.push({ field: 'description', ok: descOk, detail: descOk ? 'Filled' : 'Failed' });
+    } else {
+      results.push({ field: 'description', ok: false, detail: 'Field not found' });
+    }
+
+    // 3. Price
+    var priceEl = queryFirst(sel.price_input);
+    if (priceEl && typeof draft.priceUsd === 'number' && draft.priceUsd > 0) {
+      var priceOk = setNativeInputValue(priceEl, draft.priceUsd.toFixed(2));
+      results.push({ field: 'price', ok: priceOk, detail: priceOk ? '$' + draft.priceUsd.toFixed(2) : 'Failed' });
+    } else {
+      results.push({ field: 'price', ok: false, detail: 'Skipped or not found' });
+    }
+
+    // 4. Quantity
+    var qtyEl = queryFirst(sel.quantity_input);
+    if (qtyEl && typeof draft.quantity === 'number' && draft.quantity >= 1) {
+      var qtyOk = setNativeInputValue(qtyEl, String(Math.trunc(draft.quantity)));
+      results.push({ field: 'quantity', ok: qtyOk, detail: qtyOk ? String(Math.trunc(draft.quantity)) : 'Failed' });
+    } else {
+      results.push({ field: 'quantity', ok: false, detail: 'Skipped or not found' });
+    }
+
+    // 5. Tags (up to 13, 120ms delay each, never clicks submit/publish)
+    var tagInput = queryFirst(sel.tag_input);
+    var tagAddBtn = queryFirst(sel.tag_add_button);
+    var rawTags = Array.isArray(draft.tags) ? draft.tags.slice(0, 13) : [];
+    if (tagInput && rawTags.length > 0) {
+      var addedCount = 0;
+      for (var tIdx = 0; tIdx < rawTags.length; tIdx++) {
+        var cleanTag = String(rawTags[tIdx] || '').trim().slice(0, 20);
+        if (!cleanTag) continue;
+        setNativeInputValue(tagInput, cleanTag);
+        await sleep(80);
+        if (tagAddBtn && !tagAddBtn.disabled) {
+          tagAddBtn.click();
+        } else {
+          tagInput.dispatchEvent(
+            new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true })
+          );
+          tagInput.dispatchEvent(
+            new KeyboardEvent('keyup', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true })
+          );
+        }
+        addedCount++;
+        await sleep(120);
+      }
+      results.push({ field: 'tags', ok: addedCount > 0, detail: addedCount + '/' + rawTags.length });
+    } else {
+      results.push({ field: 'tags', ok: false, detail: 'Tag input not found' });
+    }
+
+    // 6. Images via DataTransfer (up to 10 images from allowlisted domains)
+    var fileInput = queryFirst(sel.file_input);
+    var imageUrls = Array.isArray(draft.imageUrls) ? draft.imageUrls.filter(Boolean).slice(0, 10) : [];
+    if (fileInput && imageUrls.length > 0) {
+      try {
+        var dt = new DataTransfer();
+        var attached = 0;
+        for (var imgIdx = 0; imgIdx < imageUrls.length; imgIdx++) {
+          var dataUrl = await fetchImageDataUrlViaBackground(imageUrls[imgIdx]);
+          if (dataUrl) {
+            var file = dataUrlToFile(dataUrl, 'podsy-image-' + (imgIdx + 1) + '.jpg');
+            dt.items.add(file);
+            attached++;
+          }
+        }
+        if (attached > 0) {
+          fileInput.files = dt.files;
+          fileInput.dispatchEvent(new Event('change', { bubbles: true }));
+          results.push({ field: 'images', ok: true, detail: attached + ' attached' });
+        } else {
+          results.push({ field: 'images', ok: false, detail: 'Could not fetch images' });
+        }
+      } catch {
+        results.push({ field: 'images', ok: false, detail: 'File input rejected transfer' });
+      }
+    } else if (imageUrls.length > 0) {
+      results.push({ field: 'images', ok: false, detail: 'Upload input not found' });
+    }
+
+    var anyOk = results.some(function (r) {
+      return r.ok;
+    });
+    // Explicitly NEVER click any save, draft, or publish button!
+    return { ok: anyOk, results: results };
+  }
+
+  /* -------------------------------------------------------------------------- */
+  /* 7. BRIDGE TO MAIN WORLD interceptor.js & BACKGROUND SERVICE WORKER         */
+  /* -------------------------------------------------------------------------- */
+  function pushConfigToInterceptor() {
+    window.postMessage(
+      {
+        source: 'PODSY_ISOLATED_BRIDGE',
+        type: 'PODSY_UPDATE_INTERCEPTOR_CONFIG',
+        enabled: passiveEnabled,
+        blocked_url_patterns: remoteConfig ? remoteConfig.blocked_url_patterns : null,
+        passive_rules: remoteConfig ? remoteConfig.passive_rules : null,
+      },
+      ETSY_ORIGIN
+    );
+  }
+
+  window.addEventListener('message', function (event) {
+    if (event.source !== window || event.origin !== ETSY_ORIGIN) return;
+    var data = event.data;
+    if (!data || typeof data !== 'object' || data.source !== 'PODSY_MAIN_INTERCEPTOR') return;
+
+    if (data.type === 'PODSY_PASSIVE_JSON') {
+      var id = detectSellerShopIdentity();
+      chrome.runtime.sendMessage({
+        type: 'PASSIVE_NETWORK_CAPTURE',
+        category: data.category,
+        url: data.url,
+        payload: data.payload,
+        shopId: id.sellerShopId,
+        shopName: id.sellerShopName,
+      });
+    } else if (data.type === 'PODSY_CONTROLLED_FETCH_RESULT') {
+      var resolver = pendingControlledFetches.get(data.requestId);
+      if (resolver) {
+        pendingControlledFetches.delete(data.requestId);
+        resolver(data);
+      }
+    }
+  });
+
+  chrome.runtime.onMessage.addListener(function (msg, _sender, sendResponse) {
+    if (!msg || typeof msg !== 'object') return;
+
+    if (msg.type === 'GET_PAGE_CONTEXT') {
+      sendResponse({ ok: true, context: buildPageContext() });
+      return;
+    }
+
+    if (msg.type === 'UPDATE_REMOTE_CONFIG') {
+      if (msg.config) remoteConfig = msg.config;
+      if (typeof msg.passiveEnabled === 'boolean') passiveEnabled = msg.passiveEnabled;
+      pushConfigToInterceptor();
+      sendResponse({ ok: true });
+      return;
+    }
+
+    if (msg.type === 'INSERT_MESSAGE_REPLY') {
+      handleInsertMessageReply(msg.text).then(sendResponse);
+      return true;
+    }
+
+    if (msg.type === 'FILL_LISTING_FORM') {
+      handleFillListingForm(msg.draft).then(sendResponse);
+      return true;
+    }
+
+    if (msg.type === 'CONTROLLED_FETCH_PROXY') {
+      var reqId = 'cf_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+      var timer = window.setTimeout(function () {
+        if (pendingControlledFetches.has(reqId)) {
+          pendingControlledFetches.delete(reqId);
+          sendResponse({ ok: false, status: 408, rateLimited: false, payload: null });
+        }
+      }, 15000);
+
+      pendingControlledFetches.set(reqId, function (result) {
+        window.clearTimeout(timer);
+        sendResponse(result);
+      });
+
+      window.postMessage(
+        {
+          source: 'PODSY_ISOLATED_BRIDGE',
+          type: 'PODSY_CONTROLLED_FETCH',
+          requestId: reqId,
+          path: msg.path,
+        },
+        ETSY_ORIGIN
+      );
+      return true;
+    }
+  });
+
+  /* -------------------------------------------------------------------------- */
+  /* 8. COMPACT RIGHT-EDGE FLOATING SIDE PANEL BUTTON (DOM-SAFE, NO innerHTML)  */
+  /* -------------------------------------------------------------------------- */
+  function injectSidePanelFab() {
+    if (document.getElementById('podsy-v3-fab')) return;
+    var btn = document.createElement('button');
+    btn.id = 'podsy-v3-fab';
     btn.type = 'button';
-    btn.appendChild(createSparkleSvg());
-    btn.appendChild(document.createTextNode('PodsyPro'));
-
+    btn.title = 'Open Podsy Pro Side Panel';
+    btn.textContent = 'P';
     Object.assign(btn.style, {
       position: 'fixed',
-      right: '20px',
-      top: '108px',
-      zIndex: '2147483640',
-      backgroundColor: '#F1641E',
+      right: '0px',
+      top: '44%',
+      zIndex: '2147483000',
+      width: '36px',
+      height: '44px',
+      borderRadius: '10px 0 0 10px',
+      border: '1px solid rgba(255,255,255,0.2)',
+      borderRight: 'none',
+      background: '#F1641E',
       color: '#FFFFFF',
-      border: 'none',
-      borderRadius: '999px',
-      padding: '10px 18px',
-      fontWeight: '700',
-      fontSize: '13px',
       fontFamily: 'system-ui, -apple-system, sans-serif',
+      fontSize: '15px',
+      fontWeight: '900',
       cursor: 'pointer',
-      boxShadow: '0 6px 20px rgba(0, 0, 0, 0.28)',
+      boxShadow: '-2px 4px 14px rgba(0,0,0,0.22)',
       display: 'flex',
       alignItems: 'center',
-      transition: 'transform 0.18s ease',
+      justifyContent: 'center',
     });
-
-    btn.addEventListener('mouseenter', () => {
-      btn.style.transform = 'scale(1.05)';
+    btn.addEventListener('click', function () {
+      chrome.runtime.sendMessage({ type: 'OPEN_SIDE_PANEL' });
     });
-    btn.addEventListener('mouseleave', () => {
-      btn.style.transform = 'scale(1)';
-    });
-    btn.addEventListener('click', () => {
-      scrapeData();
-      try {
-        chrome.runtime.sendMessage({ type: 'OPEN_SIDEPANEL' });
-      } catch {
-        // Ignore invalidated context
-      }
-    });
-
     document.body.appendChild(btn);
   }
 
-  function getVariationAwarePrice() {
-    const selects = Array.from(
-      document.querySelectorAll('select[data-variation-number]')
-    );
-    for (const select of selects) {
-      if (select.selectedIndex > 0) {
-        const optionText = select.options[select.selectedIndex]?.textContent || '';
-        const match = optionText.match(/\([^0-9]*([0-9]+[.,][0-9]{2})[^)]*\)/);
-        if (match) return match[1];
-      }
-    }
-
-    const selectors = [
-      'div[data-buy-box-region="price"] p:not(.wt-text-strikethrough)',
-      'div[data-buy-box-region="price"]',
-      '[data-buy-box-region="price"] p',
-      '.wt-text-title-03',
-      '.currency-value',
-    ];
-    for (const sel of selectors) {
-      const elems = Array.from(document.querySelectorAll(sel));
-      for (const el of elems) {
-        if (
-          el.closest('.wt-text-strikethrough') ||
-          el.classList.contains('wt-text-strikethrough')
-        ) {
-          continue;
-        }
-        const clone = el.cloneNode(true);
-        clone
-          .querySelectorAll('.wt-text-strikethrough, .wt-screen-reader-only, .wt-badge')
-          .forEach((s) => s.remove());
-        const text = clone.textContent || '';
-        const match = text.match(/([0-9]+[.,][0-9]{2})/);
-        if (match) return match[1];
-      }
-    }
-    return null;
-  }
-
-  function parseNumeric(raw) {
-    if (!raw) return 0;
-    const normalized = String(raw).replace(/[^0-9.,]/g, '').replace(/,/g, '.');
-    const num = parseFloat(normalized);
-    return Number.isFinite(num) ? num : 0;
-  }
-
-  function scrapeData() {
-    const mode = detectPageMode();
-    if (!mode) return;
-
-    try {
-      if (mode === 'listing') {
-        const url = window.location.href;
-        const idMatch = url.match(/\/listing\/(\d+)/);
-        const listingId = idMatch ? idMatch[1] : null;
-        if (!listingId) return;
-
-        const bodyText = document.body.innerText || '';
-
-        // 24h views signal ("16 views in the last 24 hours")
-        const views24hMatch = bodyText.match(/([0-9,]+)\s+views?\s+in\s+the\s+last\s+24\s+hours/i);
-        const views24h = views24hMatch ? parseInt(views24hMatch[1].replace(/,/g, ''), 10) : null;
-
-        // Carts signal ("in 4 carts" / "4 people have this in their cart")
-        const cartsMatch =
-          bodyText.match(/in\s+([0-9,+]+)\s+carts?/i) ||
-          bodyText.match(/([0-9,+]+)\s+people\s+have\s+this\s+in\s+their\s+cart/i);
-        const inCarts = cartsMatch ? parseInt(cartsMatch[1].replace(/[^0-9]/g, ''), 10) : null;
-
-        // Reviews count (both "591 reviews" and "(1,245)" next to rating stars)
-        const totalReviewsMatch =
-          bodyText.match(/([0-9,]+)\s+(?:reviews|shop reviews|yorum|ulasan)/i) ||
-          bodyText.match(/(?:reviews|yorum)[^\d]{0,10}([0-9,]+)/i);
-        let totalReviews = totalReviewsMatch
-          ? parseInt(totalReviewsMatch[1].replace(/,/g, ''), 10)
-          : null;
-
-        const ratingHeaderEl = document.querySelector(
-          'a[href*="#reviews"], [data-reviews-rating], .wt-display-inline-flex .wt-screen-reader-only'
-        );
-        const ratingHeaderText = ratingHeaderEl?.textContent || '';
-        const starMatch =
-          ratingHeaderText.match(/([0-9](?:\.[0-9])?)\s+out of 5 stars/i) ||
-          bodyText.match(/Item average.*?([0-9]\.[0-9])/i);
-        const itemAverage = starMatch ? parseFloat(starMatch[1]) : null;
-
-        if (!totalReviews && ratingHeaderText) {
-          const parenCount = ratingHeaderText.match(/\(([0-9,]+)\)/);
-          if (parenCount) totalReviews = parseInt(parenCount[1].replace(/,/g, ''), 10);
-        }
-
-        // Discount percentage ("30% off")
-        const discountMatch = bodyText.match(/(\d{1,2})%\s+off/i);
-        const discountPct = discountMatch ? parseInt(discountMatch[1], 10) : null;
-
-        const priceStr = getVariationAwarePrice();
-        const origEl = document.querySelector(
-          'div[data-buy-box-region="price"] p.wt-text-strikethrough, p.wt-text-strikethrough'
-        );
-        const originalPriceStr = origEl ? origEl.textContent?.trim() || null : null;
-
-        const title =
-          document.querySelector('h1[data-buy-box-listing-title]')?.textContent?.trim() ||
-          document.querySelector('h1')?.textContent?.trim() ||
-          document.title.replace(/\s*-\s*Etsy.*$/i, '').trim();
-
-        const shopLink = document.querySelector(
-          '[data-buy-box-region="shop"] a[href*="/shop/"], a[href*="/shop/"]'
-        );
-        const shopHref = shopLink?.getAttribute('href') || '';
-        const shopNameMatch = shopHref.match(/\/shop\/([^/?#]+)/);
-        const shopName = shopNameMatch ? shopNameMatch[1] : null;
-
-        const imgEl =
-          document.querySelector('ul.carousel-pane-list img') ||
-          document.querySelector('img[data-listing-card-listing-image]') ||
-          document.querySelector('img[src*="etsystatic.com"]');
-        const imageUrl = imgEl ? imgEl.getAttribute('src') : null;
-
-        const hasVideoDom = Boolean(
-          document.querySelector('[data-carousel-video], video, [aria-label*="video" i]')
-        );
-
-        const tags = Array.from(
-          document.querySelectorAll('#wt-content-toggle-tags-read-more a, a[href*="/market/"], a[href*="/search?q="]')
-        )
-          .map((a) => (a.textContent || '').trim())
-          .filter((t, idx, arr) => t.length >= 2 && t.length <= 40 && arr.indexOf(t) === idx)
-          .slice(0, 13);
-
-        const isDigital = /instant download|digital download/i.test(bodyText);
-
-        chrome.storage.local.set({
-          currentMode: 'listing',
-          currentId: listingId,
-          scrapedListingData: {
-            listingId,
-            title,
-            shopName,
-            priceStr,
-            price: parseNumeric(priceStr),
-            originalPriceStr,
-            discountPct,
-            views24h,
-            inCarts,
-            totalReviews,
-            itemAverage,
-            tags,
-            imageUrl,
-            hasVideoDom,
-            isDigital,
-            url,
-            scrapedAt: Date.now(),
-          },
-        });
-        return;
-      }
-
-      if (mode === 'shop') {
-        const shopNameMatch = window.location.pathname.match(/\/shop\/([^/?#]+)/);
-        const shopName = shopNameMatch ? shopNameMatch[1] : null;
-        if (!shopName) return;
-
-        const bodyText = document.body.innerText || '';
-        const shopTitle =
-          document.querySelector('h1')?.textContent?.trim() || shopName;
-        let isSalesPublic = false;
-        let salesUrl = null;
-        let totalSales = 0;
-
-        const soldLink = document.querySelector(`a[href*="/shop/${shopName}/sold"]`);
-        if (soldLink) {
-          isSalesPublic = true;
-          salesUrl = soldLink.href;
-          totalSales = parseInt((soldLink.textContent || '').replace(/[^0-9]/g, ''), 10) || 0;
-        } else {
-          const salesMatch = bodyText.match(/([0-9,]+)\s+(?:Sales|satış|penjualan)/i);
-          if (salesMatch) {
-            totalSales = parseInt(salesMatch[1].replace(/,/g, ''), 10) || 0;
-          }
-        }
-
-        const revMatch = bodyText.match(/\(([0-9,]+)\s*(?:reviews|yorum)?\)/i);
-        const reviewCountDom = revMatch ? parseInt(revMatch[1].replace(/,/g, ''), 10) : null;
-
-        chrome.storage.local.set({
-          currentMode: 'shop',
-          currentId: shopName,
-          scrapedShopData: {
-            shopName,
-            shopTitle,
-            isSalesPublic,
-            salesUrl,
-            totalSales,
-            reviewCountDom,
-            scrapedAt: Date.now(),
-          },
-        });
-        return;
-      }
-
-      if (mode === 'search') {
-        const params = new URLSearchParams(window.location.search);
-        const keyword =
-          params.get('q') ||
-          document.querySelector('input[name="search_query"]')?.value ||
-          '';
-        const cards = Array.from(
-          document.querySelectorAll('[data-listing-id], li.wt-list-unstyled')
-        );
-        const listings = [];
-        const seen = new Set();
-
-        for (const card of cards) {
-          const anchor = card.querySelector('a[href*="/listing/"]');
-          const href = anchor?.getAttribute('href') || '';
-          const m = href.match(/\/listing\/(\d+)/);
-          if (!m) continue;
-          const lid = m[1];
-          if (seen.has(lid)) continue;
-          seen.add(lid);
-
-          const titleEl = card.querySelector('h3, .v2-listing-card__title');
-          const priceEl = card.querySelector('.currency-value');
-          const shopEl = card.querySelector('.v2-listing-card__shop p, [data-shop-name]');
-          const imgEl = card.querySelector('img');
-          const cardText = (card.textContent || '').toLowerCase();
-
-          listings.push({
-            listingId: lid,
-            title: (titleEl?.textContent || '').trim().slice(0, 220),
-            price: parseNumeric(priceEl?.textContent || ''),
-            shopName: (shopEl?.textContent || '').trim().slice(0, 120) || null,
-            imageUrl: imgEl?.getAttribute('src') || null,
-            url: `https://www.etsy.com/listing/${lid}`,
-            isDigital: cardText.includes('digital download'),
-            bestseller: cardText.includes('bestseller'),
-          });
-          if (listings.length >= 48) break;
-        }
-
-        chrome.storage.local.set({
-          currentMode: 'search',
-          currentId: keyword || 'search',
-          scrapedSearchData: {
-            keyword: keyword.trim(),
-            listings,
-            scrapedAt: Date.now(),
-          },
-        });
-        return;
-      }
-
-      if (mode === 'dashboard') {
-        const bodyText = document.body.innerText || '';
-        const url = window.location.href;
-        const spendMatch = bodyText.match(/(?:Ad spend|Total spend|Spend)[^\d$€£]*([$€£]?\s*[0-9,]+(?:\.[0-9]{1,2})?)/i);
-        const revMatch = bodyText.match(/(?:Revenue from ads|Revenue)[^\d$€£]*([$€£]?\s*[0-9,]+(?:\.[0-9]{1,2})?)/i);
-        const clicksMatch = bodyText.match(/([0-9,]+)\s*(?:Clicks|ad clicks)/i);
-        const viewsMatch = bodyText.match(/([0-9,]+)\s*(?:Views|Ad views|Impressions)/i);
-        const ordersMatch = bodyText.match(/([0-9,]+)\s*(?:Orders from ads|Orders)/i);
-
-        const spend = parseNumeric(spendMatch?.[1] || '');
-        const revenueFromAds = parseNumeric(revMatch?.[1] || '');
-        const clicks = parseInt((clicksMatch?.[1] || '0').replace(/,/g, ''), 10) || 0;
-        const views = parseInt((viewsMatch?.[1] || '0').replace(/,/g, ''), 10) || 0;
-        const ordersFromAds = parseInt((ordersMatch?.[1] || '0').replace(/,/g, ''), 10) || 0;
-        const roas = spend > 0 ? Math.round((revenueFromAds / spend) * 100) / 100 : 0;
-
-        chrome.storage.local.set({
-          currentMode: 'dashboard',
-          currentId: 'me',
-          scrapedDashboardData: {
-            url,
-            isAdsPage: url.includes('advertising'),
-            spend,
-            revenueFromAds,
-            clicks,
-            views,
-            ordersFromAds,
-            roas,
-            scrapedAt: Date.now(),
-          },
-        });
-      }
-    } catch {
-      // Ignore invalidated extension context after reload
-    }
-  }
-
-  let lastScrapedPriceStr = null;
-  let priceInterval = null;
-
-  function observePriceChanges() {
-    if (priceInterval) clearInterval(priceInterval);
-    if (!window.location.pathname.startsWith('/listing/')) return;
-    priceInterval = setInterval(() => {
-      const priceStr = getVariationAwarePrice();
-      if (priceStr && priceStr !== lastScrapedPriceStr) {
-        lastScrapedPriceStr = priceStr;
-        scrapeData();
-      }
-    }, 600);
-  }
-
-  document.addEventListener('change', (e) => {
-    const target = e.target;
-    if (target && target.tagName === 'SELECT') {
-      setTimeout(scrapeData, 250);
-    }
+  /* -------------------------------------------------------------------------- */
+  /* 9. INITIALIZE CONFIG, SPA ROUTE WATCHER & MUTATION OBSERVER                */
+  /* -------------------------------------------------------------------------- */
+  chrome.runtime.sendMessage({ type: 'GET_REMOTE_CONFIG' }, function (resp) {
+    if (chrome.runtime.lastError || !resp) return;
+    if (resp.config) remoteConfig = resp.config;
+    if (typeof resp.passiveEnabled === 'boolean') passiveEnabled = resp.passiveEnabled;
+    pushConfigToInterceptor();
   });
 
-  let lastUrl = window.location.href;
-  const observer = new MutationObserver(() => {
-    if (window.location.href !== lastUrl) {
-      lastUrl = window.location.href;
-      setTimeout(() => {
-        scrapeData();
-        observePriceChanges();
-      }, 900);
+  if (document.body) {
+    injectSidePanelFab();
+  } else {
+    document.addEventListener('DOMContentLoaded', injectSidePanelFab, { once: true });
+  }
+
+  // SPA navigation watcher
+  var lastHref = window.location.href;
+  window.setInterval(function () {
+    if (window.location.href !== lastHref) {
+      lastHref = window.location.href;
+      scheduleContextRefresh(350);
     }
-    injectAnalyzerButton();
+  }, 1200);
+
+  window.addEventListener('popstate', function () {
+    scheduleContextRefresh(300);
   });
 
-  observer.observe(document.body, { childList: true, subtree: true });
-  injectAnalyzerButton();
-  scrapeData();
-  observePriceChanges();
+  // Lightweight MutationObserver for Etsy Messages & Listing Editor dynamic loads
+  var observer = new MutationObserver(function () {
+    var kind = detectPageKind(window.location.pathname);
+    if (kind === 'messages' || kind === 'listing_editor' || kind === 'seller_ads') {
+      scheduleContextRefresh(500);
+    }
+  });
+  if (document.body) {
+    observer.observe(document.body, { childList: true, subtree: true });
+  }
+
+  scheduleContextRefresh(600);
 })();

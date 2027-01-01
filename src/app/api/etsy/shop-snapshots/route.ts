@@ -1,16 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { resolveWorkspaceUser } from '@/lib/etsy/extension-auth.server';
 import { isMissingTableError } from '@/lib/etsy/server';
 
 export async function GET(request: NextRequest) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError || !user) {
+  const auth = await resolveWorkspaceUser(request);
+  if (!auth) {
     return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
   }
 
@@ -23,7 +18,7 @@ export async function GET(request: NextRequest) {
     .select(
       'snapshot_date, transaction_sold_count, listing_active_count, digital_listing_count, inactive_listing_count, draft_listing_count, sold_out_listing_count, expired_listing_count, num_favorers, review_count, review_average, receipts_count_window, gross_revenue_usd, shipping_revenue_usd, discount_total_usd, tax_total_usd, ledger_entry_count, ledger_net_amount, ledger_fees_amount, delta_sales, delta_reviews, delta_favorers, delta_active_listings, delta_revenue_usd'
     )
-    .eq('user_id', user.id)
+    .eq('user_id', auth.userId)
     .order('snapshot_date', { ascending: false })
     .limit(days);
 

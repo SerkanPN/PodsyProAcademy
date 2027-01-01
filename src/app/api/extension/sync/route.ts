@@ -9,6 +9,11 @@ import {
   authenticateExtensionRequest,
   buildExtensionCorsHeaders,
 } from '@/lib/etsy/extension-auth.server';
+import {
+  processExtensionCapture,
+  type ExtensionCaptureCategory,
+  type ExtensionShopMeta,
+} from '@/lib/etsy/extension-sync-normalizer.server';
 import type { EtsySearchListing } from '@/components/etsy/EtsyShellTypes';
 
 export const runtime = 'nodejs';
@@ -50,6 +55,8 @@ async function logExtensionAction(params: {
     | 'LISTING_SCRAPE'
     | 'SHOP_SCRAPE'
     | 'SEARCH_SCRAPE'
+    | 'PASSIVE_CAPTURE'
+    | 'ACTIVE_SHOP_SYNC'
     | 'WATCHLIST_ADD'
     | 'OTHER';
   shopName?: string | null;
@@ -58,17 +65,26 @@ async function logExtensionAction(params: {
   payload: Record<string, unknown>;
 }) {
   const admin = createAdminClient();
-  const { error } = await admin.from('etsy_extension_actions').insert({
+  const baseRow = {
     user_id: params.userId,
     shop_name: params.shopName ? params.shopName.slice(0, 160) : null,
     etsy_shop_id: params.etsyShopId ?? null,
     etsy_listing_id: params.etsyListingId ?? null,
-    action_type: params.actionType,
     payload: params.payload,
     status: 'PROCESSED',
+  };
+  const { error } = await admin.from('etsy_extension_actions').insert({
+    ...baseRow,
+    action_type: params.actionType,
   });
   if (error && !isMissingTableError(error.code, error.message)) {
-    // Non-blocking audit log
+    // Fallback to OTHER if CHECK constraint hasn't been migrated via 0028 yet
+    if (params.actionType === 'PASSIVE_CAPTURE' || params.actionType === 'ACTIVE_SHOP_SYNC') {
+      await admin.from('etsy_extension_actions').insert({
+        ...baseRow,
+        action_type: 'OTHER',
+      });
+    }
   }
 }
 
@@ -555,6 +571,174 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json(
       { ok: true, type, snapshotDate, spend, clicks, views, ordersFromAds, revenueFromAds, roas },
+      { headers: corsHeaders }
+    );
+  }
+
+  if (type === 'passive_network_capture') {
+    const validCategories: ExtensionCaptureCategory[] = [
+      'orders',
+      'listings',
+      'messages',
+      'stats',
+      'finances',
+      'reviews',
+      'ads',
+    ];
+    const category = String(body.category || '').trim().toLowerCase() as ExtensionCaptureCategory;
+    if (!validCategories.includes(category)) {
+      return NextResponse.json(
+        { ok: false, error: 'Unsupported capture category' },
+        { status: 400, headers: corsHeaders }
+      );
+    }
+
+    const shopMetaRaw =
+      body.shopMeta && typeof body.shopMeta === 'object'
+        ? (body.shopMeta as Record<string, unknown>)
+        : {};
+    const shopMeta: ExtensionShopMeta = {
+      etsyShopId: shopMetaRaw.etsyShopId
+        ? toPosInt(shopMetaRaw.etsyShopId, Number.MAX_SAFE_INTEGER)
+        : body.shopId
+          ? toPosInt(body.shopId, Number.MAX_SAFE_INTEGER)
+          : null,
+      shopName:
+        typeof shopMetaRaw.shopName === 'string'
+          ? shopMetaRaw.shopName
+          : typeof body.shopName === 'string'
+            ? body.shopName
+            : null,
+      currencyCode: typeof shopMetaRaw.currencyCode === 'string' ? shopMetaRaw.currencyCode : null,
+    };
+
+    const summary = await processExtensionCapture({
+      userId: auth.userId,
+      category,
+      payload: body.payload,
+      shopMeta,
+      sourceUrl: body.sourceUrl ? safeHttpUrl(body.sourceUrl, '') : undefined,
+    });
+
+    await logExtensionAction({
+      userId: auth.userId,
+      actionType: 'PASSIVE_CAPTURE',
+      shopName: summary.shopName,
+      etsyShopId: summary.etsyShopId,
+      payload: {
+        category,
+        counts: summary.counts,
+        sourceUrl: body.sourceUrl ? safeHttpUrl(body.sourceUrl, '') : null,
+      },
+    });
+
+    return NextResponse.json(
+      { ok: true, type, category, summary },
+      { headers: corsHeaders }
+    );
+  }
+
+  if (type === 'active_shop_sync_batch') {
+    const validCategories: ExtensionCaptureCategory[] = [
+      'orders',
+      'listings',
+      'messages',
+      'stats',
+      'finances',
+      'reviews',
+      'ads',
+    ];
+    const itemsRaw = Array.isArray(body.items) ? body.items : [];
+    if (itemsRaw.length === 0) {
+      return NextResponse.json(
+        { ok: false, error: 'Batch items array is required' },
+        { status: 400, headers: corsHeaders }
+      );
+    }
+
+    const shopMetaRaw =
+      body.shopMeta && typeof body.shopMeta === 'object'
+        ? (body.shopMeta as Record<string, unknown>)
+        : {};
+    const shopMeta: ExtensionShopMeta = {
+      etsyShopId: shopMetaRaw.etsyShopId
+        ? toPosInt(shopMetaRaw.etsyShopId, Number.MAX_SAFE_INTEGER)
+        : body.shopId
+          ? toPosInt(body.shopId, Number.MAX_SAFE_INTEGER)
+          : null,
+      shopName:
+        typeof shopMetaRaw.shopName === 'string'
+          ? shopMetaRaw.shopName
+          : typeof body.shopName === 'string'
+            ? body.shopName
+            : null,
+      currencyCode: typeof shopMetaRaw.currencyCode === 'string' ? shopMetaRaw.currencyCode : null,
+      transactionSoldCount: shopMetaRaw.transactionSoldCount
+        ? toPosInt(shopMetaRaw.transactionSoldCount)
+        : null,
+      listingActiveCount: shopMetaRaw.listingActiveCount
+        ? toPosInt(shopMetaRaw.listingActiveCount)
+        : null,
+    };
+
+    const totals = {
+      orders: 0,
+      transactions: 0,
+      listings: 0,
+      stats: 0,
+      finances: 0,
+      reviews: 0,
+      messages: 0,
+      ads: 0,
+    };
+    let lastShopName = shopMeta.shopName || 'My Etsy Shop';
+    let lastShopId = shopMeta.etsyShopId || null;
+
+    for (const entry of itemsRaw.slice(0, 12)) {
+      const rec = entry && typeof entry === 'object' ? (entry as Record<string, unknown>) : null;
+      if (!rec) continue;
+      const cat = String(rec.category || '').trim().toLowerCase() as ExtensionCaptureCategory;
+      if (!validCategories.includes(cat)) continue;
+
+      const summary = await processExtensionCapture({
+        userId: auth.userId,
+        category: cat,
+        payload: rec.payload,
+        shopMeta,
+        sourceUrl: rec.sourceUrl ? safeHttpUrl(rec.sourceUrl, '') : undefined,
+      });
+      lastShopName = summary.shopName || lastShopName;
+      lastShopId = summary.etsyShopId ?? lastShopId;
+      totals.orders += summary.counts.orders;
+      totals.transactions += summary.counts.transactions;
+      totals.listings += summary.counts.listings;
+      totals.stats += summary.counts.stats;
+      totals.finances += summary.counts.finances;
+      totals.reviews += summary.counts.reviews;
+      totals.messages += summary.counts.messages;
+      totals.ads += summary.counts.ads;
+    }
+
+    await logExtensionAction({
+      userId: auth.userId,
+      actionType: 'ACTIVE_SHOP_SYNC',
+      shopName: lastShopName,
+      etsyShopId: lastShopId,
+      payload: {
+        batchCount: itemsRaw.length,
+        totals,
+        syncedAt: new Date().toISOString(),
+      },
+    });
+
+    return NextResponse.json(
+      {
+        ok: true,
+        type,
+        shopName: lastShopName,
+        etsyShopId: lastShopId,
+        totals,
+      },
       { headers: corsHeaders }
     );
   }

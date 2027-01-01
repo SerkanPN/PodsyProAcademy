@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { resolveWorkspaceUser } from '@/lib/etsy/extension-auth.server';
 import { checkRateLimit } from '@/lib/security/validation';
 import { isMissingTableError } from '@/lib/etsy/server';
 
@@ -23,17 +23,12 @@ function maskSecret(raw: string): string {
 }
 
 export async function POST(request: NextRequest) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError || !user) {
+  const auth = await resolveWorkspaceUser(request);
+  if (!auth) {
     return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
   }
 
-  const rate = checkRateLimit(`etsy:pod:${user.id}`, 15, 60_000);
+  const rate = checkRateLimit(`etsy:pod:${auth.userId}`, 15, 60_000);
   if (!rate.allowed) {
     return NextResponse.json(
       { error: 'Too many requests' },
@@ -64,7 +59,7 @@ export async function POST(request: NextRequest) {
     .from('etsy_pod_providers')
     .upsert(
       {
-        user_id: user.id,
+        user_id: auth.userId,
         provider: parsed.data.provider,
         api_key: parsed.data.api_key,
         api_key_masked: masked,
@@ -91,13 +86,8 @@ export async function POST(request: NextRequest) {
 }
 
 export async function PATCH(request: NextRequest) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError || !user) {
+  const auth = await resolveWorkspaceUser(request);
+  if (!auth) {
     return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
   }
 
@@ -118,7 +108,7 @@ export async function PATCH(request: NextRequest) {
     .from('etsy_pod_providers')
     .update({ is_active: parsed.data.is_active, updated_at: new Date().toISOString() })
     .eq('id', parsed.data.id)
-    .eq('user_id', user.id)
+    .eq('user_id', auth.userId)
     .select('id, provider, api_key_masked, shop_label, is_active, connected_at')
     .maybeSingle();
 
@@ -130,13 +120,8 @@ export async function PATCH(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError || !user) {
+  const auth = await resolveWorkspaceUser(request);
+  if (!auth) {
     return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
   }
 
@@ -151,7 +136,7 @@ export async function DELETE(request: NextRequest) {
     .from('etsy_pod_providers')
     .delete()
     .eq('id', id)
-    .eq('user_id', user.id);
+    .eq('user_id', auth.userId);
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });

@@ -1,50 +1,35 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="tr">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>PodsyPro Analyzer</title>
+    <title>Podsy Pro — Etsy Side Panel Cockpit</title>
     <link rel="stylesheet" href="sidepanel.css" />
   </head>
   <body>
-    <div id="app" class="psp-shell">
-      <header class="psp-header">
-        <div class="psp-brand">
-          <img src="logo.png" alt="PodsyPro" class="psp-logo" />
-          <div>
-            <div class="psp-title">PodsyPro Analyzer</div>
-            <div id="psp-conn-status" class="psp-status psp-status--muted">Checking...</div>
-          </div>
-        </div>
-        <div class="psp-header-controls">
-          <div class="psp-lang-switch" role="group" aria-label="Language">
-            <button type="button" data-lang="en" class="psp-lang-btn">EN</button>
-            <button type="button" data-lang="tr" class="psp-lang-btn">TR</button>
-            <button type="button" data-lang="id" class="psp-lang-btn">ID</button>
-          </div>
-          <button id="psp-toggle-settings" type="button" class="psp-icon-btn" title="Settings">⚙</button>
-        </div>
-      </header>
-
-      <section id="psp-settings-panel" class="psp-card psp-hidden">
-        <div id="psp-settings-title" class="psp-card-title">Connection Settings</div>
-        <label class="psp-label">
-          <span id="psp-lbl-api">Workspace URL</span>
-          <input id="psp-api-base" type="url" class="psp-input" placeholder="https://app.podsy.pro" />
-        </label>
-        <label class="psp-label">
-          <span id="psp-lbl-token">Extension Access Token</span>
-          <input id="psp-token-input" type="password" class="psp-input" placeholder="psp_ext_..." />
-        </label>
-        <div class="psp-row-gap">
-          <button id="psp-save-settings" type="button" class="psp-btn psp-btn--primary">Save</button>
-          <a id="psp-open-token-page" href="#" target="_blank" rel="noreferrer" class="psp-btn psp-btn--ghost">Get Token</a>
-        </div>
-        <p id="psp-settings-feedback" class="psp-hint"></p>
-      </section>
-
-      <main id="psp-main" class="psp-main"></main>
+    <div id="loading-screen" class="status-screen">
+      <div class="logo-mark">P</div>
+      <p class="status-title">Podsy Pro Cockpit</p>
+      <p class="status-sub">Connecting to your workspace...</p>
+      <div class="spinner" aria-hidden="true"></div>
     </div>
+
+    <div id="error-screen" class="status-screen hidden">
+      <div class="logo-mark">P</div>
+      <p class="status-title">Connection Unavailable</p>
+      <p id="error-detail" class="status-sub">
+        Could not load Podsy Pro Side Panel. Check your internet connection and try again.
+      </p>
+      <button id="retry-btn" type="button" class="retry-btn">Retry</button>
+    </div>
+
+    <iframe
+      id="cockpit-frame"
+      title="Podsy Pro Side Panel Cockpit"
+      class="cockpit-frame hidden"
+      allow="clipboard-write"
+    ></iframe>
+
     <script src="sidepanel.js"></script>
   </body>
 </html>

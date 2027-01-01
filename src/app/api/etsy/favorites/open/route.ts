@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { resolveWorkspaceUser } from '@/lib/etsy/extension-auth.server';
 import { isMissingTableError } from '@/lib/etsy/server';
 import type { EtsySearchListing, EtsySearchShop } from '@/components/etsy/EtsyShellTypes';
 
@@ -94,13 +94,8 @@ function mapPoolListingRow(row: Record<string, unknown>): EtsySearchListing {
 }
 
 export async function GET(request: NextRequest) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError || !user) {
+  const auth = await resolveWorkspaceUser(request);
+  if (!auth) {
     return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
   }
 
@@ -239,7 +234,7 @@ export async function GET(request: NextRequest) {
     const { data: histRow } = await admin
       .from('etsy_analysis_history')
       .select('id, query, results_json')
-      .eq('user_id', user.id)
+      .eq('user_id', auth.userId)
       .in('analysis_type', ['keyword', 'trend', 'competitor', 'market'])
       .ilike('query', normalized)
       .order('created_at', { ascending: false })

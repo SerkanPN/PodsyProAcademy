@@ -50,9 +50,9 @@ interface AdsSnapshotRow {
 
 const COPY = {
   tr: {
-    badge: 'Tarayıcı Uzantısı',
-    title: 'PodsyPro Chrome Uzantısı',
-    sub: 'Etsy’de gezerken ilanların tüm görüntülenme, favori, etiket ve kâr verilerini yan panelde anında görün; tek tıkla PodsyPro hesabınıza kaydedin ve Etsy Ads verilerinizi senkronize edin.',
+    badge: 'Etsy Side Panel Kokpiti v3.0',
+    title: 'PodsyPro Chrome Uzantısı & Satıcı Kokpiti',
+    sub: 'Etsy API onayı beklemeden mağazanızı tek tıkla ve pasif olarak senkronize edin; müşteri mesajlarını AI ile çevirip yanıtlayın, ilan formlarını tek tıkla doldurun ve 365 Gün Satıcı Asistanı’nı doğrudan Etsy yan panelinden yönetin.',
     detectedOn: 'Uzantı Tarayıcıda Aktif',
     detectedOff: 'Tarayıcıda Uzantı Bekleniyor',
     downloadBtn: 'Chrome Uzantısını İndir (.zip)',
@@ -67,19 +67,19 @@ const COPY = {
     tokenCreateError: 'Bağlantı anahtarı oluşturulamadı.',
     networkError: 'Bağlantı hatası oluştu. Lütfen tekrar deneyin.',
     tokenNotice:
-      'Güvenlik nedeniyle bu anahtar yalnızca şimdi gösterilir. Açık olan PodsyPro Chrome uzantısına otomatik aktarılır; isterseniz uzantının ayarlar simgesine tıklayarak manuel de yapıştırabilirsiniz.',
+      'Güvenlik nedeniyle bu anahtar yalnızca şimdi gösterilir. Açık olan PodsyPro Chrome uzantısına otomatik aktarılır; isterseniz uzantı içinden e-posta & şifrenizle de doğrudan giriş yapabilirsiniz.',
     installTitle: '3 Adımda Chrome Kurulumu',
     steps: [
       'Yukarıdaki "Chrome Uzantısını İndir (.zip)" butonuna tıklayıp paketi indirin ve ZIP dosyasını bir klasöre çıkartın.',
       'Chrome adres çubuğuna chrome://extensions yazın, sağ üstten "Geliştirici modu"nu açın ve "Paketlenmemiş öğe yükle" butonuna tıklayıp çıkardığınız klasörü seçin.',
-      'Bu sayfadan "Bağlantı Anahtarı Oluştur ve Bağla" butonuna basın. Artık Etsy sayfalarında sağda turuncu PodsyPro butonu hazır olacaktır.',
+      'Bu sayfadan "Bağlantı Anahtarı Oluştur ve Bağla" butonuna basın veya doğrudan Etsy yan panelinden PodsyPro hesabınızla giriş yapın.',
     ],
-    featuresTitle: 'Uzantı Neler Sağlar?',
+    featuresTitle: 'v3.0 Yan Panel Kokpiti Neler Sağlar?',
     features: [
-      'Her Etsy ilanında canlı görüntülenme, favori, 13 etiket analizi, tahmini satış/ciro, SEO puanı ve hızlı net kâr hesaplayıcı',
-      'Rakip mağazalarda /sold satış geçmişini tarayıp en çok satan ürünleri anında listeleme',
-      'Etsy arama sayfalarında fırsat skoru ve rekabet yoğunluğunu görüp tek tıkla kelime takibi başlatma',
-      'Satıcı Panelindeki Etsy Ads harcama, tıklama ve ROAS performansını PodsyPro hesabınıza aktarma',
+      'AI Müşteri Mesajı Çeviri & Yanıt Asistanı: Alıcı mesajını Türkçeye çevirir, sipariş bağlamını otomatik tanır ve 3 farklı tonda yanıt taslağını tek tıkla Etsy kutusuna yerleştirir (Gönder tuşuna her zaman siz basarsınız)',
+      'Akıllı Listing Form Doldurucu: PodsyPro AI ile üretilmiş başlık (≤100 karakter), açıklama, 13 benzersiz etiket, fiyat, stok ve görselleri Etsy ilan formuna tek tıkla aktarır (Yayınla tuşuna her zaman siz basarsınız)',
+      'Pasif + Güvenli Tek Tık Mağaza Senkronizasyonu: Etsy Satıcı Paneli’nde gezerken sipariş, ilan, istatistik, finans, yorum ve Etsy Ads verilerini banka/şifre sayfalarına dokunmadan senkronize eder',
+      'İlan & Rakip İstihbaratı + 365 Gün Satıcı Asistanı: Canlı SEO analizi, /sold çok satan tarayıcı, Podsy AI Studio ve günlük görev takibi tek yan panelde',
     ],
     adsTitle: 'Uzantıdan Aktarılan Etsy Ads Verileri',
     adsEmpty: 'Henüz uzantı üzerinden Etsy Ads verisi aktarılmadı.',
@@ -98,9 +98,9 @@ const COPY = {
     activeLabel: 'Aktif',
   },
   en: {
-    badge: 'Browser Companion',
-    title: 'PodsyPro Chrome Extension',
-    sub: 'View live Etsy views, favorites, SEO tags, estimated sales, and net profit right beside any listing, shop, or search page, and sync Etsy Ads directly to your workspace.',
+    badge: 'Etsy Side Panel Cockpit v3.0',
+    title: 'PodsyPro Chrome Extension & Seller Cockpit',
+    sub: 'Sync your Etsy shop passively or with one safe click—translate and reply to buyer messages with AI, auto-fill Etsy listing forms from saved drafts, and run your 365-Day Seller Assistant right inside Chrome Side Panel.',
     detectedOn: 'Extension Active in Browser',
     detectedOff: 'Extension Not Detected Yet',
     downloadBtn: 'Download Chrome Extension (.zip)',
@@ -115,19 +115,19 @@ const COPY = {
     tokenCreateError: 'Could not create access key.',
     networkError: 'Connection error. Please try again.',
     tokenNotice:
-      'For your security, this key is shown once. It connects automatically to the installed extension or can be pasted inside the extension Settings drawer.',
+      'For your security, this key is shown once. It connects automatically to the installed extension, or you can sign in directly inside the Side Panel with your email and password.',
     installTitle: 'Install in Chrome (3 Steps)',
     steps: [
       'Click "Download Chrome Extension (.zip)" above and extract the archive into a folder on your computer.',
       'Open chrome://extensions in Chrome, enable "Developer mode" at the top right, and click "Load unpacked" to select the extracted folder.',
-      'Click "Generate & Connect Access Key" here. The PodsyPro side panel will unlock on Etsy listing, shop, search, and Seller Dashboard pages.',
+      'Click "Generate & Connect Access Key" here or sign in directly inside the Side Panel on any Etsy page.',
     ],
-    featuresTitle: 'What You Get on Etsy',
+    featuresTitle: 'What’s Inside the v3.0 Side Panel Cockpit',
     features: [
-      'Instant listing intelligence: views, favorites, all 13 SEO tags, estimated sales/revenue, SEO audit score, and live net profit calculator',
-      'Competitor /sold sales scanner to uncover top-converting products in seconds',
-      'Live search niche metrics with Opportunity Score and 1-click keyword saving',
-      'Direct Etsy Ads spend, clicks, and ROAS sync to your PodsyPro profit analytics',
+      'AI Buyer Message Translation & Reply Assistant: Detects order context, translates messages, and inserts 3 reply tone options into Etsy’s reply box (you always review and click Send)',
+      'Smart Listing Form Filler: Fills SEO-validated titles (≤100 chars), descriptions, 13 unique tags, price, quantity, and images into Etsy’s listing editor (you always review and click Publish)',
+      'Passive + Safe 1-Click Shop Sync: Syncs orders, active listings, stats, finances, reviews, and Etsy Ads automatically while strictly blocking banking, payout, and security endpoints',
+      'Listing & Competitor Intelligence + 365-Day Assistant: Live SEO tags, /sold bestseller scanner, Podsy AI Studio, and daily missions right beside Etsy',
     ],
     adsTitle: 'Synced Etsy Ads Performance',
     adsEmpty: 'No Etsy Ads metrics synced from the extension yet.',
@@ -146,9 +146,9 @@ const COPY = {
     activeLabel: 'Active',
   },
   id: {
-    badge: 'Ekstensi Browser',
-    title: 'Ekstensi Chrome PodsyPro',
-    sub: 'Lihat tayangan, favorit, 13 tag SEO, estimasi penjualan, dan profit bersih langsung di halaman produk, toko, atau pencarian Etsy serta sinkronkan data Etsy Ads ke akun Anda.',
+    badge: 'Kokpit Side Panel Etsy v3.0',
+    title: 'Ekstensi Chrome & Kokpit Penjual PodsyPro',
+    sub: 'Sinkronkan toko Etsy secara pasif atau 1 klik aman—terjemahkan & balas pesan pembeli dengan AI, isi formulir listing otomatis dari draf, dan jalankan Asisten Penjual 365 Hari langsung di Side Panel Chrome.',
     detectedOn: 'Ekstensi Aktif di Browser',
     detectedOff: 'Menunggu Ekstensi di Browser',
     downloadBtn: 'Unduh Ekstensi Chrome (.zip)',
@@ -163,19 +163,19 @@ const COPY = {
     tokenCreateError: 'Gagal membuat kunci akses.',
     networkError: 'Terjadi kesalahan koneksi. Silakan coba lagi.',
     tokenNotice:
-      'Demi keamanan, kunci ini hanya ditampilkan sekali. Kunci otomatis tersinkron ke ekstensi Anda atau dapat ditempel di menu Pengaturan ekstensi.',
+      'Demi keamanan, kunci ini hanya ditampilkan sekali. Kunci otomatis tersinkron ke ekstensi Anda, atau Anda dapat masuk langsung di Side Panel dengan email & kata sandi.',
     installTitle: 'Instalasi di Chrome (3 Langkah)',
     steps: [
       'Klik "Unduh Ekstensi Chrome (.zip)" di atas lalu ekstrak file ZIP ke dalam sebuah folder.',
       'Buka chrome://extensions di Chrome, aktifkan "Developer mode" di kanan atas, lalu klik "Load unpacked" dan pilih folder hasil ekstrak.',
-      'Klik "Buat & Hubungkan Kunci Akses" di halaman ini. Tombol PodsyPro akan langsung aktif saat Anda membuka Etsy.',
+      'Klik "Buat & Hubungkan Kunci Akses" di sini atau masuk langsung melalui Side Panel saat membuka Etsy.',
     ],
-    featuresTitle: 'Fitur Utama Ekstensi',
+    featuresTitle: 'Fitur Utama Kokpit Side Panel v3.0',
     features: [
-      'Data lengkap tiap produk: tayangan, favorit, 13 tag SEO, estimasi penjualan/omzet, skor SEO, dan kalkulator profit bersih',
-      'Pemindai riwayat /sold untuk menemukan produk terlaris toko kompetitor',
-      'Metrik kata kunci pencarian dengan Skor Peluang dan simpan niche 1-klik',
-      'Sinkronisasi belanja, klik, dan ROAS Etsy Ads ke analitik profit PodsyPro Anda',
+      'Asisten Terjemahan & Balasan Pesan AI: Mengenali konteks pesanan, menerjemahkan pesan pembeli, dan mengisi draf balasan ke kotak Etsy (Anda selalu meninjau & menekan Kirim)',
+      'Pengisi Formulir Listing Pintar: Mengisi judul SEO (≤100 karakter), deskripsi, 13 tag unik, harga, stok, dan gambar ke editor listing Etsy (Anda selalu menekan Publikasikan)',
+      'Sinkronisasi Toko Pasif + 1-Klik Aman: Menyinkronkan pesanan, listing, statistik, keuangan, ulasan, dan Etsy Ads tanpa menyentuh halaman bank/keamanan',
+      'Intelijen Kompetitor + Asisten 365 Hari: Analisis SEO langsung, pemindai /sold terlaris, Podsy AI Studio, dan misi harian dalam satu panel',
     ],
     adsTitle: 'Performa Etsy Ads Tersinkron',
     adsEmpty: 'Belum ada metrik Etsy Ads yang dikirim dari ekstensi.',
@@ -199,6 +199,7 @@ export function EtsyExtensionView({ locale }: { locale: EtsyCopyLocale }) {
   const t = COPY[locale];
   const intlLocale = locale === 'tr' ? 'tr-TR' : locale === 'id' ? 'id-ID' : 'en-US';
   const [extensionDetected, setExtensionDetected] = useState(false);
+  const [extensionVersion, setExtensionVersion] = useState<string | null>(null);
   const [connectedAck, setConnectedAck] = useState(false);
   const [loading, setLoading] = useState(true);
   const [minting, setMinting] = useState(false);
@@ -243,9 +244,11 @@ export function EtsyExtensionView({ locale }: { locale: EtsyCopyLocale }) {
       if (!data || typeof data !== 'object') return;
       if (data.type === 'PODSY_EXT_PING_ACK') {
         setExtensionDetected(true);
+        if (typeof data.version === 'string') setExtensionVersion(data.version);
       } else if (data.type === 'PODSY_EXT_CONNECTED') {
         setExtensionDetected(true);
         setConnectedAck(true);
+        if (typeof data.version === 'string') setExtensionVersion(data.version);
       }
     }
     window.addEventListener('message', handleMessage);
@@ -342,7 +345,9 @@ export function EtsyExtensionView({ locale }: { locale: EtsyCopyLocale }) {
               }`}
             >
               <CheckCircle2 className="h-3.5 w-3.5" />
-              {extensionDetected ? t.detectedOn : t.detectedOff}
+              {extensionDetected
+                ? `${t.detectedOn}${extensionVersion ? ` (v${extensionVersion})` : ''}`
+                : t.detectedOff}
             </span>
             <button
               type="button"
@@ -356,8 +361,8 @@ export function EtsyExtensionView({ locale }: { locale: EtsyCopyLocale }) {
 
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <a
-            href="/api/extension/download"
-            download="podsypro-chrome-extension.zip"
+            href="/api/extension/download?v=3.0.1"
+            download="podsypro-chrome-extension-v3.zip"
             className="inline-flex items-center gap-2 rounded-xl bg-[#F1641E] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#D95314]"
           >
             <Download className="h-4 w-4" />

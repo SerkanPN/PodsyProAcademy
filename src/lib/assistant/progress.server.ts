@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
 import {
   clampDay,
   computeNextUncompletedDay,
@@ -27,8 +27,8 @@ export async function loadAssistantProgress(
   };
 
   try {
-    const supabase = await createClient();
-    const { data, error } = await supabase
+    const admin = createAdminClient();
+    const { data, error } = await admin
       .from('daily_assistant_progress')
       .select('*')
       .eq('user_id', userId)

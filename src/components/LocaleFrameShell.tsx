@@ -20,7 +20,9 @@ export function LocaleFrameShell({
     pathname === '/etsy' ||
     pathname.startsWith('/etsy/') ||
     pathname === '/account' ||
-    pathname.startsWith('/account/');
+    pathname.startsWith('/account/') ||
+    pathname === '/extension-app' ||
+    pathname.startsWith('/extension-app/');
 
   if (isStandaloneCockpit) {
     return <>{children}</>;

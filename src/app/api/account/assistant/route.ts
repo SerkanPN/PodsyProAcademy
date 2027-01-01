@@ -1,6 +1,7 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
+import { resolveWorkspaceUser } from '@/lib/etsy/extension-auth.server';
 import { checkRateLimit } from '@/lib/security/validation';
 import {
   clampDay,
@@ -25,33 +26,23 @@ function isMissingTableError(code?: string): boolean {
   return code === '42P01' || code === 'PGRST205';
 }
 
-export async function GET() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError || !user) {
+export async function GET(request: NextRequest) {
+  const auth = await resolveWorkspaceUser(request);
+  if (!auth) {
     return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
   }
 
-  const progress = await loadAssistantProgress(user.id, user.created_at);
+  const progress = await loadAssistantProgress(auth.userId, auth.createdAt);
   return NextResponse.json({ progress });
 }
 
 export async function PATCH(request: Request) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError || !user) {
+  const auth = await resolveWorkspaceUser(request);
+  if (!auth) {
     return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
   }
 
-  const rate = checkRateLimit(`assistant:${user.id}`, 60, 60_000);
+  const rate = checkRateLimit(`assistant:${auth.userId}`, 60, 60_000);
   if (!rate.allowed) {
     return NextResponse.json(
       { error: 'Too many updates. Please wait a moment.' },
@@ -74,7 +65,7 @@ export async function PATCH(request: Request) {
     );
   }
 
-  const current = await loadAssistantProgress(user.id, user.created_at);
+  const current = await loadAssistantProgress(auth.userId, auth.createdAt);
   const completedSet = new Set(current.completedDays);
   const checklistState = { ...current.checklistState };
   const dayNotes = { ...current.dayNotes };
@@ -138,11 +129,12 @@ export async function PATCH(request: Request) {
     });
   }
 
-  const { error: upsertError } = await supabase
+  const admin = createAdminClient();
+  const { error: upsertError } = await admin
     .from('daily_assistant_progress')
     .upsert(
       {
-        user_id: user.id,
+        user_id: auth.userId,
         started_at: current.startedAt,
         current_focus_day: focusDay,
         completed_days: nextCompleted,

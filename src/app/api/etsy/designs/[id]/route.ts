@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { resolveWorkspaceUser } from '@/lib/etsy/extension-auth.server';
 import { isMissingTableError } from '@/lib/etsy/server';
 import { pushToCpanelIngest } from '@/lib/etsy/cpanel-sync.server';
 import {
@@ -35,19 +35,14 @@ interface RouteContext {
   params: Promise<{ id: string }>;
 }
 
-export async function GET(_request: NextRequest, context: RouteContext) {
+export async function GET(request: NextRequest, context: RouteContext) {
   const { id } = await context.params;
   if (!DESIGN_UUID_RE.test(id)) {
     return NextResponse.json({ error: 'Invalid design ID' }, { status: 400 });
   }
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError || !user) {
+  const auth = await resolveWorkspaceUser(request);
+  if (!auth) {
     return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
   }
 
@@ -56,7 +51,7 @@ export async function GET(_request: NextRequest, context: RouteContext) {
     .from('user_designs')
     .select('*')
     .eq('id', id)
-    .eq('user_id', user.id)
+    .eq('user_id', auth.userId)
     .maybeSingle();
 
   if (error) {
@@ -79,13 +74,8 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
     return NextResponse.json({ error: 'Invalid design ID' }, { status: 400 });
   }
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError || !user) {
+  const auth = await resolveWorkspaceUser(request);
+  if (!auth) {
     return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
   }
 
@@ -109,7 +99,7 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
     .from('user_designs')
     .select('id, user_id, revision_count, status')
     .eq('id', id)
-    .eq('user_id', user.id)
+    .eq('user_id', auth.userId)
     .maybeSingle();
 
   if (fetchErr) {
@@ -191,7 +181,7 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
     .from('user_designs')
     .update(updatePayload)
     .eq('id', id)
-    .eq('user_id', user.id)
+    .eq('user_id', auth.userId)
     .select('*')
     .single();
 
@@ -204,19 +194,14 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
   return NextResponse.json({ ok: true, design: updated });
 }
 
-export async function DELETE(_request: NextRequest, context: RouteContext) {
+export async function DELETE(request: NextRequest, context: RouteContext) {
   const { id } = await context.params;
   if (!DESIGN_UUID_RE.test(id)) {
     return NextResponse.json({ error: 'Invalid design ID' }, { status: 400 });
   }
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError || !user) {
+  const auth = await resolveWorkspaceUser(request);
+  if (!auth) {
     return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
   }
 
@@ -225,7 +210,7 @@ export async function DELETE(_request: NextRequest, context: RouteContext) {
     .from('user_designs')
     .delete()
     .eq('id', id)
-    .eq('user_id', user.id);
+    .eq('user_id', auth.userId);
 
   if (error) {
     if (isMissingTableError(error.code, error.message)) {

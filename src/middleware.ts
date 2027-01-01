@@ -112,7 +112,11 @@ export async function middleware(request: NextRequest) {
   }
 
   // Subdomain rewrite for app modules (academy, tools, community, templates, partners, admin)
-  if (APP_SUBDOMAINS.includes(subdomain)) {
+  const isExtensionAppPath =
+    pathname === '/extension-app' ||
+    pathname.startsWith('/extension-app/') ||
+    /^\/(en|tr|id)\/extension-app(\/|$)/.test(pathname);
+  if (APP_SUBDOMAINS.includes(subdomain) && !isExtensionAppPath) {
     const prefix = `/${subdomain}`;
     const targetPath =
       pathname === prefix || pathname.startsWith(`${prefix}/`)

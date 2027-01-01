@@ -215,10 +215,75 @@ export async function authenticateExtensionRequest(
   };
 }
 
+export interface WorkspaceAuthUser {
+  userId: string;
+  role: string;
+  isAdmin: boolean;
+  accountStatus: string;
+  createdAt?: string;
+  authMode: 'bearer' | 'cookie';
+}
+
+export async function resolveWorkspaceUser(
+  request: NextRequest | Request,
+  options?: { requirePaid?: boolean }
+): Promise<WorkspaceAuthUser | null> {
+  const authHeader = request.headers.get('authorization') || '';
+  if (authHeader.toLowerCase().startsWith('bearer ')) {
+    const bearer = authHeader.slice(7).trim();
+    if (bearer.startsWith('psp_ext_')) {
+      const extAuth = await verifyExtensionToken(bearer);
+      if (!extAuth) return null;
+      return {
+        userId: extAuth.userId,
+        role: extAuth.role,
+        isAdmin: extAuth.isAdmin,
+        accountStatus: 'active',
+        authMode: 'bearer',
+      };
+    }
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+    error,
+  } = await supabase.auth.getUser();
+
+  if (error || !user) return null;
+
+  const admin = createAdminClient();
+  const { data: profile } = await admin
+    .from('profiles')
+    .select('role, account_status')
+    .eq('id', user.id)
+    .maybeSingle();
+
+  const role = String(profile?.role || 'member');
+  const accountStatus = String(profile?.account_status || 'active');
+  const isAdmin = role === 'admin';
+
+  if (accountStatus === 'suspended') return null;
+
+  if (options?.requirePaid) {
+    const isUnpaid = !isAdmin && (role === 'free' || accountStatus === 'pending_payment');
+    if (isUnpaid) return null;
+  }
+
+  return {
+    userId: user.id,
+    role,
+    isAdmin,
+    accountStatus,
+    createdAt: user.created_at,
+    authMode: 'cookie',
+  };
+}
+
 export function buildExtensionCorsHeaders(request: NextRequest): Record<string, string> {
   const origin = (request.headers.get('origin') || '').trim();
   const headers: Record<string, string> = {
-    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Methods': 'GET, POST, PATCH, PUT, DELETE, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type, Authorization',
     Vary: 'Origin',
   };

@@ -81,7 +81,17 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  const appOrigin = request.nextUrl.origin;
+  const forwardedHost = request.headers.get('x-forwarded-host')?.split(',')[0]?.trim();
+  const forwardedProto = request.headers.get('x-forwarded-proto')?.split(',')[0]?.trim();
+  const rawHost = forwardedHost || request.headers.get('host')?.trim();
+  const cleanHostname = (rawHost || '').split(':')[0].toLowerCase();
+  const isPodsyProdHost =
+    cleanHostname === 'podsy.pro' || cleanHostname.endsWith('.podsy.pro');
+  const appOrigin = isPodsyProdHost
+    ? 'https://podsy.pro'
+    : rawHost && !rawHost.startsWith('0.0.0.0')
+      ? `${forwardedProto || (rawHost.startsWith('localhost') || rawHost.startsWith('127.0.0.1') ? 'http' : 'https')}://${rawHost}`
+      : request.nextUrl.origin;
   const originPattern = `${appOrigin}/*`;
 
   files = files.map((f) => {
@@ -94,10 +104,15 @@ export async function GET(request: NextRequest) {
       const hosts = new Set(parsed.host_permissions || []);
       hosts.add(originPattern);
       parsed.host_permissions = Array.from(hosts);
-      if (Array.isArray(parsed.content_scripts) && parsed.content_scripts[0]) {
-        const matches = new Set(parsed.content_scripts[0].matches || []);
-        matches.add(originPattern);
-        parsed.content_scripts[0].matches = Array.from(matches);
+      if (Array.isArray(parsed.content_scripts)) {
+        const isolatedScript = parsed.content_scripts.find(
+          (entry) => Array.isArray(entry.js) && entry.js.includes('content.js')
+        );
+        if (isolatedScript) {
+          const matches = new Set(isolatedScript.matches || []);
+          matches.add(originPattern);
+          isolatedScript.matches = Array.from(matches);
+        }
       }
       return { name: f.name, content: JSON.stringify(parsed, null, 2) };
     } catch {
@@ -110,6 +125,7 @@ export async function GET(request: NextRequest) {
     content: JSON.stringify(
       {
         apiBaseUrl: appOrigin,
+        version: '3.0.1',
         generatedAt: new Date().toISOString(),
       },
       null,
@@ -123,7 +139,7 @@ export async function GET(request: NextRequest) {
     status: 200,
     headers: {
       'Content-Type': 'application/zip',
-      'Content-Disposition': 'attachment; filename="podsypro-chrome-extension.zip"',
+      'Content-Disposition': 'attachment; filename="podsypro-chrome-extension-v3.zip"',
       'Cache-Control': 'no-store',
     },
   });

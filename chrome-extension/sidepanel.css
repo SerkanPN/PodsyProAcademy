@@ -1,417 +1,98 @@
 * {
   box-sizing: border-box;
-}
-
-body {
   margin: 0;
-  background: #111114;
-  color: #f4f4f5;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  font-size: 13px;
-  line-height: 1.45;
+  padding: 0;
 }
 
-.psp-shell {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-}
-
-.psp-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 10px 12px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  background: #18181c;
-  position: sticky;
-  top: 0;
-  z-index: 10;
-}
-
-.psp-brand {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.psp-logo {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  object-fit: cover;
-  flex-shrink: 0;
-}
-
-.psp-title {
-  font-weight: 800;
-  font-size: 13px;
-  letter-spacing: -0.01em;
-}
-
-.psp-status {
-  font-size: 11px;
-  font-weight: 600;
-}
-
-.psp-status--ok {
-  color: #34d399;
-}
-
-.psp-status--warn {
-  color: #fbbf24;
-}
-
-.psp-status--muted {
-  color: #a1a1aa;
-}
-
-.psp-header-controls {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.psp-lang-switch {
-  display: inline-flex;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 8px;
+html,
+body {
+  width: 100%;
+  height: 100vh;
   overflow: hidden;
-  background: #111114;
+  background: #0e0e10;
+  color: #f5f5f5;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
-.psp-lang-btn {
+.cockpit-frame {
+  width: 100%;
+  height: 100vh;
   border: none;
-  background: transparent;
-  color: #a1a1aa;
-  font-size: 10px;
-  font-weight: 700;
-  padding: 5px 6px;
-  cursor: pointer;
+  display: block;
+  background: #f5f5f5;
 }
 
-.psp-lang-btn--active {
-  background: #f1641e;
-  color: #ffffff;
-}
-
-.psp-icon-btn {
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.04);
-  color: #e4e4e7;
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 14px;
-}
-
-.psp-icon-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
-}
-
-.psp-main {
-  padding: 12px;
+.status-screen {
+  width: 100%;
+  height: 100vh;
   display: flex;
   flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
   gap: 10px;
 }
 
-.psp-card {
-  background: #18181c;
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 12px;
-  padding: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-#psp-settings-panel {
-  margin: 10px 12px 0;
-}
-
-.psp-hidden {
+.hidden {
   display: none !important;
 }
 
-.psp-card-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.psp-card-title {
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #a1a1aa;
-}
-
-.psp-hero-row {
-  display: flex;
-  gap: 10px;
-  align-items: flex-start;
-}
-
-.psp-thumb {
-  width: 58px;
-  height: 58px;
-  border-radius: 10px;
-  object-fit: cover;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  flex-shrink: 0;
-  background: #111114;
-}
-
-.psp-shop-avatar {
-  width: 48px;
-  height: 48px;
-  border-radius: 999px;
-  object-fit: cover;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  flex-shrink: 0;
-}
-
-.psp-heading {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 700;
-  color: #ffffff;
-  line-height: 1.3;
-}
-
-.psp-sub {
-  margin: 0;
-  font-size: 12px;
-  color: #a1a1aa;
-}
-
-.psp-grid-2 {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.psp-grid-3 {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-}
-
-.psp-stat {
-  background: #111114;
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: 10px;
-  padding: 8px 9px;
-}
-
-.psp-stat-label {
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: #a1a1aa;
-}
-
-.psp-stat-val {
-  margin-top: 2px;
-  font-size: 15px;
-  font-weight: 800;
-  color: #ffffff;
-}
-
-.psp-stat-delta {
-  font-size: 10px;
-  color: #34d399;
-  font-weight: 600;
-}
-
-.psp-label {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 11px;
-  font-weight: 600;
-  color: #d4d4d8;
-}
-
-.psp-input {
-  width: 100%;
-  background: #111114;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 8px;
-  color: #ffffff;
-  padding: 7px 9px;
-  font-size: 12px;
-  outline: none;
-}
-
-.psp-input:focus {
-  border-color: #f1641e;
-}
-
-.psp-row-gap {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-.psp-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  border-radius: 8px;
-  padding: 7px 10px;
-  font-size: 11px;
-  font-weight: 700;
-  cursor: pointer;
-  text-decoration: none;
-  border: 1px solid transparent;
-  transition: opacity 0.15s ease, background 0.15s ease;
-}
-
-.psp-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.psp-btn--primary {
+.logo-mark {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
   background: #f1641e;
   color: #ffffff;
-}
-
-.psp-btn--primary:hover {
-  background: #d95314;
-}
-
-.psp-btn--secondary {
-  background: #27272a;
-  color: #f4f4f5;
-  border-color: rgba(255, 255, 255, 0.1);
-}
-
-.psp-btn--ghost {
-  background: transparent;
-  color: #e4e4e7;
-  border-color: rgba(255, 255, 255, 0.15);
-}
-
-.psp-btn--xs {
-  padding: 4px 8px;
-  font-size: 10px;
-}
-
-.psp-badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-}
-
-.psp-badge {
-  font-size: 10px;
-  font-weight: 600;
-  padding: 3px 7px;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.06);
-  color: #d4d4d8;
-}
-
-.psp-badge--ok {
-  background: rgba(16, 185, 129, 0.15);
-  color: #6ee7b7;
-}
-
-.psp-badge--warn {
-  background: rgba(245, 158, 11, 0.15);
-  color: #fcd34d;
-}
-
-.psp-badge--hot {
-  background: rgba(241, 100, 30, 0.18);
-  color: #fdba74;
-}
-
-.psp-tag-chip {
-  display: inline-flex;
-  align-items: center;
-  font-size: 11px;
-  padding: 4px 9px;
-  border-radius: 6px;
-  background: #111114;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #e4e4e7;
-  text-decoration: none;
-  cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
-}
-
-.psp-tag-chip:hover,
-.psp-tag-chip:focus-visible {
-  border-color: #f1641e;
-  background: rgba(241, 100, 30, 0.18);
-  color: #ffffff;
-  outline: none;
-}
-
-.psp-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.psp-list-item {
+  font-size: 20px;
+  font-weight: 900;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 7px 9px;
-  border-radius: 8px;
-  background: #111114;
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  justify-content: center;
+  margin-bottom: 4px;
 }
 
-.psp-list-left {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  flex: 1;
+.status-title {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
 }
 
-.psp-list-thumb {
-  width: 34px;
-  height: 34px;
-  border-radius: 6px;
-  object-fit: cover;
-  flex-shrink: 0;
-}
-
-.psp-truncate {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.status-sub {
   font-size: 12px;
-  color: #f4f4f5;
+  line-height: 1.5;
+  color: #a3a3a3;
+  max-width: 280px;
 }
 
-.psp-link {
-  color: #fb923c;
-  font-weight: 600;
-  text-decoration: none;
-  font-size: 11px;
+.spinner {
+  width: 22px;
+  height: 22px;
+  border: 2.5px solid rgba(241, 100, 30, 0.25);
+  border-top-color: #f1641e;
+  border-radius: 50%;
+  margin-top: 8px;
+  animation: podsy-spin 0.8s linear infinite;
 }
 
-.psp-link:hover {
-  text-decoration: underline;
+@keyframes podsy-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
-.psp-hint {
-  margin: 0;
-  font-size: 11px;
-  color: #a1a1aa;
+.retry-btn {
+  margin-top: 8px;
+  background: #f1641e;
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  padding: 9px 18px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.retry-btn:hover {
+  background: #d95314;
 }

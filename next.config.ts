@@ -26,6 +26,28 @@ const nextConfig: NextConfig = {
     cpus: 1,
     optimizePackageImports: ['lucide-react'],
   },
+  async headers() {
+    return [
+      {
+        source: '/extension-app',
+        headers: [
+          {
+            key: 'Content-Security-Policy',
+            value: "frame-ancestors 'self' chrome-extension://*",
+          },
+        ],
+      },
+      {
+        source: '/:locale(en|tr|id)/extension-app',
+        headers: [
+          {
+            key: 'Content-Security-Policy',
+            value: "frame-ancestors 'self' chrome-extension://*",
+          },
+        ],
+      },
+    ];
+  },
 };
 
 export default withNextIntl(nextConfig);
