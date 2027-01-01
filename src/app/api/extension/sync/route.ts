@@ -577,6 +577,7 @@ export async function POST(request: NextRequest) {
 
   if (type === 'passive_network_capture') {
     const validCategories: ExtensionCaptureCategory[] = [
+      'shop_overview',
       'orders',
       'listings',
       'messages',
@@ -597,27 +598,51 @@ export async function POST(request: NextRequest) {
       body.shopMeta && typeof body.shopMeta === 'object'
         ? (body.shopMeta as Record<string, unknown>)
         : {};
+    const rawShopId = shopMetaRaw.etsyShopId ?? shopMetaRaw.shop_id ?? body.shopId ?? body.shop_id;
+    const rawShopName = shopMetaRaw.shopName ?? shopMetaRaw.shop_name ?? body.shopName ?? body.shop_name;
+    const rawSourceUrl = body.sourceUrl ?? body.url;
+
     const shopMeta: ExtensionShopMeta = {
-      etsyShopId: shopMetaRaw.etsyShopId
-        ? toPosInt(shopMetaRaw.etsyShopId, Number.MAX_SAFE_INTEGER)
-        : body.shopId
-          ? toPosInt(body.shopId, Number.MAX_SAFE_INTEGER)
-          : null,
-      shopName:
-        typeof shopMetaRaw.shopName === 'string'
-          ? shopMetaRaw.shopName
-          : typeof body.shopName === 'string'
-            ? body.shopName
+      etsyShopId: rawShopId ? toPosInt(rawShopId, Number.MAX_SAFE_INTEGER) : null,
+      shopName: typeof rawShopName === 'string' && rawShopName.trim() ? rawShopName.trim() : null,
+      shopUrl: typeof shopMetaRaw.shopUrl === 'string' ? safeHttpUrl(shopMetaRaw.shopUrl, '') || null : null,
+      iconUrl: typeof shopMetaRaw.iconUrl === 'string' ? safeHttpUrl(shopMetaRaw.iconUrl, '') || null : null,
+      currencyCode:
+        typeof shopMetaRaw.currencyCode === 'string'
+          ? shopMetaRaw.currencyCode
+          : typeof body.currencyCode === 'string'
+            ? body.currencyCode
             : null,
-      currencyCode: typeof shopMetaRaw.currencyCode === 'string' ? shopMetaRaw.currencyCode : null,
+      transactionSoldCount: shopMetaRaw.transactionSoldCount
+        ? toPosInt(shopMetaRaw.transactionSoldCount)
+        : null,
+      listingActiveCount: shopMetaRaw.listingActiveCount
+        ? toPosInt(shopMetaRaw.listingActiveCount)
+        : null,
+      reviewCount: shopMetaRaw.reviewCount !== undefined && shopMetaRaw.reviewCount !== null
+        ? toPosInt(shopMetaRaw.reviewCount)
+        : null,
+      reviewAverage:
+        shopMetaRaw.reviewAverage !== undefined && Number.isFinite(Number(shopMetaRaw.reviewAverage))
+          ? Math.min(5, Math.max(0, Number(shopMetaRaw.reviewAverage)))
+          : null,
     };
+
+    const normalizedSourceUrl = rawSourceUrl
+      ? safeHttpUrl(
+          typeof rawSourceUrl === 'string' && rawSourceUrl.startsWith('/')
+            ? `https://www.etsy.com${rawSourceUrl}`
+            : rawSourceUrl,
+          ''
+        )
+      : undefined;
 
     const summary = await processExtensionCapture({
       userId: auth.userId,
       category,
       payload: body.payload,
       shopMeta,
-      sourceUrl: body.sourceUrl ? safeHttpUrl(body.sourceUrl, '') : undefined,
+      sourceUrl: normalizedSourceUrl,
     });
 
     await logExtensionAction({
@@ -628,7 +653,7 @@ export async function POST(request: NextRequest) {
       payload: {
         category,
         counts: summary.counts,
-        sourceUrl: body.sourceUrl ? safeHttpUrl(body.sourceUrl, '') : null,
+        sourceUrl: normalizedSourceUrl || null,
       },
     });
 
@@ -640,6 +665,7 @@ export async function POST(request: NextRequest) {
 
   if (type === 'active_shop_sync_batch') {
     const validCategories: ExtensionCaptureCategory[] = [
+      'shop_overview',
       'orders',
       'listings',
       'messages',
@@ -660,18 +686,14 @@ export async function POST(request: NextRequest) {
       body.shopMeta && typeof body.shopMeta === 'object'
         ? (body.shopMeta as Record<string, unknown>)
         : {};
+    const rawShopId = shopMetaRaw.etsyShopId ?? shopMetaRaw.shop_id ?? body.shopId ?? body.shop_id;
+    const rawShopName = shopMetaRaw.shopName ?? shopMetaRaw.shop_name ?? body.shopName ?? body.shop_name;
+
     const shopMeta: ExtensionShopMeta = {
-      etsyShopId: shopMetaRaw.etsyShopId
-        ? toPosInt(shopMetaRaw.etsyShopId, Number.MAX_SAFE_INTEGER)
-        : body.shopId
-          ? toPosInt(body.shopId, Number.MAX_SAFE_INTEGER)
-          : null,
-      shopName:
-        typeof shopMetaRaw.shopName === 'string'
-          ? shopMetaRaw.shopName
-          : typeof body.shopName === 'string'
-            ? body.shopName
-            : null,
+      etsyShopId: rawShopId ? toPosInt(rawShopId, Number.MAX_SAFE_INTEGER) : null,
+      shopName: typeof rawShopName === 'string' && rawShopName.trim() ? rawShopName.trim() : null,
+      shopUrl: typeof shopMetaRaw.shopUrl === 'string' ? safeHttpUrl(shopMetaRaw.shopUrl, '') || null : null,
+      iconUrl: typeof shopMetaRaw.iconUrl === 'string' ? safeHttpUrl(shopMetaRaw.iconUrl, '') || null : null,
       currencyCode: typeof shopMetaRaw.currencyCode === 'string' ? shopMetaRaw.currencyCode : null,
       transactionSoldCount: shopMetaRaw.transactionSoldCount
         ? toPosInt(shopMetaRaw.transactionSoldCount)
@@ -679,6 +701,13 @@ export async function POST(request: NextRequest) {
       listingActiveCount: shopMetaRaw.listingActiveCount
         ? toPosInt(shopMetaRaw.listingActiveCount)
         : null,
+      reviewCount: shopMetaRaw.reviewCount !== undefined && shopMetaRaw.reviewCount !== null
+        ? toPosInt(shopMetaRaw.reviewCount)
+        : null,
+      reviewAverage:
+        shopMetaRaw.reviewAverage !== undefined && Number.isFinite(Number(shopMetaRaw.reviewAverage))
+          ? Math.min(5, Math.max(0, Number(shopMetaRaw.reviewAverage)))
+          : null,
     };
 
     const totals = {
@@ -694,21 +723,37 @@ export async function POST(request: NextRequest) {
     let lastShopName = shopMeta.shopName || 'My Etsy Shop';
     let lastShopId = shopMeta.etsyShopId || null;
 
-    for (const entry of itemsRaw.slice(0, 12)) {
+    for (const entry of itemsRaw.slice(0, 16)) {
       const rec = entry && typeof entry === 'object' ? (entry as Record<string, unknown>) : null;
       if (!rec) continue;
       const cat = String(rec.category || '').trim().toLowerCase() as ExtensionCaptureCategory;
       if (!validCategories.includes(cat)) continue;
+
+      const entryUrlRaw = rec.sourceUrl ?? rec.url;
+      const entrySourceUrl = entryUrlRaw
+        ? safeHttpUrl(
+            typeof entryUrlRaw === 'string' && entryUrlRaw.startsWith('/')
+              ? `https://www.etsy.com${entryUrlRaw}`
+              : entryUrlRaw,
+            ''
+          )
+        : undefined;
 
       const summary = await processExtensionCapture({
         userId: auth.userId,
         category: cat,
         payload: rec.payload,
         shopMeta,
-        sourceUrl: rec.sourceUrl ? safeHttpUrl(rec.sourceUrl, '') : undefined,
+        sourceUrl: entrySourceUrl,
       });
-      lastShopName = summary.shopName || lastShopName;
-      lastShopId = summary.etsyShopId ?? lastShopId;
+      if (summary.shopName && summary.shopName !== 'My Etsy Shop') {
+        lastShopName = summary.shopName;
+        shopMeta.shopName = summary.shopName;
+      }
+      if (summary.etsyShopId) {
+        lastShopId = summary.etsyShopId;
+        shopMeta.etsyShopId = summary.etsyShopId;
+      }
       totals.orders += summary.counts.orders;
       totals.transactions += summary.counts.transactions;
       totals.listings += summary.counts.listings;

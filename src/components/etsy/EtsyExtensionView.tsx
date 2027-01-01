@@ -361,7 +361,7 @@ export function EtsyExtensionView({ locale }: { locale: EtsyCopyLocale }) {
 
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <a
-            href="/api/extension/download?v=3.0.1"
+            href="/api/extension/download?v=3.0.2"
             download="podsypro-chrome-extension-v3.zip"
             className="inline-flex items-center gap-2 rounded-xl bg-[#F1641E] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#D95314]"
           >

@@ -669,6 +669,22 @@ export function EtsySuiteClient({
     }
   }, [activeView, workspace.connection?.id]);
 
+  useEffect(() => {
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin) return;
+      const data = event.data as { type?: string; shopName?: string } | null;
+      if (data && data.type === 'PODSY_EXT_SYNC_COMPLETE') {
+        void Promise.all([refreshStatus(), loadShopSnapshots()]);
+        setSyncing(false);
+        if (data.shopName) {
+          setStatusMessage({ tone: 'success', text: `${data.shopName} senkronize edildi.` });
+        }
+      }
+    };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, []);
+
   async function handleSyncShop() {
     setSyncing(true);
     setStatusMessage(null);
@@ -676,7 +692,25 @@ export function EtsySuiteClient({
       const res = await fetch('/api/etsy/sync-shop', { method: 'POST' });
       const data = (await res.json()) as { ok?: boolean; error?: string };
       if (!res.ok || !data.ok) {
-        setStatusMessage({ tone: 'error', text: data.error || 'Sync failed' });
+        // Fallback: trigger Chrome Extension v3 active shop sync if installed
+        window.postMessage(
+          {
+            type: 'PODSY_EXT_TRIGGER_SHOP_SYNC',
+            shopId: workspace.connection?.etsy_shop_id || null,
+            shopName:
+              workspace.connection?.shop_name && workspace.connection.shop_name !== 'My Etsy Shop'
+                ? workspace.connection.shop_name
+                : null,
+          },
+          window.location.origin
+        );
+        setStatusMessage({
+          tone: 'success',
+          text:
+            uiLocale === 'tr'
+              ? 'Chrome uzantısı üzerinden mağaza senkronizasyonu başlatıldı. Yan panelden ilerlemeyi izleyebilirsiniz.'
+              : 'Triggered shop sync via Chrome Extension. Check the Side Panel for live progress.',
+        });
       } else {
         await Promise.all([refreshStatus(), loadShopSnapshots()]);
         setStatusMessage({ tone: 'success', text: c.banners.connectedToast });

@@ -37,11 +37,37 @@ var FALLBACK_REMOTE_CONFIG = {
     maxPagesPerSync: 2,
     circuitBreakerCooldownMs: DEFAULT_COOLDOWN_MS,
     syncEndpoints: [
-      { key: 'orders', path_template: '/api/v3/ajax/shop/{shopId}/receipts?limit=25&offset=0' },
-      { key: 'listings', path_template: '/api/v3/ajax/shop/{shopId}/listings?state=active&limit=40&offset=0' },
-      { key: 'stats', path_template: '/api/v3/ajax/shop/{shopId}/stats/overview?date_range=last_30' },
-      { key: 'finances', path_template: '/api/v3/ajax/shop/{shopId}/payment-account/ledger-entries?limit=30' },
-      { key: 'reviews', path_template: '/api/v3/ajax/shop/{shopId}/reviews?limit=25' },
+      {
+        key: 'orders',
+        path_template: '/api/v3/ajax/shop/{shopId}/receipts?limit=25&offset=0',
+        fallback_paths: [
+          '/api/v3/ajax/bespoke/shop/{shopId}/orders/search?limit=25&offset=0',
+          '/your/orders/sold?ref=seller-platform-mcnav',
+        ],
+      },
+      {
+        key: 'listings',
+        path_template: '/api/v3/ajax/shop/{shopId}/listings?state=active&limit=40&offset=0',
+        fallback_paths: [
+          '/api/v3/ajax/bespoke/shop/{shopId}/listings/search?state=active&limit=40',
+          '/your/shops/me/tools/listings',
+        ],
+      },
+      {
+        key: 'stats',
+        path_template: '/api/v3/ajax/shop/{shopId}/stats/overview?date_range=last_30',
+        fallback_paths: ['/your/shops/me/stats'],
+      },
+      {
+        key: 'finances',
+        path_template: '/api/v3/ajax/shop/{shopId}/payment-account/ledger-entries?limit=30',
+        fallback_paths: ['/your/shops/me/finances'],
+      },
+      {
+        key: 'reviews',
+        path_template: '/api/v3/ajax/shop/{shopId}/reviews?limit=25',
+        fallback_paths: ['/your/shops/me/reviews'],
+      },
     ],
   },
 };
@@ -214,13 +240,80 @@ function randomJitter(minMs, maxMs) {
   return Math.floor(lo + Math.random() * (hi - lo));
 }
 
-async function getActiveEtsyTab() {
-  var tabs = await chrome.tabs.query({ active: true, currentWindow: true });
-  var active = tabs && tabs[0];
-  if (active && active.url && active.url.indexOf('https://www.etsy.com') === 0) {
-    return active;
+async function getCachedSellerIdentity() {
+  return new Promise(function (resolve) {
+    chrome.storage.local.get(['podsy_seller_identity'], function (data) {
+      var id = data && data.podsy_seller_identity && typeof data.podsy_seller_identity === 'object'
+        ? data.podsy_seller_identity
+        : {};
+      resolve({
+        shopId: typeof id.shopId === 'number' && id.shopId > 1000 ? id.shopId : null,
+        shopName: typeof id.shopName === 'string' && id.shopName && id.shopName !== 'My Etsy Shop' ? id.shopName : null,
+        currencyCode: typeof id.currencyCode === 'string' ? id.currencyCode : null,
+        iconUrl: typeof id.iconUrl === 'string' ? id.iconUrl : null,
+      });
+    });
+  });
+}
+
+async function saveCachedSellerIdentity(partial) {
+  if (!partial || typeof partial !== 'object') return;
+  var prev = await getCachedSellerIdentity();
+  var next = {
+    shopId: (typeof partial.shopId === 'number' && partial.shopId > 1000) ? Math.trunc(partial.shopId) : prev.shopId,
+    shopName: (typeof partial.shopName === 'string' && partial.shopName.trim() && partial.shopName.trim() !== 'My Etsy Shop')
+      ? partial.shopName.trim()
+      : prev.shopName,
+    currencyCode: (typeof partial.currencyCode === 'string' && partial.currencyCode.trim())
+      ? partial.currencyCode.trim().toUpperCase()
+      : prev.currencyCode,
+    iconUrl: (typeof partial.iconUrl === 'string' && partial.iconUrl.indexOf('http') === 0)
+      ? partial.iconUrl
+      : prev.iconUrl,
+  };
+  chrome.storage.local.set({ podsy_seller_identity: next });
+}
+
+async function notifyPodsyTabsSyncComplete(shopName, totals) {
+  try {
+    var tabs = await chrome.tabs.query({});
+    for (var i = 0; i < tabs.length; i++) {
+      var u = tabs[i].url || '';
+      if (
+        tabs[i].id &&
+        (u.indexOf('podsy.pro') !== -1 || u.indexOf('localhost:3000') !== -1 || u.indexOf('.run.app') !== -1)
+      ) {
+        sendTabMessage(tabs[i].id, {
+          type: 'PODSY_SHOP_SYNC_COMPLETE',
+          shopName: shopName || null,
+          totals: totals || {},
+        });
+      }
+    }
+  } catch {
+    // Ignore
   }
+}
+
+async function getActiveEtsyTab(preferSeller) {
+  var activeTabs = await chrome.tabs.query({ active: true, currentWindow: true });
+  var active = activeTabs && activeTabs[0];
+  var isActiveEtsy = Boolean(active && active.url && active.url.indexOf('https://www.etsy.com') === 0);
+  var isActiveSeller = Boolean(isActiveEtsy && active.url.indexOf('https://www.etsy.com/your/') === 0);
+
+  if (isActiveSeller) return active;
+
   var allEtsyTabs = await chrome.tabs.query({ url: 'https://www.etsy.com/*' });
+  if (preferSeller && allEtsyTabs && allEtsyTabs.length > 0) {
+    // Prefer an open Etsy Seller Manager (/your/*) tab first
+    for (var i = 0; i < allEtsyTabs.length; i++) {
+      if (allEtsyTabs[i].url && allEtsyTabs[i].url.indexOf('https://www.etsy.com/your/') === 0) {
+        return allEtsyTabs[i];
+      }
+    }
+  }
+
+  if (isActiveEtsy) return active;
   return allEtsyTabs && allEtsyTabs.length > 0 ? allEtsyTabs[0] : null;
 }
 
@@ -248,6 +341,19 @@ async function handlePassiveCapture(msg) {
   var hash = await computeSha256Hex(hashInput);
   if (!rememberHash(hash)) return;
 
+  var cachedId = await getCachedSellerIdentity();
+  var resolvedShopId = msg.shopId || cachedId.shopId || null;
+  var resolvedShopName = (msg.shopName && msg.shopName !== 'My Etsy Shop') ? msg.shopName : (cachedId.shopName || null);
+  var resolvedCurrency = msg.currencyCode || cachedId.currencyCode || null;
+
+  if (resolvedShopId || resolvedShopName) {
+    void saveCachedSellerIdentity({
+      shopId: resolvedShopId,
+      shopName: resolvedShopName,
+      currencyCode: resolvedCurrency,
+    });
+  }
+
   try {
     var res = await fetch(auth.apiBase + '/api/extension/sync', {
       method: 'POST',
@@ -259,13 +365,34 @@ async function handlePassiveCapture(msg) {
         type: 'passive_network_capture',
         category: msg.category,
         url: msg.url || '',
-        shop_id: msg.shopId || null,
-        shop_name: msg.shopName || null,
+        sourceUrl: msg.url ? ('https://www.etsy.com' + (msg.url.charAt(0) === '/' ? msg.url : '/' + msg.url)) : '',
+        shopId: resolvedShopId,
+        shopName: resolvedShopName,
+        shop_id: resolvedShopId,
+        shop_name: resolvedShopName,
+        shopMeta: {
+          etsyShopId: resolvedShopId,
+          shopName: resolvedShopName,
+          currencyCode: resolvedCurrency,
+        },
         payload: msg.payload,
       }),
     });
 
     if (res.ok) {
+      var resJson = await res.json().catch(function () { return null; });
+      if (resJson && resJson.summary) {
+        if (resJson.summary.shopName && resJson.summary.shopName !== 'My Etsy Shop') {
+          void saveCachedSellerIdentity({
+            shopId: resJson.summary.etsyShopId || resolvedShopId,
+            shopName: resJson.summary.shopName,
+          });
+        }
+        var c = resJson.summary.counts || {};
+        if ((c.orders || 0) + (c.listings || 0) + (c.stats || 0) + (c.finances || 0) + (c.reviews || 0) > 0) {
+          void notifyPodsyTabsSyncComplete(resJson.summary.shopName, c);
+        }
+      }
       sessionPassiveStats.totalCaptures += 1;
       sessionPassiveStats.byCategory[msg.category] =
         (sessionPassiveStats.byCategory[msg.category] || 0) + 1;
@@ -283,6 +410,39 @@ async function handlePassiveCapture(msg) {
 /* -------------------------------------------------------------------------- */
 /* CONTROLLED SINGLE-THREADED ACTIVE SHOP SYNC (WITH JITTER & CIRCUIT BREAKER)*/
 /* -------------------------------------------------------------------------- */
+function mergeShopOverviewMeta(target, payload) {
+  if (!payload || typeof payload !== 'object') return;
+  if (Number(payload.shop_id) > 1000 && !target.etsyShopId) {
+    target.etsyShopId = Math.trunc(Number(payload.shop_id));
+  }
+  if (
+    typeof payload.shop_name === 'string' &&
+    payload.shop_name.trim() &&
+    payload.shop_name.trim() !== 'My Etsy Shop' &&
+    (!target.shopName || target.shopName === 'My Etsy Shop')
+  ) {
+    target.shopName = payload.shop_name.trim();
+  }
+  if (typeof payload.currency_code === 'string' && payload.currency_code.trim() && !target.currencyCode) {
+    target.currencyCode = payload.currency_code.trim().toUpperCase();
+  }
+  if (typeof payload.icon_url === 'string' && payload.icon_url.indexOf('http') === 0 && !target.iconUrl) {
+    target.iconUrl = payload.icon_url;
+  }
+  if (typeof payload.transaction_sold_count === 'number' && payload.transaction_sold_count > 0) {
+    target.transactionSoldCount = Math.max(target.transactionSoldCount || 0, Math.trunc(payload.transaction_sold_count));
+  }
+  if (typeof payload.listing_active_count === 'number' && payload.listing_active_count > 0) {
+    target.listingActiveCount = Math.max(target.listingActiveCount || 0, Math.trunc(payload.listing_active_count));
+  }
+  if (typeof payload.review_count === 'number' && payload.review_count > 0) {
+    target.reviewCount = Math.max(target.reviewCount || 0, Math.trunc(payload.review_count));
+  }
+  if (typeof payload.review_average === 'number' && payload.review_average > 0 && payload.review_average <= 5) {
+    target.reviewAverage = payload.review_average;
+  }
+}
+
 async function runControlledShopSync(requestedShopId, requestedShopName) {
   if (activeSyncRunning) return;
 
@@ -303,16 +463,16 @@ async function runControlledShopSync(requestedShopId, requestedShopName) {
   if (!auth.token) {
     broadcastToExtensionViews({
       type: 'PODSY_SYNC_PROGRESS',
-      progress: { status: 'error', message: 'Not connected to Podsy Pro.' },
+      progress: { status: 'error', message: 'Podsy Pro oturumu bağlı değil. Önce giriş yapın.' },
     });
     return;
   }
 
-  var etsyTab = await getActiveEtsyTab();
+  var etsyTab = await getActiveEtsyTab(true);
   if (!etsyTab || !etsyTab.id) {
     broadcastToExtensionViews({
       type: 'PODSY_SYNC_PROGRESS',
-      progress: { status: 'error', message: 'Open an Etsy.com Seller tab first.' },
+      progress: { status: 'error', message: 'Önce Etsy.com Satıcı Panelini (Shop Manager) bir sekmede açın.' },
     });
     return;
   }
@@ -325,77 +485,227 @@ async function runControlledShopSync(requestedShopId, requestedShopName) {
       ? policy.syncEndpoints
       : FALLBACK_REMOTE_CONFIG.sync_policy.syncEndpoints;
 
-    // Try to detect shopId from active tab if not supplied
-    var shopId = requestedShopId || null;
-    var shopName = requestedShopName || null;
-    if (!shopId || !shopName) {
-      var ctxResp = await sendTabMessage(etsyTab.id, { type: 'GET_PAGE_CONTEXT' });
-      if (ctxResp && ctxResp.context) {
-        shopId = shopId || ctxResp.context.sellerShopId || ctxResp.context.shopId || null;
-        shopName = shopName || ctxResp.context.sellerShopName || ctxResp.context.shopName || null;
+    var cachedId = await getCachedSellerIdentity();
+    var shopMeta = {
+      etsyShopId: (requestedShopId && Number(requestedShopId) > 1000) ? Math.trunc(Number(requestedShopId)) : cachedId.shopId,
+      shopName: (requestedShopName && requestedShopName !== 'My Etsy Shop') ? requestedShopName : cachedId.shopName,
+      currencyCode: cachedId.currencyCode || null,
+      iconUrl: cachedId.iconUrl || null,
+      transactionSoldCount: null,
+      listingActiveCount: null,
+      reviewCount: null,
+      reviewAverage: null,
+    };
+
+    var collectedItems = [];
+    var totalSteps = endpoints.length + 2;
+
+    function triggerCooldown(statusCode) {
+      var cooldownMs = Number(policy.circuitBreakerCooldownMs) || DEFAULT_COOLDOWN_MS;
+      syncCooldownUntil = Date.now() + cooldownMs;
+      chrome.storage.local.set({ podsy_sync_cooldown_until: syncCooldownUntil });
+      broadcastToExtensionViews({
+        type: 'PODSY_SYNC_PROGRESS',
+        progress: {
+          status: 'cooldown',
+          cooldownUntil: syncCooldownUntil,
+          message: 'HTTP ' + statusCode + ' / güvenlik doğrulaması algılandı. 15 dk güvenli bekleme başlatıldı.',
+        },
+      });
+    }
+
+    // STEP 1: Read seller identity from MAIN world + DOM of Etsy tab
+    broadcastToExtensionViews({
+      type: 'PODSY_SYNC_PROGRESS',
+      progress: {
+        status: 'running',
+        step: 1,
+        totalSteps: totalSteps,
+        stepLabel: 'Mağaza kimliği algılanıyor (1/' + totalSteps + ')...',
+      },
+    });
+
+    var idResp = await sendTabMessage(etsyTab.id, { type: 'GET_SELLER_IDENTITY' });
+    if (idResp && idResp.identity) {
+      if (idResp.identity.sellerShopId && !shopMeta.etsyShopId) {
+        shopMeta.etsyShopId = Math.trunc(Number(idResp.identity.sellerShopId));
+      }
+      if (idResp.identity.sellerShopName && !shopMeta.shopName) {
+        shopMeta.shopName = idResp.identity.sellerShopName;
+      }
+      if (idResp.identity.currencyCode && !shopMeta.currencyCode) {
+        shopMeta.currencyCode = idResp.identity.currencyCode;
+      }
+      if (idResp.identity.iconUrl && !shopMeta.iconUrl) {
+        shopMeta.iconUrl = idResp.identity.iconUrl;
       }
     }
 
-    var collectedItems = [];
-    var totalSteps = endpoints.length;
+    // Fallback: fetch /your/shops/me/dashboard to discover real shop_id + shop_name + stats
+    if (!shopMeta.etsyShopId || !shopMeta.shopName) {
+      var dashRes = await sendTabMessage(etsyTab.id, {
+        type: 'CONTROLLED_FETCH_PROXY',
+        path: '/your/shops/me/dashboard',
+      });
+      if (dashRes && dashRes.rateLimited) {
+        triggerCooldown(dashRes.status);
+        return;
+      }
+      if (dashRes && dashRes.ok && dashRes.payload) {
+        mergeShopOverviewMeta(shopMeta, dashRes.payload);
+        collectedItems.push({
+          category: 'shop_overview',
+          sourceUrl: dashRes.finalUrl || 'https://www.etsy.com/your/shops/me/dashboard',
+          payload: dashRes.payload,
+        });
+      }
+      await sleep(randomJitter(policy.minDelayMs, policy.maxDelayMs));
+    }
 
-    // STRICTLY SEQUENTIAL LOOP — NEVER Promise.all!
-    for (var i = 0; i < endpoints.length; i++) {
-      var ep = endpoints[i];
+    // STEP 2: Fetch public shop page /shop/{shopName} for guaranteed KPIs (sales, active listings, reviews, icon, cards)
+    if (shopMeta.shopName) {
       broadcastToExtensionViews({
         type: 'PODSY_SYNC_PROGRESS',
         progress: {
           status: 'running',
-          step: i + 1,
+          step: 2,
           totalSteps: totalSteps,
-          stepLabel: 'Syncing ' + ep.key + ' (' + (i + 1) + '/' + totalSteps + ')...',
+          stepLabel: shopMeta.shopName + ' özet verileri çekiliyor (2/' + totalSteps + ')...',
         },
       });
 
-      var path = String(ep.path_template || '');
-      if (path.indexOf('{shopId}') !== -1) {
-        if (!shopId) {
-          // Skip shopId-templated endpoint safely if shopId not detected yet
-          continue;
-        }
-        path = path.replace('{shopId}', String(shopId));
-      }
-
-      var result = await sendTabMessage(etsyTab.id, {
+      var shopPath = '/shop/' + encodeURIComponent(shopMeta.shopName);
+      var publicShopRes = await sendTabMessage(etsyTab.id, {
         type: 'CONTROLLED_FETCH_PROXY',
-        path: path,
+        path: shopPath,
       });
-
-      if (result && result.rateLimited) {
-        var cooldownMs = Number(policy.circuitBreakerCooldownMs) || DEFAULT_COOLDOWN_MS;
-        syncCooldownUntil = Date.now() + cooldownMs;
-        chrome.storage.local.set({ podsy_sync_cooldown_until: syncCooldownUntil });
-        broadcastToExtensionViews({
-          type: 'PODSY_SYNC_PROGRESS',
-          progress: {
-            status: 'cooldown',
-            cooldownUntil: syncCooldownUntil,
-            message: 'HTTP ' + result.status + ' or challenge detected. Paused for 15 minutes for safety.',
-          },
-        });
+      if (publicShopRes && publicShopRes.rateLimited) {
+        triggerCooldown(publicShopRes.status);
         return;
       }
-
-      if (result && result.ok && result.payload) {
+      if (publicShopRes && publicShopRes.ok && publicShopRes.payload) {
+        mergeShopOverviewMeta(shopMeta, publicShopRes.payload);
         collectedItems.push({
-          category: ep.key,
-          url: path,
-          payload: result.payload,
+          category: 'shop_overview',
+          sourceUrl: 'https://www.etsy.com' + shopPath,
+          payload: publicShopRes.payload,
         });
+        if (Array.isArray(publicShopRes.payload.listings) && publicShopRes.payload.listings.length > 0) {
+          collectedItems.push({
+            category: 'listings',
+            sourceUrl: 'https://www.etsy.com' + shopPath,
+            payload: { listings: publicShopRes.payload.listings },
+          });
+        }
+      }
+      await sleep(randomJitter(policy.minDelayMs, policy.maxDelayMs));
+    }
+
+    // Save discovered identity immediately
+    if (shopMeta.etsyShopId || shopMeta.shopName) {
+      void saveCachedSellerIdentity({
+        shopId: shopMeta.etsyShopId,
+        shopName: shopMeta.shopName,
+        currencyCode: shopMeta.currencyCode,
+        iconUrl: shopMeta.iconUrl,
+      });
+    }
+
+    // STEP 3+: STRICTLY SEQUENTIAL LOOP OVER SELLER ENDPOINTS (WITH FALLBACK PATHS) — NEVER Promise.all!
+    for (var i = 0; i < endpoints.length; i++) {
+      var ep = endpoints[i];
+      var stepNum = i + 3;
+      broadcastToExtensionViews({
+        type: 'PODSY_SYNC_PROGRESS',
+        progress: {
+          status: 'running',
+          step: stepNum,
+          totalSteps: totalSteps,
+          stepLabel: 'Senkronize ediliyor: ' + ep.key + ' (' + stepNum + '/' + totalSteps + ')...',
+        },
+      });
+
+      var candidatePaths = [];
+      if (ep.path_template) {
+        var primaryPath = String(ep.path_template);
+        if (primaryPath.indexOf('{shopId}') !== -1) {
+          if (shopMeta.etsyShopId) {
+            candidatePaths.push(primaryPath.replace('{shopId}', String(shopMeta.etsyShopId)));
+          }
+        } else {
+          candidatePaths.push(primaryPath);
+        }
+      }
+      if (Array.isArray(ep.fallback_paths)) {
+        for (var f = 0; f < ep.fallback_paths.length; f++) {
+          var fp = String(ep.fallback_paths[f] || '');
+          if (!fp) continue;
+          if (fp.indexOf('{shopId}') !== -1) {
+            if (!shopMeta.etsyShopId) continue;
+            fp = fp.replace('{shopId}', String(shopMeta.etsyShopId));
+          }
+          if (fp.indexOf('{shopName}') !== -1) {
+            if (!shopMeta.shopName) continue;
+            fp = fp.replace('{shopName}', encodeURIComponent(shopMeta.shopName));
+          }
+          candidatePaths.push(fp);
+        }
       }
 
-      // Human-like random jitter between 1800ms and 3600ms before next request
-      if (i < endpoints.length - 1) {
+      var fetchedForEndpoint = false;
+      for (var c = 0; c < candidatePaths.length; c++) {
+        var reqPath = candidatePaths[c];
+        var result = await sendTabMessage(etsyTab.id, {
+          type: 'CONTROLLED_FETCH_PROXY',
+          path: reqPath,
+        });
+
+        if (result && result.rateLimited) {
+          triggerCooldown(result.status);
+          return;
+        }
+
+        if (result && result.ok && result.payload) {
+          mergeShopOverviewMeta(shopMeta, result.payload);
+          collectedItems.push({
+            category: ep.key,
+            sourceUrl: result.finalUrl || ('https://www.etsy.com' + reqPath),
+            payload: result.payload,
+          });
+          fetchedForEndpoint = true;
+          break;
+        }
+
+        // Small polite gap before fallback path
+        if (c < candidatePaths.length - 1) {
+          await sleep(1200);
+        }
+      }
+
+      // Human-like random jitter between 1800ms and 3600ms before next endpoint
+      if (i < endpoints.length - 1 && (fetchedForEndpoint || candidatePaths.length > 0)) {
         await sleep(randomJitter(policy.minDelayMs, policy.maxDelayMs));
       }
     }
 
-    if (collectedItems.length > 0) {
+    if (collectedItems.length > 0 || shopMeta.shopName) {
+      if (collectedItems.length === 0 && shopMeta.shopName) {
+        collectedItems.push({
+          category: 'shop_overview',
+          sourceUrl: 'https://www.etsy.com/shop/' + encodeURIComponent(shopMeta.shopName),
+          payload: {
+            shop_id: shopMeta.etsyShopId,
+            shop_name: shopMeta.shopName,
+            currency_code: shopMeta.currencyCode || 'USD',
+            icon_url: shopMeta.iconUrl || null,
+            transaction_sold_count: shopMeta.transactionSoldCount,
+            listing_active_count: shopMeta.listingActiveCount,
+            review_count: shopMeta.reviewCount,
+            review_average: shopMeta.reviewAverage,
+          },
+        });
+      }
+
       var syncRes = await fetch(auth.apiBase + '/api/extension/sync', {
         method: 'POST',
         headers: {
@@ -404,32 +714,56 @@ async function runControlledShopSync(requestedShopId, requestedShopName) {
         },
         body: JSON.stringify({
           type: 'active_shop_sync_batch',
-          shop_id: shopId,
-          shop_name: shopName,
+          shopId: shopMeta.etsyShopId,
+          shopName: shopMeta.shopName,
+          shop_id: shopMeta.etsyShopId,
+          shop_name: shopMeta.shopName,
+          shopMeta: shopMeta,
           items: collectedItems,
         }),
       });
       var syncJson = await syncRes.json().catch(function () {
         return {};
       });
+
+      if (!syncRes.ok || !syncJson.ok) {
+        broadcastToExtensionViews({
+          type: 'PODSY_SYNC_PROGRESS',
+          progress: {
+            status: 'error',
+            message: syncJson.error || ('Podsy Pro sunucusu senkronizasyonu reddetti (HTTP ' + syncRes.status + ').'),
+          },
+        });
+        return;
+      }
+
+      var syncedShop = syncJson.shopName || shopMeta.shopName || 'Mağaza';
+      var totals = syncJson.totals || {};
+      var summaryParts = [];
+      if (totals.orders > 0) summaryParts.push(totals.orders + ' sipariş');
+      if (totals.listings > 0) summaryParts.push(totals.listings + ' ilan');
+      if (shopMeta.transactionSoldCount > 0) summaryParts.push(shopMeta.transactionSoldCount + ' toplam satış');
+      if (totals.reviews > 0) summaryParts.push(totals.reviews + ' yorum');
+      var detailText = summaryParts.length > 0 ? ' (' + summaryParts.join(', ') + ')' : '';
+
+      void notifyPodsyTabsSyncComplete(syncedShop, totals);
+
       broadcastToExtensionViews({
         type: 'PODSY_SYNC_PROGRESS',
         progress: {
           status: 'done',
           step: totalSteps,
           totalSteps: totalSteps,
-          totals: syncJson.totals || {},
-          message: 'Shop sync complete.',
+          totals: totals,
+          message: syncedShop + ' senkronize edildi' + detailText + '.',
         },
       });
     } else {
       broadcastToExtensionViews({
         type: 'PODSY_SYNC_PROGRESS',
         progress: {
-          status: 'done',
-          step: totalSteps,
-          totalSteps: totalSteps,
-          message: 'Sync completed (navigate Etsy Seller Dashboard pages to passively capture additional sections).',
+          status: 'error',
+          message: 'Etsy satıcı mağazası tespit edilemedi. Lütfen etsy.com\'da satıcı hesabınızla giriş yapıp Satıcı Panelini (Shop Manager) açın ve tekrar deneyin.',
         },
       });
     }
@@ -438,7 +772,7 @@ async function runControlledShopSync(requestedShopId, requestedShopName) {
       type: 'PODSY_SYNC_PROGRESS',
       progress: {
         status: 'error',
-        message: err && err.message ? err.message : 'Sync interrupted',
+        message: err && err.message ? err.message : 'Senkronizasyon kesildi.',
       },
     });
   } finally {
@@ -644,6 +978,12 @@ chrome.runtime.onMessage.addListener(function (msg, sender, sendResponse) {
 
   if (msg.type === 'CONTEXT_UPDATED' && msg.context) {
     lastKnownContext = msg.context;
+    if (msg.context.sellerShopId || msg.context.sellerShopName) {
+      void saveCachedSellerIdentity({
+        shopId: msg.context.sellerShopId || null,
+        shopName: msg.context.sellerShopName || null,
+      });
+    }
     broadcastToExtensionViews({ type: 'PODSY_CONTEXT_UPDATE', context: msg.context });
     sendResponse({ ok: true });
     return;

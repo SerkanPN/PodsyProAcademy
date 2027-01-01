@@ -26,7 +26,7 @@
       if (!data || typeof data !== 'object') return;
 
       if (data.type === 'PODSY_EXT_PING') {
-        window.postMessage({ type: 'PODSY_EXT_PING_ACK', version: '3.0.1' }, window.location.origin);
+        window.postMessage({ type: 'PODSY_EXT_PING_ACK', version: '3.0.2' }, window.location.origin);
       } else if (data.type === 'PODSY_EXT_TOKEN_SYNC' && typeof data.token === 'string' && data.token) {
         chrome.runtime.sendMessage(
           {
@@ -35,8 +35,28 @@
             apiBase: typeof data.apiBase === 'string' && data.apiBase ? data.apiBase : window.location.origin,
           },
           function () {
-            window.postMessage({ type: 'PODSY_EXT_CONNECTED', version: '3.0.1' }, window.location.origin);
+            window.postMessage({ type: 'PODSY_EXT_CONNECTED', version: '3.0.2' }, window.location.origin);
           }
+        );
+      } else if (data.type === 'PODSY_EXT_TRIGGER_SHOP_SYNC') {
+        chrome.runtime.sendMessage({
+          type: 'START_SHOP_SYNC',
+          shopId: data.shopId || null,
+          shopName: data.shopName || null,
+        });
+      }
+    });
+
+    chrome.runtime.onMessage.addListener(function (msg) {
+      if (!msg || typeof msg !== 'object') return;
+      if (msg.type === 'PODSY_SHOP_SYNC_COMPLETE') {
+        window.postMessage(
+          {
+            type: 'PODSY_EXT_SYNC_COMPLETE',
+            shopName: msg.shopName || null,
+            totals: msg.totals || {},
+          },
+          window.location.origin
         );
       }
     });
@@ -204,14 +224,54 @@
   /* -------------------------------------------------------------------------- */
   /* 3. DETECT SELLER SHOP ID & NAME                                            */
   /* -------------------------------------------------------------------------- */
+  var cachedSellerIdentity = { sellerShopId: null, sellerShopName: null, currencyCode: null, iconUrl: null };
+  var pendingIdentityRequests = new Map();
+
+  function cleanDetectedShopName(val) {
+    if (typeof val !== 'string') return null;
+    var trimmed = val.trim();
+    if (!trimmed || trimmed.length < 2 || trimmed.length > 100) return null;
+    var lower = trimmed.toLowerCase();
+    if (
+      lower === 'me' ||
+      lower === 'my etsy shop' ||
+      lower === 'shop' ||
+      lower === 'shops' ||
+      lower === 'tools' ||
+      lower === 'dashboard' ||
+      lower === 'orders'
+    ) {
+      return null;
+    }
+    if (!/^[A-Za-z0-9_.\- ]+$/.test(trimmed)) return null;
+    return trimmed;
+  }
+
   function detectSellerShopIdentity() {
-    var shopId = null;
-    var shopName = null;
+    var shopId = cachedSellerIdentity.sellerShopId || null;
+    var shopName = cachedSellerIdentity.sellerShopName || null;
 
     try {
       var pathMatch = window.location.pathname.match(/\/your\/shops\/([^/]+)/i);
-      if (pathMatch && pathMatch[1] && pathMatch[1].toLowerCase() !== 'me') {
-        shopName = decodeURIComponent(pathMatch[1]);
+      if (pathMatch && pathMatch[1]) {
+        var pn = cleanDetectedShopName(decodeURIComponent(pathMatch[1]));
+        if (pn) shopName = pn;
+      }
+
+      // Check /your/shops/{ShopName}/... links in Seller Manager navigation
+      if (!shopName) {
+        var yourLinks = document.querySelectorAll('a[href*="/your/shops/"]');
+        for (var y = 0; y < yourLinks.length; y++) {
+          var yhref = yourLinks[y].getAttribute('href') || '';
+          var ym = yhref.match(/\/your\/shops\/([A-Za-z0-9_-]{2,80})(?:\/|\?|$)/i);
+          if (ym && ym[1]) {
+            var yn = cleanDetectedShopName(decodeURIComponent(ym[1]));
+            if (yn) {
+              shopName = yn;
+              break;
+            }
+          }
+        }
       }
 
       var attrs = (getSelectors().seller_header && getSelectors().seller_header.shop_id_attrs) || ['data-shop-id'];
@@ -219,40 +279,98 @@
         var el = document.querySelector('[' + attrs[i] + ']');
         if (el) {
           var val = Number(el.getAttribute(attrs[i]));
-          if (val > 0) {
+          if (val > 1000) {
             shopId = val;
             break;
           }
         }
       }
 
-      if (!shopName) {
+      if (!shopName && window.location.pathname.indexOf('/your/') === 0) {
         var shopLinks = document.querySelectorAll('a[href*="/shop/"]');
         for (var j = 0; j < shopLinks.length; j++) {
           var href = shopLinks[j].getAttribute('href') || '';
-          var m = href.match(/\/shop\/([A-Za-z0-9_-]+)/);
+          var m = href.match(/\/shop\/([A-Za-z0-9_-]{2,80})(?:\/|\?|$)/i);
           if (m && m[1]) {
-            if (window.location.pathname.indexOf('/your/') === 0) {
-              shopName = m[1];
+            var sn = cleanDetectedShopName(m[1]);
+            if (sn) {
+              shopName = sn;
               break;
             }
           }
         }
       }
 
-      // Check inline JSON scripts for shop_id when in seller dashboard
-      if (!shopId && window.location.pathname.indexOf('/your/') === 0) {
-        var htmlSnippet = document.head ? document.head.innerHTML : '';
-        var idMatch = htmlSnippet.match(/"shop_id"\s*:\s*(\d{4,12})/);
-        if (idMatch && idMatch[1]) {
-          shopId = Number(idMatch[1]);
+      // Scan ALL inline scripts (not just document.head) for shop_id and shop_name on Seller pages
+      if ((!shopId || !shopName) && window.location.pathname.indexOf('/your/') === 0) {
+        var scripts = document.scripts || [];
+        for (var s = 0; s < scripts.length; s++) {
+          var txt = scripts[s].textContent || '';
+          if (!txt || txt.length > 400000) continue;
+          if (!shopId && txt.indexOf('shop_id') !== -1) {
+            var idMatch = txt.match(/"(?:user_shop_id|seller_shop_id|shop_id)"\s*:\s*"?(\d{4,12})"?/);
+            if (idMatch && idMatch[1]) shopId = Number(idMatch[1]);
+          }
+          if (!shopName && txt.indexOf('shop_name') !== -1) {
+            var nameMatch = txt.match(/"(?:user_shop_name|seller_shop_name|shop_name)"\s*:\s*"([A-Za-z0-9_.\- ]{2,80})"/);
+            if (nameMatch && nameMatch[1]) {
+              var cn = cleanDetectedShopName(nameMatch[1]);
+              if (cn) shopName = cn;
+            }
+          }
+          if (shopId && shopName) break;
         }
       }
     } catch {
       // Ignore
     }
 
-    return { sellerShopId: shopId, sellerShopName: shopName };
+    if (shopId) cachedSellerIdentity.sellerShopId = shopId;
+    if (shopName) cachedSellerIdentity.sellerShopName = shopName;
+
+    return {
+      sellerShopId: shopId,
+      sellerShopName: shopName,
+      currencyCode: cachedSellerIdentity.currencyCode || null,
+      iconUrl: cachedSellerIdentity.iconUrl || null,
+    };
+  }
+
+  function queryMainWorldSellerIdentity() {
+    return new Promise(function (resolve) {
+      var domId = detectSellerShopIdentity();
+      var reqId = 'sid_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+      var timer = window.setTimeout(function () {
+        if (pendingIdentityRequests.has(reqId)) {
+          pendingIdentityRequests.delete(reqId);
+          resolve(domId);
+        }
+      }, 1500);
+
+      pendingIdentityRequests.set(reqId, function (mainId) {
+        window.clearTimeout(timer);
+        var merged = {
+          sellerShopId: (mainId && mainId.shopId) || domId.sellerShopId || null,
+          sellerShopName: cleanDetectedShopName(mainId && mainId.shopName) || domId.sellerShopName || null,
+          currencyCode: (mainId && mainId.currencyCode) || domId.currencyCode || null,
+          iconUrl: (mainId && mainId.iconUrl) || domId.iconUrl || null,
+        };
+        if (merged.sellerShopId) cachedSellerIdentity.sellerShopId = merged.sellerShopId;
+        if (merged.sellerShopName) cachedSellerIdentity.sellerShopName = merged.sellerShopName;
+        if (merged.currencyCode) cachedSellerIdentity.currencyCode = merged.currencyCode;
+        if (merged.iconUrl) cachedSellerIdentity.iconUrl = merged.iconUrl;
+        resolve(merged);
+      });
+
+      window.postMessage(
+        {
+          source: 'PODSY_ISOLATED_BRIDGE',
+          type: 'PODSY_READ_SELLER_IDENTITY',
+          requestId: reqId,
+        },
+        ETSY_ORIGIN
+      );
+    });
   }
 
   /* -------------------------------------------------------------------------- */
@@ -733,14 +851,27 @@
 
     if (data.type === 'PODSY_PASSIVE_JSON') {
       var id = detectSellerShopIdentity();
+      var resolvedShopId = data.shopId || id.sellerShopId || null;
+      var resolvedShopName = cleanDetectedShopName(data.shopName) || id.sellerShopName || null;
+      if (resolvedShopId) cachedSellerIdentity.sellerShopId = resolvedShopId;
+      if (resolvedShopName) cachedSellerIdentity.sellerShopName = resolvedShopName;
+      if (data.currencyCode) cachedSellerIdentity.currencyCode = data.currencyCode;
+
       chrome.runtime.sendMessage({
         type: 'PASSIVE_NETWORK_CAPTURE',
         category: data.category,
         url: data.url,
         payload: data.payload,
-        shopId: id.sellerShopId,
-        shopName: id.sellerShopName,
+        shopId: resolvedShopId,
+        shopName: resolvedShopName,
+        currencyCode: data.currencyCode || id.currencyCode || null,
       });
+    } else if (data.type === 'PODSY_SELLER_IDENTITY_RESULT') {
+      var idResolver = pendingIdentityRequests.get(data.requestId);
+      if (idResolver) {
+        pendingIdentityRequests.delete(data.requestId);
+        idResolver(data.identity || {});
+      }
     } else if (data.type === 'PODSY_CONTROLLED_FETCH_RESULT') {
       var resolver = pendingControlledFetches.get(data.requestId);
       if (resolver) {
@@ -756,6 +887,13 @@
     if (msg.type === 'GET_PAGE_CONTEXT') {
       sendResponse({ ok: true, context: buildPageContext() });
       return;
+    }
+
+    if (msg.type === 'GET_SELLER_IDENTITY') {
+      queryMainWorldSellerIdentity().then(function (identity) {
+        sendResponse({ ok: true, identity: identity });
+      });
+      return true;
     }
 
     if (msg.type === 'UPDATE_REMOTE_CONFIG') {

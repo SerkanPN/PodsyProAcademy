@@ -56,8 +56,8 @@ export interface ExtensionRemoteConfig {
 }
 
 const REMOTE_CONFIG: ExtensionRemoteConfig = {
-  version: '3.0.1',
-  updated_at: '2026-06-01T00:00:00Z',
+  version: '3.0.2',
+  updated_at: '2026-06-02T00:00:00Z',
   passive_rules: [
     {
       key: 'orders',
@@ -166,12 +166,18 @@ const REMOTE_CONFIG: ExtensionRemoteConfig = {
       {
         key: 'orders',
         path_template: '/api/v3/ajax/shop/{shopId}/receipts?limit=25&offset=0',
-        fallback_paths: ['/your/orders/sold?ref=seller-platform-mcnav'],
+        fallback_paths: [
+          '/api/v3/ajax/bespoke/shop/{shopId}/orders/search?limit=25&offset=0',
+          '/your/orders/sold?ref=seller-platform-mcnav',
+        ],
       },
       {
         key: 'listings',
         path_template: '/api/v3/ajax/shop/{shopId}/listings?state=active&limit=40&offset=0',
-        fallback_paths: ['/your/shops/me/tools/listings'],
+        fallback_paths: [
+          '/api/v3/ajax/bespoke/shop/{shopId}/listings/search?state=active&limit=40',
+          '/your/shops/me/tools/listings',
+        ],
       },
       {
         key: 'stats',
