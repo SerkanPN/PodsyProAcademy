@@ -8,12 +8,18 @@ import {
   type FullShopSyncResult,
 } from '@/lib/etsy/full-sync.server';
 import { pushToCpanelIngest } from '@/lib/etsy/cpanel-sync.server';
+import {
+  enrichShopFromEtsyOpenApi,
+  type EtsyOpenApiEnrichmentResult,
+} from '@/lib/etsy/extension-api-enrichment.server';
 import type {
   EtsyAiHistoryItem,
   EtsyConnectionSummary,
   EtsyFavoriteItem,
   EtsyPodProviderItem,
   EtsyReceiptItem,
+  EtsyShopListingItem,
+  EtsyShopReviewItem,
 } from '@/lib/types';
 
 export interface EtsySuiteWorkspaceData {
@@ -22,6 +28,8 @@ export interface EtsySuiteWorkspaceData {
   geminiConfigured: boolean;
   connection: EtsyConnectionSummary | null;
   receipts: EtsyReceiptItem[];
+  shopListings: EtsyShopListingItem[];
+  shopReviews: EtsyShopReviewItem[];
   favorites: EtsyFavoriteItem[];
   podProviders: EtsyPodProviderItem[];
   aiHistory: EtsyAiHistoryItem[];
@@ -203,6 +211,7 @@ export async function syncEtsyShopForUser(userId: string, connectionId?: string)
   error?: string;
   syncedReceipts?: number;
   snapshot?: FullShopSyncResult;
+  enrichment?: EtsyOpenApiEnrichmentResult;
   connection?: EtsyConnectionSummary;
 }> {
   if (!isEtsyApiConfigured()) {
@@ -229,8 +238,40 @@ export async function syncEtsyShopForUser(userId: string, connectionId?: string)
 
   const conn = connRow as RawEtsyConnectionRow;
   const accessToken = await refreshEtsyTokenIfNeeded(conn);
+
+  // Extension-connected shops do not use OAuth tokens — enrich directly via public Etsy Open API v3
   if (!accessToken) {
-    return { ok: false, error: 'Etsy authorization expired. Please reconnect your shop.' };
+    const enrichment = await enrichShopFromEtsyOpenApi({
+      userId,
+      connectionId: conn.id,
+      etsyShopId: conn.etsy_shop_id,
+      shopName: conn.shop_name,
+    });
+    const { data: refreshedConn } = await admin
+      .from('etsy_connections')
+      .select(
+        'id, etsy_user_id, etsy_shop_id, shop_name, shop_url, icon_url, currency_code, transaction_sold_count, review_count, review_average, listing_active_count, total_synced_revenue_usd, etsy_connection_status, last_synced_at'
+      )
+      .eq('id', conn.id)
+      .maybeSingle();
+
+    if (!enrichment.enriched) {
+      return {
+        ok: false,
+        error:
+          enrichment.reason ||
+          'Open Etsy Seller Manager and click Sync in the PodsyPro Chrome Extension first.',
+        enrichment,
+        connection: (refreshedConn || undefined) as EtsyConnectionSummary | undefined,
+      };
+    }
+
+    return {
+      ok: true,
+      syncedReceipts: 0,
+      enrichment,
+      connection: (refreshedConn || undefined) as EtsyConnectionSummary | undefined,
+    };
   }
 
   const headers = buildEtsyHeaders(accessToken);
@@ -631,17 +672,61 @@ export async function loadEtsySuiteWorkspace(
       | null;
 
     let receipts: EtsyReceiptItem[] = [];
+    let shopListings: EtsyShopListingItem[] = [];
+    let shopReviews: EtsyShopReviewItem[] = [];
+
     if (!missing && activeConn?.id) {
-      const recRes = await admin
-        .from('etsy_receipts')
-        .select(
-          'id, etsy_receipt_id, status, grandtotal_amount, currency, is_paid, is_shipped, buyer_country_iso, items_count, items_json, receipt_created_at'
-        )
-        .eq('user_id', userId)
-        .eq('etsy_connection_id', activeConn.id)
-        .order('receipt_created_at', { ascending: false })
-        .limit(50);
-      receipts = (recRes.data || []) as EtsyReceiptItem[];
+      const [richRecRes, listingsRes, reviewsRes] = await Promise.all([
+        admin
+          .from('etsy_receipts')
+          .select(
+            'id, etsy_receipt_id, status, grandtotal_amount, subtotal_amount, total_shipping_cost, total_tax_cost, discount_amount, currency, is_paid, is_shipped, buyer_country_iso, buyer_name, city, state, message_from_buyer, is_gift, gift_message, items_count, items_json, receipt_created_at'
+          )
+          .eq('user_id', userId)
+          .eq('etsy_connection_id', activeConn.id)
+          .order('receipt_created_at', { ascending: false })
+          .limit(60),
+        activeConn.etsy_shop_id
+          ? admin
+              .from('etsy_listings_pool')
+              .select(
+                'listing_id, shop_id, title, state, price, currency_code, views, num_favorers, quantity, is_digital, tags, url, image_url, last_seen_at'
+              )
+              .eq('shop_id', activeConn.etsy_shop_id)
+              .order('views', { ascending: false })
+              .limit(60)
+          : Promise.resolve({ data: null, error: null }),
+        admin
+          .from('etsy_shop_reviews')
+          .select(
+            'id, review_key, listing_id, rating, review_text, language, image_url_fullxfull, review_created_at'
+          )
+          .eq('etsy_connection_id', activeConn.id)
+          .order('review_created_at', { ascending: false })
+          .limit(25),
+      ]);
+
+      if (!richRecRes.error && richRecRes.data) {
+        receipts = richRecRes.data as EtsyReceiptItem[];
+      } else {
+        const minRecRes = await admin
+          .from('etsy_receipts')
+          .select(
+            'id, etsy_receipt_id, status, grandtotal_amount, currency, is_paid, is_shipped, buyer_country_iso, items_count, items_json, receipt_created_at'
+          )
+          .eq('user_id', userId)
+          .eq('etsy_connection_id', activeConn.id)
+          .order('receipt_created_at', { ascending: false })
+          .limit(60);
+        receipts = (minRecRes.data || []) as EtsyReceiptItem[];
+      }
+
+      if (!listingsRes.error && Array.isArray(listingsRes.data)) {
+        shopListings = listingsRes.data as EtsyShopListingItem[];
+      }
+      if (!reviewsRes.error && Array.isArray(reviewsRes.data)) {
+        shopReviews = reviewsRes.data as EtsyShopReviewItem[];
+      }
     }
 
     return {
@@ -650,6 +735,8 @@ export async function loadEtsySuiteWorkspace(
       geminiConfigured,
       connection: activeConn,
       receipts,
+      shopListings,
+      shopReviews,
       favorites: (!missing && favRes.data ? favRes.data : []) as EtsyFavoriteItem[],
       podProviders: (!missing && podRes.data ? podRes.data : []) as EtsyPodProviderItem[],
       aiHistory: (!missing && aiRes.data ? aiRes.data : []) as EtsyAiHistoryItem[],
@@ -661,6 +748,8 @@ export async function loadEtsySuiteWorkspace(
       geminiConfigured,
       connection: null,
       receipts: [],
+      shopListings: [],
+      shopReviews: [],
       favorites: [],
       podProviders: [],
       aiHistory: [],

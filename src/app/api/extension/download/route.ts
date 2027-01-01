@@ -125,7 +125,7 @@ export async function GET(request: NextRequest) {
     content: JSON.stringify(
       {
         apiBaseUrl: appOrigin,
-        version: '3.0.2',
+        version: '3.0.3',
         generatedAt: new Date().toISOString(),
       },
       null,

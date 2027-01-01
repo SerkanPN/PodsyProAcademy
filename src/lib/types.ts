@@ -293,19 +293,66 @@ export interface EtsyReceiptItem {
   etsy_receipt_id: number;
   status: string;
   grandtotal_amount: number;
+  subtotal_amount?: number | null;
+  total_shipping_cost?: number | null;
+  total_tax_cost?: number | null;
+  discount_amount?: number | null;
   currency: string;
   is_paid: boolean;
   is_shipped: boolean;
   buyer_country_iso: string | null;
+  buyer_name?: string | null;
+  city?: string | null;
+  state?: string | null;
+  message_from_buyer?: string | null;
+  is_gift?: boolean | null;
+  gift_message?: string | null;
   items_count: number;
   items_json: Array<{
+    transaction_id?: number | null;
     title?: string;
     quantity?: number;
     price?: number;
     sku?: string | null;
     listing_id?: number | null;
+    image_url?: string | null;
+    is_digital?: boolean;
+    variations?: Array<{
+      formatted_name?: string;
+      formatted_value?: string;
+      name?: string;
+      value?: string;
+    }>;
   }>;
   receipt_created_at: string;
+}
+
+export interface EtsyShopListingItem {
+  listing_id: number;
+  shop_id: number | null;
+  title: string;
+  state: string;
+  price: number;
+  currency_code: string;
+  views: number;
+  num_favorers: number;
+  quantity: number;
+  is_digital: boolean;
+  tags: string[];
+  url: string | null;
+  image_url: string | null;
+  last_seen_at?: string | null;
+}
+
+export interface EtsyShopReviewItem {
+  id: string;
+  review_key: string;
+  listing_id: number | null;
+  rating: number;
+  review_text: string | null;
+  language: string | null;
+  image_url_fullxfull: string | null;
+  review_created_at: string | null;
 }
 
 export interface EtsyFavoriteItem {

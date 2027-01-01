@@ -109,16 +109,13 @@ export function EtsyHeader({
               {c.header.connected}
             </button>
           ) : (
-            <a
-              href={`/api/etsy/auth?locale=${locale}&next=${returnRoute}`}
-              className={`hidden whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition sm:inline-flex ${
-                etsyApiConfigured
-                  ? 'bg-[#212121] text-white hover:bg-neutral-800 dark:bg-white dark:text-[#111113]'
-                  : 'pointer-events-none bg-neutral-200 text-neutral-500 dark:bg-white/10 dark:text-neutral-500'
-              }`}
+            <button
+              type="button"
+              onClick={() => onNavigateView('chrome-extension')}
+              className="hidden whitespace-nowrap rounded-full bg-[#F1641E] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[#D95314] sm:inline-flex"
             >
               {c.header.connectShop}
-            </a>
+            </button>
           )}
 
           <button

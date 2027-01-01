@@ -56,8 +56,8 @@ export interface ExtensionRemoteConfig {
 }
 
 const REMOTE_CONFIG: ExtensionRemoteConfig = {
-  version: '3.0.2',
-  updated_at: '2026-06-02T00:00:00Z',
+  version: '3.0.3',
+  updated_at: '2026-06-03T00:00:00Z',
   passive_rules: [
     {
       key: 'orders',
@@ -69,7 +69,7 @@ const REMOTE_CONFIG: ExtensionRemoteConfig = {
         '/your/orders/sold',
       ],
       methods: ['GET', 'POST'],
-      throttle_ms: 4000,
+      throttle_ms: 1200,
     },
     {
       key: 'listings',
@@ -81,7 +81,7 @@ const REMOTE_CONFIG: ExtensionRemoteConfig = {
         '/your/shops/me/tools/listings',
       ],
       methods: ['GET'],
-      throttle_ms: 5000,
+      throttle_ms: 2000,
     },
     {
       key: 'messages',
@@ -92,7 +92,7 @@ const REMOTE_CONFIG: ExtensionRemoteConfig = {
         '/messages/',
       ],
       methods: ['GET'],
-      throttle_ms: 3000,
+      throttle_ms: 1500,
     },
     {
       key: 'stats',
@@ -104,7 +104,7 @@ const REMOTE_CONFIG: ExtensionRemoteConfig = {
         '/traffic',
       ],
       methods: ['GET'],
-      throttle_ms: 10000,
+      throttle_ms: 2500,
     },
     {
       key: 'finances',
@@ -115,7 +115,7 @@ const REMOTE_CONFIG: ExtensionRemoteConfig = {
         '/monthly-statement',
       ],
       methods: ['GET'],
-      throttle_ms: 10000,
+      throttle_ms: 2500,
     },
     {
       key: 'reviews',
@@ -124,7 +124,7 @@ const REMOTE_CONFIG: ExtensionRemoteConfig = {
         '/feedback',
       ],
       methods: ['GET'],
-      throttle_ms: 10000,
+      throttle_ms: 2500,
     },
     {
       key: 'ads',
@@ -135,7 +135,7 @@ const REMOTE_CONFIG: ExtensionRemoteConfig = {
         '/campaigns',
       ],
       methods: ['GET'],
-      throttle_ms: 10000,
+      throttle_ms: 2500,
     },
   ],
   blocked_url_patterns: [
@@ -165,9 +165,9 @@ const REMOTE_CONFIG: ExtensionRemoteConfig = {
     syncEndpoints: [
       {
         key: 'orders',
-        path_template: '/api/v3/ajax/shop/{shopId}/receipts?limit=25&offset=0',
+        path_template: '/api/v3/ajax/shop/{shopId}/receipts?limit=50&offset=0&include_transactions=true',
         fallback_paths: [
-          '/api/v3/ajax/bespoke/shop/{shopId}/orders/search?limit=25&offset=0',
+          '/api/v3/ajax/bespoke/shop/{shopId}/orders/search?limit=50&offset=0',
           '/your/orders/sold?ref=seller-platform-mcnav',
         ],
       },

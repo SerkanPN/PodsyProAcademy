@@ -47,7 +47,6 @@ export function EtsyListingPublishView({
   const [publishError, setPublishError] = useState<string | null>(null);
   const [needsWriteScope, setNeedsWriteScope] = useState(false);
 
-  const authHref = `/api/etsy/auth?locale=${locale}&next=${returnRoute}`;
   const tagsString = draft.tags.join(', ');
 
   async function handleGenerateSeo() {
@@ -423,37 +422,60 @@ export function EtsyListingPublishView({
           )}
 
           {needsWriteScope && (
-            <a
-              href={authHref}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-amber-600 px-5 py-2.5 text-xs font-bold text-white transition hover:bg-amber-700"
-            >
-              <Store className="h-4 w-4" />
-              <span>{c.reauthWriteBtn}</span>
-            </a>
+            <div className="space-y-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+              <p className="font-medium">{c.reauthWriteBtn}</p>
+              <div className="flex flex-wrap gap-2">
+                <a
+                  href="https://www.etsy.com/your/shops/me/tools/listings/create"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#F1641E] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#D95314]"
+                >
+                  <ExternalLink className="h-3.5 w-3.5" />
+                  <span>{c.viewOnEtsyBtn}</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={() => onNavigateView('chrome-extension')}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-full border border-amber-400 px-3.5 py-2 text-xs font-semibold text-amber-900 transition hover:bg-amber-100 dark:border-amber-400/40 dark:text-amber-100 dark:hover:bg-amber-500/20"
+                >
+                  <Store className="h-3.5 w-3.5" />
+                  <span>Chrome Extension</span>
+                </button>
+              </div>
+            </div>
           )}
 
           {!isConnected ? (
-            <a
-              href={authHref}
-              className={`inline-flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-xs font-bold text-white transition ${
-                etsyApiConfigured
-                  ? 'bg-[#F1641E] hover:bg-[#D95314]'
-                  : 'pointer-events-none bg-neutral-400 dark:bg-neutral-700'
-              }`}
+            <button
+              type="button"
+              onClick={() => onNavigateView('chrome-extension')}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#F1641E] px-5 py-3 text-xs font-bold text-white transition hover:bg-[#D95314]"
             >
               <Store className="h-4 w-4" />
               <span>{c.connectFirstBtn}</span>
-            </a>
-          ) : (
-            <button
-              type="button"
-              onClick={handlePublish}
-              disabled={publishing || !draft.title.trim() || draft.description.trim().length < 20}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#F1641E] px-5 py-3 text-xs font-bold text-white transition hover:bg-[#D95314] disabled:opacity-50"
-            >
-              <Rocket className="h-4 w-4" />
-              <span>{publishing ? c.publishingBtn : c.publishBtn}</span>
             </button>
+          ) : (
+            <div className="space-y-2">
+              <button
+                type="button"
+                onClick={handlePublish}
+                disabled={publishing || !draft.title.trim() || draft.description.trim().length < 20}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#F1641E] px-5 py-3 text-xs font-bold text-white transition hover:bg-[#D95314] disabled:opacity-50"
+              >
+                <Rocket className="h-4 w-4" />
+                <span>{publishing ? c.publishingBtn : c.publishBtn}</span>
+              </button>
+              <a
+                href="https://www.etsy.com/your/shops/me/tools/listings/create"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-neutral-200 px-4 py-2 text-xs font-semibold text-neutral-700 transition hover:border-[#F1641E] hover:text-[#F1641E] dark:border-white/10 dark:text-neutral-200"
+              >
+                <ExternalLink className="h-3.5 w-3.5" />
+                <span>{c.viewOnEtsyBtn}</span>
+              </a>
+            </div>
           )}
         </div>
       </div>

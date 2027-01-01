@@ -26,7 +26,7 @@
       if (!data || typeof data !== 'object') return;
 
       if (data.type === 'PODSY_EXT_PING') {
-        window.postMessage({ type: 'PODSY_EXT_PING_ACK', version: '3.0.2' }, window.location.origin);
+        window.postMessage({ type: 'PODSY_EXT_PING_ACK', version: '3.0.3' }, window.location.origin);
       } else if (data.type === 'PODSY_EXT_TOKEN_SYNC' && typeof data.token === 'string' && data.token) {
         chrome.runtime.sendMessage(
           {
@@ -35,7 +35,7 @@
             apiBase: typeof data.apiBase === 'string' && data.apiBase ? data.apiBase : window.location.origin,
           },
           function () {
-            window.postMessage({ type: 'PODSY_EXT_CONNECTED', version: '3.0.2' }, window.location.origin);
+            window.postMessage({ type: 'PODSY_EXT_CONNECTED', version: '3.0.3' }, window.location.origin);
           }
         );
       } else if (data.type === 'PODSY_EXT_TRIGGER_SHOP_SYNC') {
@@ -226,6 +226,7 @@
   /* -------------------------------------------------------------------------- */
   var cachedSellerIdentity = { sellerShopId: null, sellerShopName: null, currencyCode: null, iconUrl: null };
   var pendingIdentityRequests = new Map();
+  var pendingPageStateRequests = new Map();
 
   function cleanDetectedShopName(val) {
     if (typeof val !== 'string') return null;
@@ -872,6 +873,12 @@
         pendingIdentityRequests.delete(data.requestId);
         idResolver(data.identity || {});
       }
+    } else if (data.type === 'PODSY_PAGE_STATE_RESULT') {
+      var psResolver = pendingPageStateRequests.get(data.requestId);
+      if (psResolver) {
+        pendingPageStateRequests.delete(data.requestId);
+        psResolver(data.state || { items: [] });
+      }
     } else if (data.type === 'PODSY_CONTROLLED_FETCH_RESULT') {
       var resolver = pendingControlledFetches.get(data.requestId);
       if (resolver) {
@@ -893,6 +900,29 @@
       queryMainWorldSellerIdentity().then(function (identity) {
         sendResponse({ ok: true, identity: identity });
       });
+      return true;
+    }
+
+    if (msg.type === 'EXTRACT_PAGE_STATE') {
+      var psReqId = 'ps_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+      var psTimer = window.setTimeout(function () {
+        if (pendingPageStateRequests.has(psReqId)) {
+          pendingPageStateRequests.delete(psReqId);
+          sendResponse({ ok: false, state: { items: [] } });
+        }
+      }, 3000);
+      pendingPageStateRequests.set(psReqId, function (extracted) {
+        window.clearTimeout(psTimer);
+        sendResponse({ ok: true, state: extracted });
+      });
+      window.postMessage(
+        {
+          source: 'PODSY_ISOLATED_BRIDGE',
+          type: 'PODSY_EXTRACT_PAGE_STATE',
+          requestId: psReqId,
+        },
+        ETSY_ORIGIN
+      );
       return true;
     }
 

@@ -34,11 +34,31 @@ interface WorkspaceResponse {
     status: string;
     grandtotal_amount: number;
     currency: string;
+    is_paid?: boolean;
     is_shipped: boolean;
+    buyer_name?: string | null;
+    city?: string | null;
     buyer_country_iso?: string | null;
+    message_from_buyer?: string | null;
     items_count: number;
-    items_json?: Array<{ title?: string; quantity?: number; variations?: unknown[] }>;
+    items_json?: Array<{
+      title?: string;
+      quantity?: number;
+      price?: number;
+      image_url?: string | null;
+      variations?: Array<{ formatted_name?: string; formatted_value?: string }>;
+    }>;
     receipt_created_at: string;
+  }>;
+  shopListings?: Array<{
+    listing_id: number;
+    title: string;
+    price: number;
+    currency_code: string;
+    views: number;
+    num_favorers: number;
+    image_url?: string | null;
+    url?: string | null;
   }>;
   podProviders?: Array<{
     id: string;
@@ -46,6 +66,19 @@ interface WorkspaceResponse {
     shop_label?: string | null;
     is_active: boolean;
   }>;
+}
+
+function fmtCurr(amount: number, currencyCode?: string | null): string {
+  const code = (currencyCode || 'USD').toUpperCase();
+  try {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: code,
+      maximumFractionDigits: code === 'IDR' || code === 'JPY' ? 0 : 2,
+    }).format(amount);
+  } catch {
+    return `${code} ${amount.toFixed(2)}`;
+  }
 }
 
 interface SnapshotRow {
@@ -111,6 +144,7 @@ export function MyShopTab({
 
   const conn = workspace?.connection;
   const receipts = workspace?.receipts || [];
+  const shopListings = workspace?.shopListings || [];
   const podProviders = workspace?.podProviders || [];
 
   if (!conn) {
@@ -155,7 +189,8 @@ export function MyShopTab({
                 {conn.shop_name}
               </h2>
               <span className="inline-block rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
-                {conn.connection_source === 'extension' ? t.sourceExtension : t.sourceOauth}
+                {conn.connection_source === 'extension' ? t.sourceExtension : t.sourceOauth} ·{' '}
+                {(conn.currency_code || 'USD').toUpperCase()}
               </span>
             </div>
           </div>
@@ -184,12 +219,17 @@ export function MyShopTab({
                 : '—'
             }
           />
-          <KpiBox
-            label={t.revenue}
-            value={`$${Number(conn.total_synced_revenue_usd || 0).toLocaleString(undefined, {
-              maximumFractionDigits: 0,
-            })}`}
-          />
+          {(() => {
+            const shopCurr = (conn.currency_code || 'USD').toUpperCase();
+            const nativeSum = receipts
+              .filter((r) => r.is_paid !== false && (r.currency || shopCurr).toUpperCase() === shopCurr)
+              .reduce((s, r) => s + Number(r.grandtotal_amount || 0), 0);
+            const revVal =
+              nativeSum > 0
+                ? fmtCurr(nativeSum, shopCurr)
+                : fmtCurr(Number(conn.total_synced_revenue_usd || 0), 'USD');
+            return <KpiBox label={t.revenue} value={revVal} />;
+          })()}
         </div>
 
         <div className="mt-3 flex gap-2">
@@ -221,9 +261,11 @@ export function MyShopTab({
         {receipts.length === 0 ? (
           <p className="mt-2 text-xs text-neutral-500 dark:text-neutral-400">{t.noOrders}</p>
         ) : (
-          <div className="mt-2 max-h-56 space-y-1.5 overflow-y-auto">
+          <div className="mt-2 max-h-64 space-y-2 overflow-y-auto">
             {receipts.slice(0, 15).map((r) => {
-              const firstTitle = r.items_json?.[0]?.title || `Order #${r.etsy_receipt_id}`;
+              const items = Array.isArray(r.items_json) ? r.items_json : [];
+              const firstTitle = items[0]?.title || `Order #${r.etsy_receipt_id}`;
+              const loc = [r.city, r.buyer_country_iso].filter(Boolean).join(', ');
               return (
                 <div
                   key={r.id || r.etsy_receipt_id}
@@ -232,18 +274,25 @@ export function MyShopTab({
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-mono text-[11px] font-bold text-[#212121] dark:text-white">
                       #{r.etsy_receipt_id}
+                      {r.buyer_name ? ` · ${r.buyer_name}` : ''}
                     </span>
                     <span className="font-mono text-xs font-extrabold text-emerald-600 dark:text-emerald-400">
-                      ${Number(r.grandtotal_amount || 0).toFixed(2)}
+                      {fmtCurr(Number(r.grandtotal_amount || 0), r.currency || conn.currency_code)}
                     </span>
                   </div>
-                  <p className="mt-0.5 truncate text-[11px] text-neutral-600 dark:text-neutral-300">
+                  <p className="mt-0.5 truncate text-[11px] text-neutral-700 dark:text-neutral-200">
                     {firstTitle}
+                    {items.length > 1 ? ` (+${items.length - 1})` : ''}
                   </p>
+                  {r.message_from_buyer && (
+                    <p className="mt-1 truncate rounded bg-white/80 px-1.5 py-0.5 text-[10px] text-neutral-600 dark:bg-black/30 dark:text-neutral-300">
+                      “{r.message_from_buyer}”
+                    </p>
+                  )}
                   <div className="mt-1 flex items-center justify-between text-[10px] text-neutral-500">
                     <span>
                       {r.is_shipped ? 'Shipped' : r.status}
-                      {r.buyer_country_iso ? ` · ${r.buyer_country_iso}` : ''}
+                      {loc ? ` · ${loc}` : ''}
                     </span>
                     <span>{new Date(r.receipt_created_at).toLocaleDateString()}</span>
                   </div>
@@ -253,6 +302,47 @@ export function MyShopTab({
           </div>
         )}
       </div>
+
+      {/* Synced Shop Listings */}
+      {shopListings.length > 0 && (
+        <div className="rounded-xl border border-neutral-200 bg-white p-3.5 dark:border-white/10 dark:bg-[#151518]">
+          <div className="flex items-center justify-between gap-1.5 text-xs font-bold text-[#212121] dark:text-white">
+            <span className="flex items-center gap-1.5">
+              <Store className="h-3.5 w-3.5 text-[#F1641E]" />
+              {t.activeListings} ({shopListings.length})
+            </span>
+          </div>
+          <div className="mt-2 max-h-48 space-y-1.5 overflow-y-auto">
+            {shopListings.slice(0, 12).map((l) => (
+              <button
+                key={l.listing_id}
+                type="button"
+                onClick={() =>
+                  onOpenExternalUrl(l.url || `https://www.etsy.com/listing/${l.listing_id}`)
+                }
+                className="flex w-full items-center gap-2 rounded-lg border border-neutral-100 bg-neutral-50 p-2 text-left transition hover:border-[#F1641E]/40 dark:border-white/5 dark:bg-white/[0.04]"
+              >
+                {l.image_url && (
+                  <img
+                    src={l.image_url}
+                    alt=""
+                    className="h-8 w-8 shrink-0 rounded object-cover"
+                  />
+                )}
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[11px] font-semibold text-[#212121] dark:text-white">
+                    {l.title}
+                  </p>
+                  <p className="font-mono text-[10px] text-neutral-500">
+                    {fmtCurr(Number(l.price || 0), l.currency_code || conn.currency_code)} ·{' '}
+                    {l.views} views · {l.num_favorers} fav
+                  </p>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Daily Snapshots */}
       {snapshots.length > 0 && (

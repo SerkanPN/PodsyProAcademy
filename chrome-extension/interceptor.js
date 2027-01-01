@@ -1,13 +1,13 @@
 /**
- * Podsy Pro v3.0.2 — MAIN World Passive Network Interceptor, Seller Identity & Controlled Fetch Bridge
+ * Podsy Pro v3.0.3 — MAIN World Deep Passive JSON Interceptor, Live Seller State Extractor & Controlled Fetch Bridge
  *
  * Security & Stability Guarantees:
- * 1. Strictly passive observation of Etsy's own JSON XHR/fetch responses.
+ * 1. Strictly passive observation of Etsy's own JSON XHR/fetch responses across /api/v3/ajax/*.
  * 2. Never captures banking, payout, card, password, security, tax, or identity URLs.
- * 3. Every hook is wrapped in try/catch so Etsy's page scripts can never break.
- * 4. Controlled fetch proxy accepts ONLY relative Etsy paths (/api/, /your/, /shop/),
- *    attaches Etsy's own page CSRF token, extracts structured data from both JSON and HTML
- *    fallback pages, and immediately flags HTTP 403/429 or CAPTCHA challenges for cooldown.
+ * 3. Per-endpoint (category + pathname) throttling so count endpoints NEVER block full data lists!
+ * 4. Every hook is wrapped in try/catch so Etsy's page scripts can never break.
+ * 5. Controlled fetch proxy accepts ONLY relative Etsy paths (/api/, /your/, /shop/),
+ *    attaches Etsy's own page CSRF token, and immediately flags HTTP 429 or CAPTCHA challenges.
  */
 (function initPodsyMainInterceptor() {
   'use strict';
@@ -16,7 +16,7 @@
   window.__PODSY_INTERCEPTOR_V3__ = true;
 
   var ETSY_ORIGIN = 'https://www.etsy.com';
-  var MAX_PAYLOAD_BYTES = 1_500_000;
+  var MAX_PAYLOAD_BYTES = 2_000_000;
 
   var DEFAULT_BLOCKED_PATTERNS = [
     '/bank',
@@ -43,43 +43,43 @@
       key: 'messages',
       url_patterns: ['/conversations', '/messages/', '/member/conversations'],
       methods: ['GET'],
-      throttle_ms: 3000,
+      throttle_ms: 1500,
     },
     {
       key: 'orders',
-      url_patterns: ['/receipts', '/orders/search', '/your/orders/sold', '/specs/order', '/order-list'],
+      url_patterns: ['/receipts', '/orders/', '/orders?', '/your/orders/sold', '/specs/order', '/order-list', '/sold-orders', '/fulfillment'],
       methods: ['GET', 'POST'],
-      throttle_ms: 4000,
+      throttle_ms: 1200,
     },
     {
       key: 'listings',
-      url_patterns: ['/listings/manager', '/listings/search', '/listings/active', '/tools/listings', '/listings?'],
-      methods: ['GET'],
-      throttle_ms: 5000,
+      url_patterns: ['/listings/manager', '/listings/search', '/listings/active', '/tools/listings', '/listings?', '/shop-listings'],
+      methods: ['GET', 'POST'],
+      throttle_ms: 1500,
     },
     {
       key: 'finances',
-      url_patterns: ['/finances/ledger', '/payment-account', '/ledger-entries', '/monthly-statement'],
+      url_patterns: ['/finances/ledger', '/payment-account', '/ledger-entries', '/monthly-statement', '/finances/'],
       methods: ['GET'],
-      throttle_ms: 10000,
+      throttle_ms: 2500,
     },
     {
       key: 'ads',
       url_patterns: ['/advertising/', '/promoted-listings', '/etsy-ads', '/campaigns'],
       methods: ['GET'],
-      throttle_ms: 10000,
+      throttle_ms: 2500,
     },
     {
       key: 'reviews',
       url_patterns: ['/reviews', '/feedback'],
       methods: ['GET'],
-      throttle_ms: 10000,
+      throttle_ms: 2500,
     },
     {
       key: 'stats',
-      url_patterns: ['/stats/', '/shop-stats', '/dashboard/stats', '/traffic'],
+      url_patterns: ['/stats/', '/shop-stats', '/dashboard/stats', '/traffic', '/analytics'],
       methods: ['GET'],
-      throttle_ms: 10000,
+      throttle_ms: 2500,
     },
   ];
 
@@ -185,11 +185,11 @@
       }
       return;
     }
-    if (obj.shop_id || obj.shopId || obj.seller_shop_id) {
-      rememberIdentity({ shopId: obj.shop_id || obj.shopId || obj.seller_shop_id });
+    if (obj.shop_id || obj.shopId || obj.seller_shop_id || obj.user_shop_id) {
+      rememberIdentity({ shopId: obj.shop_id || obj.shopId || obj.seller_shop_id || obj.user_shop_id });
     }
-    if (obj.shop_name || obj.shopName) {
-      rememberIdentity({ shopName: obj.shop_name || obj.shopName });
+    if (obj.shop_name || obj.shopName || obj.seller_shop_name || obj.user_shop_name) {
+      rememberIdentity({ shopName: obj.shop_name || obj.shopName || obj.seller_shop_name || obj.user_shop_name });
     }
     if (obj.currency_code || obj.shop_currency) {
       rememberIdentity({ currencyCode: obj.currency_code || obj.shop_currency });
@@ -228,7 +228,6 @@
     try {
       extractIdentityFromUrl(window.location.href);
 
-      // 1. Inspect window.Etsy.Context.data (Etsy's primary global state in MAIN world)
       if (window.Etsy && window.Etsy.Context && window.Etsy.Context.data) {
         var ctx = window.Etsy.Context.data;
         scanObjectForShopIdentity(ctx, 0);
@@ -243,12 +242,10 @@
         }
       }
 
-      // 2. Inspect window.__INITIAL_STATE__ or window.Etsy.initialData if present
       if (window.__INITIAL_STATE__) {
         scanObjectForShopIdentity(window.__INITIAL_STATE__, 0);
       }
 
-      // 3. Scan DOM seller navigation links (/your/shops/{ShopName}/...)
       var yourLinks = document.querySelectorAll('a[href*="/your/shops/"]');
       for (var i = 0; i < yourLinks.length; i++) {
         var href = yourLinks[i].getAttribute('href') || '';
@@ -259,7 +256,6 @@
         }
       }
 
-      // 4. On /your/* pages, check sidebar/header shop link (/shop/{ShopName}) & inline scripts
       if (window.location.pathname.indexOf('/your/') === 0) {
         var shopLinks = document.querySelectorAll('a[href*="/shop/"]');
         for (var j = 0; j < shopLinks.length; j++) {
@@ -271,7 +267,6 @@
           }
         }
 
-        // Scan inline scripts for shop_id and shop_name
         var scripts = document.scripts || [];
         for (var s = 0; s < scripts.length; s++) {
           var txt = scripts[s].textContent || '';
@@ -304,7 +299,11 @@
     var cleaned = String(raw).replace(/[^0-9.,]/g, '');
     if (!cleaned) return 0;
     if (cleaned.indexOf(',') !== -1 && cleaned.indexOf('.') !== -1) {
-      cleaned = cleaned.replace(/,/g, '');
+      if (cleaned.lastIndexOf(',') > cleaned.lastIndexOf('.')) {
+        cleaned = cleaned.replace(/\./g, '').replace(',', '.');
+      } else {
+        cleaned = cleaned.replace(/,/g, '');
+      }
     } else if (cleaned.indexOf(',') !== -1 && cleaned.split(',')[1] && cleaned.split(',')[1].length === 3) {
       cleaned = cleaned.replace(/,/g, '');
     } else if (cleaned.indexOf(',') !== -1) {
@@ -312,6 +311,218 @@
     }
     var n = Number(cleaned);
     return isFinite(n) ? n : 0;
+  }
+
+  function detectCurrencyFromMoneyText(raw) {
+    var s = String(raw || '');
+    if (s.indexOf('TRY') !== -1 || s.indexOf('₺') !== -1 || s.indexOf('TL') !== -1) return 'TRY';
+    if (s.indexOf('EUR') !== -1 || s.indexOf('€') !== -1) return 'EUR';
+    if (s.indexOf('GBP') !== -1 || s.indexOf('£') !== -1) return 'GBP';
+    if (s.indexOf('CAD') !== -1 || s.indexOf('CA$') !== -1) return 'CAD';
+    if (s.indexOf('AUD') !== -1 || s.indexOf('A$') !== -1) return 'AUD';
+    if (s.indexOf('IDR') !== -1 || s.indexOf('Rp') !== -1) return 'IDR';
+    if (s.indexOf('USD') !== -1 || s.indexOf('$') !== -1) return 'USD';
+    return null;
+  }
+
+  /**
+   * Deeply extracts live Seller Manager orders/listings/stats directly from
+   * window.Etsy.Context.data, inline JSON scripts, and Orders DOM on /your/*.
+   */
+  function extractLivePageState() {
+    var identity = readMainWorldSellerIdentity();
+    var captured = [];
+
+    try {
+      // 1. Inspect window.Etsy.Context.data & window.__INITIAL_STATE__ for full raw JSON collections
+      var roots = [];
+      if (window.Etsy && window.Etsy.Context && window.Etsy.Context.data) {
+        roots.push(window.Etsy.Context.data);
+      }
+      if (window.__INITIAL_STATE__) {
+        roots.push(window.__INITIAL_STATE__);
+      }
+
+      // Also parse <script type="application/json"> tags (Etsy Seller Manager embeds order/listing JSON here!)
+      var jsonScripts = document.querySelectorAll('script[type="application/json"]');
+      for (var js = 0; js < jsonScripts.length; js++) {
+        var rawTxt = jsonScripts[js].textContent || '';
+        if (!rawTxt || rawTxt.length > 1_200_000) continue;
+        try {
+          var parsedJson = JSON.parse(rawTxt);
+          if (parsedJson && typeof parsedJson === 'object') {
+            roots.push(parsedJson);
+          }
+        } catch {
+          // Ignore malformed script json
+        }
+      }
+
+      for (var r = 0; r < roots.length; r++) {
+        var rootObj = roots[r];
+        scanObjectForShopIdentity(rootObj, 0);
+        var serialized = '';
+        try {
+          serialized = JSON.stringify(rootObj);
+        } catch {
+          continue;
+        }
+        if (!serialized || serialized.length > MAX_PAYLOAD_BYTES) continue;
+
+        if (
+          serialized.indexOf('"receipt_id"') !== -1 ||
+          serialized.indexOf('"seller_orders"') !== -1 ||
+          serialized.indexOf('"order_id"') !== -1
+        ) {
+          captured.push({
+            category: 'orders',
+            sourceUrl: window.location.href,
+            payload: JSON.parse(serialized),
+          });
+        }
+        if (serialized.indexOf('"listing_id"') !== -1 && window.location.pathname.indexOf('/listings') !== -1) {
+          captured.push({
+            category: 'listings',
+            sourceUrl: window.location.href,
+            payload: JSON.parse(serialized),
+          });
+        }
+        if (
+          (serialized.indexOf('"total_views"') !== -1 || serialized.indexOf('"visits"') !== -1) &&
+          (window.location.pathname.indexOf('/stats') !== -1 || window.location.pathname.indexOf('/dashboard') !== -1)
+        ) {
+          captured.push({
+            category: 'stats',
+            sourceUrl: window.location.href,
+            payload: JSON.parse(serialized),
+          });
+        }
+        if (serialized.indexOf('"ledger_entries"') !== -1 || serialized.indexOf('"entry_id"') !== -1) {
+          captured.push({
+            category: 'finances',
+            sourceUrl: window.location.href,
+            payload: JSON.parse(serialized),
+          });
+        }
+      }
+
+      // 2. Rich DOM extraction on /your/orders/* (if orders are rendered in DOM)
+      if (window.location.pathname.indexOf('/your/orders') === 0) {
+        var domOrders = extractDetailedOrdersFromDom(document, identity.currencyCode);
+        if (domOrders.length > 0) {
+          captured.push({
+            category: 'orders',
+            sourceUrl: window.location.href,
+            payload: { orders: domOrders, _source: 'seller_orders_dom' },
+          });
+        }
+      }
+    } catch {
+      // Non-blocking
+    }
+
+    return {
+      identity: readMainWorldSellerIdentity(),
+      url: window.location.href,
+      items: captured,
+    };
+  }
+
+  function extractDetailedOrdersFromDom(doc, fallbackCurrency) {
+    var orders = [];
+    var seen = Object.create(null);
+    try {
+      // Find containers that hold an individual order / receipt
+      var orderContainers = doc.querySelectorAll(
+        '[data-receipt-id], [data-order-id], [data-test-id*="order-row"], .panel-body-row, .flag-body, article'
+      );
+
+      for (var i = 0; i < orderContainers.length && orders.length < 50; i++) {
+        var el = orderContainers[i];
+        var rawId =
+          el.getAttribute('data-receipt-id') ||
+          el.getAttribute('data-order-id') ||
+          '';
+
+        if (!rawId) {
+          var receiptLink = el.querySelector('a[href*="/your/orders/sold/"], a[href*="order_id="], a[href*="/receipt/"]');
+          if (receiptLink) {
+            var hm = (receiptLink.getAttribute('href') || '').match(/(\d{8,14})/);
+            if (hm && hm[1]) rawId = hm[1];
+          }
+        }
+        if (!rawId) {
+          var txtIdM = (el.textContent || '').match(/#(\d{8,14})\b/);
+          if (txtIdM && txtIdM[1]) rawId = txtIdM[1];
+        }
+
+        var receiptId = Number(rawId);
+        if (!receiptId || receiptId < 1000000 || seen[receiptId]) continue;
+
+        var fullText = (el.textContent || '').replace(/\s+/g, ' ').trim();
+        // Skip container if it's a huge wrapper holding multiple orders
+        var allIdsInEl = fullText.match(/#\d{8,14}\b/g) || [];
+        if (allIdsInEl.length > 2) continue;
+
+        seen[receiptId] = true;
+
+        // Extract money total + currency
+        var moneyMatch = fullText.match(/(?:US\$|CA\$|A\$|€|£|₺|Rp|\$|USD|EUR|GBP|TRY|IDR)\s?[\d.,]+|[\d.,]+\s?(?:USD|EUR|GBP|TRY|TL|IDR)/i);
+        var grandTotal = moneyMatch ? parseNumberStr(moneyMatch[0]) : 0;
+        var currency = (moneyMatch ? detectCurrencyFromMoneyText(moneyMatch[0]) : null) || fallbackCurrency || null;
+
+        // Extract buyer name
+        var buyerEl = el.querySelector('a[href*="/people/"], [data-test-id*="buyer"], .buyer-name, strong, h3, h4');
+        var buyerName = buyerEl ? (buyerEl.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 120) : '';
+        if (buyerName && /^#?\d+$/.test(buyerName)) buyerName = '';
+
+        // Extract listing items inside order card
+        var items = [];
+        var itemLinks = el.querySelectorAll('a[href*="/listing/"]');
+        var seenLids = Object.create(null);
+        for (var j = 0; j < itemLinks.length; j++) {
+          var lhref = itemLinks[j].getAttribute('href') || '';
+          var lm = lhref.match(/\/listing\/(\d{6,14})/);
+          var lid = lm ? Number(lm[1]) : 0;
+          var title = (itemLinks[j].textContent || '').replace(/\s+/g, ' ').trim();
+          if (!title || (lid && seenLids[lid])) continue;
+          if (lid) seenLids[lid] = true;
+          var qtyM = fullText.match(/(?:Quantity|Qty|Adet)\s*:?\s*(\d+)/i);
+          items.push({
+            listing_id: lid || null,
+            title: title.slice(0, 240),
+            quantity: qtyM ? Math.max(1, Number(qtyM[1])) : 1,
+            price: grandTotal > 0 && itemLinks.length === 1 ? grandTotal : 0,
+          });
+        }
+
+        // Extract shipped / paid status
+        var isShipped = /\b(shipped|completed|delivered|kargolandı|tamamlandı)\b/i.test(fullText);
+        var isPaid = !/\b(unpaid|canceled|cancelled|iptal)\b/i.test(fullText);
+
+        // Extract date string if visible
+        var dateM = fullText.match(/\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{1,2},?\s+\d{4}\b/i);
+
+        // Only emit if we extracted real detail (total, items, or buyer)
+        if (grandTotal > 0 || items.length > 0 || buyerName) {
+          orders.push({
+            receipt_id: receiptId,
+            buyer_name: buyerName || null,
+            grandtotal_amount: grandTotal,
+            currency_code: currency || undefined,
+            is_paid: isPaid,
+            is_shipped: isShipped,
+            status: isShipped ? 'COMPLETED' : isPaid ? 'PAID' : 'OPEN',
+            order_date: dateM ? dateM[0] : undefined,
+            items_count: Math.max(1, items.length),
+            transactions: items,
+          });
+        }
+      }
+    } catch {
+      // Ignore DOM extraction errors
+    }
+    return orders;
   }
 
   function extractStructuredDataFromHtml(htmlText, finalUrl, requestedPath) {
@@ -332,7 +543,6 @@
     };
 
     try {
-      // 1. Extract shopName from final redirected URL (e.g., /your/shops/TrendPosterWallArt/dashboard or /shop/TrendPosterWallArt)
       var finalStr = String(finalUrl || '');
       var urlYourM = finalStr.match(/\/your\/shops\/([A-Za-z0-9_-]{2,80})(?:\/|\?|$)/i);
       if (urlYourM && urlYourM[1]) {
@@ -345,7 +555,6 @@
         if (sn) out.shop_name = sn;
       }
 
-      // 2. Regex extraction from embedded JSON blobs in HTML
       var idM = htmlText.match(/"(?:user_shop_id|seller_shop_id|shop_id)"\s*:\s*"?(\d{4,12})"?/);
       if (idM && idM[1]) out.shop_id = Number(idM[1]);
 
@@ -357,7 +566,6 @@
         }
       }
 
-      // Check /your/shops/{name} links inside HTML (Seller Manager sidebar ALWAYS has this!)
       if (!out.shop_name) {
         var linkM = htmlText.match(/\/your\/shops\/([A-Za-z0-9_-]{2,80})\/(?:dashboard|tools|stats|listings|orders|finances)/i);
         if (linkM && linkM[1]) {
@@ -389,11 +597,27 @@
         out.icon_url = iconM[1].replace(/\\\//g, '/');
       }
 
-      // 3. Parse HTML safely with DOMParser to extract JSON-LD, public shop KPIs, listings, and seller orders
       var parser = new DOMParser();
       var doc = parser.parseFromString(htmlText, 'text/html');
 
-      // JSON-LD (always present on /shop/{shopName})
+      // Extract embedded <script type="application/json"> objects (Etsy embeds full order/listing JSON!)
+      var embeddedJsonScripts = doc.querySelectorAll('script[type="application/json"]');
+      for (var es = 0; es < embeddedJsonScripts.length; es++) {
+        var esTxt = embeddedJsonScripts[es].textContent || '';
+        if (!esTxt || esTxt.length > 900_000) continue;
+        try {
+          var esObj = JSON.parse(esTxt);
+          if (esObj && typeof esObj === 'object') {
+            scanObjectForShopIdentity(esObj, 0);
+            if (esTxt.indexOf('"receipt_id"') !== -1 || esTxt.indexOf('"seller_orders"') !== -1) {
+              out.embedded_orders_json = esObj;
+            }
+          }
+        } catch {
+          // Ignore
+        }
+      }
+
       var ldScripts = doc.querySelectorAll('script[type="application/ld+json"]');
       for (var i = 0; i < ldScripts.length; i++) {
         try {
@@ -417,11 +641,10 @@
             }
           }
         } catch {
-          // Ignore malformed JSON-LD
+          // Ignore
         }
       }
 
-      // Extract visible text metrics on /shop/{shopName}
       var bodyText = doc.body ? (doc.body.textContent || '').replace(/\s+/g, ' ') : '';
       if (!out.transaction_sold_count) {
         var txtSales = bodyText.match(/([\d,]+)\s+(?:Sales|Satış)\b/i);
@@ -432,7 +655,6 @@
         if (txtAll && txtAll[1]) out.listing_active_count = Math.trunc(parseNumberStr(txtAll[1]));
       }
 
-      // Extract listing cards present in HTML (/shop/{name} or /your/shops/me/tools/listings)
       var seenLids = Object.create(null);
       var listingCards = doc.querySelectorAll('[data-listing-id]');
       for (var c = 0; c < listingCards.length && out.listings.length < 48; c++) {
@@ -449,31 +671,18 @@
           listing_id: lid,
           title: (titleTxt || 'Listing #' + lid).slice(0, 300),
           price: priceEl ? parseNumberStr(priceEl.textContent) : 0,
-          currency_code: out.currency_code || 'USD',
+          currency_code: out.currency_code || undefined,
           state: 'active',
           image_url: imgEl ? (imgEl.getAttribute('src') || imgEl.getAttribute('data-src') || null) : null,
           url: linkEl && linkEl.getAttribute('href') ? new URL(linkEl.getAttribute('href'), ETSY_ORIGIN).href : ETSY_ORIGIN + '/listing/' + lid,
         });
       }
 
-      // Extract basic seller orders from /your/orders/sold HTML if present
+      // Detailed DOM orders extraction on /your/orders/* (NO empty stub orders!)
       if ((finalStr + ' ' + requestedPath).indexOf('/orders') !== -1) {
-        var receiptMatches = htmlText.match(/receipt_id["']?\s*[:=]\s*["']?(\d{7,14})["']?/g) || [];
-        var seenOrders = Object.create(null);
-        for (var r = 0; r < receiptMatches.length && out.orders.length < 40; r++) {
-          var rm = receiptMatches[r].match(/(\d{7,14})/);
-          if (rm && rm[1] && !seenOrders[rm[1]]) {
-            seenOrders[rm[1]] = true;
-            out.orders.push({
-              receipt_id: Number(rm[1]),
-              currency_code: out.currency_code || 'USD',
-              status: 'PAID',
-            });
-          }
-        }
+        out.orders = extractDetailedOrdersFromDom(doc, out.currency_code);
       }
 
-      // Remember discovered identity globally
       rememberIdentity({
         shopId: out.shop_id,
         shopName: out.shop_name,
@@ -490,9 +699,47 @@
         out.transaction_sold_count ||
         out.listing_active_count ||
         out.listings.length > 0 ||
-        out.orders.length > 0
+        out.orders.length > 0 ||
+        out.embedded_orders_json
     );
     return hasUsefulData ? out : null;
+  }
+
+  function classifyPayloadByContent(payload, pathWithQuery) {
+    if (!payload || typeof payload !== 'object') return null;
+    try {
+      var sample = JSON.stringify(payload).slice(0, 25000);
+      if (
+        sample.indexOf('"receipt_id"') !== -1 ||
+        sample.indexOf('"seller_orders"') !== -1 ||
+        sample.indexOf('"orders_by_id"') !== -1 ||
+        sample.indexOf('"receipts"') !== -1 ||
+        (sample.indexOf('"order_id"') !== -1 && (sample.indexOf('"buyer') !== -1 || sample.indexOf('"grandtotal') !== -1 || sample.indexOf('"transactions"') !== -1))
+      ) {
+        return { key: 'orders', throttle_ms: 1200 };
+      }
+      if (sample.indexOf('"ledger_entries"') !== -1 || sample.indexOf('"entry_id"') !== -1) {
+        return { key: 'finances', throttle_ms: 2500 };
+      }
+      if (sample.indexOf('"conversations"') !== -1 || sample.indexOf('"conversation_id"') !== -1) {
+        return { key: 'messages', throttle_ms: 1500 };
+      }
+      if (sample.indexOf('"listing_id"') !== -1 && pathWithQuery.indexOf('/listing') !== -1) {
+        return { key: 'listings', throttle_ms: 1500 };
+      }
+      if (sample.indexOf('"review_text"') !== -1 || (sample.indexOf('"rating"') !== -1 && pathWithQuery.indexOf('review') !== -1)) {
+        return { key: 'reviews', throttle_ms: 2500 };
+      }
+      if (sample.indexOf('"conversion_rate"') !== -1 || (sample.indexOf('"visits"') !== -1 && sample.indexOf('"views"') !== -1)) {
+        return { key: 'stats', throttle_ms: 2500 };
+      }
+      if (sample.indexOf('"ad_spend"') !== -1 || sample.indexOf('"roas"') !== -1) {
+        return { key: 'ads', throttle_ms: 2500 };
+      }
+    } catch {
+      // Ignore
+    }
+    return null;
   }
 
   function matchPassiveCategory(parsedUrl, method) {
@@ -520,40 +767,62 @@
       }
     }
 
-    if (pathWithQuery.indexOf('/api/v3/ajax/shop/') !== -1 || pathWithQuery.indexOf('/api/v3/ajax/bespoke/shop/') !== -1) {
+    if (
+      pathWithQuery.indexOf('/api/v3/ajax/shop/') !== -1 ||
+      pathWithQuery.indexOf('/api/v3/ajax/bespoke/') !== -1 ||
+      pathWithQuery.indexOf('/api/v3/ajax/member/') !== -1
+    ) {
       if (pathWithQuery.indexOf('receipt') !== -1 || pathWithQuery.indexOf('order') !== -1) {
-        return { key: 'orders', throttle_ms: 4000 };
+        return { key: 'orders', throttle_ms: 1200 };
       }
       if (pathWithQuery.indexOf('listing') !== -1) {
-        return { key: 'listings', throttle_ms: 5000 };
+        return { key: 'listings', throttle_ms: 1500 };
       }
       if (pathWithQuery.indexOf('stat') !== -1 || pathWithQuery.indexOf('traffic') !== -1) {
-        return { key: 'stats', throttle_ms: 10000 };
+        return { key: 'stats', throttle_ms: 2500 };
       }
       if (pathWithQuery.indexOf('ledger') !== -1 || pathWithQuery.indexOf('finance') !== -1 || pathWithQuery.indexOf('payment-account') !== -1) {
-        return { key: 'finances', throttle_ms: 10000 };
+        return { key: 'finances', throttle_ms: 2500 };
       }
       if (pathWithQuery.indexOf('review') !== -1 || pathWithQuery.indexOf('feedback') !== -1) {
-        return { key: 'reviews', throttle_ms: 10000 };
+        return { key: 'reviews', throttle_ms: 2500 };
       }
       if (pathWithQuery.indexOf('ad') !== -1 || pathWithQuery.indexOf('campaign') !== -1 || pathWithQuery.indexOf('promoted') !== -1) {
-        return { key: 'ads', throttle_ms: 10000 };
+        return { key: 'ads', throttle_ms: 2500 };
+      }
+      // Inspect any other Seller Manager /api/v3/ajax/* response by JSON shape!
+      if (window.location.pathname.indexOf('/your/') === 0 && (upperMethod === 'GET' || upperMethod === 'POST')) {
+        return { key: 'auto', throttle_ms: 1200 };
       }
     }
 
     return null;
   }
 
-  function emitPassiveJson(category, throttleMs, urlStr, payload) {
+  function emitPassiveJson(rule, parsedUrl, payload) {
     try {
       if (!payload || typeof payload !== 'object') return;
+      var urlStr = parsedUrl.pathname + parsedUrl.search;
+      var pathLower = parsedUrl.pathname.toLowerCase();
+
+      var category = rule.key;
+      var throttleMs = rule.throttle_ms;
+      if (category === 'auto') {
+        var detected = classifyPayloadByContent(payload, pathLower);
+        if (!detected) return;
+        category = detected.key;
+        throttleMs = detected.throttle_ms;
+      }
+
       extractIdentityFromUrl(urlStr);
       scanObjectForShopIdentity(payload, 0);
       var identity = readMainWorldSellerIdentity();
 
+      // Throttle per (category + pathname) so /orders/count NEVER blocks /orders/search!
+      var throttleKey = category + ':' + pathLower;
       var now = Date.now();
-      var last = state.lastEmitByKey[category] || 0;
-      var wait = typeof throttleMs === 'number' && throttleMs > 0 ? throttleMs : 4000;
+      var last = state.lastEmitByKey[throttleKey] || 0;
+      var wait = typeof throttleMs === 'number' && throttleMs > 0 ? Math.min(throttleMs, 2500) : 1200;
       if (now - last < wait) return;
 
       var serialized = '';
@@ -564,7 +833,7 @@
       }
       if (!serialized || serialized.length > MAX_PAYLOAD_BYTES) return;
 
-      state.lastEmitByKey[category] = now;
+      state.lastEmitByKey[throttleKey] = now;
       window.postMessage(
         {
           source: 'PODSY_MAIN_INTERCEPTOR',
@@ -587,13 +856,13 @@
     if (status === 429) return true;
     var sample = String(textSample || '').slice(0, 2500).toLowerCase();
     if (!sample) return status === 403;
-    var isChallenge =
+    return (
       sample.indexOf('datadome') !== -1 ||
       sample.indexOf('captcha-delivery') !== -1 ||
       sample.indexOf('g-recaptcha') !== -1 ||
       sample.indexOf('verify you are human') !== -1 ||
-      sample.indexOf('unusual traffic') !== -1;
-    return isChallenge;
+      sample.indexOf('unusual traffic') !== -1
+    );
   }
 
   // 1. Monkey-patch window.fetch (non-invasive, clones response asynchronously)
@@ -622,7 +891,7 @@
                 .clone()
                 .json()
                 .then(function (data) {
-                  emitPassiveJson(matchedRule.key, matchedRule.throttle_ms, parsedUrl.pathname + parsedUrl.search, data);
+                  emitPassiveJson(matchedRule, parsedUrl, data);
                 })
                 .catch(function () {});
             } catch {
@@ -668,7 +937,7 @@
                 var rawText = typeof this.responseText === 'string' ? this.responseText : '';
                 if (!rawText || rawText.length > MAX_PAYLOAD_BYTES) return;
                 var parsed = JSON.parse(rawText);
-                emitPassiveJson(matchedRule.key, matchedRule.throttle_ms, parsedUrl.pathname + parsedUrl.search, parsed);
+                emitPassiveJson(matchedRule, parsedUrl, parsed);
               } catch {
                 // Ignore
               }
@@ -704,13 +973,26 @@
 
       if (data.type === 'PODSY_READ_SELLER_IDENTITY') {
         var idReqId = String(data.requestId || '');
-        var identity = readMainWorldSellerIdentity();
         window.postMessage(
           {
             source: 'PODSY_MAIN_INTERCEPTOR',
             type: 'PODSY_SELLER_IDENTITY_RESULT',
             requestId: idReqId,
-            identity: identity,
+            identity: readMainWorldSellerIdentity(),
+          },
+          ETSY_ORIGIN
+        );
+        return;
+      }
+
+      if (data.type === 'PODSY_EXTRACT_PAGE_STATE') {
+        var psReqId = String(data.requestId || '');
+        window.postMessage(
+          {
+            source: 'PODSY_MAIN_INTERCEPTOR',
+            type: 'PODSY_PAGE_STATE_RESULT',
+            requestId: psReqId,
+            state: extractLivePageState(),
           },
           ETSY_ORIGIN
         );
@@ -721,7 +1003,6 @@
         var requestId = String(data.requestId || '');
         var relPath = String(data.path || '');
         if (!requestId || !relPath || relPath.charAt(0) !== '/') return;
-        // Restrict strictly to safe Etsy API, seller, or public shop paths
         if (
           relPath.indexOf('/api/') !== 0 &&
           relPath.indexOf('/your/') !== 0 &&
@@ -797,7 +1078,13 @@
                     payload = null;
                   }
                 }
-                if (!payload && (trimmed.indexOf('<html') !== -1 || trimmed.indexOf('<!doctype') !== -1 || trimmed.indexOf('<body') !== -1 || trimmed.indexOf('shop_id') !== -1)) {
+                if (
+                  !payload &&
+                  (trimmed.indexOf('<html') !== -1 ||
+                    trimmed.indexOf('<!doctype') !== -1 ||
+                    trimmed.indexOf('<body') !== -1 ||
+                    trimmed.indexOf('shop_id') !== -1)
+                ) {
                   payload = extractStructuredDataFromHtml(text.slice(0, 2_500_000), finalUrl, relPath);
                 }
               }

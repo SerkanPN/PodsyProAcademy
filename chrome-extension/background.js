@@ -39,9 +39,9 @@ var FALLBACK_REMOTE_CONFIG = {
     syncEndpoints: [
       {
         key: 'orders',
-        path_template: '/api/v3/ajax/shop/{shopId}/receipts?limit=25&offset=0',
+        path_template: '/api/v3/ajax/shop/{shopId}/receipts?limit=50&offset=0&include_transactions=true',
         fallback_paths: [
-          '/api/v3/ajax/bespoke/shop/{shopId}/orders/search?limit=25&offset=0',
+          '/api/v3/ajax/bespoke/shop/{shopId}/orders/search?limit=50&offset=0',
           '/your/orders/sold?ref=seller-platform-mcnav',
         ],
       },
@@ -514,14 +514,14 @@ async function runControlledShopSync(requestedShopId, requestedShopName) {
       });
     }
 
-    // STEP 1: Read seller identity from MAIN world + DOM of Etsy tab
+    // STEP 1: Read seller identity & harvest live Seller Manager JSON/DOM state from all open /your/* tabs
     broadcastToExtensionViews({
       type: 'PODSY_SYNC_PROGRESS',
       progress: {
         status: 'running',
         step: 1,
         totalSteps: totalSteps,
-        stepLabel: 'Mağaza kimliği algılanıyor (1/' + totalSteps + ')...',
+        stepLabel: 'Mağaza kimliği & açık Satıcı Paneli verileri okunuyor (1/' + totalSteps + ')...',
       },
     });
 
@@ -539,6 +539,32 @@ async function runControlledShopSync(requestedShopId, requestedShopName) {
       if (idResp.identity.iconUrl && !shopMeta.iconUrl) {
         shopMeta.iconUrl = idResp.identity.iconUrl;
       }
+    }
+
+    // Harvest full live state (orders JSON, listings, stats, finances) from any open /your/* Seller Manager tabs
+    try {
+      var sellerTabs = await chrome.tabs.query({ url: 'https://www.etsy.com/your/*' });
+      for (var st = 0; st < Math.min(sellerTabs.length, 4); st++) {
+        if (!sellerTabs[st].id) continue;
+        var psResp = await sendTabMessage(sellerTabs[st].id, { type: 'EXTRACT_PAGE_STATE' });
+        if (psResp && psResp.ok && psResp.state) {
+          if (psResp.state.identity) {
+            mergeShopOverviewMeta(shopMeta, {
+              shop_id: psResp.state.identity.shopId,
+              shop_name: psResp.state.identity.shopName,
+              currency_code: psResp.state.identity.currencyCode,
+              icon_url: psResp.state.identity.iconUrl,
+            });
+          }
+          if (Array.isArray(psResp.state.items)) {
+            for (var pi = 0; pi < psResp.state.items.length; pi++) {
+              collectedItems.push(psResp.state.items[pi]);
+            }
+          }
+        }
+      }
+    } catch {
+      // Non-blocking
     }
 
     // Fallback: fetch /your/shops/me/dashboard to discover real shop_id + shop_name + stats
@@ -739,12 +765,25 @@ async function runControlledShopSync(requestedShopId, requestedShopName) {
 
       var syncedShop = syncJson.shopName || shopMeta.shopName || 'Mağaza';
       var totals = syncJson.totals || {};
+      var apiInfo = syncJson.apiEnrichment || {};
       var summaryParts = [];
       if (totals.orders > 0) summaryParts.push(totals.orders + ' sipariş');
-      if (totals.listings > 0) summaryParts.push(totals.listings + ' ilan');
-      if (shopMeta.transactionSoldCount > 0) summaryParts.push(shopMeta.transactionSoldCount + ' toplam satış');
-      if (totals.reviews > 0) summaryParts.push(totals.reviews + ' yorum');
+      var totalListings = Math.max(Number(totals.listings || 0), Number(apiInfo.listingsFetched || 0));
+      if (totalListings > 0) summaryParts.push(totalListings + ' ilan');
+      var totalSalesCount = Math.max(Number(shopMeta.transactionSoldCount || 0), Number(apiInfo.transactionSoldCount || 0));
+      if (totalSalesCount > 0) summaryParts.push(totalSalesCount + ' satış');
+      var totalReviews = Math.max(Number(totals.reviews || 0), Number(apiInfo.reviewsFetched || 0));
+      if (totalReviews > 0) summaryParts.push(totalReviews + ' yorum');
+      if (apiInfo.currencyCode) summaryParts.push(apiInfo.currencyCode);
       var detailText = summaryParts.length > 0 ? ' (' + summaryParts.join(', ') + ')' : '';
+
+      if (apiInfo.currencyCode || apiInfo.etsyShopId || syncedShop) {
+        void saveCachedSellerIdentity({
+          shopId: apiInfo.etsyShopId || syncJson.etsyShopId || shopMeta.etsyShopId,
+          shopName: syncedShop,
+          currencyCode: apiInfo.currencyCode || shopMeta.currencyCode,
+        });
+      }
 
       void notifyPodsyTabsSyncComplete(syncedShop, totals);
 

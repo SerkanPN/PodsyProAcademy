@@ -1,5 +1,5 @@
 import { createAdminClient } from '@/lib/supabase/admin';
-import { isMissingTableError } from '@/lib/etsy/server';
+import { isMissingTableError, toUsdAmount } from '@/lib/etsy/server';
 import { pushToCpanelIngest } from '@/lib/etsy/cpanel-sync.server';
 import { upsertListingsIntoPool } from '@/lib/etsy/pool.server';
 import type { EtsySearchListing } from '@/components/etsy/EtsyShellTypes';
@@ -71,6 +71,26 @@ function str(v: unknown, fallback = ''): string {
   if (typeof v === 'string') return v.trim();
   if (typeof v === 'number' && Number.isFinite(v)) return String(v);
   return fallback;
+}
+
+function detectCurrencyCode(v: unknown): string | null {
+  const s = str(v);
+  if (!s) return null;
+  if (/^[A-Z]{3}$/i.test(s)) return s.toUpperCase();
+  if (s.includes('€') || /\bEUR\b/i.test(s)) return 'EUR';
+  if (s.includes('£') || /\bGBP\b/i.test(s)) return 'GBP';
+  if (s.includes('₺') || /\bTRY\b/i.test(s) || /\bTL\b/.test(s)) return 'TRY';
+  if (/\bCA\$|CAD\b/i.test(s)) return 'CAD';
+  if (/\bA\$|AU\$|AUD\b/i.test(s)) return 'AUD';
+  if (/\bRp|IDR\b/i.test(s)) return 'IDR';
+  if (/\bCHF\b/i.test(s)) return 'CHF';
+  if (/\bPLN\b|zł/i.test(s)) return 'PLN';
+  if (/\bSEK\b/i.test(s)) return 'SEK';
+  if (/\bNOK\b/i.test(s)) return 'NOK';
+  if (/\bDKK\b/i.test(s)) return 'DKK';
+  if (/\bJPY\b|¥/i.test(s)) return 'JPY';
+  if (/\bUS\$|\bUSD\b|\$/.test(s)) return 'USD';
+  return null;
 }
 
 function isoDate(v: unknown, fallbackIso?: string): string {
@@ -256,11 +276,12 @@ function inferShopMetaFromPayload(
   payload: unknown,
   hint?: ExtensionShopMeta,
   sourceUrl?: string
-): ExtensionShopMeta & { etsyShopId: number | null; shopName: string; currencyCode: string } {
+): ExtensionShopMeta & { etsyShopId: number | null; shopName: string; currencyCode: string | null } {
+  const hintCurrency = detectCurrencyCode(hint?.currencyCode);
   const acc = {
     etsyShopId: hint?.etsyShopId && hint.etsyShopId > 1000 ? Math.trunc(hint.etsyShopId) : null,
     shopName: cleanValidShopName(hint?.shopName),
-    currencyCode: hint?.currencyCode ? hint.currencyCode.toUpperCase() : null,
+    currencyCode: hintCurrency,
     iconUrl: hint?.iconUrl || null,
     transactionSoldCount:
       typeof hint?.transactionSoldCount === 'number' && hint.transactionSoldCount > 0
@@ -301,7 +322,7 @@ function inferShopMetaFromPayload(
   return {
     etsyShopId: acc.etsyShopId,
     shopName: (acc.shopName || 'My Etsy Shop').slice(0, 140),
-    currencyCode: (acc.currencyCode || 'USD').slice(0, 10).toUpperCase(),
+    currencyCode: acc.currencyCode ? acc.currencyCode.slice(0, 10).toUpperCase() : null,
     iconUrl: acc.iconUrl,
     shopUrl:
       hint?.shopUrl ||
@@ -316,7 +337,7 @@ function inferShopMetaFromPayload(
 export async function ensureExtensionShopConnection(
   userId: string,
   meta: ExtensionShopMeta
-): Promise<{ connectionId: string | null; etsyShopId: number; shopName: string }> {
+): Promise<{ connectionId: string | null; etsyShopId: number; shopName: string; currencyCode: string }> {
   const admin = createAdminClient();
   const nowIso = new Date().toISOString();
 
@@ -325,6 +346,7 @@ export async function ensureExtensionShopConnection(
     id: string;
     etsy_shop_id: number;
     shop_name: string;
+    currency_code?: string | null;
     connection_source?: string | null;
     user_store_id?: string | null;
   } | null = null;
@@ -332,7 +354,7 @@ export async function ensureExtensionShopConnection(
   if (meta.etsyShopId && meta.etsyShopId > 0) {
     const { data } = await admin
       .from('etsy_connections')
-      .select('id, etsy_shop_id, shop_name, user_store_id')
+      .select('id, etsy_shop_id, shop_name, currency_code, user_store_id')
       .eq('user_id', userId)
       .eq('etsy_shop_id', meta.etsyShopId)
       .maybeSingle();
@@ -342,7 +364,7 @@ export async function ensureExtensionShopConnection(
   if (!existing && meta.shopName && meta.shopName !== 'My Etsy Shop') {
     const { data } = await admin
       .from('etsy_connections')
-      .select('id, etsy_shop_id, shop_name, user_store_id')
+      .select('id, etsy_shop_id, shop_name, currency_code, user_store_id')
       .eq('user_id', userId)
       .ilike('shop_name', meta.shopName)
       .limit(1)
@@ -353,7 +375,7 @@ export async function ensureExtensionShopConnection(
   if (!existing) {
     const { data } = await admin
       .from('etsy_connections')
-      .select('id, etsy_shop_id, shop_name, user_store_id')
+      .select('id, etsy_shop_id, shop_name, currency_code, user_store_id')
       .eq('user_id', userId)
       .order('updated_at', { ascending: false })
       .limit(1)
@@ -398,7 +420,8 @@ export async function ensureExtensionShopConnection(
     };
     if (shopUrl) updatePayload.shop_url = shopUrl;
     if (meta.iconUrl) updatePayload.icon_url = meta.iconUrl;
-    if (meta.currencyCode) updatePayload.currency_code = meta.currencyCode;
+    const validMetaCurrency = detectCurrencyCode(meta.currencyCode);
+    if (validMetaCurrency) updatePayload.currency_code = validMetaCurrency;
     if (typeof meta.transactionSoldCount === 'number' && meta.transactionSoldCount > 0) {
       updatePayload.transaction_sold_count = Math.trunc(meta.transactionSoldCount);
     }
@@ -472,6 +495,7 @@ export async function ensureExtensionShopConnection(
       connectionId: existing.id,
       etsyShopId: (updatePayload.etsy_shop_id as number) || existing.etsy_shop_id,
       shopName: resolvedShopName,
+      currencyCode: validMetaCurrency || detectCurrencyCode(existing.currency_code) || 'USD',
     };
   }
 
@@ -552,6 +576,7 @@ export async function ensureExtensionShopConnection(
     connectionId: insertedId,
     etsyShopId: resolvedShopId,
     shopName: resolvedShopName,
+    currencyCode: baseInsert.currency_code,
   };
 }
 
@@ -559,7 +584,8 @@ async function ingestOrders(
   userId: string,
   connectionId: string | null,
   etsyShopId: number,
-  rawPayload: unknown
+  rawPayload: unknown,
+  shopCurrency?: string | null
 ): Promise<{ orders: number; transactions: number }> {
   const admin = createAdminClient();
   const candidates = extractArrayCandidates(rawPayload, [
@@ -577,55 +603,246 @@ async function ingestOrders(
   ]);
   if (!candidates.length || !connectionId) return { orders: 0, transactions: 0 };
 
+  const fallbackCurrency = detectCurrencyCode(shopCurrency) || 'USD';
   const nowIso = new Date().toISOString();
+
+  // Preload existing receipts for these IDs so sparse stubs never wipe rich order data
+  const incomingIds = candidates
+    .slice(0, 120)
+    .map((r) => Math.trunc(num(r.receipt_id ?? r.order_id ?? r.receiptId ?? r.id, 0)))
+    .filter((id) => id > 0);
+
+  const existingMap = new Map<
+    number,
+    {
+      grandtotal_amount: number;
+      currency: string;
+      buyer_name: string | null;
+      buyer_country_iso: string | null;
+      items_json: unknown[];
+    }
+  >();
+
+  if (incomingIds.length > 0) {
+    const { data: existingRows } = await admin
+      .from('etsy_receipts')
+      .select('etsy_receipt_id, grandtotal_amount, currency, buyer_name, buyer_country_iso, items_json')
+      .eq('etsy_connection_id', connectionId)
+      .in('etsy_receipt_id', incomingIds);
+    if (Array.isArray(existingRows)) {
+      for (const ex of existingRows) {
+        existingMap.set(Number(ex.etsy_receipt_id), {
+          grandtotal_amount: num(ex.grandtotal_amount, 0),
+          currency: str(ex.currency) || fallbackCurrency,
+          buyer_name: (ex as Record<string, unknown>).buyer_name
+            ? str((ex as Record<string, unknown>).buyer_name)
+            : null,
+          buyer_country_iso: ex.buyer_country_iso ? str(ex.buyer_country_iso) : null,
+          items_json: Array.isArray(ex.items_json) ? ex.items_json : [],
+        });
+      }
+    }
+  }
+
   const receiptRows: Record<string, unknown>[] = [];
   const txRows: Record<string, unknown>[] = [];
   const cpanelReceipts: Record<string, unknown>[] = [];
   const cpanelTransactions: Record<string, unknown>[] = [];
 
-  let totalWindowRevenue = 0;
+  let totalWindowRevenueUsd = 0;
 
-  for (const r of candidates.slice(0, 100)) {
-    const receiptId = Math.trunc(num(r.receipt_id ?? r.order_id ?? r.id, 0));
+  for (const r of candidates.slice(0, 120)) {
+    const receiptId = Math.trunc(num(r.receipt_id ?? r.order_id ?? r.receiptId ?? r.id, 0));
     if (!receiptId || receiptId <= 0) continue;
 
-    const grandTotal = num(
-      r.grandtotal ?? r.grandtotal_amount ?? r.total_price ?? r.total ?? r.amount,
+    const buyerObj =
+      asRecord(r.buyer) || asRecord(r.buyer_user) || asRecord(r.buyer_info) || asRecord(r.customer);
+    const shipObj =
+      asRecord(r.shipping_address) ||
+      asRecord(r.shipping) ||
+      asRecord(r.address) ||
+      asRecord(r.destination);
+    const paymentObj = asRecord(r.payment) || asRecord(r.payment_info);
+    const totalsObj = asRecord(r.totals) || asRecord(r.order_totals) || asRecord(r.money);
+
+    let grandTotal = num(
+      r.grandtotal ??
+        r.grandtotal_amount ??
+        r.total_price ??
+        r.total_cost ??
+        r.total ??
+        r.amount ??
+        r.formatted_total ??
+        totalsObj?.grandtotal ??
+        totalsObj?.total ??
+        paymentObj?.amount_gross ??
+        paymentObj?.total,
       0
     );
-    const subtotal = num(r.subtotal ?? r.subtotal_amount, grandTotal);
-    const shippingCost = num(r.total_shipping_cost ?? r.shipping_cost, 0);
-    const taxCost = num(r.total_tax_cost ?? r.tax_cost, 0);
-    const discount = num(r.discount_amt ?? r.discount_amount, 0);
+    const subtotal = num(
+      r.subtotal ?? r.subtotal_amount ?? totalsObj?.subtotal ?? paymentObj?.subtotal,
+      grandTotal
+    );
+    const shippingCost = num(
+      r.total_shipping_cost ??
+        r.shipping_cost ??
+        totalsObj?.shipping ??
+        totalsObj?.total_shipping_cost ??
+        shipObj?.cost,
+      0
+    );
+    const taxCost = num(
+      r.total_tax_cost ?? r.tax_cost ?? totalsObj?.tax ?? totalsObj?.total_tax_cost,
+      0
+    );
+    const discount = num(
+      r.discount_amt ?? r.discount_amount ?? totalsObj?.discount ?? totalsObj?.discount_amt,
+      0
+    );
+
     const currency =
-      str(r.currency_code) ||
-      str(asRecord(r.grandtotal)?.currency_code) ||
-      str(r.currency) ||
-      'USD';
-    const isPaid = r.is_paid !== undefined ? Boolean(r.is_paid) : true;
-    const isShipped = Boolean(r.is_shipped ?? r.was_shipped ?? r.shipped);
+      detectCurrencyCode(r.currency_code) ||
+      detectCurrencyCode(asRecord(r.grandtotal)?.currency_code) ||
+      detectCurrencyCode(asRecord(r.total_cost)?.currency_code) ||
+      detectCurrencyCode(asRecord(r.total_price)?.currency_code) ||
+      detectCurrencyCode(totalsObj?.currency_code) ||
+      detectCurrencyCode(paymentObj?.currency) ||
+      detectCurrencyCode(r.currency) ||
+      detectCurrencyCode(r.formatted_total ?? r.total_formatted) ||
+      fallbackCurrency;
+
+    const isPaid =
+      r.is_paid !== undefined
+        ? Boolean(r.is_paid)
+        : r.was_paid !== undefined
+          ? Boolean(r.was_paid)
+          : true;
+    const isShipped = Boolean(
+      r.is_shipped ??
+        r.was_shipped ??
+        r.shipped ??
+        r.is_completed ??
+        (str(r.status).toLowerCase().includes('shipped') ||
+          str(r.status).toLowerCase().includes('complete'))
+    );
     const status =
-      str(r.status).toUpperCase() ||
+      str(r.status ?? r.order_status ?? r.fulfillment_status).toUpperCase() ||
       (isShipped ? 'COMPLETED' : isPaid ? 'PAID' : 'OPEN');
     const createdAt = isoDate(
-      r.create_timestamp ?? r.created_timestamp ?? r.creation_tsz ?? r.order_date,
+      r.create_timestamp ??
+        r.created_timestamp ??
+        r.creation_tsz ??
+        r.order_date ??
+        r.created_at ??
+        r.date_str,
       nowIso
     );
 
-    const rawTxs = asArray(r.transactions ?? r.items ?? r.line_items)
+    const rawTxs = asArray(
+      r.transactions ?? r.order_items ?? r.items ?? r.line_items ?? r.listings ?? r.products
+    )
       .map(asRecord)
       .filter((t): t is Record<string, unknown> => Boolean(t));
 
-    const compactItems = rawTxs.map((tx) => ({
-      transaction_id: Math.trunc(num(tx.transaction_id ?? tx.id, 0)) || null,
-      listing_id: Math.trunc(num(tx.listing_id, 0)) || null,
-      title: str(tx.title ?? tx.listing_title).slice(0, 240),
-      quantity: Math.max(1, Math.trunc(num(tx.quantity, 1))),
-      price: num(tx.price ?? tx.price_amount, 0),
-      variations: asArray(tx.variations ?? tx.selected_variations),
-      sku: str(tx.sku) || null,
-      is_digital: Boolean(tx.is_digital),
-    }));
+    const compactItems = rawTxs.map((tx) => {
+      const listingObj = asRecord(tx.listing) || asRecord(tx.product);
+      const imgObj = asRecord(tx.image) || asRecord(tx.listing_image) || asRecord(asArray(tx.images)[0]);
+      const imageUrl =
+        str(tx.image_url ?? tx.thumbnail_url ?? tx.listing_image_url) ||
+        str(imgObj?.url_170x135 ?? imgObj?.url_570xN ?? imgObj?.url_fullxfull ?? imgObj?.url) ||
+        str(listingObj?.image_url) ||
+        null;
+
+      const rawVars = asArray(
+        tx.variations ?? tx.selected_variations ?? tx.product_data ?? tx.options
+      );
+      const normalizedVars: Array<{ formatted_name?: string; formatted_value?: string }> = [];
+      for (const v of rawVars) {
+        const vr = asRecord(v);
+        if (vr) {
+          const fname = str(vr.formatted_name ?? vr.name ?? vr.property_name);
+          const fval = str(vr.formatted_value ?? vr.value ?? vr.formatted_values);
+          if (fname || fval) {
+            normalizedVars.push({
+              formatted_name: fname || undefined,
+              formatted_value: fval || undefined,
+            });
+          }
+        } else if (typeof v === 'string' && v.trim()) {
+          normalizedVars.push({ formatted_value: v.trim() });
+        }
+      }
+      const personalization = str(tx.personalization ?? tx.buyer_personalization);
+      if (personalization) {
+        normalizedVars.push({ formatted_name: 'Personalization', formatted_value: personalization.slice(0, 240) });
+      }
+
+      const itemPrice = num(tx.price ?? tx.price_amount ?? tx.unit_price ?? tx.cost, 0);
+      const qty = Math.max(1, Math.trunc(num(tx.quantity ?? tx.qty, 1)));
+      const lid = Math.trunc(num(tx.listing_id ?? listingObj?.listing_id ?? listingObj?.id, 0)) || null;
+      const title =
+        str(tx.title ?? tx.listing_title ?? tx.name ?? listingObj?.title).slice(0, 240) ||
+        (lid ? `Listing #${lid}` : 'Etsy Item');
+
+      return {
+        transaction_id: Math.trunc(num(tx.transaction_id ?? tx.id, 0)) || null,
+        listing_id: lid,
+        title,
+        quantity: qty,
+        price: itemPrice,
+        image_url: imageUrl,
+        variations: normalizedVars,
+        sku: str(tx.sku ?? listingObj?.sku) || null,
+        is_digital: Boolean(tx.is_digital ?? listingObj?.is_digital),
+      };
+    });
+
+    // If grandTotal wasn't on the order root, sum item prices * quantity + shipping
+    if (grandTotal <= 0 && compactItems.length > 0) {
+      const itemsSum = compactItems.reduce((s, it) => s + num(it.price, 0) * Math.max(1, it.quantity), 0);
+      if (itemsSum > 0) {
+        grandTotal = Math.round((itemsSum + shippingCost + taxCost - discount) * 100) / 100;
+      }
+    }
+
+    const buyerName =
+      str(
+        r.name ??
+          r.buyer_name ??
+          r.to_name ??
+          shipObj?.name ??
+          buyerObj?.display_name ??
+          buyerObj?.real_name ??
+          buyerObj?.name ??
+          buyerObj?.login_name
+      ).slice(0, 160) || null;
+    const countryIso =
+      str(
+        r.country_iso ??
+          r.buyer_country_iso ??
+          shipObj?.country_iso ??
+          shipObj?.country_code ??
+          shipObj?.country
+      ).slice(0, 12) || null;
+    const city = str(r.city ?? shipObj?.city).slice(0, 120) || null;
+    const state = str(r.state ?? shipObj?.state ?? shipObj?.region).slice(0, 120) || null;
+    const buyerMsg =
+      str(r.message_from_buyer ?? r.buyer_note ?? r.note_from_buyer ?? r.note).slice(0, 2000) || null;
+    const giftMsg = str(r.gift_message ?? asRecord(r.gift_info)?.message).slice(0, 1000) || null;
+
+    // Never wipe an already-detailed receipt with a sparse stub
+    const prev = existingMap.get(receiptId);
+    const isSparseIncoming = grandTotal <= 0 && compactItems.length === 0 && !buyerName;
+    if (prev && isSparseIncoming && (prev.grandtotal_amount > 0 || prev.items_json.length > 0)) {
+      continue;
+    }
+
+    const finalGrandTotal = grandTotal > 0 ? grandTotal : prev?.grandtotal_amount || 0;
+    const finalItems = compactItems.length > 0 ? compactItems : prev?.items_json || [];
+    const finalBuyerName = buyerName || prev?.buyer_name || null;
+    const finalCountry = countryIso || prev?.buyer_country_iso || null;
+    const finalCurrency =
+      currency !== 'USD' || !prev?.currency ? currency : prev.currency;
 
     const receiptRow: Record<string, unknown> = {
       user_id: userId,
@@ -633,51 +850,57 @@ async function ingestOrders(
       etsy_shop_id: etsyShopId,
       etsy_receipt_id: receiptId,
       status: status.slice(0, 40),
-      grandtotal_amount: grandTotal,
-      subtotal_amount: subtotal,
-      total_price_amount: grandTotal,
+      grandtotal_amount: finalGrandTotal,
+      subtotal_amount: subtotal > 0 ? subtotal : finalGrandTotal,
+      total_price_amount: finalGrandTotal,
       total_shipping_cost: shippingCost,
       total_tax_cost: taxCost,
       discount_amount: discount,
-      currency: currency.slice(0, 10).toUpperCase(),
+      currency: finalCurrency.slice(0, 10).toUpperCase(),
       is_paid: isPaid,
       is_shipped: isShipped,
-      buyer_country_iso: str(r.country_iso ?? r.buyer_country_iso).slice(0, 12) || null,
-      buyer_name: str(r.name ?? r.buyer_name).slice(0, 160) || null,
-      city: str(r.city).slice(0, 120) || null,
-      state: str(r.state).slice(0, 120) || null,
-      message_from_buyer: str(r.message_from_buyer ?? r.buyer_note).slice(0, 2000) || null,
-      is_gift: Boolean(r.is_gift),
-      gift_message: str(r.gift_message).slice(0, 1000) || null,
-      items_count: Math.max(1, compactItems.length || Math.trunc(num(r.items_count, 1))),
-      items_json: compactItems,
-      transactions_json: compactItems,
+      buyer_country_iso: finalCountry,
+      buyer_name: finalBuyerName,
+      city,
+      state,
+      message_from_buyer: buyerMsg,
+      is_gift: Boolean(r.is_gift || giftMsg),
+      gift_message: giftMsg,
+      items_count: Math.max(
+        1,
+        finalItems.length || Math.trunc(num(r.items_count ?? r.quantity, 1))
+      ),
+      items_json: finalItems,
+      transactions_json: finalItems,
       receipt_created_at: createdAt,
       last_synced_at: nowIso,
       raw_receipt_json: r,
     };
 
-    totalWindowRevenue += grandTotal;
+    if (isPaid) {
+      totalWindowRevenueUsd += toUsdAmount(finalGrandTotal, finalCurrency);
+    }
     receiptRows.push(receiptRow);
     cpanelReceipts.push(receiptRow);
 
     for (const tx of rawTxs) {
       const txId = Math.trunc(num(tx.transaction_id ?? tx.id, 0));
       if (!txId || txId <= 0) continue;
+      const listingObj = asRecord(tx.listing) || asRecord(tx.product);
       const txRow: Record<string, unknown> = {
         user_id: userId,
         etsy_connection_id: connectionId,
         etsy_shop_id: etsyShopId,
         transaction_id: txId,
         receipt_id: receiptId,
-        listing_id: Math.trunc(num(tx.listing_id, 0)) || null,
-        title: str(tx.title ?? tx.listing_title).slice(0, 400),
-        sku: str(tx.sku).slice(0, 120) || null,
-        quantity: Math.max(1, Math.trunc(num(tx.quantity, 1))),
-        price_amount: num(tx.price ?? tx.price_amount, 0),
+        listing_id: Math.trunc(num(tx.listing_id ?? listingObj?.listing_id, 0)) || null,
+        title: str(tx.title ?? tx.listing_title ?? listingObj?.title).slice(0, 400),
+        sku: str(tx.sku ?? listingObj?.sku).slice(0, 120) || null,
+        quantity: Math.max(1, Math.trunc(num(tx.quantity ?? tx.qty, 1))),
+        price_amount: num(tx.price ?? tx.price_amount ?? tx.unit_price, 0),
         shipping_cost_amount: num(tx.shipping_cost, 0),
-        currency: currency.slice(0, 10).toUpperCase(),
-        is_digital: Boolean(tx.is_digital),
+        currency: finalCurrency.slice(0, 10).toUpperCase(),
+        is_digital: Boolean(tx.is_digital ?? listingObj?.is_digital),
         variations_json: asArray(tx.variations ?? tx.selected_variations),
         tx_created_at: isoDate(tx.created_timestamp ?? tx.create_timestamp, createdAt),
         raw_json: tx,
@@ -714,22 +937,25 @@ async function ingestOrders(
         .upsert(minimalRows, { onConflict: 'etsy_connection_id,etsy_receipt_id' });
     }
 
-    // Recompute total revenue & receipt count across stored receipts so KPIs never regress
+    // Recompute total revenue in USD across stored receipts so KPIs stay accurate across currencies
     const { data: allReceipts } = await admin
       .from('etsy_receipts')
-      .select('grandtotal_amount')
+      .select('grandtotal_amount, currency, is_paid')
       .eq('etsy_connection_id', connectionId)
       .limit(500);
-    const computedRevenue = Array.isArray(allReceipts)
-      ? allReceipts.reduce((sum, row) => sum + num(row.grandtotal_amount, 0), 0)
-      : totalWindowRevenue;
-    const finalRevenue = Math.max(totalWindowRevenue, computedRevenue);
+    const computedRevenueUsd = Array.isArray(allReceipts)
+      ? allReceipts.reduce((sum, row) => {
+          if (row.is_paid === false) return sum;
+          return sum + toUsdAmount(num(row.grandtotal_amount, 0), str(row.currency) || fallbackCurrency);
+        }, 0)
+      : totalWindowRevenueUsd;
+    const finalRevenueUsd = Math.max(totalWindowRevenueUsd, computedRevenueUsd);
 
     const connUpdates: Record<string, unknown> = {
       last_synced_at: nowIso,
     };
-    if (finalRevenue > 0) {
-      connUpdates.total_synced_revenue_usd = Math.round(finalRevenue * 100) / 100;
+    if (finalRevenueUsd > 0) {
+      connUpdates.total_synced_revenue_usd = Math.round(finalRevenueUsd * 100) / 100;
     }
     await admin.from('etsy_connections').update(connUpdates).eq('id', connectionId);
 
@@ -898,14 +1124,16 @@ async function ingestStats(
     unwrapMetricNum(summary.conversion_rate, 0) ||
     (visits > 0 ? Math.round((orders / visits) * 10000) / 100 : 0);
   const periodKey = str(root.period_key ?? root.date_range ?? dataNode.period_key ?? 'last_30_days').slice(0, 40);
-  const currency = str(summary.currency ?? summary.currency_code ?? dataNode.currency_code ?? 'USD')
-    .slice(0, 10)
-    .toUpperCase();
+  const currency =
+    detectCurrencyCode(summary.currency ?? summary.currency_code ?? dataNode.currency_code) ||
+    'USD';
   const today = new Date().toISOString().slice(0, 10);
 
   if (views === 0 && visits === 0 && orders === 0 && revenue === 0) {
     return 0;
   }
+
+  const revenueUsd = toUsdAmount(revenue, currency);
 
   const { error } = await admin.from('etsy_shop_stats_snapshots').upsert(
     {
@@ -939,7 +1167,7 @@ async function ingestStats(
       snapshot_date: today,
       currency_code: currency,
       receipts_count_window: orders,
-      gross_revenue_usd: revenue,
+      gross_revenue_usd: revenueUsd,
       raw_shop_json: root,
       updated_at: new Date().toISOString(),
     };
@@ -949,7 +1177,7 @@ async function ingestStats(
     if (!snapErr) {
       void pushToCpanelIngest('shop_snapshot', snapRow);
     }
-    if (revenue > 0) {
+    if (revenueUsd > 0) {
       const { data: currConn } = await admin
         .from('etsy_connections')
         .select('total_synced_revenue_usd')
@@ -958,7 +1186,7 @@ async function ingestStats(
       if (!currConn || Number(currConn.total_synced_revenue_usd || 0) === 0) {
         await admin
           .from('etsy_connections')
-          .update({ total_synced_revenue_usd: Math.round(revenue * 100) / 100 })
+          .update({ total_synced_revenue_usd: Math.round(revenueUsd * 100) / 100 })
           .eq('id', connectionId);
       }
     }
@@ -1281,7 +1509,13 @@ export async function processExtensionCapture(params: {
     counts.listings = res.listings;
     counts.stats = res.stats;
   } else if (params.category === 'orders') {
-    const res = await ingestOrders(params.userId, conn.connectionId, conn.etsyShopId, params.payload);
+    const res = await ingestOrders(
+      params.userId,
+      conn.connectionId,
+      conn.etsyShopId,
+      params.payload,
+      conn.currencyCode
+    );
     counts.orders = res.orders;
     counts.transactions = res.transactions;
   } else if (params.category === 'listings') {

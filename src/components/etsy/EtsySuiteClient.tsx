@@ -449,6 +449,18 @@ export function EtsySuiteClient({
     new Intl.NumberFormat(intlLocale, { maximumFractionDigits: 0 }).format(n);
   const fmtMoney = (usd: number) =>
     formatMoneyFromUsd(usd, geoPricing.currency, geoPricing.rate, uiLocale);
+  const fmtShopCurrency = (amount: number, currencyCode?: string | null) => {
+    const code = (currencyCode || 'USD').trim().toUpperCase();
+    try {
+      return new Intl.NumberFormat(intlLocale, {
+        style: 'currency',
+        currency: code,
+        maximumFractionDigits: code === 'IDR' || code === 'JPY' ? 0 : 2,
+      }).format(amount);
+    } catch {
+      return `${code} ${amount.toFixed(2)}`;
+    }
+  };
   const fmtDate = (iso: string | null) => {
     if (!iso) return c.shop.never;
     try {
@@ -689,31 +701,49 @@ export function EtsySuiteClient({
     setSyncing(true);
     setStatusMessage(null);
     try {
+      // Trigger Chrome Extension v3 active shop sync in parallel so live Orders/Stats/Messages capture
+      window.postMessage(
+        {
+          type: 'PODSY_EXT_TRIGGER_SHOP_SYNC',
+          shopId: workspace.connection?.etsy_shop_id || null,
+          shopName:
+            workspace.connection?.shop_name && workspace.connection.shop_name !== 'My Etsy Shop'
+              ? workspace.connection.shop_name
+              : null,
+        },
+        window.location.origin
+      );
+
       const res = await fetch('/api/etsy/sync-shop', { method: 'POST' });
-      const data = (await res.json()) as { ok?: boolean; error?: string };
+      const data = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        enrichment?: {
+          enriched?: boolean;
+          shopName?: string | null;
+          currencyCode?: string | null;
+          listingsFetched?: number;
+          reviewsFetched?: number;
+        };
+      };
       if (!res.ok || !data.ok) {
-        // Fallback: trigger Chrome Extension v3 active shop sync if installed
-        window.postMessage(
-          {
-            type: 'PODSY_EXT_TRIGGER_SHOP_SYNC',
-            shopId: workspace.connection?.etsy_shop_id || null,
-            shopName:
-              workspace.connection?.shop_name && workspace.connection.shop_name !== 'My Etsy Shop'
-                ? workspace.connection.shop_name
-                : null,
-          },
-          window.location.origin
-        );
         setStatusMessage({
           tone: 'success',
           text:
             uiLocale === 'tr'
-              ? 'Chrome uzantısı üzerinden mağaza senkronizasyonu başlatıldı. Yan panelden ilerlemeyi izleyebilirsiniz.'
-              : 'Triggered shop sync via Chrome Extension. Check the Side Panel for live progress.',
+              ? 'Chrome uzantısı üzerinden mağaza senkronizasyonu başlatıldı. Etsy Satıcı Paneli sekmesi açıksa sipariş ve veriler otomatik aktarılır.'
+              : 'Triggered shop sync via Chrome Extension. Keep Etsy Seller Manager open to sync orders & metrics.',
         });
       } else {
         await Promise.all([refreshStatus(), loadShopSnapshots()]);
-        setStatusMessage({ tone: 'success', text: c.banners.connectedToast });
+        const enr = data.enrichment;
+        const detailText =
+          enr && enr.enriched
+            ? uiLocale === 'tr'
+              ? `${enr.shopName || 'Mağaza'} güncellendi (${enr.currencyCode || 'USD'} · ${enr.listingsFetched || 0} ilan · ${enr.reviewsFetched || 0} yorum).`
+              : `${enr.shopName || 'Shop'} synced (${enr.currencyCode || 'USD'} · ${enr.listingsFetched || 0} listings · ${enr.reviewsFetched || 0} reviews).`
+            : c.banners.connectedToast;
+        setStatusMessage({ tone: 'success', text: detailText });
       }
     } catch {
       setStatusMessage({ tone: 'error', text: 'Network error while syncing shop.' });
@@ -1565,17 +1595,14 @@ export function EtsySuiteClient({
                           {c.shop.connectDesc}
                         </p>
                       </div>
-                      <a
-                        href={`/api/etsy/auth?locale=${uiLocale}&next=${returnRoute}`}
-                        className={`inline-flex shrink-0 items-center gap-2 rounded-full px-6 py-2.5 text-xs font-bold text-white transition ${
-                          workspace.etsyApiConfigured
-                            ? 'bg-[#F1641E] hover:bg-[#D95314]'
-                            : 'pointer-events-none bg-neutral-400 dark:bg-neutral-700'
-                        }`}
+                      <button
+                        type="button"
+                        onClick={() => setActiveView('chrome-extension')}
+                        className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#F1641E] px-6 py-2.5 text-xs font-bold text-white transition hover:bg-[#D95314]"
                       >
                         <Store className="h-4 w-4" />
                         <span>{c.shop.connectBtn}</span>
-                      </a>
+                      </button>
                     </div>
                   </div>
                 ) : (
@@ -1873,17 +1900,14 @@ export function EtsySuiteClient({
                           {c.shop.connectDesc}
                         </p>
                       </div>
-                      <a
-                        href={`/api/etsy/auth?locale=${uiLocale}&next=${returnRoute}`}
-                        className={`inline-flex shrink-0 items-center gap-2 rounded-full px-6 py-2.5 text-xs font-bold text-white transition ${
-                          workspace.etsyApiConfigured
-                            ? 'bg-[#F1641E] hover:bg-[#D95314]'
-                            : 'pointer-events-none bg-neutral-400 dark:bg-neutral-700'
-                        }`}
+                      <button
+                        type="button"
+                        onClick={() => setActiveView('chrome-extension')}
+                        className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#F1641E] px-6 py-2.5 text-xs font-bold text-white transition hover:bg-[#D95314]"
                       >
                         <Store className="h-4 w-4" />
                         <span>{c.shop.connectBtn}</span>
-                      </a>
+                      </button>
                     </div>
                   </div>
                 ) : (
@@ -1975,13 +1999,30 @@ export function EtsySuiteClient({
                           <span>{c.shop.kpiRevenue}</span>
                           <PieChart className="h-4 w-4 text-[#F1641E]" />
                         </div>
-                        <p className="mt-2 font-mono text-2xl font-bold text-[#212121] tabular-nums dark:text-white">
-                          <AnimatedCounter
-                            value={Number(conn.total_synced_revenue_usd || 0)}
-                            decimals={2}
-                            format={fmtMoney}
-                          />
-                        </p>
+                        {(() => {
+                          const shopCurr = (conn.currency_code || 'USD').toUpperCase();
+                          const paidInShopCurr = workspace.receipts.filter(
+                            (r) =>
+                              r.is_paid !== false &&
+                              (r.currency || shopCurr).toUpperCase() === shopCurr
+                          );
+                          const nativeTotal = paidInShopCurr.reduce(
+                            (sum, r) => sum + Number(r.grandtotal_amount || 0),
+                            0
+                          );
+                          const displayAmount =
+                            nativeTotal > 0 ? nativeTotal : Number(conn.total_synced_revenue_usd || 0);
+                          const displayCurr = nativeTotal > 0 ? shopCurr : 'USD';
+                          return (
+                            <p className="mt-2 font-mono text-2xl font-bold text-[#212121] tabular-nums dark:text-white">
+                              <AnimatedCounter
+                                value={displayAmount}
+                                decimals={2}
+                                format={(val) => fmtShopCurrency(val, displayCurr)}
+                              />
+                            </p>
+                          );
+                        })()}
                       </div>
 
                       <div className="rounded-xl border border-neutral-200 bg-white p-4 dark:border-white/10 dark:bg-[#151518]">
@@ -2001,10 +2042,22 @@ export function EtsySuiteClient({
                 )}
 
                 <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white dark:border-white/10 dark:bg-[#151518]">
-                  <div className="border-b border-neutral-200 px-5 py-4 dark:border-white/10">
-                    <h3 className="font-display text-base font-bold text-[#212121] dark:text-white">
-                      {c.shop.ordersTitle}
-                    </h3>
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 px-5 py-4 dark:border-white/10">
+                    <div>
+                      <h3 className="font-display text-base font-bold text-[#212121] dark:text-white">
+                        {c.shop.ordersTitle}
+                      </h3>
+                      {workspace.receipts.length > 0 && (
+                        <p className="mt-0.5 text-[11px] text-neutral-500 dark:text-neutral-400">
+                          {workspace.receipts.length}{' '}
+                          {uiLocale === 'tr'
+                            ? 'sipariş detayı senkronize edildi'
+                            : uiLocale === 'id'
+                              ? 'pesanan tersinkron'
+                              : 'detailed orders synced'}
+                        </p>
+                      )}
+                    </div>
                   </div>
                   {workspace.receipts.length === 0 ? (
                     <div className="px-6 py-12 text-center text-xs text-neutral-500 dark:text-neutral-400">
@@ -2012,67 +2065,340 @@ export function EtsySuiteClient({
                     </div>
                   ) : (
                     <div className="overflow-x-auto">
-                      <table className="w-full min-w-[640px] text-left text-xs">
+                      <table className="w-full min-w-[760px] text-left text-xs">
                         <thead>
                           <tr className="border-b border-neutral-200 bg-neutral-50/70 text-[11px] font-semibold tracking-wide text-neutral-500 uppercase dark:border-white/10 dark:bg-white/[0.02] dark:text-neutral-400">
                             <th className="px-5 py-3">{c.shop.cols.receipt}</th>
                             <th className="px-4 py-3">{c.shop.cols.items}</th>
-                            <th className="px-4 py-3">{c.shop.cols.country}</th>
+                            <th className="px-4 py-3">
+                              {uiLocale === 'tr' ? 'Alıcı / Konum' : uiLocale === 'id' ? 'Pembeli / Lokasi' : 'Buyer / Location'}
+                            </th>
                             <th className="px-4 py-3">{c.shop.cols.status}</th>
                             <th className="px-4 py-3">{c.shop.cols.date}</th>
                             <th className="px-5 py-3 text-right">{c.shop.cols.total}</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-neutral-100 dark:divide-white/5">
-                          {workspace.receipts.map((rec) => (
-                            <tr
-                              key={rec.id}
-                              className="hover:bg-neutral-50/70 dark:hover:bg-white/[0.02]"
-                            >
-                              <td className="px-5 py-3.5 font-mono font-semibold text-[#212121] tabular-nums dark:text-white">
-                                #{rec.etsy_receipt_id}
-                              </td>
-                              <td className="px-4 py-3.5 text-neutral-700 dark:text-neutral-300">
-                                <span className="line-clamp-1 font-medium">
-                                  {rec.items_json[0]?.title || `${rec.items_count}x`}
-                                </span>
-                                <span className="text-[11px] text-neutral-500">
-                                  {rec.items_count}x
-                                </span>
-                              </td>
-                              <td className="px-4 py-3.5 font-mono text-neutral-600 dark:text-neutral-400">
-                                {rec.buyer_country_iso || '--'}
-                              </td>
-                              <td className="px-4 py-3.5 font-medium">
-                                <span
-                                  className={
-                                    rec.is_shipped
-                                      ? 'text-emerald-600 dark:text-emerald-400'
+                          {workspace.receipts.map((rec) => {
+                            const items = Array.isArray(rec.items_json) ? rec.items_json : [];
+                            const locationParts = [rec.city, rec.state, rec.buyer_country_iso].filter(Boolean);
+                            const recCurrency = (rec.currency || conn?.currency_code || 'USD').toUpperCase();
+                            return (
+                              <tr
+                                key={rec.id}
+                                className="align-top hover:bg-neutral-50/70 dark:hover:bg-white/[0.02]"
+                              >
+                                <td className="px-5 py-3.5">
+                                  <div className="font-mono font-semibold text-[#212121] tabular-nums dark:text-white">
+                                    #{rec.etsy_receipt_id}
+                                  </div>
+                                  {rec.is_gift && (
+                                    <span className="mt-1 inline-block rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-600 dark:text-amber-400">
+                                      {uiLocale === 'tr' ? 'Hediye' : 'Gift'}
+                                    </span>
+                                  )}
+                                </td>
+                                <td className="max-w-sm px-4 py-3.5 text-neutral-700 dark:text-neutral-300">
+                                  {items.length > 0 ? (
+                                    <div className="space-y-2">
+                                      {items.map((it, idx) => (
+                                        <div key={`${rec.id}-item-${idx}`} className="flex items-start gap-2.5">
+                                          {it.image_url && (
+                                            <img
+                                              src={it.image_url}
+                                              alt={it.title || 'Item'}
+                                              className="h-9 w-9 shrink-0 rounded-md border border-neutral-200 object-cover dark:border-white/10"
+                                            />
+                                          )}
+                                          <div className="min-w-0">
+                                            <div className="flex items-center gap-1.5">
+                                              {it.listing_id ? (
+                                                <button
+                                                  type="button"
+                                                  onClick={() => runListingLookup(String(it.listing_id))}
+                                                  className="line-clamp-1 text-left font-medium text-[#212121] hover:text-[#F1641E] hover:underline dark:text-white"
+                                                >
+                                                  {it.title || `Listing #${it.listing_id}`}
+                                                </button>
+                                              ) : (
+                                                <span className="line-clamp-1 font-medium text-[#212121] dark:text-white">
+                                                  {it.title || 'Etsy Item'}
+                                                </span>
+                                              )}
+                                            </div>
+                                            <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-neutral-500">
+                                              <span className="font-mono font-semibold text-neutral-700 dark:text-neutral-300">
+                                                {it.quantity || 1}x
+                                              </span>
+                                              {typeof it.price === 'number' && it.price > 0 && (
+                                                <span className="font-mono">
+                                                  · {fmtShopCurrency(it.price, recCurrency)}
+                                                </span>
+                                              )}
+                                              {it.is_digital && (
+                                                <span className="rounded bg-sky-500/15 px-1.5 py-0.2 text-[10px] font-semibold text-sky-600 dark:text-sky-400">
+                                                  Digital
+                                                </span>
+                                              )}
+                                              {it.sku && <span className="font-mono">SKU: {it.sku}</span>}
+                                            </div>
+                                            {Array.isArray(it.variations) && it.variations.length > 0 && (
+                                              <div className="mt-1 flex flex-wrap gap-1">
+                                                {it.variations.slice(0, 4).map((v, vi) => {
+                                                  const lbl = [
+                                                    v.formatted_name || v.name,
+                                                    v.formatted_value || v.value,
+                                                  ]
+                                                    .filter(Boolean)
+                                                    .join(': ');
+                                                  if (!lbl) return null;
+                                                  return (
+                                                    <span
+                                                      key={vi}
+                                                      className="rounded bg-neutral-100 px-1.5 py-0.5 text-[10px] text-neutral-600 dark:bg-white/10 dark:text-neutral-300"
+                                                    >
+                                                      {lbl}
+                                                    </span>
+                                                  );
+                                                })}
+                                              </div>
+                                            )}
+                                          </div>
+                                        </div>
+                                      ))}
+                                    </div>
+                                  ) : (
+                                    <span className="text-neutral-500">{rec.items_count}x</span>
+                                  )}
+                                  {rec.message_from_buyer && (
+                                    <p className="mt-2 rounded-md border border-neutral-200 bg-neutral-50 px-2.5 py-1.5 text-[11px] text-neutral-600 dark:border-white/10 dark:bg-white/[0.03] dark:text-neutral-300">
+                                      <span className="font-semibold">
+                                        {uiLocale === 'tr' ? 'Alıcı Notu: ' : 'Note: '}
+                                      </span>
+                                      {rec.message_from_buyer}
+                                    </p>
+                                  )}
+                                  {rec.gift_message && (
+                                    <p className="mt-1.5 rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] text-amber-800 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-200">
+                                      <span className="font-semibold">
+                                        {uiLocale === 'tr' ? 'Hediye Notu: ' : 'Gift: '}
+                                      </span>
+                                      {rec.gift_message}
+                                    </p>
+                                  )}
+                                </td>
+                                <td className="px-4 py-3.5 text-neutral-600 dark:text-neutral-300">
+                                  <div className="font-medium text-[#212121] dark:text-white">
+                                    {rec.buyer_name || '--'}
+                                  </div>
+                                  <div className="mt-0.5 font-mono text-[11px] text-neutral-500 dark:text-neutral-400">
+                                    {locationParts.length > 0 ? locationParts.join(', ') : '--'}
+                                  </div>
+                                </td>
+                                <td className="px-4 py-3.5 font-medium">
+                                  <span
+                                    className={
+                                      rec.is_shipped
+                                        ? 'text-emerald-600 dark:text-emerald-400'
+                                        : rec.is_paid
+                                          ? 'text-[#F1641E]'
+                                          : 'text-neutral-500'
+                                    }
+                                  >
+                                    {rec.is_shipped
+                                      ? c.shop.shipped
                                       : rec.is_paid
-                                        ? 'text-[#F1641E]'
-                                        : 'text-neutral-500'
-                                  }
-                                >
-                                  {rec.is_shipped
-                                    ? c.shop.shipped
-                                    : rec.is_paid
-                                      ? c.shop.paid
-                                      : c.shop.pending}
-                                </span>
-                              </td>
-                              <td className="px-4 py-3.5 text-neutral-500 tabular-nums dark:text-neutral-400">
-                                {fmtDate(rec.receipt_created_at)}
-                              </td>
-                              <td className="px-5 py-3.5 text-right font-mono font-semibold text-[#212121] tabular-nums dark:text-white">
-                                {rec.grandtotal_amount.toFixed(2)} {rec.currency}
-                              </td>
-                            </tr>
-                          ))}
+                                        ? c.shop.paid
+                                        : c.shop.pending}
+                                  </span>
+                                </td>
+                                <td className="px-4 py-3.5 text-neutral-500 tabular-nums dark:text-neutral-400">
+                                  {fmtDate(rec.receipt_created_at)}
+                                </td>
+                                <td className="px-5 py-3.5 text-right font-mono tabular-nums">
+                                  <div className="font-semibold text-[#212121] dark:text-white">
+                                    {fmtShopCurrency(Number(rec.grandtotal_amount || 0), recCurrency)}
+                                  </div>
+                                  {(Number(rec.total_shipping_cost || 0) > 0 ||
+                                    Number(rec.total_tax_cost || 0) > 0 ||
+                                    Number(rec.discount_amount || 0) > 0) && (
+                                    <div className="mt-1 space-y-0.5 text-[10px] text-neutral-500">
+                                      {Number(rec.total_shipping_cost || 0) > 0 && (
+                                        <div>
+                                          {uiLocale === 'tr' ? 'Kargo' : 'Ship'}:{' '}
+                                          {fmtShopCurrency(Number(rec.total_shipping_cost), recCurrency)}
+                                        </div>
+                                      )}
+                                      {Number(rec.total_tax_cost || 0) > 0 && (
+                                        <div>
+                                          {uiLocale === 'tr' ? 'Vergi' : 'Tax'}:{' '}
+                                          {fmtShopCurrency(Number(rec.total_tax_cost), recCurrency)}
+                                        </div>
+                                      )}
+                                      {Number(rec.discount_amount || 0) > 0 && (
+                                        <div className="text-emerald-600 dark:text-emerald-400">
+                                          -{fmtShopCurrency(Number(rec.discount_amount), recCurrency)}
+                                        </div>
+                                      )}
+                                    </div>
+                                  )}
+                                </td>
+                              </tr>
+                            );
+                          })}
                         </tbody>
                       </table>
                     </div>
                   )}
                 </div>
+
+                {/* Active Shop Listings (Fetched via Etsy Open API v3 + Extension) */}
+                {conn && (
+                  <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white dark:border-white/10 dark:bg-[#151518]">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 px-5 py-4 dark:border-white/10">
+                      <div>
+                        <h3 className="font-display text-base font-bold text-[#212121] dark:text-white">
+                          {uiLocale === 'tr'
+                            ? 'Mağaza İlanları (API + Uzantı)'
+                            : uiLocale === 'id'
+                              ? 'Daftar Produk Toko (API + Ekstensi)'
+                              : 'Shop Active Listings (API + Extension)'}
+                        </h3>
+                        <p className="mt-0.5 text-[11px] text-neutral-500 dark:text-neutral-400">
+                          {workspace.shopListings.length}{' '}
+                          {uiLocale === 'tr'
+                            ? 'ilan senkronize edildi — görüntülenme, favori, fiyat ve 13 etiket dahil'
+                            : uiLocale === 'id'
+                              ? 'produk tersinkron — termasuk views, favorit, harga & tag'
+                              : 'listings synced — views, favorites, real currency pricing & SEO tags'}
+                        </p>
+                      </div>
+                    </div>
+                    {workspace.shopListings.length === 0 ? (
+                      <div className="px-6 py-10 text-center text-xs text-neutral-500 dark:text-neutral-400">
+                        {uiLocale === 'tr'
+                          ? 'Henüz senkronize ilan yok. "Şimdi Senkronize Et" butonuna basarak Etsy Open API üzerinden tüm aktif ilanlarınızı çekebilirsiniz.'
+                          : 'No synced shop listings yet. Click "Sync Shop Now" to pull all active listings via Etsy Open API.'}
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 lg:grid-cols-3">
+                        {workspace.shopListings.slice(0, 24).map((item) => (
+                          <div
+                            key={item.listing_id}
+                            className="flex flex-col justify-between gap-3 rounded-xl border border-neutral-200 bg-neutral-50/50 p-3 transition hover:border-[#F1641E]/50 dark:border-white/10 dark:bg-white/[0.02]"
+                          >
+                            <div className="flex gap-3">
+                              {item.image_url ? (
+                                <img
+                                  src={item.image_url}
+                                  alt={item.title}
+                                  className="h-16 w-16 shrink-0 rounded-lg border border-neutral-200 object-cover dark:border-white/10"
+                                />
+                              ) : (
+                                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg border border-neutral-200 bg-neutral-100 text-neutral-400 dark:border-white/10 dark:bg-white/5">
+                                  <ImageIcon className="h-5 w-5" />
+                                </div>
+                              )}
+                              <div className="min-w-0 flex-1">
+                                <button
+                                  type="button"
+                                  onClick={() => runListingLookup(String(item.listing_id))}
+                                  className="line-clamp-2 text-left text-xs font-bold text-[#212121] hover:text-[#F1641E] hover:underline dark:text-white"
+                                >
+                                  {item.title}
+                                </button>
+                                <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] tabular-nums">
+                                  <span className="font-mono font-bold text-[#F1641E]">
+                                    {fmtShopCurrency(
+                                      Number(item.price || 0),
+                                      item.currency_code || conn.currency_code
+                                    )}
+                                  </span>
+                                  <span className="text-neutral-500">
+                                    · {fmtInt(item.views || 0)} {c.research.views}
+                                  </span>
+                                  <span className="text-neutral-500">
+                                    · {fmtInt(item.num_favorers || 0)} {c.research.favs}
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+                            <div className="flex items-center justify-between gap-2 border-t border-neutral-200/70 pt-2 text-[11px] dark:border-white/10">
+                              <span className="text-neutral-500">
+                                {item.is_digital ? 'Digital' : 'Physical'} ·{' '}
+                                {Array.isArray(item.tags) ? item.tags.length : 0}/13 tag
+                              </span>
+                              <div className="flex items-center gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => runListingLookup(String(item.listing_id))}
+                                  className="font-semibold text-[#F1641E] hover:underline"
+                                >
+                                  {c.research.analyzeBtn}
+                                </button>
+                                {item.url && (
+                                  <a
+                                    href={item.url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-neutral-400 hover:text-[#212121] dark:hover:text-white"
+                                    title={c.research.openEtsy}
+                                  >
+                                    <ExternalLink className="h-3.5 w-3.5" />
+                                  </a>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Recent Shop Reviews */}
+                {conn && workspace.shopReviews.length > 0 && (
+                  <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white dark:border-white/10 dark:bg-[#151518]">
+                    <div className="border-b border-neutral-200 px-5 py-4 dark:border-white/10">
+                      <h3 className="font-display text-base font-bold text-[#212121] dark:text-white">
+                        {uiLocale === 'tr'
+                          ? 'Son Müşteri Yorumları'
+                          : uiLocale === 'id'
+                            ? 'Ulasan Pelanggan Terbaru'
+                            : 'Recent Customer Reviews'}{' '}
+                        <span className="font-mono text-xs font-normal text-neutral-500">
+                          ({workspace.shopReviews.length})
+                        </span>
+                      </h3>
+                    </div>
+                    <div className="divide-y divide-neutral-100 dark:divide-white/5">
+                      {workspace.shopReviews.slice(0, 10).map((rev) => (
+                        <div key={rev.id} className="flex items-start justify-between gap-4 px-5 py-3.5 text-xs">
+                          <div className="min-w-0 space-y-1">
+                            <div className="flex items-center gap-2">
+                              <span className="font-mono font-bold text-amber-500">
+                                {'★'.repeat(Math.max(1, Math.min(5, rev.rating)))}
+                              </span>
+                              <span className="text-[11px] text-neutral-500">
+                                {fmtDate(rev.review_created_at)}
+                              </span>
+                            </div>
+                            <p className="text-neutral-700 dark:text-neutral-300">
+                              {rev.review_text || (uiLocale === 'tr' ? '(Yorum metni yok)' : '(No written comment)')}
+                            </p>
+                          </div>
+                          {rev.image_url_fullxfull && (
+                            <img
+                              src={rev.image_url_fullxfull}
+                              alt="Review"
+                              className="h-12 w-12 shrink-0 rounded-lg border border-neutral-200 object-cover dark:border-white/10"
+                            />
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
                 {conn && (
                   <EtsyDailySnapshotsCard snapshots={shopSnapshots} locale={uiLocale} />
