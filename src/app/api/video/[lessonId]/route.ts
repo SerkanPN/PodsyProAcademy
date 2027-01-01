@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { hasRoleAccess } from '@/lib/auth/guards';
 import { isSafeExternalUrl, normalizeSafeStoragePath } from '@/lib/security/validation';
+import { extractYouTubeVideoId } from '@/lib/video/youtube';
 import type { UserRole } from '@/lib/types';
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -57,6 +58,13 @@ export async function GET(
     return NextResponse.json(
       { error: 'Video source is not configured for this lesson yet' },
       { status: 404 }
+    );
+  }
+
+  if (extractYouTubeVideoId(rawVideoPath)) {
+    return NextResponse.json(
+      { error: 'This lesson uses the protected YouTube player endpoint' },
+      { status: 400 }
     );
   }
 

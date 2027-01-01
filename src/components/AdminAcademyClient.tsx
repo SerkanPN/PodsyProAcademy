@@ -8,6 +8,7 @@ import {
   updateLessonFullAction,
 } from '@/app/admin/actions';
 import { pickI18n, type Course, type Lesson } from '@/lib/types';
+import { extractYouTubeVideoId } from '@/lib/video/youtube';
 
 interface LessonFormState {
   id?: string;
@@ -333,13 +334,24 @@ export function AdminAcademyClient({
 
           <div className="grid gap-3 sm:grid-cols-3">
             <div>
-              <label className="mb-1 block text-xs font-semibold">Video Yolu / HTTPS URL</label>
+              <label className="mb-1 block text-xs font-semibold">
+                YouTube Liste Dışı Linki / ID (veya MP4)
+              </label>
               <input
                 value={editing.video_path}
                 onChange={(e) => setEditing({ ...editing, video_path: e.target.value })}
-                placeholder="/level1/lesson-01.mp4 veya https://..."
+                placeholder="https://youtu.be/... veya YouTube Video ID"
                 className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs dark:border-slate-700 dark:bg-slate-950"
               />
+              {(() => {
+                const ytId = extractYouTubeVideoId(editing.video_path);
+                if (!ytId) return null;
+                return (
+                  <p className="mt-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                    ✓ YouTube Liste Dışı algılandı (ID: {ytId}) · Korumalı oynatıcı + öğrenci filigranı aktif
+                  </p>
+                );
+              })()}
             </div>
             <div>
               <label className="mb-1 block text-xs font-semibold">PDF Kaynak Yolu / HTTPS URL</label>
@@ -434,7 +446,11 @@ export function AdminAcademyClient({
                 {pickI18n(lesson.title_i18n, 'tr', lesson.slug)}
               </p>
               <p className="truncate font-mono text-[11px] text-slate-500">
-                {lesson.video_path || 'Video tanımlı değil'}
+                {(() => {
+                  const ytId = extractYouTubeVideoId(lesson.video_path);
+                  if (ytId) return `YouTube Liste Dışı · ${ytId} (Korumalı + Filigran)`;
+                  return lesson.video_path || 'Video tanımlı değil';
+                })()}
               </p>
             </div>
             <div className="flex items-center gap-2 shrink-0">
