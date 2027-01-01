@@ -115,16 +115,22 @@ function loadYouTubeIframeApi(): Promise<YTNamespace> {
   return ytApiPromise;
 }
 
-const WATERMARK_ZONES = [
-  'top-[12%] left-[8%]',
-  'top-[18%] right-[8%]',
-  'top-[48%] left-[12%]',
-  'top-[42%] right-[12%]',
-  'bottom-[22%] left-[10%]',
-  'bottom-[24%] right-[10%]',
-] as const;
-
-const PLAYBACK_RATES = [0.75, 1, 1.25, 1.5, 2] as const;
+function CenteredWatermark({ watermark }: { watermark: WatermarkInfo | null }) {
+  if (!watermark) return null;
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center px-4"
+    >
+      <div className="max-w-full rounded-lg bg-black/50 px-5 py-2 text-center font-mono text-[16px] font-semibold tracking-wide text-white opacity-[0.05] sm:text-[22px]">
+        <span className="break-all">
+          {watermark.email}
+          {watermark.shortId ? ` · #${watermark.shortId}` : ''}
+        </span>
+      </div>
+    </div>
+  );
+}
 
 function formatTime(totalSeconds: number): string {
   if (!Number.isFinite(totalSeconds) || totalSeconds < 0) return '0:00';
@@ -156,19 +162,8 @@ function ProtectedYouTubePlayer({
   const [volume, setVolume] = useState(100);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
-  const [rateIndex, setRateIndex] = useState(1); // 1x
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [zoneIdx, setZoneIdx] = useState(0);
   const [loadError, setLoadError] = useState(false);
-
-  // Rotate student watermark position every 12 seconds
-  useEffect(() => {
-    if (!watermark) return;
-    const id = window.setInterval(() => {
-      setZoneIdx((prev) => (prev + 1) % WATERMARK_ZONES.length);
-    }, 12000);
-    return () => window.clearInterval(id);
-  }, [watermark]);
 
   // Track fullscreen changes on our protected wrapper (so shield & watermark remain active in fullscreen)
   useEffect(() => {
@@ -215,6 +210,11 @@ function ProtectedYouTubePlayer({
           events: {
             onReady: (ev) => {
               if (cancelled) return;
+              try {
+                ev.target.setPlaybackRate(1);
+              } catch {
+                // Ignore if player restricts rate calls before playback
+              }
               setReady(true);
               setDuration(ev.target.getDuration() || 0);
               setVolume(ev.target.getVolume() ?? 100);
@@ -223,6 +223,13 @@ function ProtectedYouTubePlayer({
             onStateChange: (ev) => {
               if (cancelled) return;
               const state = ev.data;
+              if (state === 1) {
+                try {
+                  ev.target.setPlaybackRate(1);
+                } catch {
+                  // Ignore playback rate errors
+                }
+              }
               setPlaying(state === 1);
               setBuffering(state === 3);
               const d = ev.target.getDuration();
@@ -318,14 +325,6 @@ function ProtectedYouTubePlayer({
     }
   };
 
-  const cycleRate = () => {
-    const p = playerRef.current;
-    if (!p || !ready) return;
-    const nextIdx = (rateIndex + 1) % PLAYBACK_RATES.length;
-    setRateIndex(nextIdx);
-    p.setPlaybackRate(PLAYBACK_RATES[nextIdx]);
-  };
-
   const toggleFullscreen = async () => {
     const el = wrapperRef.current;
     if (!el) return;
@@ -380,16 +379,8 @@ function ProtectedYouTubePlayer({
         ) : null}
       </button>
 
-      {/* Moving semi-transparent student identity watermark (persists in fullscreen) */}
-      {watermark && (
-        <div
-          aria-hidden="true"
-          className={`pointer-events-none absolute z-20 rounded bg-black/35 px-2.5 py-1 font-mono text-[11px] font-semibold tracking-wide text-white/40 transition-all duration-700 ${WATERMARK_ZONES[zoneIdx]}`}
-        >
-          {watermark.email}
-          {watermark.shortId ? ` · #${watermark.shortId}` : ''}
-        </div>
-      )}
+      {/* Stationary centered student identity watermark (persists in fullscreen) */}
+      <CenteredWatermark watermark={watermark} />
 
       {/* Custom Podsy Pro Control Bar */}
       <div
@@ -477,16 +468,6 @@ function ProtectedYouTubePlayer({
 
             <button
               type="button"
-              onClick={cycleRate}
-              disabled={!ready}
-              title="Playback speed"
-              className="rounded-lg bg-white/10 px-2 py-1 font-mono text-[11px] font-bold text-white transition hover:bg-white/20 disabled:opacity-40"
-            >
-              {PLAYBACK_RATES[rateIndex]}x
-            </button>
-
-            <button
-              type="button"
               onClick={toggleFullscreen}
               aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
               className="flex h-8 w-8 items-center justify-center rounded-lg text-neutral-200 transition hover:bg-white/15 hover:text-white"
@@ -511,16 +492,6 @@ function ProtectedStreamVideo({
   streamUrl: string;
   watermark: WatermarkInfo | null;
 }) {
-  const [zoneIdx, setZoneIdx] = useState(0);
-
-  useEffect(() => {
-    if (!watermark) return;
-    const id = window.setInterval(() => {
-      setZoneIdx((prev) => (prev + 1) % WATERMARK_ZONES.length);
-    }, 12000);
-    return () => window.clearInterval(id);
-  }, [watermark]);
-
   return (
     <div
       onContextMenu={(e) => e.preventDefault()}
@@ -528,22 +499,19 @@ function ProtectedStreamVideo({
     >
       <video
         controls
-        controlsList="nodownload"
+        controlsList="nodownload noplaybackrate"
         disablePictureInPicture
         preload="metadata"
         onContextMenu={(e) => e.preventDefault()}
+        onRateChange={(e) => {
+          if (e.currentTarget.playbackRate !== 1) {
+            e.currentTarget.playbackRate = 1;
+          }
+        }}
         className="h-full w-full"
         src={streamUrl}
       />
-      {watermark && (
-        <div
-          aria-hidden="true"
-          className={`pointer-events-none absolute z-20 rounded bg-black/35 px-2.5 py-1 font-mono text-[11px] font-semibold tracking-wide text-white/40 transition-all duration-700 ${WATERMARK_ZONES[zoneIdx]}`}
-        >
-          {watermark.email}
-          {watermark.shortId ? ` · #${watermark.shortId}` : ''}
-        </div>
-      )}
+      <CenteredWatermark watermark={watermark} />
     </div>
   );
 }
