@@ -79,7 +79,7 @@ export default async function TemplatesPage() {
                     ) : (
                       <a
                         href={getSubdomainUrl('root', '/pricing')}
-                        className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-slate-300 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200"
+                        className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-slate-300 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                       >
                         <Lock className="h-3.5 w-3.5" />
                         Unlock Access

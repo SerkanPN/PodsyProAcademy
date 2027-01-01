@@ -635,7 +635,7 @@ export function AnimatedNicheBars() {
 /** Card 09: Certificate mini preview inside pillar card */
 export function AnimatedCertificateMiniCard() {
   return (
-    <div className="relative mt-6 overflow-hidden rounded-xl border border-dashed border-[#F1641E]/55 bg-[#FFF1EB]/80 p-4 text-center transition group-hover:bg-[#FFF1EB] dark:bg-[#F1641E]/15">
+    <div className="relative mt-6 overflow-hidden rounded-xl border border-dashed border-[#F1641E]/55 bg-[#FFF1EB]/80 p-4 text-center transition group-hover:bg-[#FFF1EB] dark:bg-[#F1641E]/15 dark:group-hover:bg-[#F1641E]/25">
       <span
         aria-hidden="true"
         className="animate-gold-sheen pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-amber-200/30 to-transparent"

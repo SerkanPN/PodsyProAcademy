@@ -129,7 +129,7 @@ export default async function ToolWorkspacePage({
             <div className="mt-6 flex items-center justify-center gap-3">
               <Link
                 href={hubHref}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:text-zinc-200"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
                 {copy.toolsHub}

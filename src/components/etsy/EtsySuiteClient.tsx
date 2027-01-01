@@ -2230,7 +2230,7 @@ export function EtsySuiteClient({
                                 <button
                                   type="button"
                                   onClick={() => openListingDetail(item)}
-                                  className="rounded-full border border-neutral-200 px-3 py-1.5 text-xs font-semibold text-neutral-600 transition hover:bg-neutral-100 hover:text-[#212121] dark:border-white/10 dark:text-neutral-300 dark:hover:bg-white/10"
+                                  className="rounded-full border border-neutral-200 px-3 py-1.5 text-xs font-semibold text-neutral-600 transition hover:bg-neutral-100 hover:text-[#212121] dark:border-white/10 dark:text-neutral-300 dark:hover:bg-white/10 dark:hover:text-white"
                                 >
                                   {c.research.moreBtn} &rsaquo;
                                 </button>
@@ -2259,7 +2259,7 @@ export function EtsySuiteClient({
                             className={`flex h-9 w-9 items-center justify-center rounded-lg border text-xs font-bold transition ${
                               currentPage === page
                                 ? 'border-[#F1641E] bg-[#F1641E] text-white'
-                                : 'border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-100 dark:border-white/10 dark:bg-[#151518] dark:text-neutral-300'
+                                : 'border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-100 dark:border-white/10 dark:bg-[#151518] dark:text-neutral-300 dark:hover:bg-white/10 dark:hover:text-white'
                             }`}
                           >
                             {page}

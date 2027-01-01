@@ -598,7 +598,7 @@ export function AdminDesignsTab() {
                     <button
                       type="button"
                       onClick={() => setConfirmDeleteId(selected.id)}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-rose-300 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50 dark:border-rose-500/40 dark:text-rose-300"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-rose-300 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50 dark:border-rose-500/40 dark:text-rose-300 dark:hover:bg-rose-500/15"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                       Tasarımı Sil

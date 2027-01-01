@@ -179,10 +179,10 @@ export function EtsyDashboardView({
                 style={{ animationDelay: `${idx * 65}ms` }}
                 className={`animate-card-enter group relative flex flex-col justify-between gap-3 overflow-hidden rounded-xl border p-3.5 text-left transition-all duration-300 hover:-translate-y-0.5 ${
                   target.done
-                    ? 'border-emerald-300/80 bg-emerald-50/50 dark:border-emerald-500/30 dark:bg-emerald-500/10'
+                    ? 'border-emerald-300/80 bg-emerald-50/50 hover:bg-emerald-50 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:hover:border-emerald-400/60 dark:hover:bg-emerald-500/15'
                     : isSpotlight
-                    ? 'border-[#F1641E]/70 bg-[#FFF7F3] shadow-xs dark:border-[#F1641E]/60 dark:bg-[#F1641E]/[0.08]'
-                    : 'border-neutral-200 bg-[#F5F5F5]/60 hover:border-[#F1641E] hover:bg-white dark:border-white/10 dark:bg-white/[0.03] dark:hover:border-[#F1641E]'
+                    ? 'border-[#F1641E]/70 bg-[#FFF7F3] shadow-xs hover:bg-[#FFF1EB] dark:border-[#F1641E]/60 dark:bg-[#F1641E]/[0.08] dark:hover:border-[#F1641E] dark:hover:bg-[#F1641E]/[0.14]'
+                    : 'border-neutral-200 bg-[#F5F5F5]/60 hover:border-[#F1641E] hover:bg-white dark:border-white/10 dark:bg-white/[0.03] dark:hover:border-[#F1641E] dark:hover:bg-[#1E1E24]'
                 }`}
               >
                 <div className="flex items-start gap-3">
@@ -262,7 +262,7 @@ export function EtsyDashboardView({
               type="button"
               onClick={() => onSelectView(card.view)}
               style={{ animationDelay: `${idx * 70}ms` }}
-              className="animate-card-enter group relative flex flex-col justify-between overflow-hidden rounded-xl border border-neutral-200 bg-white p-4 text-left transition-all duration-200 hover:-translate-y-1 hover:border-[#F1641E] hover:shadow-lg dark:border-white/10 dark:bg-[#151518] dark:hover:border-[#F1641E]"
+              className="animate-card-enter group relative flex flex-col justify-between overflow-hidden rounded-xl border border-neutral-200 bg-white p-4 text-left transition-all duration-200 hover:-translate-y-1 hover:border-[#F1641E] hover:shadow-lg dark:border-white/10 dark:bg-[#151518] dark:hover:border-[#F1641E] dark:hover:bg-[#1B1B20]"
             >
               {/* Animated Live Info Visual inside each card */}
               <div className="mb-3.5 w-full">

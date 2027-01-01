@@ -493,7 +493,7 @@ export function EtsyListingDetailView({
               href={safeExternalUrl(listing.videos.find((v) => v.video_url)?.video_url)}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-center gap-2 rounded-xl border border-[#F1641E]/40 bg-[#FFF1EB] px-3 py-2 text-xs font-semibold text-[#D95314] transition hover:bg-[#F1641E] hover:text-white dark:bg-[#F1641E]/10 dark:text-[#FF9B6B]"
+              className="flex items-center justify-center gap-2 rounded-xl border border-[#F1641E]/40 bg-[#FFF1EB] px-3 py-2 text-xs font-semibold text-[#D95314] transition hover:bg-[#F1641E] hover:text-white dark:bg-[#F1641E]/10 dark:text-[#FF9B6B] dark:hover:bg-[#F1641E] dark:hover:text-white"
             >
               <Play className="h-3.5 w-3.5 fill-current" />
               <span>{t.watchVideo}</span>

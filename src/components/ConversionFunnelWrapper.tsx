@@ -91,7 +91,7 @@ export function ConversionFunnelWrapper({
               className={`rounded-md px-3 py-1.5 transition ${
                 viewMode === 'funnel'
                   ? 'bg-[#212121] text-white dark:bg-[#F1641E]'
-                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-300'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
               }`}
             >
               Huni
@@ -102,7 +102,7 @@ export function ConversionFunnelWrapper({
               className={`rounded-md px-3 py-1.5 transition ${
                 viewMode === 'rates'
                   ? 'bg-[#212121] text-white dark:bg-[#F1641E]'
-                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-300'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
               }`}
             >
               Oranlar

@@ -720,7 +720,7 @@ export function AdminAffiliateClient({
               className={`rounded-lg px-3 py-1.5 transition ${
                 view === 'referrers'
                   ? 'bg-[#F1641E] text-white'
-                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-300'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
               }`}
             >
               Referans Sahipleri ({referrerGroups.length})
@@ -731,7 +731,7 @@ export function AdminAffiliateClient({
               className={`rounded-lg px-3 py-1.5 transition ${
                 view === 'ledger'
                   ? 'bg-[#F1641E] text-white'
-                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-300'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
               }`}
             >
               Tüm Hareketler ({filteredRows.length})

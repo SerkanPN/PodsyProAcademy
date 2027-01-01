@@ -486,7 +486,7 @@ export function AdminAcademyClient({
             className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
               selectedCourseFilter === 'all'
                 ? 'bg-[#212121] text-white dark:bg-[#F1641E]'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+                : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white'
             }`}
           >
             Tüm Fazlar ({lessons.length})
@@ -502,7 +502,7 @@ export function AdminAcademyClient({
                 className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                   active
                     ? 'bg-[#F1641E] text-white'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white'
                 }`}
               >
                 Faz {idx + 1} ({count})

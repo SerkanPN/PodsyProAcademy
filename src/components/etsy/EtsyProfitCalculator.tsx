@@ -233,7 +233,7 @@ export function EtsyProfitCalculator({
                 className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
                   offsiteAdsPct === opt.value
                     ? 'border-[#F1641E] bg-[#FFF1EB] text-[#C94B0F] dark:bg-[#F1641E]/15 dark:text-[#FF9B6B]'
-                    : 'border-neutral-200 bg-[#F5F5F5] text-neutral-700 hover:bg-neutral-100 dark:border-white/10 dark:bg-white/[0.04] dark:text-neutral-300'
+                    : 'border-neutral-200 bg-[#F5F5F5] text-neutral-700 hover:bg-neutral-100 dark:border-white/10 dark:bg-white/[0.04] dark:text-neutral-300 dark:hover:bg-white/10 dark:hover:text-white'
                 }`}
               >
                 {opt.label}

@@ -461,7 +461,7 @@ export function AdminKeywordWatchlistTab() {
               onClick={() => {
                 stopChainRef.current = true;
               }}
-              className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-rose-300 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-100 dark:border-rose-500/40 dark:bg-rose-500/10 dark:text-rose-200"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-rose-300 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-100 dark:border-rose-500/40 dark:bg-rose-500/10 dark:text-rose-200 dark:hover:bg-rose-500/20"
             >
               <Square className="h-3 w-3" />
               Zinciri Durdur
@@ -728,7 +728,7 @@ export function AdminKeywordWatchlistTab() {
                           type="button"
                           onClick={() => void deleteKeyword(kw.id)}
                           title="Sil"
-                          className="rounded-lg border border-slate-200 p-1 text-rose-500 hover:border-rose-400 hover:bg-rose-50 dark:border-slate-700"
+                          className="rounded-lg border border-slate-200 p-1 text-rose-500 hover:border-rose-400 hover:bg-rose-50 dark:border-slate-700 dark:hover:bg-rose-500/15"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>

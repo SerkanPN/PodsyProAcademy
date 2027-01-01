@@ -299,7 +299,7 @@ export function AdminCommsClient({
             <button
               type="button"
               onClick={() => setConfirmSend(false)}
-              className="font-semibold text-slate-600 hover:text-slate-900 dark:text-slate-300"
+              className="font-semibold text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
             >
               Vazgeç
             </button>

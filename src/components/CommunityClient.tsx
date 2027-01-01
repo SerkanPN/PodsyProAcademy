@@ -136,7 +136,7 @@ export function CommunityClient({
             className={`rounded-lg px-3 py-1.5 text-xs font-semibold capitalize transition ${
               filter === cat
                 ? 'bg-indigo-600 text-white'
-                : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300'
+                : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
             }`}
           >
             {cat}

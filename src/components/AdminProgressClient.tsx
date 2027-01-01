@@ -204,7 +204,7 @@ export function AdminProgressClient({
               className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                 filter === tab.key
                   ? 'bg-[#F1641E] text-white'
-                  : 'border border-slate-200 bg-white text-slate-600 hover:text-slate-900 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300'
+                  : 'border border-slate-200 bg-white text-slate-600 hover:text-slate-900 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:text-white'
               }`}
             >
               {tab.label}
