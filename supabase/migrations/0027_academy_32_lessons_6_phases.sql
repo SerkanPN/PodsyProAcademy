@@ -217,13 +217,49 @@ on conflict (slug) do update set
   sort_order = excluded.sort_order,
   updated_at = now();
 
--- Hide legacy 20-lesson placeholder course so students only see the updated 6-phase curriculum
--- (preserves any legacy lesson rows that already have a video_path configured).
-update public.courses
-set is_published = false, updated_at = now()
-where slug = 'level-1';
+-- Permanently delete legacy courses and lessons outside the official 6-Phase / 32-Lesson curriculum
+delete from public.lessons
+where slug not in (
+  'ders-00-baslamadan-once',
+  'ders-01-hibrit-satis-makinesi-ve-akademi-kurallari',
+  'ders-02-endonezya-banka-ve-kart-kurulumu',
+  'ders-03-sifirdan-etsy-magaza-acilisi',
+  'ders-04-endonezya-etsy-kesintileri-ve-cekim-tuzagi',
+  'ders-05-etsy-kirmizi-cizgileri-ve-risk-azaltma',
+  'ders-06-podsypro-paneli-ve-365-gunluk-workflow',
+  'ders-07-nis-nedir-nasil-secilir',
+  'ders-08-nis-birlestirme-ve-100-kanitlanmis-nis',
+  'ders-09-podsypro-analiz-market-insights-chrome-uzantisi',
+  'ders-10-rakip-ve-listing-takibi',
+  'ders-11-magaza-vitrini-ve-dijital-iade-politikalari',
+  'ders-12-podsypro-sablon-araclari-ve-custom-personalization',
+  'ders-13-podsyai-prompt-motoru-google-flow-ve-enhance',
+  'ders-14-otomatik-mockup-sistemi-ve-galeri',
+  'ders-15-otomatik-listing-motoru-ve-2026-etsy-seo',
+  'ders-16-ilk-90-gun-nakit-akisi-ve-sifir-maliyet',
+  'ders-17-ilk-gercek-siparis-aktivasyonu-ve-ilk-30-gun',
+  'ders-18-dijital-teslimat-ve-80-mb-siniri-yonetimi',
+  'ders-19-bundle-paketleme-taktigi',
+  'ders-20-indirim-belirleme-takvimleme-ve-otomatik-kuponlar',
+  'ders-21-ozel-gunlere-ozel-uretim-ve-abd-takvimi',
+  'ders-22-ingilizce-bilmeden-musteri-iletisimi',
+  'ders-23-5-yildizli-yorum-ve-sifir-zararli-kriz-yonetimi',
+  'ders-24-31-89-gun-etsy-stats-ve-kazanani-cogaltma',
+  'ders-25-pod-tedarikci-printify-ve-abd-uretici-secimi',
+  'ders-26-2-faz-atesleme-fiziksel-secenekler-ekleme',
+  'ders-27-fiziki-urun-cesitliligi-ayni-tasarim-coklu-urun',
+  'ders-28-ilk-baskili-siparis-operasyonu',
+  'ders-29-karlilik-kontrolu-ve-365-workflow-2-ceyrek',
+  'ders-30-mezuniyet-kontrolu-ve-qr-sertifika',
+  'ders-31-high-class-hazirligi-abd-llc-ve-payoneer'
+);
 
-update public.lessons
-set is_published = false, updated_at = now()
-where slug like 'level-1-lesson-%'
-  and coalesce(trim(video_path), '') = '';
+delete from public.courses
+where slug not in (
+  'faz-1-temel-kurulum',
+  'faz-2-nis-ve-veri-analizi',
+  'faz-3-vitrin-uretim-ve-seo',
+  'faz-4-ilk-90-gun-ve-buyume',
+  'faz-5-fiziksel-baski-printify',
+  'faz-6-mezuniyet-ve-high-class'
+);

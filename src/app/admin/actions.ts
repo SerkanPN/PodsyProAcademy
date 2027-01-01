@@ -1046,21 +1046,36 @@ export async function syncOfficialCurriculumAction(): Promise<{
       return { ok: false, error: lessonErr.message };
     }
 
-    // Unpublish legacy 20-lesson placeholder course & empty legacy rows
-    await admin
-      .from('courses')
-      .update({ is_published: false, updated_at: nowIso })
-      .eq('slug', 'level-1');
-
-    const emptyLegacyIds = (existingLessons || [])
-      .filter((l) => l.slug.startsWith('level-1-lesson-') && !String(l.video_path || '').trim())
+    // Permanently remove all legacy courses & lessons not in the official 6-phase / 32-lesson curriculum
+    const officialLessonSlugs = new Set(OFFICIAL_CURRICULUM_LESSONS.map((l) => l.slug));
+    const legacyLessonIds = (existingLessons || [])
+      .filter((l) => !officialLessonSlugs.has(l.slug))
       .map((l) => l.id);
 
-    if (emptyLegacyIds.length > 0) {
-      await admin
+    if (legacyLessonIds.length > 0) {
+      const { error: delLessonsErr } = await admin
         .from('lessons')
-        .update({ is_published: false, updated_at: nowIso })
-        .in('id', emptyLegacyIds);
+        .delete()
+        .in('id', legacyLessonIds);
+      if (delLessonsErr) {
+        return { ok: false, error: delLessonsErr.message };
+      }
+    }
+
+    const officialCourseSlugs = new Set(OFFICIAL_CURRICULUM_COURSES.map((c) => c.slug));
+    const { data: allCourses } = await admin.from('courses').select('id, slug');
+    const legacyCourseIds = (allCourses || [])
+      .filter((c) => !officialCourseSlugs.has(c.slug))
+      .map((c) => c.id);
+
+    if (legacyCourseIds.length > 0) {
+      const { error: delCoursesErr } = await admin
+        .from('courses')
+        .delete()
+        .in('id', legacyCourseIds);
+      if (delCoursesErr) {
+        return { ok: false, error: delCoursesErr.message };
+      }
     }
 
     const [{ data: freshCourses }, { data: freshLessons }] = await Promise.all([
