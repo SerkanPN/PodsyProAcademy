@@ -1,4 +1,4 @@
-import { AppHeader } from '@/components/AppHeader';
+import { WorkspaceShell } from '@/components/WorkspaceShell';
 import {
   ToolsHubClient,
   type ToolCardItem,
@@ -119,9 +119,8 @@ export default async function ToolsHubPage() {
   });
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
-      <AppHeader active="tools" profile={profile} locale={locale} />
-      <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+    <WorkspaceShell active="tools" profile={profile} locale={locale}>
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
         <div className="mb-8">
           <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white">
             {copy.title}
@@ -133,6 +132,6 @@ export default async function ToolsHubPage() {
 
         <ToolsHubClient tools={toolItems} copy={copy} locale={locale} />
       </main>
-    </div>
+    </WorkspaceShell>
   );
 }

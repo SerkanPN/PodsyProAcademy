@@ -3,7 +3,7 @@ import { notFound, redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getSessionProfile, hasRoleAccess } from '@/lib/auth/guards';
-import { AppHeader } from '@/components/AppHeader';
+import { WorkspaceShell } from '@/components/WorkspaceShell';
 import { LessonPlayerClient } from '@/components/LessonPlayerClient';
 import { getSubdomainUrl } from '@/lib/config/domains';
 import { t3 } from '@/lib/i18n/locale';
@@ -74,9 +74,8 @@ export default async function LessonDetailPage({
   const typed = lesson as Omit<Lesson, 'video_path'>;
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
-      <AppHeader active="academy" profile={profile} locale={locale} />
-      <main className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
+    <WorkspaceShell active="academy" profile={profile} locale={locale}>
+      <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
         <Link
           href="/"
           className="mb-6 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-indigo-600"
@@ -118,6 +117,6 @@ export default async function LessonDetailPage({
           </div>
         )}
       </main>
-    </div>
+    </WorkspaceShell>
   );
 }

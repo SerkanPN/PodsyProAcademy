@@ -144,7 +144,7 @@ export function CertificateShowcase({ locale }: CertificateShowcaseProps) {
         <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-14">
           {/* LEFT: Prestige Certificate Document Mockup */}
           <div className="lg:col-span-7">
-            <div className="group relative rounded-3xl border-[3px] border-[#d4af37] bg-gradient-to-br from-[#09101e] via-[#101a2e] to-[#080e1a] p-3 shadow-[0_32px_90px_-24px_rgba(212,175,55,0.28)] transition-transform duration-500 hover:-translate-y-1 sm:p-5">
+            <div className="group relative rounded-3xl border-[3px] border-[#d4af37] bg-gradient-to-br from-[#0c0d11] via-[#13151d] to-[#0a0b0f] p-3 shadow-[0_32px_90px_-24px_rgba(212,175,55,0.28)] transition-transform duration-500 hover:-translate-y-1 sm:p-5">
               <div className="relative overflow-hidden rounded-2xl border border-[#f5d78e]/40 bg-[radial-gradient(ellipse_at_top,_rgba(212,175,55,0.14),_transparent_60%)] p-6 sm:p-10">
                 {/* Sweeping metallic gold foil sheen */}
                 <span
@@ -160,7 +160,7 @@ export function CertificateShowcase({ locale }: CertificateShowcaseProps) {
                   <img
                     src="/brand/logo-dark.svg"
                     alt=""
-                    className="w-full max-w-[88%] select-none object-contain opacity-[0.06]"
+                    className="w-full max-w-[88%] select-none object-contain opacity-[0.055]"
                   />
                 </div>
 
@@ -180,7 +180,7 @@ export function CertificateShowcase({ locale }: CertificateShowcaseProps) {
                   </div>
                   <div className="text-right">
                     <p className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#f5d78e]">
-                      {c.docIssuer} — {c.docAcademy}
+                      {c.docIssuer} - {c.docAcademy}
                     </p>
                     <p className="mt-0.5 inline-flex items-center gap-1 font-mono text-[9px] font-semibold uppercase tracking-[0.14em] text-[#d4af37]">
                       <ShieldCheck className="h-3 w-3" aria-hidden="true" />
@@ -207,33 +207,35 @@ export function CertificateShowcase({ locale }: CertificateShowcaseProps) {
                 <div className="relative z-10 flex flex-wrap items-end justify-between gap-6 border-t border-[#d4af37]/25 pt-5">
                   <div className="flex flex-wrap items-end gap-6">
                     <div>
-                      <p className="font-mono text-[9px] uppercase tracking-wider text-[#a89a78]">
-                        Onay Mercii · Certifying Authority
+                      <p className="font-serif text-sm italic text-[#f5d78e]">
+                        Certifying Authority
                       </p>
-                      <p className="mt-1 font-serif text-base font-bold italic text-[#f5d78e]">
-                        Digital Art House
+                      <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-[#d4af37]">
+                        DIGITAL ART HOUSE
                       </p>
+                      <p className="text-[9px] text-[#9b8d6f]">Podsy Pro Academy</p>
                     </div>
                     <div>
-                      <p className="font-mono text-[9px] uppercase tracking-wider text-[#a89a78]">
-                        E-Ticaret Uzmanı
+                      <p className="font-serif text-sm italic text-[#f5d78e]">
+                        Lead Instructor
                       </p>
-                      <p className="mt-1 font-serif text-base font-bold italic text-[#f5d78e]">
-                        Serkan Pişkin
+                      <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-[#d4af37]">
+                        SERKAN PISKIN
                       </p>
+                      <p className="text-[9px] text-[#9b8d6f]">E-Commerce Specialist</p>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-4">
                     <div className="text-right">
-                      <p className="font-mono text-[10px] uppercase tracking-wider text-[#a89a78]">
+                      <p className="font-mono text-[10px] uppercase tracking-wider text-[#9b8d6f]">
                         {c.docIdLabel}
                       </p>
                       <p className="mt-0.5 font-mono text-xs font-bold text-[#f5d78e] tabular-nums">
                         PODSY-2026-0001
                       </p>
                     </div>
-                    <span className="relative flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl border-2 border-[#d4af37] bg-[#fdf6e3] text-[#0c1322]">
+                    <span className="relative flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl border-2 border-[#d4af37] bg-[#fdf6e3] text-[#0e0f14]">
                       <QrCode className="h-7 w-7" aria-hidden="true" />
                     </span>
                   </div>

@@ -1,6 +1,6 @@
 import { requireRole } from '@/lib/auth/guards';
 import { createClient } from '@/lib/supabase/server';
-import { AppHeader } from '@/components/AppHeader';
+import { WorkspaceShell } from '@/components/WorkspaceShell';
 import { CommunityClient } from '@/components/CommunityClient';
 import { getSubdomainUrl } from '@/lib/config/domains';
 import { t3 } from '@/lib/i18n/locale';
@@ -21,9 +21,8 @@ export default async function CommunityPage() {
   });
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
-      <AppHeader active="community" profile={profile} locale={locale} />
-      <main className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
+    <WorkspaceShell active="community" profile={profile} locale={locale}>
+      <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
         <div className="mb-8">
           <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white">
             {t3(locale, 'Student Community', 'Öğrenci Topluluğu', 'Komunitas Siswa')}
@@ -44,6 +43,6 @@ export default async function CommunityPage() {
           isAdmin={profile.role === 'admin'}
         />
       </main>
-    </div>
+    </WorkspaceShell>
   );
 }

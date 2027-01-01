@@ -1,6 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import { getSessionProfile, hasRoleAccess } from '@/lib/auth/guards';
-import { AppHeader } from '@/components/AppHeader';
+import { WorkspaceShell } from '@/components/WorkspaceShell';
 import { getSubdomainUrl } from '@/lib/config/domains';
 import { t3 } from '@/lib/i18n/locale';
 import { resolveAppLocale } from '@/lib/i18n/server-locale';
@@ -22,9 +22,8 @@ export default async function TemplatesPage() {
     .order('sort_order', { ascending: true });
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
-      <AppHeader active="templates" profile={profile} locale={locale} />
-      <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+    <WorkspaceShell active="templates" profile={profile} locale={locale}>
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
         <div className="mb-8">
           <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white">
             {t3(locale, 'Templates Library', 'Şablon Kütüphanesi', 'Perpustakaan Template')}
@@ -93,6 +92,6 @@ export default async function TemplatesPage() {
           </div>
         )}
       </main>
-    </div>
+    </WorkspaceShell>
   );
 }

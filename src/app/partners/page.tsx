@@ -1,6 +1,6 @@
 import { requireAuth } from '@/lib/auth/guards';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { AppHeader } from '@/components/AppHeader';
+import { WorkspaceShell } from '@/components/WorkspaceShell';
 import { getSubdomainUrl } from '@/lib/config/domains';
 import { resolveAppLocale } from '@/lib/i18n/server-locale';
 import { SiteAnnouncementBanner } from '@/components/SiteAnnouncementBanner';
@@ -122,10 +122,13 @@ export default async function PartnersPage() {
     : '';
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
-      <SiteAnnouncementBanner locale={locale} />
-      <AppHeader active="partners" profile={profile} locale={locale} />
-      <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+    <WorkspaceShell
+      active="partners"
+      profile={profile}
+      locale={locale}
+      banner={<SiteAnnouncementBanner locale={locale} />}
+    >
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
         <PartnersDashboardClient
           locale={locale}
           refUrl={refUrl}
@@ -139,6 +142,6 @@ export default async function PartnersPage() {
           links={(linksRes.data || []) as AffiliateLink[]}
         />
       </main>
-    </div>
+    </WorkspaceShell>
   );
 }

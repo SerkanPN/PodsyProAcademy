@@ -44,14 +44,12 @@ function drawCornerOrnament(
   ctx.strokeStyle = '#d4af37';
   ctx.lineWidth = 3.5;
 
-  // Outer L filigree
   ctx.beginPath();
   ctx.moveTo(0, 120);
   ctx.lineTo(0, 0);
   ctx.lineTo(120, 0);
   ctx.stroke();
 
-  // Inner curved flourish
   ctx.lineWidth = 2.2;
   ctx.strokeStyle = '#f5d78e';
   ctx.beginPath();
@@ -59,7 +57,6 @@ function drawCornerOrnament(
   ctx.quadraticCurveTo(16, 16, 95, 16);
   ctx.stroke();
 
-  // Diamond jewel accent
   ctx.fillStyle = '#f5d78e';
   ctx.beginPath();
   ctx.moveTo(32, 16);
@@ -69,7 +66,6 @@ function drawCornerOrnament(
   ctx.closePath();
   ctx.fill();
 
-  // Delicate spiral dots
   ctx.beginPath();
   ctx.arc(64, 28, 4.5, 0, Math.PI * 2);
   ctx.arc(28, 64, 4.5, 0, Math.PI * 2);
@@ -125,8 +121,8 @@ function drawGoldSeal(ctx: CanvasRenderingContext2D, cx: number, cy: number, rad
   ctx.closePath();
   ctx.fill();
 
-  // Inner midnight ring
-  ctx.fillStyle = '#0c1322';
+  // Inner dark ring
+  ctx.fillStyle = '#111319';
   ctx.beginPath();
   ctx.arc(cx, cy, radius - 16, 0, Math.PI * 2);
   ctx.fill();
@@ -138,12 +134,12 @@ function drawGoldSeal(ctx: CanvasRenderingContext2D, cx: number, cy: number, rad
   ctx.arc(cx, cy, radius - 24, 0, Math.PI * 2);
   ctx.stroke();
 
-  // Official Podsy Pro circular emblem in champagne gold
+  // Official Podsy Pro circular emblem
   if (typeof Path2D !== 'undefined') {
     ctx.save();
-    const emblemSize = 58;
+    const emblemSize = 60;
     const scale = emblemSize / 96;
-    ctx.translate(cx - emblemSize / 2, cy - emblemSize / 2 - 12);
+    ctx.translate(cx - emblemSize / 2, cy - emblemSize / 2 - 14);
     ctx.scale(scale, scale);
     ctx.fillStyle = '#fff2c2';
     ctx.fill(new Path2D(PODSY_EMBLEM_PATH));
@@ -153,11 +149,11 @@ function drawGoldSeal(ctx: CanvasRenderingContext2D, cx: number, cy: number, rad
   // Seal captions
   ctx.textAlign = 'center';
   ctx.fillStyle = '#f5d78e';
-  ctx.font = 'bold 12px Inter, Arial, sans-serif';
-  ctx.fillText('DIGITAL ART HOUSE', cx, cy + 34);
-  ctx.font = 'bold 10px Inter, Arial, sans-serif';
+  ctx.font = 'bold 14px Inter, Arial, sans-serif';
+  ctx.fillText('VERIFIED', cx, cy + 36);
   ctx.fillStyle = '#d4af37';
-  ctx.fillText('VERIFIED', cx, cy + 50);
+  ctx.font = 'bold 11px Inter, Arial, sans-serif';
+  ctx.fillText('PODSY PRO', cx, cy + 52);
 
   ctx.restore();
 }
@@ -215,7 +211,7 @@ export function CertificateCardClient({
       margin: 1,
       errorCorrectionLevel: 'M',
       color: {
-        dark: '#0c1322',
+        dark: '#0e0f14',
         light: '#fdf6e3',
       },
     })
@@ -247,7 +243,6 @@ export function CertificateCardClient({
           verifyLink: 'Doğrulama Sayfası',
           codeLabel: 'Sertifika No',
           dateLabel: 'Düzenlenme Tarihi',
-          authorityLabel: 'Onay Mercii',
           revokedNotice:
             'Bu sertifika iptal edilmiştir. Detaylar için support@podsy.pro ile iletişime geçin.',
           lockedHint: 'Sertifikanız, tüm yayınlanan dersleri tamamladığınızda aktif olacaktır.',
@@ -270,7 +265,6 @@ export function CertificateCardClient({
             verifyLink: 'Halaman Verifikasi',
             codeLabel: 'Nomor Sertifikat',
             dateLabel: 'Tanggal Terbit',
-            authorityLabel: 'Otoritas Pengesah',
             revokedNotice:
               'Sertifikat ini telah dicabut. Hubungi support@podsy.pro untuk informasi lebih lanjut.',
             lockedHint: 'Sertifikat akan terbuka setelah semua pelajaran selesai.',
@@ -292,7 +286,6 @@ export function CertificateCardClient({
             verifyLink: 'Verification Page',
             codeLabel: 'Certificate No',
             dateLabel: 'Issued Date',
-            authorityLabel: 'Certifying Authority',
             revokedNotice:
               'This certificate has been revoked. Contact support@podsy.pro for details.',
             lockedHint: 'Your certificate unlocks once all published lessons are completed.',
@@ -329,11 +322,11 @@ export function CertificateCardClient({
 
     const brandLogoImg = await loadImage(BRAND_LOGO_DARK);
 
-    // 1. Deep royal midnight sapphire background (richer & more prestigious than flat black)
+    // 1. Original deep obsidian charcoal background
     const bgGrad = ctx.createLinearGradient(0, 0, W, H);
-    bgGrad.addColorStop(0, '#09101e');
-    bgGrad.addColorStop(0.5, '#101a2e');
-    bgGrad.addColorStop(1, '#080e1a');
+    bgGrad.addColorStop(0, '#0c0d11');
+    bgGrad.addColorStop(0.5, '#13151d');
+    bgGrad.addColorStop(1, '#0a0b0f');
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, W, H);
 
@@ -354,10 +347,10 @@ export function CertificateCardClient({
     }
     ctx.restore();
 
-    // 3. Warm champagne spotlight behind recipient
+    // 3. Warm champagne radial spotlight
     const spot = ctx.createRadialGradient(W / 2, 540, 80, W / 2, 620, 1080);
-    spot.addColorStop(0, 'rgba(212, 175, 55, 0.16)');
-    spot.addColorStop(0.5, 'rgba(155, 114, 37, 0.06)');
+    spot.addColorStop(0, 'rgba(212, 175, 55, 0.14)');
+    spot.addColorStop(0.5, 'rgba(155, 114, 37, 0.05)');
     spot.addColorStop(1, 'rgba(0, 0, 0, 0)');
     ctx.fillStyle = spot;
     ctx.fillRect(0, 0, W, H);
@@ -365,13 +358,13 @@ export function CertificateCardClient({
     // 4. Full-canvas-fitted official brand logo watermark (semi-transparent for authenticity)
     if (brandLogoImg) {
       ctx.save();
-      const wmW = W * 0.78;
+      const wmW = W * 0.8;
       const aspect =
         brandLogoImg.naturalWidth > 0 && brandLogoImg.naturalHeight > 0
           ? brandLogoImg.naturalHeight / brandLogoImg.naturalWidth
           : 135 / 450;
       const wmH = wmW * aspect;
-      ctx.globalAlpha = 0.06;
+      ctx.globalAlpha = 0.055;
       ctx.drawImage(brandLogoImg, (W - wmW) / 2, (H - wmH) / 2 - 20, wmW, wmH);
       ctx.restore();
     }
@@ -401,26 +394,22 @@ export function CertificateCardClient({
     drawCornerOrnament(ctx, 112, H - 112, 1, -1);
     drawCornerOrnament(ctx, W - 112, H - 112, -1, -1);
 
-    // 7. Top Official Brand Logo
+    // 7. Top Official Podsy Pro Logo
     if (brandLogoImg) {
-      const topW = 400;
+      const topW = 390;
       const aspect =
         brandLogoImg.naturalWidth > 0 && brandLogoImg.naturalHeight > 0
           ? brandLogoImg.naturalHeight / brandLogoImg.naturalWidth
           : 135 / 450;
       const topH = topW * aspect;
-      ctx.drawImage(brandLogoImg, (W - topW) / 2, 142, topW, topH);
+      ctx.drawImage(brandLogoImg, (W - topW) / 2, 148, topW, topH);
     }
 
-    // 8. Institutional Header — Digital Art House - Podsy Pro Academy
+    // 8. Institutional Header — DIGITAL ART HOUSE - PODSY PRO ACADEMY
     ctx.textAlign = 'center';
     ctx.fillStyle = '#f5d78e';
     ctx.font = 'bold 30px Inter, Arial, sans-serif';
-    ctx.fillText('DIGITAL ART HOUSE  —  PODSY PRO ACADEMY', W / 2, 316);
-
-    ctx.fillStyle = '#b9ad8c';
-    ctx.font = '500 20px Inter, Arial, sans-serif';
-    ctx.fillText('DIGITAL ART HOUSE', W / 2, 354);
+    ctx.fillText('DIGITAL ART HOUSE  -  PODSY PRO ACADEMY', W / 2, 326);
 
     // Ornamental divider line
     const lineGrad = ctx.createLinearGradient(720, 0, 1680, 0);
@@ -430,34 +419,34 @@ export function CertificateCardClient({
     ctx.strokeStyle = lineGrad;
     ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.moveTo(720, 388);
-    ctx.lineTo(1680, 388);
+    ctx.moveTo(720, 372);
+    ctx.lineTo(1680, 372);
     ctx.stroke();
 
     // 9. Calligraphic Title
     ctx.fillStyle = '#fdf6e3';
-    ctx.font = 'bold 92px Georgia, serif';
-    ctx.fillText('Certificate of Participation', W / 2, 508);
+    ctx.font = 'bold 94px Georgia, serif';
+    ctx.fillText('Certificate of Participation', W / 2, 496);
 
     ctx.fillStyle = '#d4af37';
     ctx.font = 'italic 30px Georgia, serif';
-    ctx.fillText('This prestigious record certifies that', W / 2, 592);
+    ctx.fillText('This prestigious record certifies that', W / 2, 580);
 
     // 10. Recipient Name in champagne gold gradient
-    const nameGrad = ctx.createLinearGradient(700, 652, 1700, 732);
+    const nameGrad = ctx.createLinearGradient(700, 640, 1700, 720);
     nameGrad.addColorStop(0, '#f5d78e');
     nameGrad.addColorStop(0.5, '#fff4cf');
     nameGrad.addColorStop(1, '#d4af37');
     ctx.fillStyle = nameGrad;
     ctx.font = 'bold 88px Georgia, serif';
-    ctx.fillText(cert.recipient_name, W / 2, 718);
+    ctx.fillText(cert.recipient_name, W / 2, 706);
 
     // Name underline
     ctx.strokeStyle = lineGrad;
     ctx.lineWidth = 3.5;
     ctx.beginPath();
-    ctx.moveTo(640, 762);
-    ctx.lineTo(1760, 762);
+    ctx.moveTo(640, 750);
+    ctx.lineTo(1760, 750);
     ctx.stroke();
 
     // 11. Program Description
@@ -466,62 +455,62 @@ export function CertificateCardClient({
     ctx.fillText(
       'has actively completed the curriculum requirements and practical modules of',
       W / 2,
-      838
+      828
     );
 
     ctx.fillStyle = '#f5d78e';
     ctx.font = 'bold 46px Inter, Arial, sans-serif';
-    ctx.fillText(cert.program_title, W / 2, 910);
+    ctx.fillText(cert.program_title, W / 2, 902);
 
     // Program Highlights Ribbon
-    ctx.fillStyle = 'rgba(212, 175, 55, 0.12)';
-    ctx.strokeStyle = 'rgba(212, 175, 55, 0.45)';
+    ctx.fillStyle = 'rgba(212, 175, 55, 0.11)';
+    ctx.strokeStyle = 'rgba(212, 175, 55, 0.42)';
     ctx.lineWidth = 2;
-    ctx.fillRect(460, 954, 1480, 56);
-    ctx.strokeRect(460, 954, 1480, 56);
+    ctx.fillRect(460, 948, 1480, 56);
+    ctx.strokeRect(460, 948, 1480, 56);
 
     ctx.fillStyle = '#e5d3a3';
     ctx.font = '600 20px Inter, Arial, sans-serif';
     ctx.fillText(
       '365-DAY GUIDED WORKFLOW   •   DIGITAL STORE ARCHITECTURE   •   SEO & LISTING MASTERY',
       W / 2,
-      990
+      984
     );
 
     // 12. Signatures (left & right) + Center Embossed Gold Seal
-    drawGoldSeal(ctx, W / 2, 1200, 98);
+    drawGoldSeal(ctx, W / 2, 1196, 98);
 
-    // Left signature — Certifying Authority: Digital Art House
+    // Left signature — Certifying Authority / DIGITAL ART HOUSE
     ctx.strokeStyle = '#9b7225';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(350, 1268);
-    ctx.lineTo(840, 1268);
+    ctx.moveTo(350, 1264);
+    ctx.lineTo(840, 1264);
     ctx.stroke();
     ctx.fillStyle = '#f5d78e';
     ctx.font = 'italic 44px Georgia, serif';
-    ctx.fillText('Digital Art House', 595, 1244);
+    ctx.fillText('Certifying Authority', 595, 1240);
     ctx.fillStyle = '#d4af37';
-    ctx.font = 'bold 18px Inter, Arial, sans-serif';
-    ctx.fillText('ONAY MERCİİ  •  CERTIFYING AUTHORITY', 595, 1302);
-    ctx.fillStyle = '#a89a78';
+    ctx.font = 'bold 19px Inter, Arial, sans-serif';
+    ctx.fillText('DIGITAL ART HOUSE', 595, 1298);
+    ctx.fillStyle = '#9b8d6f';
     ctx.font = '400 17px Inter, Arial, sans-serif';
-    ctx.fillText('Digital Art House', 595, 1330);
+    ctx.fillText('Podsy Pro Academy', 595, 1326);
 
-    // Right signature — Serkan Pişkin / E-Ticaret Uzmanı
+    // Right signature — Lead Instructor / SERKAN PISKIN / E-Commerce Specialist
     ctx.beginPath();
-    ctx.moveTo(1560, 1268);
-    ctx.lineTo(2050, 1268);
+    ctx.moveTo(1560, 1264);
+    ctx.lineTo(2050, 1264);
     ctx.stroke();
     ctx.fillStyle = '#f5d78e';
     ctx.font = 'italic 44px Georgia, serif';
-    ctx.fillText('Serkan Pişkin', 1805, 1244);
+    ctx.fillText('Lead Instructor', 1805, 1240);
     ctx.fillStyle = '#d4af37';
-    ctx.font = 'bold 18px Inter, Arial, sans-serif';
-    ctx.fillText('E-TİCARET UZMANI', 1805, 1302);
-    ctx.fillStyle = '#a89a78';
+    ctx.font = 'bold 19px Inter, Arial, sans-serif';
+    ctx.fillText('SERKAN PISKIN', 1805, 1298);
+    ctx.fillStyle = '#9b8d6f';
     ctx.font = '400 17px Inter, Arial, sans-serif';
-    ctx.fillText('Digital Art House - Podsy Pro Academy', 1805, 1330);
+    ctx.fillText('E-Commerce Specialist', 1805, 1326);
 
     // 13. Bottom Metadata Bar + Scannable QR Code
     const issuedStr = new Date(cert.issued_at).toLocaleDateString('en-GB', {
@@ -531,23 +520,20 @@ export function CertificateCardClient({
     });
 
     ctx.textAlign = 'left';
-    ctx.fillStyle = '#a89a78';
-    ctx.font = 'bold 19px monospace';
-    ctx.fillText(`SERIAL NO  :  ${cert.certificate_code}`, 170, 1454);
-    ctx.fillText(`ISSUE DATE :  ${issuedStr}`, 170, 1490);
-    ctx.fillStyle = '#f5d78e';
-    ctx.fillText('AUTHORITY  :  Digital Art House', 170, 1526);
+    ctx.fillStyle = '#9b8d6f';
+    ctx.font = 'bold 20px monospace';
+    ctx.fillText(`SERIAL NO  :  ${cert.certificate_code}`, 170, 1470);
+    ctx.fillText(`ISSUE DATE :  ${issuedStr}`, 170, 1508);
     ctx.fillStyle = '#dcd4be';
-    ctx.font = '500 17px monospace';
-    ctx.fillText(`VERIFY URL :  ${verifyUrl}`, 170, 1560);
+    ctx.font = '500 18px monospace';
+    ctx.fillText(`VERIFY URL :  ${verifyUrl}`, 170, 1546);
 
-    // Draw real scannable QR code on canvas right
     let qrImgSrc = qrDataUrl;
     if (!qrImgSrc) {
       qrImgSrc = await QRCode.toDataURL(verifyUrl, {
         width: 240,
         margin: 1,
-        color: { dark: '#0c1322', light: '#fdf6e3' },
+        color: { dark: '#0e0f14', light: '#fdf6e3' },
       });
     }
     if (qrImgSrc) {
@@ -634,13 +620,13 @@ export function CertificateCardClient({
 
       {cert && cert.status === 'valid' && (
         <div className="mt-6 space-y-5">
-          {/* Ornate Deep Midnight Sapphire & Gold Certificate Preview */}
-          <div className="relative overflow-hidden rounded-2xl border-[3px] border-[#d4af37] bg-gradient-to-br from-[#09101e] via-[#101a2e] to-[#080e1a] p-2 shadow-2xl print:shadow-none">
+          {/* Original Ornate Dark Obsidian & Gold Certificate Preview */}
+          <div className="relative overflow-hidden rounded-2xl border-[3px] border-[#d4af37] bg-gradient-to-br from-[#0c0d11] via-[#13151d] to-[#0a0b0f] p-2 shadow-2xl print:shadow-none">
             <div className="relative overflow-hidden rounded-xl border border-[#f5d78e]/50 px-5 py-8 text-center text-[#fdf6e3] sm:px-10 sm:py-10">
-              {/* Subtle radial champagne glow */}
+              {/* Subtle radial spotlight */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_30%,rgba(212,175,55,0.16),transparent_65%)]"
+                className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_30%,rgba(212,175,55,0.14),transparent_65%)]"
               />
 
               {/* Full-canvas-fitted official brand logo watermark for authenticity */}
@@ -651,7 +637,7 @@ export function CertificateCardClient({
                 <img
                   src={BRAND_LOGO_DARK}
                   alt=""
-                  className="w-full max-w-[88%] select-none object-contain opacity-[0.06]"
+                  className="w-full max-w-[88%] select-none object-contain opacity-[0.055]"
                 />
               </div>
 
@@ -662,7 +648,7 @@ export function CertificateCardClient({
               <CornerSvg className="pointer-events-none absolute bottom-2 right-2 h-10 w-10 -scale-x-100 -scale-y-100 sm:h-12 sm:w-12" />
 
               <div className="relative z-10">
-                {/* Official Brand Logo */}
+                {/* Official Podsy Pro Logo */}
                 <img
                   src={BRAND_LOGO_DARK}
                   alt="Digital Art House - Podsy Pro Academy"
@@ -670,10 +656,7 @@ export function CertificateCardClient({
                 />
 
                 <p className="mt-4 text-[10px] font-bold uppercase tracking-[0.28em] text-[#f5d78e] sm:text-xs">
-                  Digital Art House — Podsy Pro Academy
-                </p>
-                <p className="mt-1 text-[9px] uppercase tracking-[0.22em] text-[#b9ad8c]">
-                  Digital Art House
+                  Digital Art House - Podsy Pro Academy
                 </p>
 
                 <div className="mx-auto mt-4 h-px w-48 bg-gradient-to-r from-transparent via-[#f5d78e] to-transparent" />
@@ -710,44 +693,42 @@ export function CertificateCardClient({
                 {/* Signatures & Gold Authenticity Seal */}
                 <div className="mt-8 grid grid-cols-1 items-center gap-6 sm:grid-cols-3">
                   <div className="text-center">
-                    <p className="font-serif text-lg italic text-[#f5d78e]">Digital Art House</p>
+                    <p className="font-serif text-lg italic text-[#f5d78e]">Certifying Authority</p>
                     <div className="mx-auto mt-1 h-px w-40 bg-[#9b7225]" />
                     <p className="mt-1.5 text-[9px] font-bold uppercase tracking-wider text-[#d4af37]">
-                      {copy.authorityLabel}
+                      DIGITAL ART HOUSE
                     </p>
-                    <p className="text-[9px] text-[#a89a78]">Digital Art House</p>
+                    <p className="text-[9px] text-[#9b8d6f]">Podsy Pro Academy</p>
                   </div>
 
-                  {/* Gold Medallion Seal with Official Emblem */}
+                  {/* Gold Medallion Seal with Official Podsy Pro Logo */}
                   <div className="flex flex-col items-center justify-center">
                     <div className="relative flex h-24 w-24 items-center justify-center rounded-full border-4 border-double border-[#f5d78e] bg-gradient-to-br from-[#fff2c2] via-[#d4af37] to-[#785414] p-1 shadow-[0_0_28px_rgba(212,175,55,0.45)]">
-                      <div className="flex h-full w-full flex-col items-center justify-center rounded-full border border-[#f5d78e] bg-[#0c1322] px-1 text-center">
+                      <div className="flex h-full w-full flex-col items-center justify-center rounded-full border border-[#f5d78e] bg-[#111319] px-1 text-center">
                         <PodsyEmblemSvg className="h-8 w-8 text-[#fff2c2]" />
-                        <span className="mt-1 text-[6px] font-bold tracking-[0.12em] text-[#f5d78e]">
-                          DIGITAL ART HOUSE
-                        </span>
-                        <span className="text-[5.5px] font-bold tracking-[0.16em] text-[#d4af37]">
+                        <span className="mt-1 text-[7px] font-bold tracking-[0.16em] text-[#f5d78e]">
                           VERIFIED
+                        </span>
+                        <span className="text-[6px] font-bold tracking-[0.14em] text-[#d4af37]">
+                          PODSY PRO
                         </span>
                       </div>
                     </div>
                   </div>
 
                   <div className="text-center">
-                    <p className="font-serif text-lg italic text-[#f5d78e]">Serkan Pişkin</p>
+                    <p className="font-serif text-lg italic text-[#f5d78e]">Lead Instructor</p>
                     <div className="mx-auto mt-1 h-px w-40 bg-[#9b7225]" />
                     <p className="mt-1.5 text-[9px] font-bold uppercase tracking-wider text-[#d4af37]">
-                      E-Ticaret Uzmanı
+                      SERKAN PISKIN
                     </p>
-                    <p className="text-[9px] text-[#a89a78]">
-                      Digital Art House - Podsy Pro Academy
-                    </p>
+                    <p className="text-[9px] text-[#9b8d6f]">E-Commerce Specialist</p>
                   </div>
                 </div>
 
                 {/* Metadata & Scannable QR Code */}
                 <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-[#d4af37]/30 pt-5 sm:flex-row">
-                  <div className="space-y-1 text-center font-mono text-[10px] text-[#a89a78] sm:text-left">
+                  <div className="space-y-1 text-center font-mono text-[10px] text-[#9b8d6f] sm:text-left">
                     <p>
                       {copy.codeLabel}:{' '}
                       <strong className="text-[#fdf6e3]">{cert.certificate_code}</strong>
@@ -761,10 +742,6 @@ export function CertificateCardClient({
                           day: 'numeric',
                         })}
                       </strong>
-                    </p>
-                    <p>
-                      {copy.authorityLabel}:{' '}
-                      <strong className="text-[#f5d78e]">Digital Art House</strong>
                     </p>
                     <p className="text-[9px] text-[#8a7d60]">{copy.disclaimer}</p>
                   </div>

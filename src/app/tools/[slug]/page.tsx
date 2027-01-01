@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { ArrowLeft, ExternalLink, Lock, Wrench } from 'lucide-react';
-import { AppHeader } from '@/components/AppHeader';
+import { WorkspaceShell } from '@/components/WorkspaceShell';
 import { NativeToolRunner } from '@/components/tools/NativeToolRunner';
 import { ToolHeaderSwitcher } from '@/components/tools/ToolHeaderSwitcher';
 import { hasRoleAccess, requireAuth } from '@/lib/auth/guards';
@@ -90,8 +90,7 @@ export default async function ToolWorkspacePage({
 
   if (!tool) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-[#0D0D0F]">
-        <AppHeader active="tools" profile={profile} locale={locale} />
+      <WorkspaceShell active="tools" profile={profile} locale={locale}>
         <main className="mx-auto max-w-xl px-4 py-20 text-center">
           <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
             <Wrench className="mx-auto h-10 w-10 text-slate-400" />
@@ -110,15 +109,14 @@ export default async function ToolWorkspacePage({
             </Link>
           </div>
         </main>
-      </div>
+      </WorkspaceShell>
     );
   }
 
   const allowed = hasRoleAccess(profile.role, tool.required_role as UserRole[]);
   if (!allowed) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-[#0D0D0F]">
-        <AppHeader active="tools" profile={profile} locale={locale} />
+      <WorkspaceShell active="tools" profile={profile} locale={locale}>
         <main className="mx-auto max-w-xl px-4 py-20 text-center">
           <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
             <Lock className="mx-auto h-10 w-10 text-amber-500" />
@@ -145,7 +143,7 @@ export default async function ToolWorkspacePage({
             </div>
           </div>
         </main>
-      </div>
+      </WorkspaceShell>
     );
   }
 
@@ -155,52 +153,52 @@ export default async function ToolWorkspacePage({
     (isSafeInternalToolPath(tool.url) || isSafeExternalUrl(tool.url, true));
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#0D0D0F] text-zinc-100">
-      <div className="print:hidden">
-        <AppHeader active="tools" profile={profile} locale={locale} />
-        <div className="border-b border-zinc-800/80 bg-[#121215] px-4 py-2 sm:px-6">
-          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 text-xs">
-            <div className="flex items-center gap-3">
-              <Link
-                href={hubHref}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700/80 bg-zinc-900 px-2.5 py-1 font-medium text-zinc-200 transition hover:border-[#F1641E] hover:text-white"
+    <WorkspaceShell
+      active="tools"
+      profile={profile}
+      locale={locale}
+      defaultCollapsed
+      fullBleed
+      darkSurface
+      headerLeft={
+        <div className="flex min-w-0 items-center gap-2.5 text-xs">
+          <Link
+            href={hubHref}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-zinc-700/80 bg-zinc-900 px-2.5 py-1 font-medium text-zinc-200 transition hover:border-[#F1641E] hover:text-white"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">{copy.allTools}</span>
+          </Link>
+          <span className="truncate font-semibold text-zinc-100">
+            {pickI18n(tool.name_i18n, locale, tool.slug)}
+          </span>
+          {!tool.is_active && (
+            <span className="hidden shrink-0 rounded bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold uppercase text-amber-300 sm:inline-block">
+              {copy.draftHidden}
+            </span>
+          )}
+          {isNative ? (
+            <ToolHeaderSwitcher
+              activeSlug={tool.slug}
+              locale={locale}
+              tools={switcherTools}
+            />
+          ) : (
+            canEmbedUrl && (
+              <a
+                href={tool.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hidden shrink-0 items-center gap-1 text-zinc-400 hover:text-white md:inline-flex"
               >
-                <ArrowLeft className="h-3.5 w-3.5" />
-                {copy.allTools}
-              </Link>
-              <span className="font-semibold text-zinc-200">
-                {pickI18n(tool.name_i18n, locale, tool.slug)}
-              </span>
-              {!tool.is_active && (
-                <span className="rounded bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold uppercase text-amber-300">
-                  {copy.draftHidden}
-                </span>
-              )}
-            </div>
-
-            {isNative ? (
-              <ToolHeaderSwitcher
-                activeSlug={tool.slug}
-                locale={locale}
-                tools={switcherTools}
-              />
-            ) : (
-              canEmbedUrl && (
-                <a
-                  href={tool.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-zinc-400 hover:text-white"
-                >
-                  {copy.openNewTab}
-                  <ExternalLink className="h-3.5 w-3.5" />
-                </a>
-              )
-            )}
-          </div>
+                {copy.openNewTab}
+                <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+            )
+          )}
         </div>
-      </div>
-
+      }
+    >
       {isNative ? (
         <div className="flex-1" data-tool-studio-root="1">
           <NativeToolRunner slug={tool.slug} locale={locale} />
@@ -210,7 +208,7 @@ export default async function ToolWorkspacePage({
           <iframe
             src={tool.url}
             title={pickI18n(tool.name_i18n, locale, tool.slug)}
-            className="h-[calc(100vh-112px)] w-full border-0"
+            className="h-[calc(100vh-64px)] w-full border-0"
             sandbox="allow-scripts allow-same-origin allow-downloads allow-forms allow-popups"
             referrerPolicy="strict-origin-when-cross-origin"
           />
@@ -220,6 +218,6 @@ export default async function ToolWorkspacePage({
           {copy.invalidUrl}
         </div>
       )}
-    </div>
+    </WorkspaceShell>
   );
 }

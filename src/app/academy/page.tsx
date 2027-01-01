@@ -1,7 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getSessionProfile } from '@/lib/auth/guards';
-import { AppHeader } from '@/components/AppHeader';
+import { WorkspaceShell } from '@/components/WorkspaceShell';
 import { AcademyCatalogBrowser } from '@/components/academy/AcademyCatalogBrowser';
 import { getSubdomainUrl } from '@/lib/config/domains';
 import { resolveAppLocale } from '@/lib/i18n/server-locale';
@@ -56,9 +56,8 @@ export default async function AcademyPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F5F5F5] dark:bg-[#0E0E10]">
-      <AppHeader active="academy" profile={profile} locale={locale} />
-      <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <WorkspaceShell active="academy" profile={profile} locale={locale}>
+      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         {!profile && (
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-neutral-200 bg-white px-5 py-3.5 dark:border-white/10 dark:bg-[#151518]">
             <p className="text-xs font-medium text-neutral-600 dark:text-neutral-300">
@@ -91,6 +90,6 @@ export default async function AcademyPage() {
           upgradeHref={getSubdomainUrl('root', '/pricing')}
         />
       </main>
-    </div>
+    </WorkspaceShell>
   );
 }
