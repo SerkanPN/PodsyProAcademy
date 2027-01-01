@@ -3,7 +3,7 @@
 import { useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations, useLocale } from 'next-intl';
-import { Layers } from 'lucide-react';
+import { BrandLogo } from '@/components/BrandLogo';
 import { createClient } from '@/lib/supabase/client';
 import { getSubdomainUrl } from '@/lib/config/domains';
 import { sanitizeRedirectUrl } from '@/lib/security/validation';
@@ -131,13 +131,8 @@ function LoginForm() {
   return (
     <div className="bg-[#F5F5F5] px-4 py-20 sm:py-28 dark:bg-[#0E0E10]">
       <div className="mx-auto max-w-md rounded-2xl border border-neutral-200 bg-white p-8 shadow-[0_20px_50px_-24px_rgba(33,33,33,0.16)] sm:p-10 dark:border-white/10 dark:bg-[#151518] dark:shadow-none">
-        <div className="inline-flex items-center gap-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#F1641E] text-white">
-            <Layers className="h-4 w-4" />
-          </span>
-          <span className="font-display text-sm font-bold text-[#212121] dark:text-white">
-            Podsy <span className="text-[#F1641E]">Pro</span>
-          </span>
+        <div className="inline-flex items-center">
+          <BrandLogo mode="auto" size="md" />
         </div>
 
         <h1 className="mt-5 font-display text-2xl font-extrabold tracking-tight text-[#212121] dark:text-white">

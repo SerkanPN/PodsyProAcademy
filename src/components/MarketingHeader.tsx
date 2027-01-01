@@ -1,9 +1,9 @@
 import { Link } from '@/i18n/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
-import { Layers } from 'lucide-react';
 import { getSessionProfile } from '@/lib/auth/guards';
 import { getSubdomainUrl } from '@/lib/config/domains';
 import { normalizeLocale } from '@/lib/i18n/locale';
+import { BrandLogo } from '@/components/BrandLogo';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { LocaleHeaderShell } from '@/components/LocaleHeaderShell';
 import { SignOutButton } from '@/components/SignOutButton';
@@ -35,14 +35,10 @@ export async function MarketingHeader() {
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
-          className="inline-flex items-center gap-2.5 whitespace-nowrap shrink-0 group"
+          aria-label="Podsy Pro"
+          className="inline-flex items-center whitespace-nowrap shrink-0 transition-opacity hover:opacity-90"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#F1641E] text-white shadow-[0_2px_10px_rgba(241,100,30,0.35)] transition-transform duration-150 group-hover:scale-105">
-            <Layers className="h-4 w-4" strokeWidth={2.25} />
-          </span>
-          <span className="font-display text-[17px] font-bold tracking-tight text-[#212121] dark:text-white">
-            Podsy <span className="text-[#F1641E]">Pro</span>
-          </span>
+          <BrandLogo mode="auto" size="md" />
         </Link>
 
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">

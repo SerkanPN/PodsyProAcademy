@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { Heart, Layers, Menu, Search } from 'lucide-react';
+import { Heart, Menu, Search } from 'lucide-react';
+import { BrandLogo } from '@/components/BrandLogo';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { SignOutButton } from '@/components/SignOutButton';
@@ -58,18 +59,12 @@ export function EtsyHeader({
           <button
             type="button"
             onClick={() => onNavigateView('dashboard')}
-            className="group inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap"
+            aria-label="Podsy Pro"
+            className="group inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap transition-opacity hover:opacity-90"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#F1641E] text-white shadow-[0_2px_10px_rgba(241,100,30,0.3)] transition-transform group-hover:scale-105">
-              <Layers className="h-4 w-4" strokeWidth={2.25} />
-            </span>
-            <span className="text-left leading-tight">
-              <span className="block font-display text-[17px] font-bold tracking-tight text-[#212121] dark:text-white">
-                Podsy <span className="text-[#F1641E]">Pro</span>
-              </span>
-              <span className="block text-[10px] font-semibold tracking-wider text-neutral-500 uppercase dark:text-neutral-400">
-                {c.brandSub}
-              </span>
+            <BrandLogo mode="auto" size="md" />
+            <span className="hidden border-l border-neutral-200 pl-2.5 text-[10px] font-semibold tracking-wider text-neutral-500 uppercase sm:inline-block dark:border-white/15 dark:text-neutral-400">
+              {c.brandSub}
             </span>
           </button>
         </div>

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
-import { ArrowRight, Layers, Lock, MailCheck, ShieldAlert } from 'lucide-react';
+import { ArrowRight, Lock, MailCheck, ShieldAlert } from 'lucide-react';
+import { BrandLogo } from '@/components/BrandLogo';
 import { Link } from '@/i18n/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { getSubdomainUrl, isSupabaseConfigured } from '@/lib/config/domains';
@@ -300,13 +301,8 @@ function InviteOnlyGate({
     <div className="bg-[#F5F5F5] px-4 py-16 sm:py-24 dark:bg-[#0E0E10]">
       <div className="mx-auto max-w-xl rounded-3xl border border-neutral-200 bg-white p-8 shadow-[0_24px_60px_-28px_rgba(33,33,33,0.18)] sm:p-11 dark:border-white/10 dark:bg-[#151518] dark:shadow-none">
         <div className="flex items-center justify-between gap-3">
-          <div className="inline-flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#F1641E] text-white">
-              <Layers className="h-4 w-4" />
-            </span>
-            <span className="font-display text-sm font-bold text-[#212121] dark:text-white">
-              Podsy <span className="text-[#F1641E]">Pro</span>
-            </span>
+          <div className="inline-flex items-center">
+            <BrandLogo mode="auto" size="md" />
           </div>
           <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#F1641E]/30 bg-[#FFF1EB] px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-[#C94B0F] dark:border-[#F1641E]/35 dark:bg-[#F1641E]/10 dark:text-[#FF9E6D]">
             {isExpired || isInvalid ? (

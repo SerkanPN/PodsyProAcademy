@@ -2,9 +2,9 @@ import { NextIntlClientProvider, hasLocale } from 'next-intl';
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { Layers } from 'lucide-react';
 import { routing } from '@/i18n/routing';
 import { Link } from '@/i18n/navigation';
+import { BrandLogo } from '@/components/BrandLogo';
 import { MarketingHeader } from '@/components/MarketingHeader';
 import { SiteAnnouncementBanner } from '@/components/SiteAnnouncementBanner';
 import { LocaleFrameShell } from '@/components/LocaleFrameShell';
@@ -75,6 +75,7 @@ export default async function LocaleLayout({
     name: 'Digital Art House - Podsy Pro Academy',
     description: 'Podsy Pro Academy — Digital Art House',
     url: baseUrl,
+    logo: `${baseUrl}/brand/logo-light.svg`,
     email: 'support@podsy.pro',
     sameAs: [`https://${ROOT_DOMAIN}`],
   };
@@ -94,13 +95,8 @@ export default async function LocaleLayout({
             <div className="grid gap-10 md:grid-cols-12">
               {/* Brand & Legal Entity */}
               <div className="md:col-span-5">
-                <div className="inline-flex items-center gap-2.5">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#F1641E] text-white">
-                    <Layers className="h-4 w-4" strokeWidth={2.25} />
-                  </span>
-                  <span className="font-display text-lg font-bold tracking-tight text-white">
-                    Podsy <span className="text-[#F1641E]">Pro</span>
-                  </span>
+                <div className="inline-flex items-center">
+                  <BrandLogo mode="dark" size="lg" />
                 </div>
                 <p className="mt-2.5 text-xs font-medium text-neutral-400">
                   {tBrand('division')}

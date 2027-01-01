@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { CalendarCheck2, Layers, Store, Trophy } from 'lucide-react';
+import { CalendarCheck2, Store, Trophy } from 'lucide-react';
+import { BrandLogo } from '@/components/BrandLogo';
 import { normalizeLocale, t3 } from '@/lib/i18n/locale';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { SignOutButton } from '@/components/SignOutButton';
@@ -115,14 +116,10 @@ export function WorkspaceHeaderBar({
         <div className="flex min-w-0 items-center gap-3 lg:gap-5">
           <a
             href={urls.home}
-            className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap group"
+            aria-label="Podsy Pro"
+            className="inline-flex shrink-0 items-center whitespace-nowrap transition-opacity hover:opacity-90"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#F1641E] text-white shadow-[0_2px_10px_rgba(241,100,30,0.3)]">
-              <Layers className="h-4 w-4" strokeWidth={2.25} />
-            </span>
-            <span className="font-display text-[17px] font-bold tracking-tight text-[#212121] dark:text-white">
-              Podsy <span className="text-[#F1641E]">Pro</span>
-            </span>
+            <BrandLogo mode="auto" size="md" />
           </a>
 
           <nav

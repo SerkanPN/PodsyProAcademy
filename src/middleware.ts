@@ -39,6 +39,8 @@ export async function middleware(request: NextRequest) {
   if (
     pathname.startsWith('/_next') ||
     pathname.startsWith('/favicon') ||
+    pathname.startsWith('/icon') ||
+    pathname.startsWith('/brand/') ||
     pathname.startsWith('/images/') ||
     pathname.startsWith('/assets/') ||
     pathname.startsWith('/opengraph-image') ||

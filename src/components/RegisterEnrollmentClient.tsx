@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { Check, CheckCircle2, FileText, Layers, Lock, ShieldCheck, Upload } from 'lucide-react';
+import { Check, CheckCircle2, FileText, Lock, ShieldCheck, Upload } from 'lucide-react';
+import { BrandLogo } from '@/components/BrandLogo';
 import { Link } from '@/i18n/navigation';
 import { pickI18n, pickI18nList, type Plan, type StructuredPaymentChannels } from '@/lib/types';
 import {
@@ -264,13 +265,8 @@ export function RegisterEnrollmentClient({
     <div className="bg-[#F5F5F5] px-4 py-14 sm:py-20 dark:bg-[#0E0E10]">
       <div className="mx-auto max-w-4xl">
         <div className="mb-8 text-center">
-          <div className="inline-flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#F1641E] text-white">
-              <Layers className="h-4 w-4" />
-            </span>
-            <span className="font-display text-sm font-bold text-[#212121] dark:text-white">
-              Podsy <span className="text-[#F1641E]">Pro</span>
-            </span>
+          <div className="inline-flex items-center">
+            <BrandLogo mode="auto" size="md" />
           </div>
           <p className="mt-4 text-xs font-bold uppercase tracking-[0.14em] text-[#F1641E]">
             {copy.kicker}

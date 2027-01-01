@@ -1,6 +1,7 @@
 'use client';
 
-import { ArrowRight, Layers } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
+import { BrandLogo } from '@/components/BrandLogo';
 import { getSubdomainUrl } from '@/lib/config/domains';
 
 interface FunnelShellProps {
@@ -28,19 +29,13 @@ export function FunnelShell({
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <a
             href={rootUrl}
-            className="inline-flex items-center gap-2.5 text-white transition hover:opacity-90"
+            aria-label="Podsy Pro"
+            className="inline-flex items-center gap-3 text-white transition hover:opacity-90"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#F1641E] text-white shadow-sm">
-              <Layers className="h-4 w-4" strokeWidth={2.3} />
+            <BrandLogo mode="dark" size="sm" />
+            <span className="hidden border-l border-white/15 pl-3 font-mono text-[10px] uppercase tracking-[0.14em] text-neutral-400 sm:inline-block">
+              Digital Art House
             </span>
-            <div className="leading-tight">
-              <span className="block font-display text-sm font-extrabold tracking-tight text-white">
-                PodsyPro Academy
-              </span>
-              <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-neutral-400">
-                Digital Art House
-              </span>
-            </div>
           </a>
 
           <nav
@@ -94,13 +89,11 @@ export function FunnelShell({
       {/* Clean Brand Footer */}
       <footer className="border-t border-white/10 bg-[#18181B] text-neutral-400">
         <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
-          <div className="flex items-center gap-3">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#F1641E] text-white">
-              <Layers className="h-4 w-4" strokeWidth={2.2} />
-            </span>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+            <BrandLogo mode="dark" size="sm" />
             <div>
               <p className="font-display text-sm font-bold text-white">
-                Digital Art House × PodsyPro Academy
+                Digital Art House · Podsy Pro Academy
               </p>
               <p className="text-xs text-neutral-400">
                 Sistem e-commerce global realistis untuk Indonesia • podsy.pro
