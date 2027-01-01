@@ -87,12 +87,12 @@ export default async function LessonDetailPage({
 
         <div className="mb-6">
           <span className="text-xs font-bold uppercase text-indigo-600 dark:text-indigo-400">
-            Lesson {String(typed.lesson_number).padStart(2, '0')}
+            {t3(locale, 'Lesson', 'Ders', 'Pelajaran')} {String(typed.lesson_number).padStart(2, '0')}
           </span>
           <h1 className="mt-1 text-2xl font-extrabold text-slate-900 dark:text-white sm:text-3xl">
             {pickI18n(typed.title_i18n, locale, typed.slug)}
           </h1>
-          <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+          <p className="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
             {pickI18n(typed.summary_i18n, locale)}
           </p>
         </div>

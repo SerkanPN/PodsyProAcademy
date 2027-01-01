@@ -84,12 +84,13 @@ export function EtsyAcademySections({
 
           <div className="rounded-xl border border-neutral-200 bg-white p-6 dark:border-white/10 dark:bg-[#151518]">
             <span className="font-mono text-xs font-bold text-[#F1641E] uppercase">
-              Lesson {String(selectedLesson.lesson_number).padStart(2, '0')}
+              {locale === 'tr' ? 'Ders' : locale === 'id' ? 'Pelajaran' : 'Lesson'}{' '}
+              {String(selectedLesson.lesson_number).padStart(2, '0')}
             </span>
             <h2 className="mt-1 font-display text-xl font-bold text-[#212121] dark:text-white">
               {pickI18n(selectedLesson.title_i18n, locale, selectedLesson.slug)}
             </h2>
-            <p className="mt-1.5 text-xs text-neutral-500 dark:text-neutral-400">
+            <p className="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
               {pickI18n(selectedLesson.summary_i18n, locale)}
             </p>
 

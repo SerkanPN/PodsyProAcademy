@@ -19,71 +19,85 @@ interface AcademyLandingViewProps {
 
 const ACADEMY_COPY = {
   en: {
-    metaLine: 'Structured Video Curriculum · 365-Day Daily Playbook · UK Issued Certificate',
-    heroTitle: 'Learn Etsy storefront craft step by step—from first design to daily operations.',
+    metaLine: '6 Phases · 32 Video Lessons (00–31) · 365-Day Workflow · QR Certificate',
+    heroTitle: 'Learn the Hybrid Etsy Sales Machine step by step—from zero setup to physical POD scaling.',
     heroSubtitle:
-      'Podsy Pro Academy pairs clear, zero-fluff video lessons with a guided 365-Day daily routine, original personalization workflows, and an officially numbered Certificate of Participation.',
+      'Podsy Pro Academy pairs 32 field-tested video lessons across 6 phases with our 365-Day Workflow, 30+ browser studios, real Etsy data validation, and a QR-verified Certificate of Participation.',
     primaryCta: 'View Curriculum Plans',
     secondaryCta: 'Student Sign In',
     imageAlt: 'Independent creator studying digital product design and shop strategy at a sunlit studio desk',
-    imageCaption: '4 structured learning phases · Video tutorials + downloadable PDF playbooks',
+    imageCaption: '6 structured learning phases · 32 video lessons (Ders 00–31) + practical workflows',
     stats: [
-      { value: '4 Phases', label: 'Guided Video Syllabus' },
-      { value: '365 Days', label: 'Daily 20-Min Practice' },
-      { value: '28+ Studios', label: 'Hands-On Design Labs' },
+      { value: '6 Phases', label: '32 Structured Video Lessons' },
+      { value: '365 Days', label: 'Daily 45–60 Min Workflow' },
+      { value: '30+ Studios', label: 'Browser Product & Mockup Labs' },
       { value: '100% Online', label: 'Self-Paced Member Access' },
     ],
     syllabusKicker: 'Academy Syllabus',
-    syllabusTitle: 'Four progressive stages from zero experience to confident shop operations',
+    syllabusTitle: 'Six progressive phases from clean shop launch to high-margin physical upsells',
     syllabusSubtitle:
-      'Every phase links directly to a practical tool inside your cockpit so you apply each lesson the same day.',
+      'Every lesson links directly to a practical tool inside your cockpit so you apply each step the same day.',
     phases: [
       {
         num: '01.',
-        duration: 'Weeks 1 – 2',
-        title: 'Storefront Foundations & Best Practices',
-        desc: 'Understand Etsy buyer psychology, trademark & copyright safety, clean shop branding, and step-by-step account setup without guesswork.',
-        outcomes: ['Shop identity & banner checklist', 'Brand & copyright essentials', 'Shop connection walkthrough'],
+        duration: 'Lessons 00 – 05',
+        title: 'Foundation, Banking, Shop Setup & Safety',
+        desc: 'Master the Hybrid Sales Machine, Bank Jago/Jenius readiness, clean desktop Etsy launch with Persona & 2FA, Indonesia fee math, and suspension red lines.',
+        outcomes: ['4 core commitments & Hybrid model', 'Bank Jago/Jenius + Persona + 2FA', 'Rp 28k fee shield & 4 red lines'],
       },
       {
         num: '02.',
-        duration: 'Weeks 3 – 6',
-        title: 'Personalization Craft & Design Labs',
-        desc: 'Practice creating original printable planners, name prints, pet keepsakes, and typography posters using our 28+ built-in browser studios.',
-        outcomes: ['300 DPI print-ready export workflow', 'Custom order handling templates', 'Cohesive mock-up photography rules'],
+        duration: 'Lessons 06 – 10',
+        title: 'Cockpit, Niche Strategy & Data Validation',
+        desc: 'Activate your 365-Day Workflow, apply Cross-Niching with the 100 Proven Niches database, and validate markets with Etsy Market Insights + our Chrome extension.',
+        outcomes: ['Cross-Niching & 100 Proven Niches', 'Etsy Market Insights 12-month data', '5-point competitor X-ray tracking'],
       },
       {
         num: '03.',
-        duration: 'Months 2 – 4',
-        title: 'Search Visibility, Pricing & Conversion',
-        desc: 'Learn keyword intent mapping, clean 13-tag architecture, transparent profit margin calculations, and persuasive buyer descriptions.',
-        outcomes: ['Keyword & tag planning worksheets', 'Interactive pricing & fee calculation', 'Listing photo sequence rubric'],
+        duration: 'Lessons 11 – 15',
+        title: 'Storefront, Creation, Mockups & 2026 SEO',
+        desc: 'Set up your storefront in 20 minutes, produce 300 DPI products via 30+ studios & PodsyAI + Google Flow + Enhance, build 4-slide galleries, and apply 2026 Etsy SEO.',
+        outcomes: ['30+ studios & Custom Personalization', 'Zero-cost PodsyAI + Flow + 300 DPI', '4-slide gallery & 2026 English SEO'],
       },
       {
         num: '04.',
-        duration: 'Months 5 – 12',
-        title: '365-Day Consistency & Production Scaling',
-        desc: 'Maintain momentum with daily 20-minute guided tasks, seasonal holiday calendars, and preparation for transparent Print-on-Demand fulfillment.',
-        outcomes: ['Daily habit streak & milestones', 'Seasonal catalog launch calendar', 'Completion Certificate unlock'],
+        duration: 'Lessons 16 – 24',
+        title: 'First 90 Days Cash Flow & Organic Growth',
+        desc: 'Run zero-ad cash flow, trigger your first real order cleanly, bypass the 80 MB limit, stack bundles & automated coupons, plan US holidays, and double down via Etsy Stats.',
+        outcomes: ['Compliant first order & 20-listing pace', 'Bundles, 3 auto-coupons & US calendar', 'Template messaging & Stats mastery'],
+      },
+      {
+        num: '05.',
+        duration: 'Lessons 25 – 29',
+        title: 'Phase 2 Physical Printing (Printify POD)',
+        desc: 'Once Day-90 payout holds lift, connect vetted US Printify providers, add 5 printed/framed/canvas upsell tiers to winners, expand across products, and manage net profit.',
+        outcomes: ['US Printify providers (≥9.0 rating)', '5-tier poster/framed/canvas ladder', '5-step zero-error print fulfillment'],
+      },
+      {
+        num: '06.',
+        duration: 'Lessons 30 – 31',
+        title: 'Graduation, QR Certificate & High-Class',
+        desc: 'Complete the 5-point graduation checklist, unlock your QR-verified Digital Art House Certificate, and review optional US LLC & Payoneer readiness for multi-channel expansion.',
+        outcomes: ['5-milestone graduation audit', 'QR-verified Participation Certificate', 'Optional US LLC & Payoneer roadmap'],
       },
     ],
     faqTitle: 'Academy Questions & Answers',
     faqs: [
       {
         q: 'Do I need graphic design or e-commerce experience before joining?',
-        a: 'No prior experience is needed. Phase 01 starts with plain-language fundamentals, and our browser-based studios eliminate complex desktop design software.',
+        a: 'No prior experience is needed. Phase 01 starts from Lesson 00 with plain-language fundamentals, and our 30+ browser studios eliminate complex desktop design software.',
       },
       {
-        q: 'How much time per day does the 365-Day program require?',
-        a: 'Each day inside the 365-Day Assistant is scoped to roughly 20–30 minutes so students, parents, and full-time workers can stay consistent.',
+        q: 'How much time per day does the 365-Day Workflow require?',
+        a: 'The daily desktop routine inside the 365-Day Workflow is structured around 45–60 focused minutes so students and working professionals can build steady momentum.',
       },
       {
-        q: 'Are video lessons available in my language?',
-        a: 'Yes. Members can switch seamlessly between English, Turkish, and Indonesian captions, worksheets, and interactive studio interfaces inside the cockpit.',
+        q: 'Are lessons and tools available in my language?',
+        a: 'Yes. Members can switch seamlessly between Turkish, English, and Indonesian titles, lesson notes, and studio interfaces inside the cockpit.',
       },
       {
-        q: 'How do I receive the Certificate of Participation?',
-        a: 'Upon completing your structured track inside the Academy cockpit, you unlock an individually numbered digital Certificate of Participation issued by Digital Art House.',
+        q: 'How do I receive the QR-verified Certificate of Participation?',
+        a: 'Upon completing the 5 graduation milestones covered in Lesson 30, you unlock an individually numbered, QR-verifiable Certificate of Participation issued by Digital Art House.',
       },
     ] satisfies FaqItem[],
     finalKicker: 'Begin Structured Learning',
@@ -94,152 +108,180 @@ const ACADEMY_COPY = {
     finalSecondaryCta: 'Member Portal',
   },
   tr: {
-    metaLine: 'Yapılandırılmış Video Müfredatı · 365 Günlük Çalışma Disiplini · Katılım Sertifikası',
-    heroTitle: 'Sıfırdan ilk satışa ve günlük mağaza yönetimine kadar Etsy zanaatını adım adım öğrenin.',
+    metaLine: '6 Faz · 32 Video Ders (Ders 00–31) · 365 Günlük Workflow · QR Sertifika',
+    heroTitle: 'Sıfırdan ilk satışa ve Printify fiziksel baskı ölçeklemesine kadar Hibrit Etsy sistemini adım adım öğrenin.',
     heroSubtitle:
-      'Podsy Pro Akademi; sade ve uygulamalı video dersleri, 365 Günlük rehber çalışma planını, tarayıcı içi kişiselleştirme stüdyolarını ve doğrulanabilir Katılım Sertifikasını tek kokpitte birleştirir.',
+      'Podsy Pro Akademi; 6 faza bölünmüş 32 uygulamalı video dersi, 365 Günlük Workflow planını, 30+ tarayıcı içi tasarım stüdyosunu ve QR doğrulamalı Katılım Sertifikasını tek kokpitte birleştirir.',
     primaryCta: 'Eğitim Paketlerini İncele',
     secondaryCta: 'Üye Girişi Yap',
     imageAlt: 'Aydınlık çalışma masasında dijital ürün tasarımı ve mağaza stratejisi çalışan bağımsız üretici',
-    imageCaption: '4 aşamalı yapılandırılmış müfredat · Video eğitimler + PDF çalışma kılavuzları',
+    imageCaption: '6 yapılandırılmış faz · 32 video ders (Ders 00–31) + uygulamalı şablonlar',
     stats: [
-      { value: '4 Faz', label: 'Adım Adım Video Müfredat' },
-      { value: '365 Gün', label: 'Günlük 20 Dk Uygulama' },
-      { value: '28+ Stüdyo', label: 'Uygulamalı Tasarım Laboratuvarı' },
+      { value: '6 Faz', label: '32 Adım Adım Video Ders' },
+      { value: '365 Gün', label: 'Günlük 45–60 Dk Workflow' },
+      { value: '30+ Stüdyo', label: 'Ürün & Mockup Laboratuvarı' },
       { value: '%100 Online', label: 'Kendi Hızında Erişim' },
     ],
     syllabusKicker: 'Akademi Müfredatı',
-    syllabusTitle: 'Sıfır bilgiden sistemli mağaza yönetimine dört net aşama',
+    syllabusTitle: 'Sıfır kurulumdan 2. faz fiziksel baskı ölçeklemesine 6 net faz',
     syllabusSubtitle:
-      'Her eğitim fazı kokpitinizdeki ilgili araca doğrudan bağlanır; öğrendiğiniz konuyu aynı gün uygulamaya dökersiniz.',
+      'Her ders kokpitinizdeki ilgili araca doğrudan bağlanır; öğrendiğiniz adımı aynı gün mağazanızda uygularsınız.',
     phases: [
       {
         num: '01.',
-        duration: '1 – 2. Hafta',
-        title: 'Mağaza Temelleri ve Doğru Kurulum',
-        desc: 'Etsy alıcı psikolojisini, marka/telif hakkı güvenliğini, doğru mağaza kimliği kurulumunu ve sıfırdan mağaza açılışını net adımlarla öğrenin.',
-        outcomes: ['Mağaza kimliği & banner kontrol listesi', 'Marka ve telif hakkı temelleri', 'Adım adım mağaza bağlantı rehberi'],
+        duration: 'Ders 00 – 05',
+        title: 'Temel Kurulum, Banka, Mağaza ve Güvenlik',
+        desc: 'Hibrit Satış Makinesi, Bank Jago/Jenius hazırlığı, VPN’siz temiz Etsy mağaza açılışı, Persona + 2FA doğrulaması, Endonezya kesinti matematiği ve kırmızı çizgiler.',
+        outcomes: ['4 söz & 2 aşamalı Hibrit model', 'Bank Jago/Jenius + Persona + 2FA', 'Rp 28.000 tuzağı & 4 kırmızı çizgi'],
       },
       {
         num: '02.',
-        duration: '3 – 6. Hafta',
-        title: 'Kişiselleştirme Zanaatı ve Tasarım Laboratuvarları',
-        desc: '28+ dahili tasarım stüdyosuyla 300 DPI yazdırılabilir planlayıcılar, isimli aile/evcil hayvan baskıları ve tipografi posterleri üretme pratiği yapın.',
-        outcomes: ['300 DPI baskıya hazır dışa aktarım', 'Kişiye özel sipariş karşılama akışı', 'Tutarlı mock-up sunum standartları'],
+        duration: 'Ders 06 – 10',
+        title: 'Sistem, Niş Stratejisi ve Veri Doğrulama',
+        desc: 'PodsyPro SSO kokpiti ve 365 Workflow, Cross-Niching + 100 Kanıtlanmış Niş Veritabanı, Etsy Market Insights + Chrome uzantısı ile gerçek veri doğrulama ve rakip röntgeni.',
+        outcomes: ['Cross-Niching & 100 Niş Veritabanı', 'Etsy Market Insights 12 aylık veri', '5 noktalı rakip ve listing takibi'],
       },
       {
         num: '03.',
-        duration: '2 – 4. Ay',
-        title: 'Arama Görünürlüğü, Fiyatlandırma ve Dönüşüm',
-        desc: 'Alıcı arama niyeti okuma, 13 etiket mimarisi, net kâr marjı hesaplama ve ikna edici ürün açıklamaları yazma becerisi kazanın.',
-        outcomes: ['Anahtar kelime & etiket çalışma şablonları', 'Etsy kesinti ve kâr marjı analizi', '10 görsellik ilan sıralama kuralı'],
+        duration: 'Ders 11 – 15',
+        title: 'Vitrin, Ürün Üretimi, Mockup ve 2026 SEO',
+        desc: '20 dakikada vitrin & dijital iade politikası, 30+ şablonla Custom Personalization, PodsyAI + Google Flow + 300 DPI Enhance, 4’lü galeri ve 2026 Etsy İngilizce SEO.',
+        outcomes: ['30+ şablon & Custom Personalization', 'Ek maliyetsiz PodsyAI + Flow + Enhance', '4’lü galeri & 2026 Etsy SEO kuralları'],
       },
       {
         num: '04.',
-        duration: '5 – 12. Ay',
-        title: '365 Gün Süreklilik ve Ölçekleme',
-        desc: 'Günlük 20 dakikalık görev serisiyle disiplininizi koruyun, sezonluk tatil takvimlerine hazırlanın ve şeffaf POD üretimine geçin.',
-        outcomes: ['Günlük seri ve kilometre taşı takibi', 'Yıllık sezonluk ürün takvimi', 'Katılım Sertifikası hak edişi'],
+        duration: 'Ders 16 – 24',
+        title: 'İlk 90 Gün Operasyonu ve Organik Büyüme',
+        desc: 'Sıfır reklam nakit akışı, kurala uygun ilk sipariş aktivasyonu, 80 MB teslimat çözümü, Bundle, 3 otomatik kupon, ABD tatil takvimi, hazır İngilizce şablonlar ve Etsy Stats.',
+        outcomes: ['İlk sipariş & 30 günde 20 temiz ürün', 'Bundle, 3 otomatik kupon & ABD takvimi', 'İngilizce bilmeden iletişim & Stats'],
+      },
+      {
+        num: '05.',
+        duration: 'Ders 25 – 29',
+        title: '2. Faz Fiziksel Baskı (Printify POD)',
+        desc: '90. gün kilidi kalktığında ABD Printify üretici seçimi, kazananlara 5’li poster/çerçeveli/kanvas upsell merdiveni, çoklu ürün çeşitliliği ve net kâr kontrolü.',
+        outcomes: ['ABD Printify üreticileri (≥9.0 puan)', '5’li fiziksel baskı seçenek merdiveni', '5 adımlı sıfır hatalı baskı operasyonu'],
+      },
+      {
+        num: '06.',
+        duration: 'Ders 30 – 31',
+        title: 'Mezuniyet, QR Sertifika ve High-Class',
+        desc: '5 maddelik mezuniyet kontrolü, QR doğrulamalı Digital Art House Katılım Sertifikası ve Amazon/Walmart/Shopify genişlemesi için opsiyonel ABD LLC & Payoneer hazırlığı.',
+        outcomes: ['5 kriterli mezuniyet kontrolü', 'QR doğrulamalı Katılım Sertifikası', 'Opsiyonel ABD LLC & Payoneer rehberi'],
       },
     ],
     faqTitle: 'Akademi Hakkında Sık Sorulanlar',
     faqs: [
       {
         q: 'Başlamak için tasarım veya e-ticaret tecrübesi gerekiyor mu?',
-        a: 'Hayır. 01. Faz en temel kavramlardan başlar ve tarayıcı içi tasarım stüdyolarımız karmaşık grafik programlarına olan ihtiyacı ortadan kaldırır.',
+        a: 'Hayır. Faz 01 doğrudan Ders 00’dan sıfır bilgi seviyesine göre başlar; 30+ tarayıcı içi tasarım stüdyomuz karmaşık program ihtiyacını ortadan kaldırır.',
       },
       {
-        q: '365 Günlük program günde ne kadar zaman ayırmamı gerektirir?',
-        a: 'Günlük görevler çalışanlar ve öğrenciler düşünülerek ortalama 20–30 dakikada tamamlanacak şekilde planlanmıştır.',
+        q: '365 Günlük Workflow günde ne kadar zaman gerektirir?',
+        a: 'Masaüstünde günlük görevler çalışanlar ve öğrenciler düşünülerek ortalama 45–60 dakikalık sürdürülebilir bir ritme göre planlanmıştır.',
       },
       {
         q: 'Dersler ve arayüz Türkçe olarak erişilebilir mi?',
-        a: 'Evet. Tüm müfredat, görev açıklamaları ve stüdyo panelleri Türkçe, İngilizce ve Endonezce olarak tek tıkla kullanılabilir.',
+        a: 'Evet. Tüm 6 faz / 32 ders müfredatı, açıklamalar ve stüdyo panelleri Türkçe, İngilizce ve Endonezce olarak tek tıkla kullanılabilir.',
       },
       {
-        q: 'Katılım Sertifikası nasıl alınır?',
-        a: 'Akademi kokpitindeki modül takibinizi tamamladığınızda Digital Art House tarafından düzenlenen benzersiz numaralı Katılım Sertifikanız açılır.',
+        q: 'QR doğrulamalı Katılım Sertifikası nasıl alınır?',
+        a: 'Ders 30’da yer alan 5 mezuniyet kriterini tamamladığınızda Digital Art House tarafından düzenlenen QR doğrulamalı benzersiz Katılım Sertifikanız açılır.',
       },
     ] satisfies FaqItem[],
     finalKicker: 'Planlı Eğitime Başlayın',
     finalTitle: 'Kendi hızınızda kalıcı e-ticaret ve tasarım becerisi edinin.',
     finalSubtitle:
-      'Şeffaf üyelik seçeneklerini inceleyin ve bugün tek kokpitten video derslere ve 365 günlük asistana erişin.',
+      'Şeffaf üyelik seçeneklerini inceleyin ve bugün tek kokpitten 32 video derse ve 365 günlük asistana erişin.',
     finalPrimaryCta: 'Üyelik Planlarını Gör',
     finalSecondaryCta: 'Üye Girişi',
   },
   id: {
-    metaLine: 'Kurikulum Video Terstruktur · Rencana Harian 365 Hari · Sertifikat Partisipasi',
-    heroTitle: 'Pelajari keterampilan toko Etsy langkah demi langkah—dari desain pertama hingga operasional harian.',
+    metaLine: '6 Fase · 32 Pelajaran Video (00–31) · Workflow 365 Hari · Sertifikat QR',
+    heroTitle: 'Pelajari Mesin Penjualan Hibrida Etsy langkah demi langkah—dari buka toko hingga scaling cetak fisik.',
     heroSubtitle:
-      'Podsy Pro Academy menggabungkan video tutorial praktis, rutinitas terpandu 365 Hari, studio personalisasi berbasis browser, dan Certificate of Participation bernomor unik.',
+      'Podsy Pro Academy memadukan 32 pelajaran video praktis dalam 6 fase, Workflow 365 Hari, 30+ studio browser, validasi data asli Etsy, dan Sertifikat Partisipasi terverifikasi QR.',
     primaryCta: 'Lihat Paket Belajar',
     secondaryCta: 'Masuk Anggota',
     imageAlt: 'Kreator independen mempelajari desain produk digital dan strategi toko di meja studio terang',
-    imageCaption: '4 fase kurikulum terstruktur · Video pembelajaran + panduan PDF praktis',
+    imageCaption: '6 fase terstruktur · 32 pelajaran video (Pelajaran 00–31) + panduan praktis',
     stats: [
-      { value: '4 Fase', label: 'Silabus Video Terpandu' },
-      { value: '365 Hari', label: 'Praktik 20 Menit/Hari' },
-      { value: '28+ Studio', label: 'Lab Desain Praktis' },
+      { value: '6 Fase', label: '32 Pelajaran Video Terpandu' },
+      { value: '365 Hari', label: 'Ritme 45–60 Menit/Hari' },
+      { value: '30+ Studio', label: 'Lab Desain & Mockup Browser' },
       { value: '100% Online', label: 'Belajar Sesuai Jadwal' },
     ],
     syllabusKicker: 'Silabus Akademi',
-    syllabusTitle: 'Empat tahap bertahap dari pemula hingga siap mengelola toko global',
+    syllabusTitle: 'Enam fase bertahap dari pembukaan toko hingga upsell cetak fisik margin tinggi',
     syllabusSubtitle:
       'Setiap modul terhubung langsung ke alat praktik di kokpit Anda agar teori langsung dipraktikkan hari itu juga.',
     phases: [
       {
         num: '01.',
-        duration: 'Minggu 1 – 2',
-        title: 'Fondasi Toko & Persiapan Awal',
-        desc: 'Pahami cara kerja Etsy, keamanan hak cipta & merek dagang, identitas toko yang rapi, dan persiapan akun dari nol.',
-        outcomes: ['Checklist identitas & banner toko', 'Dasar merek & hak cipta', 'Panduan menghubungkan toko'],
+        duration: 'Pelajaran 00 – 05',
+        title: 'Fondasi, Bank, Pembukaan Toko & Keamanan',
+        desc: 'Kuasai model Hibrida, persiapan Bank Jago/Jenius, buka toko Etsy tanpa VPN + Persona & 2FA, hitungan biaya Indonesia, dan 4 garis merah anti-suspend.',
+        outcomes: ['4 komitmen & model Hibrida', 'Bank Jago/Jenius + Persona + 2FA', 'Hindari potongan Rp 28.000 & garis merah'],
       },
       {
         num: '02.',
-        duration: 'Minggu 3 – 6',
-        title: 'Keahlian Personalisasi & Lab Desain',
-        desc: 'Latihan membuat planner cetak 300 DPI, poster nama keluarga/hewan peliharaan, dan tipografi modern lewat 28+ studio browser.',
-        outcomes: ['Ekspor file cetak 300 DPI', 'Alur pengerjaan pesanan kustom', 'Standar foto & mock-up konsisten'],
+        duration: 'Pelajaran 06 – 10',
+        title: 'Sistem, Strategi Niche & Validasi Data',
+        desc: 'Aktifkan Workflow 365 Hari, terapkan Cross-Niching dari Database 100 Niche Terbukti, validasi dengan Etsy Market Insights + Ekstensi Chrome, dan audit kompetitor.',
+        outcomes: ['Cross-Niching & 100 Niche Terbukti', 'Data 12 bulan Etsy Market Insights', 'Bedah 5 titik kompetitor & listing'],
       },
       {
         num: '03.',
-        duration: 'Bulan 2 – 4',
-        title: 'Visibilitas Pencarian, Harga & Konversi',
-        desc: 'Kuasai pemetaan niat pencari, struktur 13 tag, perhitungan margin keuntungan bersih, dan deskripsi produk yang jelas.',
-        outcomes: ['Lembar kerja riset kata kunci', 'Simulasi biaya & margin Etsy', 'Urutan 10 gambar produk optimal'],
+        duration: 'Pelajaran 11 – 15',
+        title: 'Etalase, Produksi, Mockup & SEO 2026',
+        desc: 'Rapikan etalase & kebijakan digital 20 menit, buat produk 300 DPI dengan 30+ studio & PodsyAI + Google Flow + Enhance, galeri 4 slide, dan SEO Etsy 2026.',
+        outcomes: ['30+ studio & Custom Personalization', 'Alur PodsyAI + Google Flow + 300 DPI', 'Galeri 4 slide & SEO Inggris 2026'],
       },
       {
         num: '04.',
-        duration: 'Bulan 5 – 12',
-        title: 'Konsistensi 365 Hari & Skala Produksi',
-        desc: 'Pertahankan momentum harian 20 menit, persiapkan katalog musiman, dan siapkan layanan Print-on-Demand transparan.',
-        outcomes: ['Pelacakan streak harian', 'Kalender peluncuran musiman', 'Sertifikat Kelulusan Program'],
+        duration: 'Pelajaran 16 – 24',
+        title: 'Operasi 90 Hari Pertama & Pertumbuhan Organik',
+        desc: 'Kelola arus kas nol iklan, aktivasi pesanan nyata pertama, solusi batas file 80 MB, Bundle, 3 kupon otomatis, kalender AS, template chat Inggris, dan Etsy Stats.',
+        outcomes: ['Pesanan pertama aman & target 20 produk', 'Bundle, 3 kupon otomatis & kalender AS', 'Komunikasi template & analisis Stats'],
+      },
+      {
+        num: '05.',
+        duration: 'Pelajaran 25 – 29',
+        title: 'Fase 2 Cetak Fisik (Printify POD)',
+        desc: 'Setelah Hari ke-90, pilih produsen Printify AS, pasang 5 opsi upsell poster/bingkai/kanvas ke produk pemenang, perluas jenis produk, dan kontrol profit bersih.',
+        outcomes: ['Produsen Printify AS (skor ≥9.0)', 'Tangga 5 opsi cetak/bingkai/kanvas', 'Checklist 5 langkah pesanan cetak'],
+      },
+      {
+        num: '06.',
+        duration: 'Pelajaran 30 – 31',
+        title: 'Kelulusan, Sertifikat QR & High-Class',
+        desc: 'Selesaikan 5 kriteria kelulusan, buka Sertifikat Partisipasi Digital Art House terverifikasi QR, dan pelajari persiapan opsional US LLC & Payoneer untuk multi-channel.',
+        outcomes: ['Audit 5 kriteria kelulusan', 'Sertifikat Partisipasi QR', 'Peta jalan opsional US LLC & Payoneer'],
       },
     ],
     faqTitle: 'Pertanyaan Umum Akademi',
     faqs: [
       {
         q: 'Apakah harus bisa desain grafis sebelum mendaftar?',
-        a: 'Tidak perlu. Fase 01 dimulai dari dasar, dan ke-28 studio desain di browser memudahkan Anda tanpa software berat.',
+        a: 'Tidak perlu. Fase 01 dimulai dari Pelajaran 00 untuk pemula, dan 30+ studio desain di browser memudahkan Anda tanpa software berat.',
       },
       {
         q: 'Berapa lama waktu belajar harian yang dibutuhkan?',
-        a: 'Tugas harian di Asisten 365 Hari dirancang cukup 20–30 menit per hari agar cocok untuk pekerja maupun mahasiswa.',
+        a: 'Tugas harian di Workflow 365 Hari dirancang sekitar 45–60 menit per hari di desktop agar mudah dijaga konsistensinya.',
       },
       {
         q: 'Apakah materi tersedia dalam Bahasa Indonesia?',
-        a: 'Ya. Seluruh antarmuka kokpit, panduan harian, dan materi pendukung mendukung Bahasa Indonesia, Inggris, dan Turki.',
+        a: 'Ya. Seluruh 6 fase / 32 pelajaran, ringkasan materi, dan antarmuka kokpit mendukung Bahasa Indonesia, Inggris, dan Turki.',
       },
       {
-        q: 'Bagaimana cara memperoleh Certificate of Participation?',
-        a: 'Setelah menyelesaikan jalur pembelajaran di kokpit Akademi, sertifikat digital bernomor unik dari Digital Art House otomatis terbuka.',
+        q: 'Bagaimana cara memperoleh Certificate of Participation QR?',
+        a: 'Setelah menyelesaikan 5 kriteria kelulusan pada Pelajaran 30, sertifikat digital bernomor unik terverifikasi QR dari Digital Art House otomatis terbuka.',
       },
     ] satisfies FaqItem[],
     finalKicker: 'Mulai Belajar Terarah',
     finalTitle: 'Bangun keahlian e-commerce dan desain digital secara bertahap.',
     finalSubtitle:
-      'Pilih paket keanggotaan transparan dan akses materi video serta Asisten 365 Hari dari satu tempat.',
+      'Pilih paket keanggotaan transparan dan akses 32 materi video serta Workflow 365 Hari dari satu tempat.',
     finalPrimaryCta: 'Lihat Paket Keanggotaan',
     finalSecondaryCta: 'Portal Anggota',
   },
@@ -328,83 +370,87 @@ export function AcademyLandingView({ locale }: AcademyLandingViewProps) {
         </div>
 
         <div className="mt-10 grid gap-5 lg:grid-cols-2">
-          {c.phases.map((phase, idx) => (
-            <ScrollReveal key={phase.num} delayMs={idx * 80}>
-              <div
-                className={`group flex h-full flex-col justify-between rounded-2xl border p-7 transition-all duration-200 hover:-translate-y-0.5 ${
-                  idx === 3
-                    ? 'border-[#212121] bg-[#212121] text-white hover:border-[#F1641E]/55 dark:border-white/15 dark:bg-[#19191E] dark:hover:border-[#F1641E]/55'
-                    : 'border-neutral-200 bg-white hover:border-[#F1641E]/45 dark:border-white/10 dark:bg-[#151518] dark:hover:border-[#F1641E]/45'
-                }`}
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="font-mono text-xs font-bold text-[#F1641E] tabular-nums">
-                      {phase.num} {phase.duration}
-                    </span>
-                    <span className="transition-transform duration-200 group-hover:scale-110">
-                      {idx === 0 ? (
-                        <Compass className="h-5 w-5 text-[#F1641E]" aria-hidden="true" />
-                      ) : idx === 1 ? (
-                        <Sparkles className="h-5 w-5 text-[#F1641E]" aria-hidden="true" />
-                      ) : idx === 2 ? (
-                        <CalendarCheck2 className="h-5 w-5 text-[#F1641E]" aria-hidden="true" />
-                      ) : (
-                        <Award className="h-5 w-5 text-[#F1641E]" aria-hidden="true" />
-                      )}
-                    </span>
-                  </div>
-                  <div
-                    className={`mt-3 h-1 w-full overflow-hidden rounded-full ${
-                      idx === 3 ? 'bg-white/10' : 'bg-neutral-100 dark:bg-white/10'
-                    }`}
-                    aria-hidden="true"
-                  >
-                    <div
-                      className="animate-progress-grow h-full rounded-full bg-gradient-to-r from-[#F1641E] to-[#FF8A4C]"
-                      style={{
-                        width: `${(idx + 1) * 25}%`,
-                        animationDelay: `${idx * 140}ms`,
-                      }}
-                    />
-                  </div>
-                  <h3
-                    className={`mt-4 font-display text-xl font-bold sm:text-2xl ${
-                      idx === 3 ? 'text-white' : 'text-[#212121] dark:text-white'
-                    }`}
-                  >
-                    {phase.title}
-                  </h3>
-                  <p
-                    className={`mt-2.5 text-sm leading-relaxed ${
-                      idx === 3 ? 'text-neutral-300' : 'text-neutral-600 dark:text-neutral-300'
-                    }`}
-                  >
-                    {phase.desc}
-                  </p>
-                </div>
-
-                <ul
-                  className={`mt-6 space-y-2 border-t pt-4 ${
-                    idx === 3 ? 'border-white/10' : 'border-neutral-200 dark:border-white/10'
+          {c.phases.map((phase, idx) => {
+            const isFinalPhase = idx === c.phases.length - 1;
+            const pct = Math.round(((idx + 1) / c.phases.length) * 100);
+            return (
+              <ScrollReveal key={phase.num} delayMs={idx * 70}>
+                <div
+                  className={`group flex h-full flex-col justify-between rounded-2xl border p-7 transition-all duration-200 hover:-translate-y-0.5 ${
+                    isFinalPhase
+                      ? 'border-[#212121] bg-[#212121] text-white hover:border-[#F1641E]/55 dark:border-white/15 dark:bg-[#19191E] dark:hover:border-[#F1641E]/55'
+                      : 'border-neutral-200 bg-white hover:border-[#F1641E]/45 dark:border-white/10 dark:bg-[#151518] dark:hover:border-[#F1641E]/45'
                   }`}
                 >
-                  {phase.outcomes.map((item, oIdx) => (
-                    <li
-                      key={item}
-                      className={`flex items-center gap-2 text-xs font-medium transition-transform duration-200 group-hover:translate-x-0.5 ${
-                        idx === 3 ? 'text-neutral-200' : 'text-neutral-700 dark:text-neutral-300'
+                  <div>
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="font-mono text-xs font-bold text-[#F1641E] tabular-nums">
+                        {phase.num} {phase.duration}
+                      </span>
+                      <span className="transition-transform duration-200 group-hover:scale-110">
+                        {idx === 0 ? (
+                          <Compass className="h-5 w-5 text-[#F1641E]" aria-hidden="true" />
+                        ) : idx === 1 || idx === 2 ? (
+                          <Sparkles className="h-5 w-5 text-[#F1641E]" aria-hidden="true" />
+                        ) : idx === 3 || idx === 4 ? (
+                          <CalendarCheck2 className="h-5 w-5 text-[#F1641E]" aria-hidden="true" />
+                        ) : (
+                          <Award className="h-5 w-5 text-[#F1641E]" aria-hidden="true" />
+                        )}
+                      </span>
+                    </div>
+                    <div
+                      className={`mt-3 h-1 w-full overflow-hidden rounded-full ${
+                        isFinalPhase ? 'bg-white/10' : 'bg-neutral-100 dark:bg-white/10'
                       }`}
-                      style={{ transitionDelay: `${oIdx * 40}ms` }}
+                      aria-hidden="true"
                     >
-                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#F1641E]" aria-hidden="true" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </ScrollReveal>
-          ))}
+                      <div
+                        className="animate-progress-grow h-full rounded-full bg-gradient-to-r from-[#F1641E] to-[#FF8A4C]"
+                        style={{
+                          width: `${pct}%`,
+                          animationDelay: `${idx * 110}ms`,
+                        }}
+                      />
+                    </div>
+                    <h3
+                      className={`mt-4 font-display text-xl font-bold sm:text-2xl ${
+                        isFinalPhase ? 'text-white' : 'text-[#212121] dark:text-white'
+                      }`}
+                    >
+                      {phase.title}
+                    </h3>
+                    <p
+                      className={`mt-2.5 text-sm leading-relaxed ${
+                        isFinalPhase ? 'text-neutral-300' : 'text-neutral-600 dark:text-neutral-300'
+                      }`}
+                    >
+                      {phase.desc}
+                    </p>
+                  </div>
+
+                  <ul
+                    className={`mt-6 space-y-2 border-t pt-4 ${
+                      isFinalPhase ? 'border-white/10' : 'border-neutral-200 dark:border-white/10'
+                    }`}
+                  >
+                    {phase.outcomes.map((item, oIdx) => (
+                      <li
+                        key={item}
+                        className={`flex items-center gap-2 text-xs font-medium transition-transform duration-200 group-hover:translate-x-0.5 ${
+                          isFinalPhase ? 'text-neutral-200' : 'text-neutral-700 dark:text-neutral-300'
+                        }`}
+                        style={{ transitionDelay: `${oIdx * 40}ms` }}
+                      >
+                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#F1641E]" aria-hidden="true" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </ScrollReveal>
+            );
+          })}
         </div>
       </section>
 

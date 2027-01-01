@@ -71,39 +71,50 @@ values
 on conflict (key) do nothing;
 
 insert into public.courses (slug, required_role, title_i18n, description_i18n, sort_order, is_published)
-values (
-  'level-1',
-  array['level_1','level_2','admin']::public.user_role[],
-  '{"en":"Level 1 — Complete Foundation (20 Lessons)","tr":"Level 1 — Temel Müfredat (20 Ders)","id":"Level 1 — Fondasi Lengkap (20 Pelajaran)"}'::jsonb,
-  '{"en":"Step-by-step video curriculum from zero to hybrid store launch and scaling.","tr":"Sıfırdan hibrit mağaza kurulumu ve ölçeklemeye adım adım 20 video ders.","id":"Kurikulum video langkah demi langkah dari nol hingga peluncuran dan scaling."}'::jsonb,
-  1,
-  true
-)
+values
+  (
+    'faz-1-temel-kurulum',
+    array['level_1','level_2','level_3','admin']::public.user_role[],
+    '{"tr":"Faz 1 — Temel Kurulum, Banka, Mağaza ve Güvenlik (Ders 00–05)","en":"Phase 1 — Foundation, Banking, Shop Setup & Account Safety (Lessons 00–05)","id":"Fase 1 — Fondasi, Bank, Pembukaan Toko & Keamanan Akun (Pelajaran 00–05)"}'::jsonb,
+    '{"tr":"Hibrit satış modeli, 4 temel prensip, Bank Jago/Jenius hazırlığı, sıfırdan temiz Etsy mağaza açılışı, Persona + 2FA doğrulaması, Endonezya kesinti matematiği ve kırmızı çizgiler.","en":"The Hybrid Sales Machine, four ground rules, Bank Jago/Jenius setup, clean Etsy shop launch with Persona & 2FA, Indonesia fee math, and account safety red lines.","id":"Model Mesin Penjualan Hibrida, empat aturan dasar, persiapan Bank Jago/Jenius, pembukaan toko Etsy bersih dengan Persona & 2FA, hitungan biaya Indonesia, dan garis merah keamanan akun."}'::jsonb,
+    1, true
+  ),
+  (
+    'faz-2-nis-ve-veri-analizi',
+    array['level_1','level_2','level_3','admin']::public.user_role[],
+    '{"tr":"Faz 2 — Sistem, Niş Stratejisi, Veri Doğrulama ve Rakip Analizi (Ders 06–10)","en":"Phase 2 — Cockpit, Niche Strategy, Data Validation & Competitor Tracking (Lessons 06–10)","id":"Fase 2 — Sistem, Strategi Niche, Validasi Data & Analisis Kompetitor (Pelajaran 06–10)"}'::jsonb,
+    '{"tr":"PodsyPro tek panel SSO ve 365 Günlük Workflow kurulumu, Kategori–Niş–Ürün ayrımı, Cross-Niching, 100 Kanıtlanmış Niş Veritabanı, Etsy Market Insights + Chrome uzantısı ile veri doğrulama ve rakip röntgeni.","en":"PodsyPro unified cockpit & 365-Day Workflow setup, Category–Niche–Product clarity, Cross-Niching, 100 Proven Niches database, Etsy Market Insights + Chrome extension validation, and competitor X-ray.","id":"Pengaturan panel PodsyPro & Workflow 365 Hari, perbedaan Kategori–Niche–Produk, Cross-Niching, Database 100 Niche Terbukti, validasi Etsy Market Insights + ekstensi Chrome, serta audit kompetitor."}'::jsonb,
+    2, true
+  ),
+  (
+    'faz-3-vitrin-uretim-ve-seo',
+    array['level_1','level_2','level_3','admin']::public.user_role[],
+    '{"tr":"Faz 3 — Vitrin, Ürün Üretimi, Otomatik Mockup ve 2026 SEO (Ders 11–15)","en":"Phase 3 — Storefront, Product Creation, Auto-Mockups & 2026 SEO (Lessons 11–15)","id":"Fase 3 — Etalase Toko, Produksi Produk, Mockup Otomatis & SEO 2026 (Pelajaran 11–15)"}'::jsonb,
+    '{"tr":"20 dakikada profesyonel vitrin ve dijital iade politikası, 30+ PodsyPro şablonu ile Custom Personalization, PodsyAI + Google Flow + Enhance ile 300 DPI üretim, 4’lü yüksek dönüşümlü galeri ve 2026 Etsy SEO kuralları.","en":"20-minute storefront & digital refund policy setup, Custom Personalization with 30+ PodsyPro studios, zero-extra-cost PodsyAI + Google Flow + 300 DPI Enhance pipeline, 4-slide mockup galleries, and 2026 Etsy SEO.","id":"Penataan etalase & kebijakan pengembalian digital 20 menit, Custom Personalization dengan 30+ studio PodsyPro, produksi 300 DPI via PodsyAI + Google Flow + Enhance, galeri 4 slide konversi tinggi, dan SEO Etsy 2026."}'::jsonb,
+    3, true
+  ),
+  (
+    'faz-4-ilk-90-gun-ve-buyume',
+    array['level_1','level_2','level_3','admin']::public.user_role[],
+    '{"tr":"Faz 4 — İlk 90 Gün Operasyonu, Büyüme ve İstatistik Okuma (Ders 16–24)","en":"Phase 4 — First 90 Days Operations, Organic Growth & Stats Mastery (Lessons 16–24)","id":"Fase 4 — Operasi 90 Hari Pertama, Pertumbuhan Organik & Membaca Statistik (Pelajaran 16–24)"}'::jsonb,
+    '{"tr":"İlk 90 gün sıfır reklam nakit akışı, kurala uygun ilk sipariş aktivasyonu, 80 MB / 5 dosya teslimat çözümü, Bundle stratejisi, otomatik kuponlar, ABD sezonluk takvimi, İngilizce bilmeden iletişim, 5 yıldızlı yorum ve Etsy Stats ile kazananı çoğaltma.","en":"Zero-ad 90-day cash flow discipline, compliant first-order activation, solving the 80 MB / 5-file digital delivery limit, bundles, automated coupons, US seasonal calendar, template-based English messaging, 5-star reviews, and doubling down via Etsy Stats.","id":"Disiplin arus kas 90 hari tanpa iklan, aktivasi pesanan pertama yang aman, solusi batas file 80 MB / 5 file, strategi bundle, kupon otomatis, kalender musiman AS, komunikasi tanpa bahasa Inggris, ulasan bintang 5, dan menggandakan pemenang dari Etsy Stats."}'::jsonb,
+    4, true
+  ),
+  (
+    'faz-5-fiziksel-baski-printify',
+    array['level_1','level_2','level_3','admin']::public.user_role[],
+    '{"tr":"Faz 5 — 2. Faz Fiziksel Baskı (Printify POD) ve Ölçekleme (Ders 25–29)","en":"Phase 5 — Phase 2 Physical Printing (Printify POD) & Scaling (Lessons 25–29)","id":"Fase 5 — Fase 2 Cetak Fisik (Printify POD) & Scaling (Pelajaran 25–29)"}'::jsonb,
+    '{"tr":"90. gün kilidi kalktığında Printify ABD üretici seçimi, kazanan dijital ürünlere 5’li fiziksel poster/çerçeveli/kanvas upsell merdiveni, aynı tasarımla çoklu ürün çeşitliliği, sıfır hatalı ilk baskı siparişi ve 2. çeyrek kârlılık ritmi.","en":"Unlocking US Printify providers after Day 90, adding the 5-tier printed/framed/canvas upsell ladder to winning listings, multi-product expansion from one 300 DPI design, zero-error fulfillment, and Q2 net-profit rhythm.","id":"Memilih produsen Printify AS setelah Hari ke-90, menambah 5 opsi upsell poster/bingkai/kanvas pada produk pemenang, diversifikasi produk dari satu desain 300 DPI, eksekusi pesanan cetak tanpa kesalahan, dan ritme profit kuartal kedua."}'::jsonb,
+    5, true
+  ),
+  (
+    'faz-6-mezuniyet-ve-high-class',
+    array['level_1','level_2','level_3','admin']::public.user_role[],
+    '{"tr":"Faz 6 — Mezuniyet, Sertifika ve High-Class Hazırlığı (Ders 30–31)","en":"Phase 6 — Graduation, QR Certificate & High-Class Preparation (Lessons 30–31)","id":"Fase 6 — Kelulusan, Sertifikat QR & Persiapan High-Class (Pelajaran 30–31)"}'::jsonb,
+    '{"tr":"5 maddelik mezuniyet kontrolü, QR doğrulamalı Digital Art House Katılım Sertifikası ve Amazon US / Walmart / Shopify gibi global kanallar için opsiyonel ABD LLC & Payoneer hazırlığı.","en":"The 5-point graduation checklist, QR-verified Digital Art House Certificate of Participation, and optional US LLC & Payoneer readiness for expanding into Amazon US, Walmart, and Shopify.","id":"Checklist kelulusan 5 poin, Sertifikat Partisipasi Digital Art House terverifikasi QR, serta persiapan opsional US LLC & Payoneer untuk ekspansi ke Amazon US, Walmart, dan Shopify."}'::jsonb,
+    6, true
+  )
 on conflict (slug) do nothing;
 
-with c as (select id from public.courses where slug = 'level-1')
-insert into public.lessons (course_id, lesson_number, slug, title_i18n, summary_i18n, is_free_preview, is_published, sort_order)
-select c.id, v.num, v.slug, v.title::jsonb, v.summary::jsonb, (v.num = 1), true, v.num
-from c, (values
-  (1, 'level-1-lesson-01', '{"en":"Hybrid Sales Machine Logic","tr":"Hibrit Satış Makinesi Mantığı","id":"Logika Mesin Penjualan Hibrida"}', '{"en":"Build the $1 digital entry + 80%+ margin upsell model.","tr":"$1 dijital girişle %80+ kârlı upsell modelini kur.","id":"Bangun model masuk digital $1 + upsell margin 80%+."}'),
-  (2, 'level-1-lesson-02', '{"en":"Indonesia Bank & Card Setup","tr":"Endonezya Banka ve Kart Kurulumu","id":"Pengaturan Bank & Kartu Indonesia"}', '{"en":"Prepare international payments with Jago or Jenius.","tr":"Jago veya Jenius ile uluslararası ödemelerini hazırla.","id":"Siapkan pembayaran internasional dengan Jago atau Jenius."}'),
-  (3, 'level-1-lesson-03', '{"en":"US LLC & Payoneer Setup","tr":"ABD LLC ve Payoneer Kurulumu","id":"Pengaturan US LLC & Payoneer"}', '{"en":"Optional US company and global payout setup.","tr":"Opsiyonel şirket ve global tahsilat altyapısını oluştur.","id":"Pengaturan perusahaan AS opsional dan pembayaran global."}'),
-  (4, 'level-1-lesson-04', '{"en":"Opening an Etsy Shop from Scratch","tr":"Sıfırdan Etsy Mağaza Açılışı","id":"Membuka Toko Etsy dari Nol"}', '{"en":"Open your shop without VPN and claim 40 free listings.","tr":"VPN kullanmadan 40 ücretsiz listelemeyle mağazanı aç.","id":"Buka toko tanpa VPN dan klaim 40 listing gratis."}'),
-  (5, 'level-1-lesson-05', '{"en":"Etsy Payments, Tax & 2FA","tr":"Etsy Ödeme, Vergi ve 2FA","id":"Pembayaran Etsy, Pajak & 2FA"}', '{"en":"Lock in bank link, tax details, and security.","tr":"Banka bağlantını, vergi bilgilerini ve güvenliğini kilitle.","id":"Kunci koneksi bank, detail pajak, dan keamanan."}'),
-  (6, 'level-1-lesson-06', '{"en":"Suspension Shield & Red Lines","tr":"Suspend Kalkanı ve Kırmızı Çizgiler","id":"Perlindungan Suspend & Garis Merah"}', '{"en":"Protect your account from IP and policy errors.","tr":"Telif ve politika hatalarından korunarak hesabını güvenceye al.","id":"Lindungi akun dari kesalahan hak cipta dan kebijakan."}'),
-  (7, 'level-1-lesson-07', '{"en":"PodsyPro Account & Shop Connection","tr":"PodsyPro Hesap ve Mağaza Bağlantısı","id":"Koneksi Akun & Toko PodsyPro"}', '{"en":"Set up the main dashboard and connect your shop.","tr":"Ana otomasyon panelini kur ve mağazanı bağla.","id":"Siapkan dasbor utama dan hubungkan toko Anda."}'),
-  (8, 'level-1-lesson-08', '{"en":"365-Day Workflow App Setup","tr":"365 Günlük Workflow App Kurulumu","id":"Pengaturan Aplikasi Workflow 365 Hari"}', '{"en":"Activate your daily step-by-step action plan.","tr":"Günlük adım adım aksiyon planını devreye al.","id":"Aktifkan rencana aksi harian langkah demi langkah."}'),
-  (9, 'level-1-lesson-09', '{"en":"100 Proven Niche Database","tr":"100 Kanıtlanmış Niş Veritabanı Seçimi","id":"Database 100 Niche Terbukti"}', '{"en":"Pick your winning evergreen category.","tr":"Yıl boyu satan kazanan kategorini nokta atışı belirle.","id":"Pilih kategori pemenang sepanjang tahun."}'),
-  (10, 'level-1-lesson-10', '{"en":"Product Creation with PodsyPro Creator","tr":"PodsyPro Creator ile Ürün Üretimi","id":"Pembuatan Produk dengan PodsyPro Creator"}', '{"en":"Produce 300 DPI digital art without design skills.","tr":"Tasarım bilmeden 300 DPI dijital ürünler üret.","id":"Hasilkan produk digital 300 DPI tanpa keahlian desain."}'),
-  (11, 'level-1-lesson-11', '{"en":"Mockup App Showcase Visuals","tr":"Mockup App ile Vitrin Görselleri","id":"Visual Etalase dengan Mockup App"}', '{"en":"Create high-converting covers and gallery images.","tr":"Yüksek dönüşümlü kapak ve galeri görselleri oluştur.","id":"Buat gambar sampul dan galeri berkonversi tinggi."}'),
-  (12, 'level-1-lesson-12', '{"en":"Full SEO with Listing Wizard","tr":"Listing Wizard ile Tam SEO","id":"SEO Lengkap dengan Listing Wizard"}', '{"en":"Generate titles, 13 tags, and descriptions in one click.","tr":"Başlık, 13 etiket ve açıklamayı tek tıkla üret.","id":"Buat judul, 13 tag, dan deskripsi dengan satu klik."}'),
-  (13, 'level-1-lesson-13', '{"en":"First Week First Order Activation","tr":"İlk Hafta İlk Sipariş Aktivasyonu","id":"Aktivasi Pesanan Pertama Minggu Pertama"}', '{"en":"Start the 90-day clock and fill your first 40 listings.","tr":"90 günlük sayacı başlat ve ilk 40 ürünü doldur.","id":"Mulai hitungan 90 hari dan isi 40 listing pertama."}'),
-  (14, 'level-1-lesson-14', '{"en":"Product Management & Delivery","tr":"Ürün Yönetimi ve Teslimat Yolları","id":"Manajemen Produk & Pengiriman"}', '{"en":"Automate delivery beyond the 80 MB limit.","tr":"80 MB sınırını aşarak otomatik teslimat kur.","id":"Otomatiskan pengiriman melampaui batas 80 MB."}'),
-  (15, 'level-1-lesson-15', '{"en":"Automated Coupons & Discounts","tr":"Otomatik Kupon ve İndirim Kurulumu","id":"Kupon & Diskon Otomatis"}', '{"en":"Convert abandoned carts and favorites into sales.","tr":"Terk edilmiş sepet ve favorileri satışa çevir.","id":"Ubah keranjang terbengkalai dan favorit menjadi penjualan."}'),
-  (16, 'level-1-lesson-16', '{"en":"First 90 Days Cash Flow","tr":"İlk 90 Gün Nakit Akışı","id":"Arus Kas 90 Hari Pertama"}', '{"en":"Grow organically without ads and expand winners.","tr":"Reklamsız ilerle, tutan ürünlerle kategorini genişlet.","id":"Tumbuh organik tanpa iklan dan perluas produk pemenang."}'),
-  (17, 'level-1-lesson-17', '{"en":"Customer Communication Without English","tr":"İngilizce Bilmeden Müşteri İletişimi","id":"Komunikasi Pelanggan Tanpa Bahasa Inggris"}', '{"en":"Respond in seconds using ready-made templates.","tr":"Hazır şablonlarla tüm sorulara saniyeler içinde dön.","id":"Balas dalam hitungan detik dengan template siap pakai."}'),
-  (18, 'level-1-lesson-18', '{"en":"5-Star Reviews & Crisis Management","tr":"5 Yıldız ve Kriz Yönetimi","id":"Ulasan Bintang 5 & Manajemen Krisis"}', '{"en":"Increase review rate and resolve issues cleanly.","tr":"Yorum oranını artır, olumsuz durumları sıfır zararla çöz.","id":"Tingkatkan rasio ulasan dan selesaikan masalah."}'),
-  (19, 'level-1-lesson-19', '{"en":"POD Supplier Setup (Printify)","tr":"POD Tedarikçi Hesap ve Kurulumu","id":"Pengaturan Supplier POD (Printify)"}', '{"en":"Open your Printify account and billing settings.","tr":"Printify hesabını aç ve ödeme ayarlarını tamamla.","id":"Buka akun Printify dan pengaturan pembayaran."}'),
-  (20, 'level-1-lesson-20', '{"en":"Phase 2: Physical Upsell Scaling","tr":"İkinci Faz: Fiziksel Upsell Ölçekleme","id":"Fase 2: Scaling Upsell Fisik"}', '{"en":"Unlock high-margin printed upsells after day 90.","tr":"90 gün sonunda yüksek kârlı baskıları aç.","id":"Buka upsell cetak margin tinggi setelah hari ke-90."}')
-) as v(num, slug, title, summary)
-on conflict (slug) do nothing;
+-- For full 32-lesson (Ders 00–31) upsert seed, also run supabase/migrations/0027_academy_32_lessons_6_phases.sql
+-- or click "Resmî 6 Faz / 32 Ders Müfredatını Senkronize Et" inside admin.podsy.pro/academy.

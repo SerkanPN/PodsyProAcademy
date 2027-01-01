@@ -14,6 +14,8 @@ import { sendFunnelTemplateEmail } from '@/lib/funnel/email-templates.server';
 import {
   pickI18n,
   type AnnouncementBanner,
+  type Course,
+  type Lesson,
   type PayoutMethod,
   type ReferralEventStatus,
   type UserRole,
@@ -22,6 +24,10 @@ import {
   normalizeLandingPreset,
   type LandingPresetKey,
 } from '@/lib/settings/landing';
+import {
+  OFFICIAL_CURRICULUM_COURSES,
+  OFFICIAL_CURRICULUM_LESSONS,
+} from '@/lib/academy/curriculum-2026';
 
 export async function approvePaymentAction(formData: FormData) {
   await requireRole(['admin']);
@@ -946,6 +952,139 @@ export async function deleteLessonAction(
   revalidatePath('/admin/academy');
   revalidatePath('/admin/progress');
   return { ok: true };
+}
+
+export async function syncOfficialCurriculumAction(): Promise<{
+  ok: boolean;
+  error?: string;
+  coursesCount?: number;
+  lessonsCount?: number;
+  courses?: Course[];
+  lessons?: Lesson[];
+}> {
+  await requireRole(['admin']);
+
+  try {
+    const admin = createAdminClient();
+    const nowIso = new Date().toISOString();
+
+    const coursePayload = OFFICIAL_CURRICULUM_COURSES.map((c) => ({
+      slug: c.slug,
+      required_role: c.required_role,
+      title_i18n: c.title_i18n,
+      description_i18n: c.description_i18n,
+      sort_order: c.sort_order,
+      is_published: c.is_published,
+      updated_at: nowIso,
+    }));
+
+    const { data: upsertedCourses, error: courseErr } = await admin
+      .from('courses')
+      .upsert(coursePayload, { onConflict: 'slug' })
+      .select('id, slug');
+
+    if (courseErr || !upsertedCourses) {
+      return {
+        ok: false,
+        error: courseErr?.message || 'Fazlar (kurslar) senkronize edilemedi.',
+      };
+    }
+
+    const courseIdBySlug = new Map<string, string>();
+    for (const row of upsertedCourses) {
+      courseIdBySlug.set(row.slug, row.id);
+    }
+
+    // Fetch existing lessons so we NEVER overwrite video_path or resource_pdf_path
+    const { data: existingLessons, error: existingErr } = await admin
+      .from('lessons')
+      .select('id, slug, video_path, resource_pdf_path');
+
+    if (existingErr) {
+      return { ok: false, error: existingErr.message };
+    }
+
+    const existingBySlug = new Map<
+      string,
+      { id: string; video_path: string; resource_pdf_path: string | null }
+    >();
+    for (const row of existingLessons || []) {
+      existingBySlug.set(row.slug, {
+        id: row.id,
+        video_path: row.video_path || '',
+        resource_pdf_path: row.resource_pdf_path || null,
+      });
+    }
+
+    const lessonPayload = OFFICIAL_CURRICULUM_LESSONS.map((lesson) => {
+      const courseId = courseIdBySlug.get(lesson.course_slug);
+      if (!courseId) {
+        throw new Error(`Kurs bulunamadı: ${lesson.course_slug}`);
+      }
+      const existing = existingBySlug.get(lesson.slug);
+      return {
+        course_id: courseId,
+        lesson_number: lesson.lesson_number,
+        slug: lesson.slug,
+        title_i18n: lesson.title_i18n,
+        summary_i18n: lesson.summary_i18n,
+        video_path: existing ? existing.video_path : '',
+        duration_seconds: lesson.duration_seconds,
+        resource_pdf_path: existing ? existing.resource_pdf_path : null,
+        is_free_preview: lesson.is_free_preview,
+        is_published: lesson.is_published,
+        sort_order: lesson.sort_order,
+        updated_at: nowIso,
+      };
+    });
+
+    const { error: lessonErr } = await admin
+      .from('lessons')
+      .upsert(lessonPayload, { onConflict: 'slug' });
+
+    if (lessonErr) {
+      return { ok: false, error: lessonErr.message };
+    }
+
+    // Unpublish legacy 20-lesson placeholder course & empty legacy rows
+    await admin
+      .from('courses')
+      .update({ is_published: false, updated_at: nowIso })
+      .eq('slug', 'level-1');
+
+    const emptyLegacyIds = (existingLessons || [])
+      .filter((l) => l.slug.startsWith('level-1-lesson-') && !String(l.video_path || '').trim())
+      .map((l) => l.id);
+
+    if (emptyLegacyIds.length > 0) {
+      await admin
+        .from('lessons')
+        .update({ is_published: false, updated_at: nowIso })
+        .in('id', emptyLegacyIds);
+    }
+
+    const [{ data: freshCourses }, { data: freshLessons }] = await Promise.all([
+      admin.from('courses').select('*').order('sort_order', { ascending: true }),
+      admin.from('lessons').select('*').order('sort_order', { ascending: true }),
+    ]);
+
+    revalidatePath('/admin/academy');
+    revalidatePath('/admin/progress');
+    revalidatePath('/academy');
+
+    return {
+      ok: true,
+      coursesCount: OFFICIAL_CURRICULUM_COURSES.length,
+      lessonsCount: OFFICIAL_CURRICULUM_LESSONS.length,
+      courses: (freshCourses || []) as Course[],
+      lessons: (freshLessons || []) as Lesson[],
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : 'Müfredat senkronizasyonu başarısız.',
+    };
+  }
 }
 
 // ======================================================
