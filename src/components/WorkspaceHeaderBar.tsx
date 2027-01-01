@@ -113,7 +113,7 @@ export function WorkspaceHeaderBar({
   return (
     <header className="sticky top-0 z-40 border-b border-neutral-200/80 bg-white/90 backdrop-blur-xl dark:border-white/10 dark:bg-[#0E0E10]/90">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
-        <div className="flex min-w-0 items-center gap-3 lg:gap-5">
+        <div className="flex min-w-0 flex-1 items-center gap-3 lg:gap-4">
           <a
             href={urls.home}
             aria-label="Podsy Pro"
@@ -124,7 +124,7 @@ export function WorkspaceHeaderBar({
 
           <nav
             aria-label="Workspace navigation"
-            className="hidden items-center gap-0.5 lg:flex"
+            className="hidden min-w-0 flex-1 items-center gap-0.5 overflow-x-auto xl:flex"
           >
             {navItems.map((item) => {
               const isActive = active === item.key;
@@ -189,7 +189,7 @@ export function WorkspaceHeaderBar({
       {/* Persistent scrollable workspace tab strip for tablet & mobile */}
       <nav
         aria-label="Mobile workspace navigation"
-        className="flex items-center gap-1 overflow-x-auto border-t border-neutral-200/70 px-4 py-1.5 dark:border-white/10 lg:hidden"
+        className="flex items-center gap-1 overflow-x-auto border-t border-neutral-200/70 px-4 py-1.5 dark:border-white/10 xl:hidden"
       >
         {navItems.map((item) => {
           const isActive = active === item.key;
