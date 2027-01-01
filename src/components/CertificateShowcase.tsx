@@ -144,92 +144,96 @@ export function CertificateShowcase({ locale }: CertificateShowcaseProps) {
         <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-14">
           {/* LEFT: Prestige Certificate Document Mockup */}
           <div className="lg:col-span-7">
-            <div className="group relative rounded-3xl border-[5px] border-[#0F2038] bg-gradient-to-br from-[#FDFBF6] via-[#F7F2E6] to-[#ECE4D3] p-2.5 shadow-[0_32px_90px_-24px_rgba(15,32,56,0.55)] transition-transform duration-500 hover:-translate-y-1 sm:p-4">
-              <div className="relative overflow-hidden rounded-2xl border-2 border-[#B8903D]/80 px-6 py-7 text-[#0F2038] sm:px-9 sm:py-9">
-                {/* Inner architectural hairline */}
+            <div className="group relative rounded-3xl border-[3px] border-[#d4af37] bg-gradient-to-br from-[#09101e] via-[#101a2e] to-[#080e1a] p-3 shadow-[0_32px_90px_-24px_rgba(212,175,55,0.28)] transition-transform duration-500 hover:-translate-y-1 sm:p-5">
+              <div className="relative overflow-hidden rounded-2xl border border-[#f5d78e]/40 bg-[radial-gradient(ellipse_at_top,_rgba(212,175,55,0.14),_transparent_60%)] p-6 sm:p-10">
+                {/* Sweeping metallic gold foil sheen */}
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-1.5 rounded-xl border border-[#0F2038]/15"
+                  className="animate-gold-sheen pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-amber-200/[0.09] to-transparent"
                 />
 
-                {/* Canvas-fitted transparent brand logo watermark */}
+                {/* Canvas-fitted transparent official brand logo watermark */}
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0 flex items-center justify-center p-6 sm:p-10"
                 >
                   <img
-                    src="/brand/logo-light.svg"
+                    src="/brand/logo-dark.svg"
                     alt=""
-                    className="w-full max-w-[88%] select-none object-contain opacity-[0.065]"
+                    className="w-full max-w-[88%] select-none object-contain opacity-[0.06]"
                   />
                 </div>
 
                 {/* Decorative corner accents */}
-                <span aria-hidden="true" className="absolute left-3.5 top-3.5 h-5 w-5 border-l-2 border-t-2 border-[#0F2038]" />
-                <span aria-hidden="true" className="absolute right-3.5 top-3.5 h-5 w-5 border-r-2 border-t-2 border-[#0F2038]" />
-                <span aria-hidden="true" className="absolute bottom-3.5 left-3.5 h-5 w-5 border-b-2 border-l-2 border-[#0F2038]" />
-                <span aria-hidden="true" className="absolute bottom-3.5 right-3.5 h-5 w-5 border-b-2 border-r-2 border-[#0F2038]" />
+                <span aria-hidden="true" className="absolute left-3 top-3 h-5 w-5 border-l-2 border-t-2 border-[#d4af37]" />
+                <span aria-hidden="true" className="absolute right-3 top-3 h-5 w-5 border-r-2 border-t-2 border-[#d4af37]" />
+                <span aria-hidden="true" className="absolute bottom-3 left-3 h-5 w-5 border-b-2 border-l-2 border-[#d4af37]" />
+                <span aria-hidden="true" className="absolute bottom-3 right-3 h-5 w-5 border-b-2 border-r-2 border-[#d4af37]" />
 
-                <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 border-b border-[#B8903D]/40 pb-5">
+                <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 border-b border-[#d4af37]/25 pb-5">
                   <div className="flex items-center gap-3">
                     <img
-                      src="/brand/logo-light.svg"
+                      src="/brand/logo-dark.svg"
                       alt="Digital Art House - Podsy Pro Academy"
                       className="h-8 w-auto object-contain sm:h-9"
                     />
                   </div>
                   <div className="text-right">
-                    <p className="font-mono text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#0F2038]">
+                    <p className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#f5d78e]">
                       {c.docIssuer} — {c.docAcademy}
                     </p>
-                    <p className="mt-0.5 inline-flex items-center gap-1 font-mono text-[9px] font-semibold uppercase tracking-[0.14em] text-[#8F6A20]">
-                      <ShieldCheck className="h-3 w-3 text-[#D95A16]" aria-hidden="true" />
+                    <p className="mt-0.5 inline-flex items-center gap-1 font-mono text-[9px] font-semibold uppercase tracking-[0.14em] text-[#d4af37]">
+                      <ShieldCheck className="h-3 w-3" aria-hidden="true" />
                       {c.docVerifyLabel}
                     </p>
                   </div>
                 </div>
 
-                <div className="relative z-10 py-7 text-center sm:py-9">
-                  <p className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-[#8F6A20]">
-                    <Sparkles className="h-3.5 w-3.5 text-[#D95A16]" aria-hidden="true" />
+                <div className="relative z-10 py-8 text-center sm:py-10">
+                  <p className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[#f5d78e]">
+                    <Sparkles className="h-3.5 w-3.5 text-[#d4af37]" aria-hidden="true" />
                     {c.docLabel}
                   </p>
-                  <p className="mt-4 font-serif text-xs italic text-[#8F6A20]">{c.docPresentedTo}</p>
-                  <p className="mt-2 font-serif text-3xl font-extrabold tracking-tight text-[#0F2038] sm:text-4xl">
+                  <p className="mt-4 font-serif text-xs italic text-[#d4af37]">{c.docPresentedTo}</p>
+                  <p className="mt-2 bg-gradient-to-r from-[#f5d78e] via-[#fff5d1] to-[#d4af37] bg-clip-text font-serif text-3xl font-extrabold tracking-tight text-transparent sm:text-4xl">
                     {c.docStudentPlaceholder}
                   </p>
-                  <div className="relative mx-auto mt-3 flex items-center justify-center">
-                    <div className="h-px w-52 bg-gradient-to-r from-transparent via-[#B8903D] to-transparent" />
-                    <span
-                      aria-hidden="true"
-                      className="absolute h-[3px] w-10 rounded-full bg-[#D95A16]"
-                    />
-                  </div>
-                  <p className="mx-auto mt-5 max-w-xl text-xs leading-relaxed text-[#475060] sm:text-sm">
+                  <div className="relative mx-auto mt-3 h-px w-48 overflow-hidden bg-gradient-to-r from-transparent via-[#d4af37] to-transparent" />
+                  <p className="mx-auto mt-5 max-w-xl text-xs leading-relaxed text-[#dcd4be] sm:text-sm">
                     {c.docBody}
                   </p>
                 </div>
 
-                <div className="relative z-10 flex flex-wrap items-end justify-between gap-6 border-t border-[#0F2038]/15 pt-5">
-                  <div>
-                    <p className="font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-[#8F6A20]">
-                      {c.docSignLabel} · Certifying Authority
-                    </p>
-                    <p className="mt-1 font-serif text-base font-bold italic text-[#0F2038]">
-                      Digital Art House
-                    </p>
+                <div className="relative z-10 flex flex-wrap items-end justify-between gap-6 border-t border-[#d4af37]/25 pt-5">
+                  <div className="flex flex-wrap items-end gap-6">
+                    <div>
+                      <p className="font-mono text-[9px] uppercase tracking-wider text-[#a89a78]">
+                        Onay Mercii · Certifying Authority
+                      </p>
+                      <p className="mt-1 font-serif text-base font-bold italic text-[#f5d78e]">
+                        Digital Art House
+                      </p>
+                    </div>
+                    <div>
+                      <p className="font-mono text-[9px] uppercase tracking-wider text-[#a89a78]">
+                        E-Ticaret Uzmanı
+                      </p>
+                      <p className="mt-1 font-serif text-base font-bold italic text-[#f5d78e]">
+                        Serkan Pişkin
+                      </p>
+                    </div>
                   </div>
 
                   <div className="flex items-center gap-4">
                     <div className="text-right">
-                      <p className="font-mono text-[9px] uppercase tracking-wider text-[#525C6C]">
+                      <p className="font-mono text-[10px] uppercase tracking-wider text-[#a89a78]">
                         {c.docIdLabel}
                       </p>
-                      <p className="mt-0.5 font-mono text-xs font-bold text-[#0F2038] tabular-nums">
+                      <p className="mt-0.5 font-mono text-xs font-bold text-[#f5d78e] tabular-nums">
                         PODSY-2026-0001
                       </p>
                     </div>
-                    <span className="relative flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl border-2 border-[#0F2038] bg-[#FCF9F2] text-[#0F2038]">
+                    <span className="relative flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl border-2 border-[#d4af37] bg-[#fdf6e3] text-[#0c1322]">
                       <QrCode className="h-7 w-7" aria-hidden="true" />
                     </span>
                   </div>
