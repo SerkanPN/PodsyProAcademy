@@ -3,6 +3,8 @@
 import { useMemo, useState } from 'react';
 import {
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Pencil,
   Plus,
   RefreshCw,
@@ -114,8 +116,12 @@ export function AdminAcademyClient({
     setEditing(makeEmptyForm(defaultCourse));
   }
 
-  function openEdit(lesson: Lesson) {
+  function toggleEdit(lesson: Lesson) {
     setFeedback(null);
+    if (editing?.id === lesson.id) {
+      setEditing(null);
+      return;
+    }
     setEditing({
       id: lesson.id,
       course_id: lesson.course_id,
@@ -149,10 +155,11 @@ export function AdminAcademyClient({
 
     if (res.courses) setCourses(res.courses);
     if (res.lessons) setLessons(res.lessons);
+    setEditing(null);
     setSelectedCourseFilter('all');
     setFeedback({
       type: 'ok',
-      text: `Resmî müfredat güncellendi: ${res.coursesCount ?? 6} Faz, ${res.lessonsCount ?? 32} Ders (Ders 00–31 · TR/EN/ID başlık ve açıklamalar). Mevcut YouTube ve PDF bağlantıları korundu.`,
+      text: `Müfredat güncellendi: ${res.coursesCount ?? 6} Faz, ${res.lessonsCount ?? 32} Ders (Ders 00–31) ve 32 YouTube video linki yüklendi. Eski dersler temizlendi.`,
     });
   }
 
@@ -243,8 +250,198 @@ export function AdminAcademyClient({
       return;
     }
     setLessons((prev) => prev.filter((l) => l.id !== lessonId));
+    if (editing?.id === lessonId) setEditing(null);
     setConfirmDeleteId(null);
     setFeedback({ type: 'ok', text: 'Ders silindi.' });
+  }
+
+  function renderLessonFormFields(form: LessonFormState) {
+    const ytId = extractYouTubeVideoId(form.video_path);
+    return (
+      <form onSubmit={handleSave} className="space-y-4">
+        <div className="grid gap-3 sm:grid-cols-3">
+          <div className="sm:col-span-2">
+            <label className="mb-1 block text-xs font-semibold">
+              YouTube Liste Dışı Linki / ID (veya MP4)
+            </label>
+            <input
+              value={form.video_path}
+              onChange={(e) => setEditing({ ...form, video_path: e.target.value })}
+              placeholder="https://www.youtube.com/watch?v=..."
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs dark:border-slate-700 dark:bg-slate-950"
+            />
+            {ytId && (
+              <p className="mt-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                ✓ YouTube Liste Dışı algılandı (ID: {ytId}) · Korumalı oynatıcı + öğrenci filigranı aktif
+              </p>
+            )}
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-semibold">PDF Kaynak Yolu / HTTPS URL</label>
+            <input
+              value={form.resource_pdf_path}
+              onChange={(e) => setEditing({ ...form, resource_pdf_path: e.target.value })}
+              placeholder="/pdfs/ders-01.pdf veya https://..."
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs dark:border-slate-700 dark:bg-slate-950"
+            />
+          </div>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="lg:col-span-2">
+            <label className="mb-1 block text-xs font-semibold">Faz / Kurs *</label>
+            <select
+              required
+              value={form.course_id}
+              onChange={(e) => setEditing({ ...form, course_id: e.target.value })}
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-950"
+            >
+              {courses.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {pickI18n(c.title_i18n, 'tr', c.slug)}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-semibold">Slug *</label>
+            <input
+              required
+              value={form.slug}
+              onChange={(e) => setEditing({ ...form, slug: e.target.value })}
+              placeholder="ders-00-baslamadan-once"
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs dark:border-slate-700 dark:bg-slate-950"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-semibold">Ders No / Sıra</label>
+            <div className="grid grid-cols-2 gap-1.5">
+              <input
+                type="number"
+                min={0}
+                value={form.lesson_number}
+                onChange={(e) => setEditing({ ...form, lesson_number: e.target.value })}
+                className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 font-mono text-xs dark:border-slate-700 dark:bg-slate-950"
+              />
+              <input
+                type="number"
+                min={0}
+                value={form.sort_order}
+                onChange={(e) => setEditing({ ...form, sort_order: e.target.value })}
+                className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 font-mono text-xs dark:border-slate-700 dark:bg-slate-950"
+              />
+            </div>
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-semibold">Süre (sn)</label>
+            <input
+              type="number"
+              min={0}
+              value={form.duration_seconds}
+              onChange={(e) => setEditing({ ...form, duration_seconds: e.target.value })}
+              placeholder="420"
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs dark:border-slate-700 dark:bg-slate-950"
+            />
+          </div>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-3">
+          <div>
+            <label className="mb-1 block text-xs font-semibold">Başlık (TR) *</label>
+            <input
+              required
+              value={form.title_tr}
+              onChange={(e) => setEditing({ ...form, title_tr: e.target.value })}
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-950"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-semibold">Başlık (EN)</label>
+            <input
+              value={form.title_en}
+              onChange={(e) => setEditing({ ...form, title_en: e.target.value })}
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-950"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-semibold">Başlık (ID)</label>
+            <input
+              value={form.title_id}
+              onChange={(e) => setEditing({ ...form, title_id: e.target.value })}
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-950"
+            />
+          </div>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-3">
+          <div>
+            <label className="mb-1 block text-xs font-semibold">Açıklama / Özet (TR)</label>
+            <textarea
+              rows={3}
+              value={form.summary_tr}
+              onChange={(e) => setEditing({ ...form, summary_tr: e.target.value })}
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-950"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-semibold">Açıklama / Özet (EN)</label>
+            <textarea
+              rows={3}
+              value={form.summary_en}
+              onChange={(e) => setEditing({ ...form, summary_en: e.target.value })}
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-950"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-semibold">Açıklama / Özet (ID)</label>
+            <textarea
+              rows={3}
+              value={form.summary_id}
+              onChange={(e) => setEditing({ ...form, summary_id: e.target.value })}
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-950"
+            />
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 pt-3 dark:border-slate-800">
+          <div className="flex flex-wrap items-center gap-6">
+            <label className="flex items-center gap-2 text-xs font-medium">
+              <input
+                type="checkbox"
+                checked={form.is_published}
+                onChange={(e) => setEditing({ ...form, is_published: e.target.checked })}
+              />
+              Yayında
+            </label>
+            <label className="flex items-center gap-2 text-xs font-medium">
+              <input
+                type="checkbox"
+                checked={form.is_free_preview}
+                onChange={(e) => setEditing({ ...form, is_free_preview: e.target.checked })}
+              />
+              Ücretsiz Önizleme Dersi
+            </label>
+          </div>
+
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setEditing(null)}
+              className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+            >
+              Kapat
+            </button>
+            <button
+              type="submit"
+              disabled={busy}
+              className="rounded-lg bg-[#F1641E] px-5 py-2 text-xs font-semibold text-white hover:bg-[#D95314] disabled:opacity-50"
+            >
+              {busy ? 'Kaydediliyor...' : 'Kaydet'}
+            </button>
+          </div>
+        </div>
+      </form>
+    );
   }
 
   return (
@@ -255,7 +452,7 @@ export function AdminAcademyClient({
             Akademi Dersleri ve Videolar
           </h1>
           <p className="mt-1 text-sm text-slate-500">
-            6 Faz / 32 Ders (Ders 00–31) müfredatını tek tıkla güncelleyin, her dersin YouTube Liste Dışı linkini ve PDF kaynağını yönetin.
+            6 Faz / 32 Ders (Ders 00–31) müfredatını ve tüm YouTube Liste Dışı linklerini tek tıkla senkronize edin; düzenlemek için ders kartını yerinde genişletin.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
@@ -266,7 +463,7 @@ export function AdminAcademyClient({
             className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800 hover:border-[#F1641E] hover:text-[#F1641E] disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 whitespace-nowrap shrink-0"
           >
             <RefreshCw className={`h-4 w-4 ${syncing ? 'animate-spin' : ''}`} />
-            {syncing ? 'Senkronize ediliyor...' : '6 Faz / 32 Ders Müfredatını Senkronize Et'}
+            {syncing ? 'Senkronize ediliyor...' : '6 Faz / 32 Ders + Videoları Senkronize Et'}
           </button>
           <button
             type="button"
@@ -342,14 +539,12 @@ export function AdminAcademyClient({
         </div>
       )}
 
-      {editing && (
-        <form
-          onSubmit={handleSave}
-          className="space-y-4 rounded-2xl border border-[#F1641E]/40 bg-white p-6 shadow-sm dark:border-[#F1641E]/30 dark:bg-slate-900"
-        >
+      {/* Top form ONLY when creating a brand-new lesson */}
+      {editing && !editing.id && (
+        <div className="space-y-4 rounded-2xl border border-[#F1641E]/50 bg-white p-6 shadow-sm dark:border-[#F1641E]/40 dark:bg-slate-900">
           <div className="flex items-center justify-between border-b border-slate-200 pb-3 dark:border-slate-800">
             <h2 className="text-base font-bold text-slate-900 dark:text-white">
-              {editing.id ? 'Dersi Düzenle' : 'Yeni Ders Oluştur'}
+              Yeni Ders Oluştur
             </h2>
             <button
               type="button"
@@ -359,288 +554,133 @@ export function AdminAcademyClient({
               <X className="h-4 w-4" />
             </button>
           </div>
-
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <div>
-              <label className="mb-1 block text-xs font-semibold">Faz / Kurs *</label>
-              <select
-                required
-                value={editing.course_id}
-                onChange={(e) => setEditing({ ...editing, course_id: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-950"
-              >
-                {courses.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {pickI18n(c.title_i18n, 'tr', c.slug)}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-semibold">Slug (benzersiz) *</label>
-              <input
-                required
-                value={editing.slug}
-                onChange={(e) => setEditing({ ...editing, slug: e.target.value })}
-                placeholder="ders-00-baslamadan-once"
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs dark:border-slate-700 dark:bg-slate-950"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-semibold">Ders No</label>
-              <input
-                type="number"
-                min={0}
-                value={editing.lesson_number}
-                onChange={(e) => setEditing({ ...editing, lesson_number: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs dark:border-slate-700 dark:bg-slate-950"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-semibold">Sıralama</label>
-              <input
-                type="number"
-                min={0}
-                value={editing.sort_order}
-                onChange={(e) => setEditing({ ...editing, sort_order: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs dark:border-slate-700 dark:bg-slate-950"
-              />
-            </div>
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-3">
-            <div>
-              <label className="mb-1 block text-xs font-semibold">Başlık (TR) *</label>
-              <input
-                required
-                value={editing.title_tr}
-                onChange={(e) => setEditing({ ...editing, title_tr: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-950"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-semibold">Başlık (EN)</label>
-              <input
-                value={editing.title_en}
-                onChange={(e) => setEditing({ ...editing, title_en: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-950"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-semibold">Başlık (ID)</label>
-              <input
-                value={editing.title_id}
-                onChange={(e) => setEditing({ ...editing, title_id: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-950"
-              />
-            </div>
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-3">
-            <div>
-              <label className="mb-1 block text-xs font-semibold">Açıklama / Özet (TR)</label>
-              <textarea
-                rows={3}
-                value={editing.summary_tr}
-                onChange={(e) => setEditing({ ...editing, summary_tr: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-950"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-semibold">Açıklama / Özet (EN)</label>
-              <textarea
-                rows={3}
-                value={editing.summary_en}
-                onChange={(e) => setEditing({ ...editing, summary_en: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-950"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-semibold">Açıklama / Özet (ID)</label>
-              <textarea
-                rows={3}
-                value={editing.summary_id}
-                onChange={(e) => setEditing({ ...editing, summary_id: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-950"
-              />
-            </div>
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-3">
-            <div>
-              <label className="mb-1 block text-xs font-semibold">
-                YouTube Liste Dışı Linki / ID (veya MP4)
-              </label>
-              <input
-                value={editing.video_path}
-                onChange={(e) => setEditing({ ...editing, video_path: e.target.value })}
-                placeholder="https://youtu.be/... veya YouTube Video ID"
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs dark:border-slate-700 dark:bg-slate-950"
-              />
-              {(() => {
-                const ytId = extractYouTubeVideoId(editing.video_path);
-                if (!ytId) return null;
-                return (
-                  <p className="mt-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
-                    ✓ YouTube Liste Dışı algılandı (ID: {ytId}) · Korumalı oynatıcı + öğrenci filigranı aktif
-                  </p>
-                );
-              })()}
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-semibold">PDF Kaynak Yolu / HTTPS URL</label>
-              <input
-                value={editing.resource_pdf_path}
-                onChange={(e) => setEditing({ ...editing, resource_pdf_path: e.target.value })}
-                placeholder="/pdfs/ders-01.pdf veya https://..."
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs dark:border-slate-700 dark:bg-slate-950"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-semibold">Süre (saniye)</label>
-              <input
-                type="number"
-                min={0}
-                value={editing.duration_seconds}
-                onChange={(e) => setEditing({ ...editing, duration_seconds: e.target.value })}
-                placeholder="420"
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs dark:border-slate-700 dark:bg-slate-950"
-              />
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-6 pt-1">
-            <label className="flex items-center gap-2 text-xs font-medium">
-              <input
-                type="checkbox"
-                checked={editing.is_published}
-                onChange={(e) => setEditing({ ...editing, is_published: e.target.checked })}
-              />
-              Yayında
-            </label>
-            <label className="flex items-center gap-2 text-xs font-medium">
-              <input
-                type="checkbox"
-                checked={editing.is_free_preview}
-                onChange={(e) => setEditing({ ...editing, is_free_preview: e.target.checked })}
-              />
-              Ücretsiz Önizleme Dersi
-            </label>
-          </div>
-
-          <div className="flex items-center gap-3 pt-2">
-            <button
-              type="submit"
-              disabled={busy}
-              className="rounded-lg bg-[#F1641E] px-5 py-2 text-xs font-semibold text-white hover:bg-[#D95314] disabled:opacity-50"
-            >
-              {busy ? 'Kaydediliyor...' : 'Kaydet'}
-            </button>
-            <button
-              type="button"
-              onClick={() => setEditing(null)}
-              className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:text-slate-300"
-            >
-              Vazgeç
-            </button>
-          </div>
-        </form>
+          {renderLessonFormFields(editing)}
+        </div>
       )}
 
+      {/* Lesson cards with inline accordion editing right inside each card */}
       <div className="space-y-2.5">
         {visibleLessons.map((lesson) => {
           const ytId = extractYouTubeVideoId(lesson.video_path);
           const hasVideo = Boolean(lesson.video_path && lesson.video_path.trim().length > 0);
+          const isEditingThis = editing?.id === lesson.id;
+
           return (
             <div
               key={lesson.id}
-              className="flex flex-col justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center dark:border-slate-800 dark:bg-slate-900"
+              className={`rounded-xl border transition ${
+                isEditingThis
+                  ? 'border-[#F1641E] bg-white shadow-sm dark:border-[#F1641E]/70 dark:bg-slate-900'
+                  : 'border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900'
+              }`}
             >
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-[11px] font-bold text-[#F1641E]">
-                    Ders {String(lesson.lesson_number).padStart(2, '0')}
-                  </span>
-                  <span className="rounded bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-                    {courseName(lesson.course_id)}
-                  </span>
-                  {lesson.is_published ? (
-                    <span className="rounded bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300">
-                      Yayında
+              <div className="flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-mono text-[11px] font-bold text-[#F1641E]">
+                      Ders {String(lesson.lesson_number).padStart(2, '0')}
                     </span>
-                  ) : (
-                    <span className="rounded bg-slate-200 px-2 py-0.5 text-[10px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-400">
-                      Taslak
+                    <span className="rounded bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                      {courseName(lesson.course_id)}
                     </span>
-                  )}
-                  {lesson.is_free_preview && (
-                    <span className="rounded bg-indigo-100 px-2 py-0.5 text-[10px] font-bold text-indigo-800 dark:bg-indigo-500/15 dark:text-indigo-300">
-                      Önizleme
-                    </span>
-                  )}
-                  {hasVideo ? (
-                    <span className="inline-flex items-center gap-1 rounded bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
-                      <CheckCircle2 className="h-3 w-3" />
-                      Video Hazır
-                    </span>
-                  ) : (
-                    <span className="rounded bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">
-                      Video Bekliyor
-                    </span>
-                  )}
-                </div>
-                <p className="mt-1 text-sm font-semibold text-slate-900 dark:text-white">
-                  {pickI18n(lesson.title_i18n, 'tr', lesson.slug)}
-                </p>
-                {lesson.summary_i18n?.tr && (
-                  <p className="mt-0.5 line-clamp-2 text-xs text-slate-500 dark:text-slate-400">
-                    {lesson.summary_i18n.tr}
-                  </p>
-                )}
-                <p className="mt-1 truncate font-mono text-[11px] text-slate-500">
-                  {ytId
-                    ? `YouTube Liste Dışı · ${ytId} (Korumalı + Filigran)`
-                    : lesson.video_path || 'Video tanımlı değil — Düzenle ile YouTube Liste Dışı linki yapıştırın'}
-                </p>
-              </div>
-              <div className="flex items-center gap-2 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => openEdit(lesson)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-[#F1641E] dark:border-slate-700 dark:text-slate-200"
-                >
-                  <Pencil className="h-3.5 w-3.5" />
-                  Düzenle
-                </button>
-                {confirmDeleteId === lesson.id ? (
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      disabled={busy}
-                      onClick={() => handleDelete(lesson.id)}
-                      className="rounded-lg bg-rose-600 px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-rose-700"
-                    >
-                      Sil
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setConfirmDeleteId(null)}
-                      className="text-[11px] text-slate-500 hover:text-slate-900"
-                    >
-                      İptal
-                    </button>
+                    {lesson.is_published ? (
+                      <span className="rounded bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300">
+                        Yayında
+                      </span>
+                    ) : (
+                      <span className="rounded bg-slate-200 px-2 py-0.5 text-[10px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-400">
+                        Taslak
+                      </span>
+                    )}
+                    {lesson.is_free_preview && (
+                      <span className="rounded bg-indigo-100 px-2 py-0.5 text-[10px] font-bold text-indigo-800 dark:bg-indigo-500/15 dark:text-indigo-300">
+                        Önizleme
+                      </span>
+                    )}
+                    {hasVideo ? (
+                      <span className="inline-flex items-center gap-1 rounded bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
+                        <CheckCircle2 className="h-3 w-3" />
+                        Video Hazır
+                      </span>
+                    ) : (
+                      <span className="rounded bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">
+                        Video Bekliyor
+                      </span>
+                    )}
                   </div>
-                ) : (
+                  <p className="mt-1 text-sm font-semibold text-slate-900 dark:text-white">
+                    {pickI18n(lesson.title_i18n, 'tr', lesson.slug)}
+                  </p>
+                  {lesson.summary_i18n?.tr && (
+                    <p className="mt-0.5 line-clamp-2 text-xs text-slate-500 dark:text-slate-400">
+                      {lesson.summary_i18n.tr}
+                    </p>
+                  )}
+                  <p className="mt-1 truncate font-mono text-[11px] text-slate-500">
+                    {ytId
+                      ? `YouTube Liste Dışı · ${ytId} (Korumalı + Filigran)`
+                      : lesson.video_path || 'Video tanımlı değil — Düzenle ile YouTube Liste Dışı linki yapıştırın'}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
                   <button
                     type="button"
-                    onClick={() => setConfirmDeleteId(lesson.id)}
-                    className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/10"
-                    aria-label="Dersi sil"
+                    onClick={() => toggleEdit(lesson)}
+                    className={`inline-flex items-center gap-1 rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
+                      isEditingThis
+                        ? 'border-[#F1641E] bg-[#F1641E] text-white'
+                        : 'border-slate-300 text-slate-700 hover:border-[#F1641E] dark:border-slate-700 dark:text-slate-200'
+                    }`}
                   >
-                    <Trash2 className="h-4 w-4" />
+                    {isEditingThis ? (
+                      <>
+                        <ChevronUp className="h-3.5 w-3.5" />
+                        Kapat
+                      </>
+                    ) : (
+                      <>
+                        <Pencil className="h-3.5 w-3.5" />
+                        Düzenle
+                        <ChevronDown className="h-3.5 w-3.5 opacity-60" />
+                      </>
+                    )}
                   </button>
-                )}
+                  {confirmDeleteId === lesson.id ? (
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => handleDelete(lesson.id)}
+                        className="rounded-lg bg-rose-600 px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-rose-700"
+                      >
+                        Sil
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteId(null)}
+                        className="text-[11px] text-slate-500 hover:text-slate-900"
+                      >
+                        İptal
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDeleteId(lesson.id)}
+                      className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/10"
+                      aria-label="Dersi sil"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  )}
+                </div>
               </div>
+
+              {isEditingThis && editing && (
+                <div className="border-t border-slate-200 bg-slate-50/70 p-4 sm:p-5 dark:border-slate-800 dark:bg-slate-950/50 rounded-b-xl">
+                  {renderLessonFormFields(editing)}
+                </div>
+              )}
             </div>
           );
         })}

@@ -1028,7 +1028,7 @@ export async function syncOfficialCurriculumAction(): Promise<{
         slug: lesson.slug,
         title_i18n: lesson.title_i18n,
         summary_i18n: lesson.summary_i18n,
-        video_path: existing ? existing.video_path : '',
+        video_path: lesson.video_path || (existing ? existing.video_path : ''),
         duration_seconds: lesson.duration_seconds,
         resource_pdf_path: existing ? existing.resource_pdf_path : null,
         is_free_preview: lesson.is_free_preview,
