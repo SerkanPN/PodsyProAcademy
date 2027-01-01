@@ -3,15 +3,13 @@
 import { useState } from 'react';
 import {
   ArrowLeft,
+  ArrowRight,
   CalendarCheck2,
-  CheckCircle2,
   FileDown,
   FileText,
-  GraduationCap,
   Handshake,
   Lock,
   MessageSquare,
-  PlayCircle,
   Trophy,
 } from 'lucide-react';
 import { Assistant365Client } from '@/components/Assistant365Client';
@@ -19,11 +17,15 @@ import { LeaderboardClient } from '@/components/LeaderboardClient';
 import { CommunityClient } from '@/components/CommunityClient';
 import { PartnersDashboardClient } from '@/components/PartnersDashboardClient';
 import { LessonPlayerClient } from '@/components/LessonPlayerClient';
+import {
+  AcademyCatalogBrowser,
+  type PublicLesson,
+} from '@/components/academy/AcademyCatalogBrowser';
 import type { UnifiedWorkspaceData } from '@/lib/workspace/hub.server';
 import type { EtsyCopyLocale } from '@/components/etsy/etsy-copy';
 import type { EtsyViewKey } from '@/components/etsy/EtsyShellTypes';
 import { UNIFIED_COPY } from '@/components/etsy/unified-copy';
-import { pickI18n, type Lesson, type UserRole } from '@/lib/types';
+import { pickI18n, type UserRole } from '@/lib/types';
 
 function hasRoleAccess(userRole: UserRole, allowed: UserRole[]): boolean {
   if (userRole === 'admin') return true;
@@ -46,7 +48,8 @@ export function EtsyAcademySections({
   const c = UNIFIED_COPY[locale].academy;
   const profile = unifiedData.account.profile;
 
-  const [selectedLesson, setSelectedLesson] = useState<Omit<Lesson, 'video_path'> | null>(null);
+  const [selectedPhaseId, setSelectedPhaseId] = useState<string | null>(null);
+  const [selectedLesson, setSelectedLesson] = useState<PublicLesson | null>(null);
 
   if (activeView === 'academy-assistant') {
     return (
@@ -67,27 +70,106 @@ export function EtsyAcademySections({
 
   if (activeView === 'academy-courses') {
     const completedSet = new Set(unifiedData.coursesData.completedLessonIds);
+    const orderedLessons = [...unifiedData.coursesData.lessons].sort(
+      (a, b) => a.sort_order - b.sort_order || a.lesson_number - b.lesson_number
+    );
 
     if (selectedLesson) {
+      const currentCourse = unifiedData.coursesData.courses.find(
+        (course) => course.id === selectedLesson.course_id
+      );
+      const currentIndex = orderedLessons.findIndex((l) => l.id === selectedLesson.id);
+      const prevLesson = currentIndex > 0 ? orderedLessons[currentIndex - 1] : null;
+      const nextLesson =
+        currentIndex >= 0 && currentIndex < orderedLessons.length - 1
+          ? orderedLessons[currentIndex + 1]
+          : null;
+
+      const canWatchLesson = (les: PublicLesson | null) => {
+        if (!les) return false;
+        if (les.is_free_preview) return true;
+        const course = unifiedData.coursesData.courses.find((item) => item.id === les.course_id);
+        return course ? hasRoleAccess(profile.role, course.required_role as UserRole[]) : false;
+      };
+
+      const canPrev = canWatchLesson(prevLesson);
+      const canNext = canWatchLesson(nextLesson);
+
       return (
         <div className="space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <button
               type="button"
-              onClick={() => setSelectedLesson(null)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-3.5 py-2 text-xs font-semibold text-[#212121] hover:border-[#F1641E] dark:border-white/10 dark:bg-[#151518] dark:text-white"
+              onClick={() => {
+                setSelectedPhaseId(selectedLesson.course_id);
+                setSelectedLesson(null);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-3.5 py-2 text-xs font-semibold text-[#212121] transition hover:border-[#FF751F] hover:text-[#FF751F] dark:border-white/10 dark:bg-[#151518] dark:text-white"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              <span>{c.backCourses}</span>
+              <span>
+                {locale === 'tr'
+                  ? 'Faz Derslerine Dön'
+                  : locale === 'id'
+                    ? 'Kembali ke Daftar Pelajaran'
+                    : 'Back to Phase Lessons'}
+              </span>
             </button>
+
+            <div className="flex items-center gap-2">
+              {prevLesson && canPrev && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedPhaseId(prevLesson.course_id);
+                    setSelectedLesson(prevLesson);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-3 py-2 text-xs font-semibold text-[#212121] transition hover:border-[#FF751F] dark:border-white/10 dark:bg-[#151518] dark:text-white"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  <span>
+                    {locale === 'tr' ? 'Önceki' : locale === 'id' ? 'Sebelumnya' : 'Previous'} (
+                    {String(prevLesson.lesson_number).padStart(2, '0')})
+                  </span>
+                </button>
+              )}
+              {nextLesson && canNext && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedPhaseId(nextLesson.course_id);
+                    setSelectedLesson(nextLesson);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#FF751F] px-3.5 py-2 text-xs font-bold text-[#141414] transition hover:bg-[#ff8538]"
+                >
+                  <span>
+                    {locale === 'tr' ? 'Sonraki Ders' : locale === 'id' ? 'Berikutnya' : 'Next Lesson'} (
+                    {String(nextLesson.lesson_number).padStart(2, '0')})
+                  </span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
           </div>
 
-          <div className="rounded-xl border border-neutral-200 bg-white p-6 dark:border-white/10 dark:bg-[#151518]">
-            <span className="font-mono text-xs font-bold text-[#F1641E] uppercase">
-              {locale === 'tr' ? 'Ders' : locale === 'id' ? 'Pelajaran' : 'Lesson'}{' '}
-              {String(selectedLesson.lesson_number).padStart(2, '0')}
-            </span>
-            <h2 className="mt-1 font-display text-xl font-bold text-[#212121] dark:text-white">
+          <div className="rounded-2xl border border-neutral-200 bg-white p-6 dark:border-white/10 dark:bg-[#151518]">
+            <div className="flex flex-wrap items-center gap-2 font-mono text-xs font-bold text-[#FF751F] uppercase tabular-nums">
+              <span>
+                {locale === 'tr' ? 'Ders' : locale === 'id' ? 'Pelajaran' : 'Lesson'}{' '}
+                {String(selectedLesson.lesson_number).padStart(2, '0')}
+              </span>
+              {currentCourse && (
+                <>
+                  <span className="text-neutral-300 dark:text-white/20" aria-hidden="true">
+                    ·
+                  </span>
+                  <span className="font-sans font-semibold normal-case text-neutral-500 dark:text-neutral-400">
+                    {pickI18n(currentCourse.title_i18n, locale, currentCourse.slug)}
+                  </span>
+                </>
+              )}
+            </div>
+            <h2 className="mt-1.5 font-display text-xl font-extrabold text-[#212121] sm:text-2xl dark:text-white">
               {pickI18n(selectedLesson.title_i18n, locale, selectedLesson.slug)}
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
@@ -96,6 +178,7 @@ export function EtsyAcademySections({
 
             <div className="mt-5">
               <LessonPlayerClient
+                key={selectedLesson.id}
                 lessonId={selectedLesson.id}
                 userId={profile.id}
                 hasVideo={Boolean(unifiedData.coursesData.lessonHasVideoIds[selectedLesson.id])}
@@ -122,132 +205,23 @@ export function EtsyAcademySections({
     }
 
     return (
-      <div className="space-y-6">
-        <div>
-          <h1 className="flex items-center gap-2 font-display text-2xl font-bold text-[#212121] dark:text-white">
-            <GraduationCap className="h-6 w-6 text-[#F1641E]" />
-            <span>{c.coursesTitle}</span>
-          </h1>
-          <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">{c.coursesSubtitle}</p>
-        </div>
-
-        {unifiedData.coursesData.courses.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-neutral-300 bg-white p-10 text-center text-xs text-neutral-500 dark:border-white/15 dark:bg-[#151518] dark:text-neutral-400">
-            {locale === 'tr'
-              ? 'Henüz yayınlanmış eğitim modülü bulunmuyor.'
-              : locale === 'id'
-                ? 'Belum ada modul kursus yang dipublikasikan.'
-                : 'No published courses are available yet.'}
-          </div>
-        ) : (
-          <div className="space-y-6">
-            {unifiedData.coursesData.courses.map((course) => {
-              const courseLessons = unifiedData.coursesData.lessons.filter(
-                (l) => l.course_id === course.id
-              );
-              const unlocked = hasRoleAccess(profile.role, course.required_role as UserRole[]);
-              const doneCount = courseLessons.filter((l) => completedSet.has(l.id)).length;
-              const pct = courseLessons.length
-                ? Math.round((doneCount / courseLessons.length) * 100)
-                : 0;
-
-              return (
-                <section
-                  key={course.id}
-                  className="rounded-xl border border-neutral-200 bg-white p-6 dark:border-white/10 dark:bg-[#151518]"
-                >
-                  <div className="flex flex-col justify-between gap-4 border-b border-neutral-200 pb-4 sm:flex-row sm:items-center dark:border-white/10">
-                    <div>
-                      <h2 className="font-display text-lg font-bold text-[#212121] dark:text-white">
-                        {pickI18n(course.title_i18n, locale, course.slug)}
-                      </h2>
-                      <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
-                        {pickI18n(course.description_i18n, locale)}
-                      </p>
-                    </div>
-                    <div className="min-w-[160px]">
-                      <div className="mb-1 flex justify-between text-xs font-semibold tabular-nums">
-                        <span>
-                          {doneCount}/{courseLessons.length}
-                        </span>
-                        <span className="font-mono text-[#F1641E]">{pct}%</span>
-                      </div>
-                      <div className="h-2 overflow-hidden rounded-full bg-neutral-100 dark:bg-white/10">
-                        <div
-                          className="h-full rounded-full bg-[#F1641E] transition-all"
-                          style={{ width: `${pct}%` }}
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                    {courseLessons.map((lesson) => {
-                      const canWatch = unlocked || lesson.is_free_preview;
-                      const isDone = completedSet.has(lesson.id);
-                      const hasVideo = Boolean(unifiedData.coursesData.lessonHasVideoIds[lesson.id]);
-                      const minutes = lesson.duration_seconds
-                        ? Math.max(1, Math.round(lesson.duration_seconds / 60))
-                        : null;
-
-                      return canWatch ? (
-                        <button
-                          key={lesson.id}
-                          type="button"
-                          onClick={() => setSelectedLesson(lesson)}
-                          className="flex items-start gap-3 rounded-xl border border-neutral-200 p-4 text-left transition hover:border-[#F1641E] dark:border-white/10 dark:hover:border-[#F1641E]"
-                        >
-                          <div className="mt-0.5 text-[#F1641E]">
-                            {isDone ? (
-                              <CheckCircle2 className="h-5 w-5 text-emerald-500" />
-                            ) : (
-                              <PlayCircle className="h-5 w-5" />
-                            )}
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <div className="flex flex-wrap items-center gap-2">
-                              <span className="font-mono text-[11px] font-bold text-[#F1641E]">
-                                {String(lesson.lesson_number).padStart(2, '0')}
-                              </span>
-                              <span className="truncate text-sm font-semibold text-[#212121] dark:text-white">
-                                {pickI18n(lesson.title_i18n, locale, lesson.slug)}
-                              </span>
-                              {hasVideo && (
-                                <span className="rounded bg-[#FFF1EB] px-1.5 py-0.5 text-[10px] font-semibold text-[#C94B0F] dark:bg-[#F1641E]/15 dark:text-[#FF9B6B]">
-                                  VIDEO{minutes ? ` · ${minutes} dk` : ''}
-                                </span>
-                              )}
-                            </div>
-                            <p className="mt-1 line-clamp-2 text-xs text-neutral-500 dark:text-neutral-400">
-                              {pickI18n(lesson.summary_i18n, locale)}
-                            </p>
-                          </div>
-                        </button>
-                      ) : (
-                        <a
-                          key={lesson.id}
-                          href={unifiedData.toolsData.tools[0]?.upgradeHref || '/pricing'}
-                          className="flex items-start gap-3 rounded-xl border border-neutral-200/70 bg-neutral-50 p-4 opacity-75 dark:border-white/5 dark:bg-white/[0.02]"
-                        >
-                          <Lock className="mt-0.5 h-5 w-5 text-neutral-400" />
-                          <div className="min-w-0 flex-1">
-                            <span className="truncate text-sm font-semibold text-neutral-600 dark:text-neutral-300">
-                              {pickI18n(lesson.title_i18n, locale, lesson.slug)}
-                            </span>
-                            <p className="mt-1 line-clamp-2 text-xs text-neutral-500">
-                              {pickI18n(lesson.summary_i18n, locale)}
-                            </p>
-                          </div>
-                        </a>
-                      );
-                    })}
-                  </div>
-                </section>
-              );
-            })}
-          </div>
-        )}
-      </div>
+      <AcademyCatalogBrowser
+        courses={unifiedData.coursesData.courses}
+        lessons={orderedLessons}
+        completedLessonIds={unifiedData.coursesData.completedLessonIds}
+        lessonHasVideoIds={unifiedData.coursesData.lessonHasVideoIds}
+        userRole={profile.role}
+        locale={locale}
+        upgradeHref={unifiedData.toolsData.tools[0]?.upgradeHref || '/pricing'}
+        selectedPhaseId={selectedPhaseId}
+        onSelectPhaseId={setSelectedPhaseId}
+        onSelectLesson={(lesson, course) => {
+          setSelectedPhaseId(course.id);
+          setSelectedLesson(lesson);
+        }}
+        headingTitle={c.coursesTitle}
+        headingSubtitle={c.coursesSubtitle}
+      />
     );
   }
 

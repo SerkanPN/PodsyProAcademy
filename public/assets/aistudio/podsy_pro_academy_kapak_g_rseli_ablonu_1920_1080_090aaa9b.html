@@ -1,0 +1,1863 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Podsy Pro Academy — Kapak Görseli Şablonu (1920×1080)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-app: #141414;
+      --bg-panel: #1c1c1c;
+      --bg-elev: #242424;
+      --border: #2e2e2e;
+      --text: #f5f5f5;
+      --muted: #9a9a9a;
+      --accent: #ff751f;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-app);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-mono-tech { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #333; border-radius: 999px; }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: #4a4a4a; }
+    .toggle-checkbox:checked { background-color: var(--accent); border-color: var(--accent); }
+    
+    input[type="range"] {
+      accent-color: #ff751f;
+    }
+    .canvas-shadow {
+      box-shadow: 0 24px 60px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.08);
+    }
+    @media (max-width: 1180px) {
+      .workspace-grid {
+        grid-template-columns: 1fr !important;
+        height: auto !important;
+      }
+      .side-panel {
+        max-height: 420px;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP BAR -->
+  <header class="sticky top-0 z-30 border-b border-[#2a2a2a] bg-[#181818]/95 backdrop-blur px-4 py-2.5 flex items-center justify-between gap-3 flex-wrap">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="h-8 px-2.5 rounded-lg bg-[#212121] border border-[#323232] flex items-center">
+        <img id="headerLogo" alt="Podsy Pro" class="h-4 w-auto object-contain" />
+      </div>
+      <div class="hidden sm:flex items-center gap-2 min-w-0">
+        <span class="text-[#3a3a3a]">|</span>
+        <span class="text-sm font-semibold tracking-tight text-[#f5f5f5] truncate">Academy Kapak Stüdyosu</span>
+        <span class="font-mono-tech text-[11px] px-2 py-0.5 rounded bg-[#ff751f]/15 text-[#ff751f] border border-[#ff751f]/30">1920×1080</span>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 flex-wrap">
+      <!-- Mode Toggle -->
+      <div class="flex items-center bg-[#121212] p-0.5 rounded-lg border border-[#2c2c2c]">
+        <button id="btnViewEditor" class="px-3 py-1.5 text-xs font-semibold rounded-md bg-[#2a2a2a] text-[#f5f5f5] transition">Editör</button>
+        <button id="btnViewGallery" class="px-3 py-1.5 text-xs font-semibold rounded-md text-[#9a9a9a] hover:text-[#f5f5f5] transition">Tüm Kapaklar <span class="opacity-70">(38)</span></button>
+      </div>
+
+      <!-- Palette indicator -->
+      <div class="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#121212] border border-[#2c2c2c]" title="Marka Renkleri">
+        <span class="w-3.5 h-3.5 rounded-full bg-[#212121] border border-white/25"></span>
+        <span class="w-3.5 h-3.5 rounded-full bg-[#f5f5f5]"></span>
+        <span id="swatchTopAccent" class="w-3.5 h-3.5 rounded-full bg-[#ff751f]"></span>
+        <span class="font-mono-tech text-[10px] text-[#9a9a9a] ml-1" id="hexReadout">#FF751F</span>
+      </div>
+
+      <!-- Batch ZIP -->
+      <button id="btnOpenBatch" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#ff751f] hover:bg-[#ff8538] text-[#111] transition flex items-center gap-1.5 shadow-sm">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Toplu ZIP İndir
+      </button>
+    </div>
+  </header>
+
+  <!-- EDITOR VIEW -->
+  <main id="editorView" class="workspace-grid flex-1 grid grid-cols-[260px_minmax(0,1fr)_285px] min-h-0" style="height: calc(100vh - 57px);">
+
+    <!-- LEFT PANEL: CURRICULUM -->
+    <aside class="side-panel border-r border-[#2a2a2a] bg-[#191919] flex flex-col min-h-0 overflow-hidden">
+      <div class="p-3 border-b border-[#262626] space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-[#b5b5b5]">Ders Programı</h2>
+          <span class="font-mono-tech text-[10px] text-[#777]">6 Faz · 32 Ders</span>
+        </div>
+        <div class="relative">
+          <svg class="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[#666]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="searchInput" type="text" placeholder="Ders veya faz ara..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg bg-[#121212] border border-[#2c2c2c] text-[#f5f5f5] placeholder-[#666] focus:outline-none focus:border-[#ff751f]" />
+        </div>
+        <div id="phaseFilterChips" class="flex gap-1 overflow-x-auto pb-0.5 custom-scroll"></div>
+      </div>
+
+      <div id="curriculumList" class="flex-1 overflow-y-auto p-2 space-y-1 custom-scroll"></div>
+    </aside>
+
+    <!-- CENTER STAGE: CANVAS PREVIEW -->
+    <section class="min-w-0 min-h-0 overflow-y-auto bg-[#121212] p-4 lg:p-6 custom-scroll">
+      <div class="max-w-[1020px] w-full mx-auto flex flex-col gap-3.5 pb-6">
+
+        <!-- Stage meta bar -->
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="activeItemBadge" class="font-mono-tech text-[11px] font-bold px-2 py-0.5 rounded bg-[#ff751f]/15 text-[#ff751f] border border-[#ff751f]/30">DERS 00</span>
+            <span id="activeItemName" class="text-xs text-[#cfcfcf] truncate max-w-[380px]">Sebelum Anda Memulai</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="btnPrev" class="px-2.5 py-1 rounded-md text-xs bg-[#212121] border border-[#303030] hover:border-[#4a4a4a] text-[#ddd] transition">← Önceki</button>
+            <button id="btnNext" class="px-2.5 py-1 rounded-md text-xs bg-[#212121] border border-[#303030] hover:border-[#4a4a4a] text-[#ddd] transition">Sonraki →</button>
+          </div>
+        </div>
+
+        <!-- Live 1920x1080 Canvas Container -->
+        <div class="relative w-full rounded-xl overflow-hidden canvas-shadow bg-[#212121] shrink-0" style="aspect-ratio: 16 / 9;">
+          <canvas id="previewCanvas" width="1920" height="1080" style="width:100%;height:100%;display:block;"></canvas>
+        </div>
+
+        <!-- Template Switcher Bar -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+          <button data-tpl="dark-hero" class="tpl-btn px-3 py-2 rounded-lg border text-left transition">
+            <div class="flex items-center justify-between mb-1">
+              <span class="w-5 h-3 rounded-sm bg-[#212121] border border-white/20 relative overflow-hidden"><span class="absolute left-0 top-0 bottom-0 w-1 bg-[#ff751f]"></span></span>
+              <span class="text-[9px] font-mono-tech opacity-60">01</span>
+            </div>
+            <div class="text-[11px] font-semibold">Koyu Hero</div>
+          </button>
+          <button data-tpl="light-editorial" class="tpl-btn px-3 py-2 rounded-lg border text-left transition">
+            <div class="flex items-center justify-between mb-1">
+              <span class="w-5 h-3 rounded-sm bg-[#f5f5f5] border border-black/15 relative overflow-hidden"><span class="absolute right-0 top-0 bottom-0 w-1.5 bg-[#ff751f]"></span></span>
+              <span class="text-[9px] font-mono-tech opacity-60">02</span>
+            </div>
+            <div class="text-[11px] font-semibold">Açık Editorial</div>
+          </button>
+          <button data-tpl="split" class="tpl-btn px-3 py-2 rounded-lg border text-left transition">
+            <div class="flex items-center justify-between mb-1">
+              <span class="w-5 h-3 rounded-sm bg-[#212121] border border-white/20 relative overflow-hidden"><span class="absolute right-0 top-0 bottom-0 w-2 bg-[#ff751f]"></span></span>
+              <span class="text-[9px] font-mono-tech opacity-60">03</span>
+            </div>
+            <div class="text-[11px] font-semibold">Bölünmüş</div>
+          </button>
+          <button data-tpl="phase-card" class="tpl-btn px-3 py-2 rounded-lg border text-left transition">
+            <div class="flex items-center justify-between mb-1">
+              <span class="w-5 h-3 rounded-sm bg-[#212121] border border-white/20 flex items-center justify-center gap-0.5"><span class="w-1 h-1 rounded-full bg-[#ff751f]"></span><span class="w-2.5 h-0.5 bg-[#f5f5f5]/70"></span></span>
+              <span class="text-[9px] font-mono-tech opacity-60">04</span>
+            </div>
+            <div class="text-[11px] font-semibold">Faz Kapağı</div>
+          </button>
+          <button data-tpl="minimal-studio" class="tpl-btn px-3 py-2 rounded-lg border text-left transition col-span-2 sm:col-span-1">
+            <div class="flex items-center justify-between mb-1">
+              <span class="w-5 h-3 rounded-sm bg-[#212121] border border-[#ff751f]/60 flex items-center justify-center"><span class="w-2.5 h-0.5 bg-[#f5f5f5]"></span></span>
+              <span class="text-[9px] font-mono-tech opacity-60">05</span>
+            </div>
+            <div class="text-[11px] font-semibold">Minimal</div>
+          </button>
+        </div>
+
+        <!-- Export Action Bar -->
+        <div class="flex items-center justify-between gap-2 flex-wrap pt-1">
+          <div class="flex items-center gap-2 flex-wrap">
+            <button id="btnDownloadPNG" class="px-4 py-2 rounded-lg text-xs font-bold bg-[#f5f5f5] hover:bg-white text-[#1a1a1a] transition flex items-center gap-2">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              PNG İndir (1920×1080)
+            </button>
+            <button id="btnDownloadJPG" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#222] hover:bg-[#2c2c2c] border border-[#333] text-[#f5f5f5] transition">
+              JPG İndir
+            </button>
+            <button id="btnCopyImg" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#222] hover:bg-[#2c2c2c] border border-[#333] text-[#ccc] transition">
+              Panoya Kopyala
+            </button>
+          </div>
+          <button id="btnResetItem" class="px-3 py-2 rounded-lg text-xs text-[#888] hover:text-[#f5f5f5] transition">
+            Metni Varsayılana Döndür
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT PANEL: CONTROLS -->
+    <aside class="side-panel border-l border-[#2a2a2a] bg-[#191919] flex flex-col min-h-0 overflow-y-auto custom-scroll p-3.5 space-y-4">
+
+      <!-- Theme Palette -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <h3 class="text-[11px] font-bold uppercase tracking-wider text-[#b5b5b5]">Renk Teması</h3>
+          <span class="font-mono-tech text-[10px] text-[#777]">Marka Paleti</span>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button data-theme="dark" class="theme-btn px-2 py-2 rounded-lg border text-[11px] font-semibold flex flex-col items-center gap-1 transition">
+            <span class="w-full h-3 rounded-sm bg-[#212121] border border-white/20 flex overflow-hidden"><span class="w-1/3 bg-[#ff751f]"></span></span>
+            Koyu
+          </button>
+          <button data-theme="light" class="theme-btn px-2 py-2 rounded-lg border text-[11px] font-semibold flex flex-col items-center gap-1 transition">
+            <span class="w-full h-3 rounded-sm bg-[#f5f5f5] border border-black/10 flex overflow-hidden"><span class="w-1/3 bg-[#ff751f]"></span></span>
+            Açık
+          </button>
+          <button data-theme="orange" class="theme-btn px-2 py-2 rounded-lg border text-[11px] font-semibold flex flex-col items-center gap-1 transition">
+            <span class="w-full h-3 rounded-sm bg-[#ff751f] flex overflow-hidden"><span class="w-1/3 bg-[#212121]"></span></span>
+            Turuncu
+          </button>
+        </div>
+        <div class="flex items-center justify-between bg-[#121212] border border-[#2a2a2a] rounded-lg px-2.5 py-1.5">
+          <span class="text-[11px] text-[#aaa]">Turuncu Tonu</span>
+          <div class="flex items-center gap-1.5">
+            <button data-accent="#FF751F" class="accent-chip w-4 h-4 rounded-full bg-[#FF751F] border border-white/60" title="Logo Turuncusu (#FF751F)"></button>
+            <button data-accent="#F1641E" class="accent-chip w-4 h-4 rounded-full bg-[#F1641E] border border-transparent" title="Klasik Etsy Turuncusu (#F1641E)"></button>
+            <input id="accentPicker" type="color" value="#FF751F" class="w-6 h-5 rounded cursor-pointer bg-transparent border-0" />
+          </div>
+        </div>
+      </div>
+
+      <div class="h-px bg-[#262626]"></div>
+
+      <!-- Editable Text -->
+      <div class="space-y-2.5">
+        <h3 class="text-[11px] font-bold uppercase tracking-wider text-[#b5b5b5]">Kapak Metinleri</h3>
+
+        <div class="grid grid-cols-[1fr_76px] gap-2">
+          <div>
+            <label class="block text-[10px] text-[#888] mb-1">Üst Rozet (Faz / Kategori)</label>
+            <input id="inpBadge" type="text" class="w-full px-2.5 py-1.5 text-xs rounded-lg bg-[#121212] border border-[#2c2c2c] text-[#f5f5f5] focus:outline-none focus:border-[#ff751f]" />
+          </div>
+          <div>
+            <label class="block text-[10px] text-[#888] mb-1">Numara</label>
+            <input id="inpNumber" type="text" class="w-full px-2 py-1.5 text-xs font-mono-tech font-bold rounded-lg bg-[#121212] border border-[#2c2c2c] text-[#ff751f] focus:outline-none focus:border-[#ff751f]" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[10px] text-[#888] mb-1">Ana Başlık</label>
+          <textarea id="inpTitle" rows="3" class="w-full px-2.5 py-1.5 text-xs rounded-lg bg-[#121212] border border-[#2c2c2c] text-[#f5f5f5] focus:outline-none focus:border-[#ff751f] resize-none leading-relaxed"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-[10px] text-[#888] mb-1">Alt Başlık / Açıklama</label>
+          <textarea id="inpSubtitle" rows="2" class="w-full px-2.5 py-1.5 text-xs rounded-lg bg-[#121212] border border-[#2c2c2c] text-[#f5f5f5] focus:outline-none focus:border-[#ff751f] resize-none leading-relaxed"></textarea>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[10px] text-[#888] mb-1">Sağ Üst Etiket</label>
+            <input id="inpTopTag" type="text" class="w-full px-2.5 py-1.5 text-xs rounded-lg bg-[#121212] border border-[#2c2c2c] text-[#f5f5f5] focus:outline-none focus:border-[#ff751f]" />
+          </div>
+          <div>
+            <label class="block text-[10px] text-[#888] mb-1">Alt Sağ Bilgi</label>
+            <input id="inpFooter" type="text" class="w-full px-2.5 py-1.5 text-xs rounded-lg bg-[#121212] border border-[#2c2c2c] text-[#f5f5f5] focus:outline-none focus:border-[#ff751f]" />
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between text-[10px] text-[#888] mb-1">
+            <span>Başlık Boyutu</span>
+            <span id="fontSizeVal" class="font-mono-tech text-[#ccc]">Otomatik</span>
+          </div>
+          <input id="inpFontScale" type="range" min="75" max="125" value="100" class="w-full" />
+        </div>
+      </div>
+
+      <div class="h-px bg-[#262626]"></div>
+
+      <!-- Visual Toggles -->
+      <div class="space-y-2">
+        <h3 class="text-[11px] font-bold uppercase tracking-wider text-[#b5b5b5]">Görsel Öğeler</h3>
+        <div id="togglesList" class="space-y-1.5"></div>
+      </div>
+
+      <div class="h-px bg-[#262626]"></div>
+
+      <!-- Custom Background Upload -->
+      <div class="space-y-2">
+        <h3 class="text-[11px] font-bold uppercase tracking-wider text-[#b5b5b5]">Arka Plan Görseli (Opsiyonel)</h3>
+        <label class="block w-full text-center px-3 py-2.5 rounded-lg border border-dashed border-[#3a3a3a] hover:border-[#ff751f] bg-[#141414] cursor-pointer text-[11px] text-[#aaa] transition">
+          <input id="bgFileInput" type="file" accept="image/*" class="hidden" />
+          Görsel Yükle (Ekran görüntüsü vb.)
+        </label>
+        <div id="bgControls" class="hidden space-y-1.5">
+          <div class="flex items-center justify-between text-[10px] text-[#888]">
+            <span>Karartma / Kaplama Yoğunluğu</span>
+            <span id="bgOpacityVal" class="font-mono-tech text-[#ccc]">78%</span>
+          </div>
+          <input id="inpBgOpacity" type="range" min="25" max="95" value="78" class="w-full" />
+          <button id="btnClearBg" class="w-full py-1.5 rounded-md text-[11px] bg-[#2a1d17] text-[#ff8b47] hover:bg-[#38231a] transition">Arka Plan Görselini Kaldır</button>
+        </div>
+      </div>
+
+    </aside>
+  </main>
+
+  <!-- GALLERY VIEW -->
+  <section id="galleryView" class="hidden flex-1 p-4 lg:p-6 bg-[#121212] overflow-y-auto custom-scroll">
+    <div class="max-w-[1440px] mx-auto space-y-4">
+      <div class="flex items-center justify-between gap-3 flex-wrap">
+        <div>
+          <h2 class="text-base font-bold text-[#f5f5f5]">Tüm Kapak Önizlemeleri (38)</h2>
+          <p class="text-xs text-[#8e8e8e]">Seçili şablon ve tema tüm kartlara anlık uygulanır. Düzenlemek için karta, indirmek için indirme ikonuna tıklayın.</p>
+        </div>
+        <div id="galleryFilterChips" class="flex gap-1.5 flex-wrap"></div>
+      </div>
+      <div id="galleryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+    </div>
+  </section>
+
+  <!-- BATCH ZIP MODAL -->
+  <div id="batchModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-[#1e1e1e] border border-[#323232] p-5 space-y-4 shadow-2xl">
+      <div class="flex items-start justify-between">
+        <div>
+          <h3 class="text-sm font-bold text-[#f5f5f5]">Toplu 1920×1080 ZIP İndir</h3>
+          <p class="text-xs text-[#999] mt-0.5">Seçili şablon ve renk teması ile yüksek çözünürlüklü PNG dosyaları oluşturulur.</p>
+        </div>
+        <button id="btnCloseBatch" class="text-[#777] hover:text-white text-lg leading-none px-1">&times;</button>
+      </div>
+
+      <div class="space-y-2">
+        <label class="flex items-center gap-2.5 p-2.5 rounded-lg bg-[#151515] border border-[#2c2c2c] cursor-pointer">
+          <input type="radio" name="batchScope" value="all" checked class="accent-[#ff751f]" />
+          <div>
+            <div class="text-xs font-semibold">Tümü (38 PNG)</div>
+            <div class="text-[10px] text-[#888]">6 Faz Kapağı + 32 Ders Kapağı (00–31)</div>
+          </div>
+        </label>
+        <label class="flex items-center gap-2.5 p-2.5 rounded-lg bg-[#151515] border border-[#2c2c2c] cursor-pointer">
+          <input type="radio" name="batchScope" value="lessons" class="accent-[#ff751f]" />
+          <div>
+            <div class="text-xs font-semibold">Sadece Dersler (32 PNG)</div>
+            <div class="text-[10px] text-[#888]">Pelajaran 00 – 31</div>
+          </div>
+        </label>
+        <label class="flex items-center gap-2.5 p-2.5 rounded-lg bg-[#151515] border border-[#2c2c2c] cursor-pointer">
+          <input type="radio" name="batchScope" value="phases" class="accent-[#ff751f]" />
+          <div>
+            <div class="text-xs font-semibold">Sadece Faz Kapakları (6 PNG)</div>
+            <div class="text-[10px] text-[#888]">Fase 1 – Fase 6 (otomatik Faz Kapağı düzeni)</div>
+          </div>
+        </label>
+      </div>
+
+      <div id="batchProgressWrap" class="hidden space-y-1.5">
+        <div class="flex justify-between text-[11px]">
+          <span id="batchStatusText" class="text-[#ccc]">Hazırlanıyor...</span>
+          <span id="batchPercent" class="font-mono-tech text-[#ff751f]">0%</span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-[#121212] overflow-hidden">
+          <div id="batchBar" class="h-full bg-[#ff751f] transition-all duration-150" style="width:0%"></div>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-1">
+        <button id="btnCancelBatch" class="px-3.5 py-2 rounded-lg text-xs text-[#bbb] hover:bg-[#2a2a2a] transition">Vazgeç</button>
+        <button id="btnStartBatch" class="px-4 py-2 rounded-lg text-xs font-bold bg-[#ff751f] hover:bg-[#ff8538] text-[#111] transition">ZIP Oluştur & İndir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-[#242424] border border-[#3a3a3a] text-xs font-medium text-[#f5f5f5] shadow-xl"></div>
+
+  <script>
+    // Embedded transparent logos (inlined by build script)
+    const LOGO_ON_DARK_SRC = "data:image/png;base64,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";
+    const LOGO_ON_LIGHT_SRC = "data:image/png;base64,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";
+
+    const logoDarkImg = new Image();
+    const logoLightImg = new Image();
+    let logosReady = 0;
+
+    // Curriculum data transcribed directly from user's uploaded screenshot
+    const PHASES = [
+      {
+        id: 'phase-1',
+        phaseNum: 1,
+        range: '00–05',
+        number: 'FASE 1',
+        title: 'Fondasi, Bank, Pembukaan Toko & Keamanan Akun',
+        subtitle: 'Model Mesin Penjualan Hibrida, persiapan Bank Jago/Jenius, pembukaan toko Etsy bersih dengan Persona & 2FA, hitungan biaya Indonesia, dan garis merah keamanan akun.',
+        badge: 'PODSY PRO ACADEMY · MODUL 01'
+      },
+      {
+        id: 'phase-2',
+        phaseNum: 2,
+        range: '06–10',
+        number: 'FASE 2',
+        title: 'Sistem, Strategi Niche, Validasi Data & Analisis Kompetitor',
+        subtitle: 'Pengaturan panel PodsyPro & Workflow 365 Hari, pembedaan Kategori–Niche–Produk, Cross-Niching, Database 100 Niche Terbukti, validasi Etsy Market Insights & audit kompetitor.',
+        badge: 'PODSY PRO ACADEMY · MODUL 02'
+      },
+      {
+        id: 'phase-3',
+        phaseNum: 3,
+        range: '11–15',
+        number: 'FASE 3',
+        title: 'Etalase Toko, Produksi Produk, Mockup Otomatis & SEO 2026',
+        subtitle: 'Penataan etalase & kebijakan pengembalian digital, Custom Personalization 20+ studio PodsyPro, produksi 300 DPI via PodsyAI + Google Flow + Enhance, galeri mockup & SEO Etsy 2026.',
+        badge: 'PODSY PRO ACADEMY · MODUL 03'
+      },
+      {
+        id: 'phase-4',
+        phaseNum: 4,
+        range: '16–24',
+        number: 'FASE 4',
+        title: 'Operasi 90 Hari Pertama, Pertumbuhan Organik & Membaca Statistik',
+        subtitle: 'Disiplin arus kas 90 hari tanpa iklan, aktivasi pesanan pertama, solusi batas 80 MB / 5 file, strategi bundle, kupon otomatis, kalender musiman AS, komunikasi & Etsy Stats.',
+        badge: 'PODSY PRO ACADEMY · MODUL 04'
+      },
+      {
+        id: 'phase-5',
+        phaseNum: 5,
+        range: '25–29',
+        number: 'FASE 5',
+        title: 'Fase 2 Cetak Fisik (Printify POD) & Scaling',
+        subtitle: 'Memilih produsen Printify AS, menambah 5 opsi upsell poster/bingkai/kanvas pada produk pemenang, diversifikasi satu desain 300 DPI, eksekusi pesanan & ritme kuartal kedua.',
+        badge: 'PODSY PRO ACADEMY · MODUL 05'
+      },
+      {
+        id: 'phase-6',
+        phaseNum: 6,
+        range: '30–31',
+        number: 'FASE 6',
+        title: 'Kelulusan, Sertifikat QR & Persiapan High-Class',
+        subtitle: 'Checklist kelulusan 5 poin, Sertifikat Partisipasi Digital Art House terverifikasi QR, serta persiapan opsional US LLC & Payoneer untuk ekspansi ke Amazon US, Walmart & Shopify.',
+        badge: 'PODSY PRO ACADEMY · MODUL 06'
+      }
+    ];
+
+    const LESSONS = [
+      // Fase 1
+      { id: 'lesson-00', phaseNum: 1, num: 0, number: '00', title: 'Sebelum Anda Memulai', subtitle: 'Metodologi lapangan 15 tahun di balik akademi ini dan 4 komitmen utama sebelum memulai.' },
+      { id: 'lesson-01', phaseNum: 1, num: 1, number: '01', title: 'Mesin Penjualan Hibrida & Aturan Akademi', subtitle: 'Kuasai strategi 2 tahap: produk digital tanpa iklan 90 hari pertama, lalu upsell cetak fisik margin tinggi.' },
+      { id: 'lesson-02', phaseNum: 1, num: 2, number: '02', title: 'Pengaturan Bank & Kartu Indonesia (Bank Jago & Jenius)', subtitle: 'Siapkan rekening untuk Etsy Payments Indonesia dengan 4 aturan penting: KTP, Visa Debit & saldo.' },
+      { id: 'lesson-03', phaseNum: 1, num: 3, number: '03', title: 'Membuka Toko Etsy dari Nol (Setup, Bank, Persona & 2FA)', subtitle: 'Pembukaan toko 6 tahap di desktop tanpa VPN dengan tautan 40 listing gratis, verifikasi Persona & 2FA.' },
+      { id: 'lesson-04', phaseNum: 1, num: 4, number: '04', title: 'Biaya Etsy Indonesia, Offsite Ads & Jebakan Penarikan Rp 28.000', subtitle: 'Bedah potongan Etsy Indonesia ($0.20 listing, transaksi, kurs, PPN) dan jadwal penarikan optimal.' },
+      { id: 'lesson-05', phaseNum: 1, num: 5, number: '05', title: 'Garis Merah Etsy & Disiplin Pengurangan Risiko Akun', subtitle: 'Lindungi toko dari suspend dengan 4 garis merah mutlak, hak cipta, dan konsistensi perangkat.' },
+      // Fase 2
+      { id: 'lesson-06', phaseNum: 2, num: 6, number: '06', title: 'Panel PodsyPro, Koneksi Toko & Workflow 365 Hari', subtitle: 'Kelola 4 area SSO, hubungkan toko Etsy ke panel, dan mulai ritme kerja disiplin 45–60 menit/hari.' },
+      { id: 'lesson-07', phaseNum: 2, num: 7, number: '07', title: 'Apa Itu Niche & Cara Memilihnya? (Perbedaan Kategori – Niche – Produk)', subtitle: 'Pahami metrik kualitas algoritma Etsy, bedakan Kategori → Niche → Produk, dan temukan zona emas.' },
+      { id: 'lesson-08', phaseNum: 2, num: 8, number: '08', title: 'Cross-Niching & Database 100 Niche Terbukti', subtitle: 'Keluar dari persaingan jenuh dengan rumus Cross-Niching 2–3 lapisan dan Database 100 Niche Terbukti.' },
+      { id: 'lesson-09', phaseNum: 2, num: 9, number: '09', title: 'Validasi Niche dengan PodsyPro Analyzer, Etsy Market Insights & Ekstensi Chrome', subtitle: 'Validasi kandidat dengan data riil Etsy: autocomplete, halaman pertama, Etsy Market Insights & ekstensi Chrome.' },
+      { id: 'lesson-10', phaseNum: 2, num: 10, number: '10', title: 'Pelacakan Kompetitor & Analisis Listing', subtitle: 'Pantau 5–10 kompetitor muda yang tumbuh cepat lewat 5 titik bedah: judul, 13 tag, harga & ulasan.' },
+      // Fase 3
+      { id: 'lesson-11', phaseNum: 3, num: 11, number: '11', title: 'Etalase Toko & Kebijakan Pengembalian Produk Digital', subtitle: 'Bangun etalase Etsy meyakinkan dalam 20 menit: Banner, Logo, About, kebijakan digital & 3 FAQ.' },
+      { id: 'lesson-12', phaseNum: 3, num: 12, number: '12', title: 'Studio Template PodsyPro & Kekuatan Custom Personalization', subtitle: 'Produksi file cetak 300 DPI dalam 60 detik memakai 20+ studio browser & maksimalkan kustomisasi.' },
+      { id: 'lesson-13', phaseNum: 3, num: 13, number: '13', title: 'Mesin Prompt PodsyAI, Google Flow & Alat Enhance 300 DPI', subtitle: 'Alur produksi tanpa biaya tambahan: prompt PodsyAI → generasi 2K/4K gratis → enhance 300 DPI.' },
+      { id: 'lesson-14', phaseNum: 3, num: 14, number: '14', title: 'Sistem Mockup Otomatis & Galeri Listing Berkonversi Tinggi', subtitle: 'Pasang desain otomatis ke galeri 6 slide: Sampul Hero, Lifestyle, Infografik Ukuran & Pengiriman Digital.' },
+      { id: 'lesson-15', phaseNum: 3, num: 15, number: '15', title: 'SEO Bahasa Inggris Lengkap dengan Auto-Listing Engine (Panduan Etsy 2026)', subtitle: 'Susun listing sesuai standar SEO Etsy 2026: judul ringkas, 13/13 tag, Attributes & Auto-Listing Engine.' },
+      // Fase 4
+      { id: 'lesson-16', phaseNum: 4, num: 16, number: '16', title: 'Arus Kas 90 Hari Pertama & Aturan Nol Biaya Tambahan', subtitle: 'Pahami hitungan 90 hari dari pesanan pertama, masa tunggu dana 14 hari & disiplin nol biaya iklan.' },
+      { id: 'lesson-17', phaseNum: 4, num: 17, number: '17', title: 'Aktivasi Pesanan Nyata Pertama & Target 30 Hari Pertama', subtitle: 'Aktivasi pesanan pertama & ulasan alami secara legal lewat Pinterest dengan ritme disiplin.' },
+      { id: 'lesson-18', phaseNum: 4, num: 18, number: '18', title: 'Pengiriman Digital & Solusi Batas 80 MB / 5 File', subtitle: 'Atasi batas 5 file / 80 MB dengan Google Drive Viewer & Kartu PDF Pengiriman rapi.' },
+      { id: 'lesson-19', phaseNum: 4, num: 19, number: '19', title: 'Strategi Bundle (Meningkatkan Nilai Pesanan 3–5×)', subtitle: 'Lipatgandakan rata-rata nilai pesanan (AOV) 3–5× dengan 3 model bundle tanpa desain ulang.' },
+      { id: 'lesson-20', phaseNum: 4, num: 20, number: '20', title: 'Penentuan Diskon, Penjadwalan & Kupon Otomatis', subtitle: 'Harga terbaik tanpa menggerus margin, jadwal promo 3–7 hari & 3 kupon otomatis sepanjang tahun.' },
+      { id: 'lesson-21', phaseNum: 4, num: 21, number: '21', title: 'Produksi Hari Spesial & Kalender Musiman Amerika Serikat', subtitle: 'Terbitkan produk musiman 45–60 hari sebelum puncak pencarian mengikuti kalender Q1–Q4 AS.' },
+      { id: 'lesson-22', phaseNum: 4, num: 22, number: '22', title: 'Komunikasi Pelanggan Tanpa Mahir Bahasa Inggris', subtitle: 'Penuhi standar balas 24 jam Etsy dengan Snippets & 4 template komunikasi PodsyPro.' },
+      { id: 'lesson-23', phaseNum: 4, num: 23, number: '23', title: 'Mengumpulkan Ulasan Bintang 5 & Manajemen Krisis Tanpa Rugi', subtitle: 'Tingkatkan ulasan bintang 5 secara alami & tangani komplain dengan tenang tanpa rugi.' },
+      { id: 'lesson-24', phaseNum: 4, num: 24, number: '24', title: 'Hari 31–90: Membaca Etsy Stats & Menggandakan Produk Pemenang', subtitle: 'Baca 4 metrik utama Etsy Stats, tambang Search Terms & gandakan produk pemenang.' },
+      // Fase 5
+      { id: 'lesson-25', phaseNum: 5, num: 25, number: '25', title: 'Akun Supplier POD (Printify) & Pemilihan Produsen Amerika Serikat', subtitle: 'Buka akun Printify gratis & pilih produsen AS terbaik berdasarkan skor kualitas & lokasi.' },
+      { id: 'lesson-26', phaseNum: 5, num: 26, number: '26', title: 'Menyalakan Fase 2: Menambah Opsi Fisik Margin Tinggi ke Produk Pemenang', subtitle: 'Tambahkan 5 opsi fisik (poster, bingkai, kanvas) pada 10–15 produk digital pemenang.' },
+      { id: 'lesson-27', phaseNum: 5, num: 27, number: '27', title: 'Diversifikasi Produk Fisik: Satu Desain, Banyak Produk', subtitle: 'Perluas desain pemenang 300 DPI ke Grup Dinding, Mug/Gelas, Tote Bag, Buku Catatan & Paket.' },
+      { id: 'lesson-28', phaseNum: 5, num: 28, number: '28', title: 'Operasional Langkah demi Langkah Saat Pesanan Cetak Pertama Masuk', subtitle: 'Eksekusi pesanan cetak fisik pertama tanpa kesalahan dengan checklist 5 langkah.' },
+      { id: 'lesson-29', phaseNum: 5, num: 29, number: '29', title: 'Kontrol Profitabilitas & Ritme Kuartal Kedua Workflow 365', subtitle: 'Pantau profit bersih nyata & jaga ritme scaling 45–60 menit/hari di kuartal kedua.' },
+      // Fase 6
+      { id: 'lesson-30', phaseNum: 6, num: 30, number: '30', title: 'Checklist Kelulusan & Sertifikat Partisipasi Terverifikasi QR', subtitle: 'Tinjau 5 kriteria kelulusan, buka Sertifikat QR terverifikasi & prioritas Level 2.' },
+      { id: 'lesson-31', phaseNum: 6, num: 31, number: '31', title: 'Persiapan High-Class: Pengaturan Opsional US LLC & Payoneer (Penutup)', subtitle: 'Persiapan opsional US LLC (Wyoming/Delaware), EIN & Payoneer untuk Amazon US, Walmart & Shopify.' }
+    ];
+
+    // Build unified item list
+    function getPhase(num) { return PHASES.find(p => p.phaseNum === num); }
+    const ALL_ITEMS = [
+      ...PHASES.map(p => ({
+        ...p,
+        kind: 'phase',
+        topTag: 'MODUL ' + String(p.phaseNum).padStart(2, '0'),
+        footer: `Pelajaran ${p.range}  ·  podsy.pro`,
+        progress: p.phaseNum / 6
+      })),
+      ...LESSONS.map(l => ({
+        ...l,
+        kind: 'lesson',
+        badge: `FASE ${l.phaseNum}  ·  PELAJARAN ${l.number}`,
+        topTag: 'ACADEMY',
+        footer: `Level 1  ·  podsy.pro`,
+        progress: (l.num + 1) / 32
+      }))
+    ];
+
+    // State
+    const state = {
+      view: 'editor',
+      activeId: 'lesson-00',
+      phaseFilter: 'all',
+      galleryFilter: 'all',
+      search: '',
+      template: 'dark-hero',
+      theme: 'dark',
+      accent: '#FF751F',
+      fontScale: 100,
+      toggles: {
+        grid: true,
+        glow: true,
+        watermark: true,
+        brackets: true,
+        progress: true,
+        playBadge: true
+      },
+      customBgImg: null,
+      customBgOpacity: 78,
+      overrides: {} // keyed by item id
+    };
+
+    const TOGGLE_DEFS = [
+      { key: 'grid', label: 'Arka Plan Izgarası' },
+      { key: 'glow', label: 'Turuncu Işık Efekti' },
+      { key: 'watermark', label: 'Dev Numara Filigranı' },
+      { key: 'brackets', label: 'Köşe Çerçeveleri' },
+      { key: 'progress', label: 'Alt İlerleme Çubuğu' },
+      { key: 'playBadge', label: 'Oynat İkonu Rozeti' }
+    ];
+
+    function getItemById(id) { return ALL_ITEMS.find(x => x.id === id) || ALL_ITEMS[0]; }
+
+    function getEffectiveItem(id) {
+      const base = getItemById(id);
+      const ov = state.overrides[id] || {};
+      return { ...base, ...ov };
+    }
+
+    function setOverride(field, val) {
+      if (!state.overrides[state.activeId]) state.overrides[state.activeId] = {};
+      state.overrides[state.activeId][field] = val;
+      renderMain();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.add('hidden'), 2400);
+    }
+
+    // Color helpers
+    function hexToRgb(hex) {
+      const clean = hex.replace('#', '');
+      const n = parseInt(clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean, 16);
+      return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+    }
+    function rgba(hex, a) {
+      const { r, g, b } = hexToRgb(hex);
+      return `rgba(${r},${g},${b},${a})`;
+    }
+
+    function getPalette() {
+      const accent = state.accent || '#FF751F';
+      if (state.theme === 'light') {
+        return {
+          mode: 'light',
+          bg: '#F5F5F5',
+          bg2: '#EAEAEA',
+          fg: '#212121',
+          muted: '#5A5A5A',
+          subtle: 'rgba(33,33,33,0.12)',
+          gridColor: 'rgba(33,33,33,0.055)',
+          cardBg: 'rgba(33,33,33,0.045)',
+          accent,
+          accentText: '#FFFFFF',
+          logo: logoLightImg
+        };
+      }
+      if (state.theme === 'orange') {
+        return {
+          mode: 'orange',
+          bg: accent,
+          bg2: '#1C1C1C',
+          fg: '#171717',
+          muted: 'rgba(23,23,23,0.78)',
+          subtle: 'rgba(23,23,23,0.18)',
+          gridColor: 'rgba(23,23,23,0.07)',
+          cardBg: 'rgba(23,23,23,0.09)',
+          accent: '#212121',
+          accentText: '#F5F5F5',
+          logo: logoLightImg
+        };
+      }
+      return {
+        mode: 'dark',
+        bg: '#212121',
+        bg2: '#181818',
+        fg: '#F5F5F5',
+        muted: '#B5B5B5',
+        subtle: 'rgba(245,245,245,0.12)',
+        gridColor: 'rgba(245,245,245,0.045)',
+        cardBg: 'rgba(245,245,245,0.05)',
+        accent,
+        accentText: '#171717',
+        logo: logoDarkImg
+      };
+    }
+
+    // Canvas drawing helpers
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      const rad = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rad, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rad);
+      ctx.arcTo(x + w, y + h, x, y + h, rad);
+      ctx.arcTo(x, y + h, x, y, rad);
+      ctx.arcTo(x, y, x + w, y, rad);
+      ctx.closePath();
+    }
+
+    function wrapTextLines(ctx, text, maxWidth, maxLines = 4) {
+      const rawParas = String(text || '').split('\n');
+      const lines = [];
+      for (const para of rawParas) {
+        const words = para.trim().split(/\s+/).filter(Boolean);
+        if (!words.length) continue;
+        let cur = '';
+        for (const w of words) {
+          const test = cur ? cur + ' ' + w : w;
+          if (ctx.measureText(test).width > maxWidth && cur) {
+            lines.push(cur);
+            cur = w;
+          } else {
+            cur = test;
+          }
+        }
+        if (cur) lines.push(cur);
+      }
+      if (lines.length > maxLines) {
+        const trimmed = lines.slice(0, maxLines);
+        let last = trimmed[maxLines - 1];
+        while (last.length > 3 && ctx.measureText(last + '…').width > maxWidth) {
+          last = last.slice(0, -1);
+        }
+        trimmed[maxLines - 1] = last.replace(/[.,;:\s]+$/, '') + '…';
+        return trimmed;
+      }
+      return lines;
+    }
+
+    function drawLogo(ctx, img, x, y, targetHeight) {
+      if (!img || !img.complete || !img.naturalWidth) return 0;
+      const w = (img.naturalWidth / img.naturalHeight) * targetHeight;
+      ctx.drawImage(img, x, y, w, targetHeight);
+      return w;
+    }
+
+    function drawCustomBg(ctx, W, H, pal) {
+      if (!state.customBgImg || !state.customBgImg.complete) return;
+      const img = state.customBgImg;
+      const scale = Math.max(W / img.naturalWidth, H / img.naturalHeight);
+      const dw = img.naturalWidth * scale;
+      const dh = img.naturalHeight * scale;
+      ctx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
+      ctx.fillStyle = rgba(pal.bg, state.customBgOpacity / 100);
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    function drawGrid(ctx, W, H, color, step = 80) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.25;
+      for (let x = step; x < W; x += step) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, H);
+        ctx.stroke();
+      }
+      for (let y = step; y < H; y += step) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(W, y);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawGlow(ctx, W, H, accent, mode, cx = W * 0.82, cy = H * 0.25, radius = 780) {
+      ctx.save();
+      const grad = ctx.createRadialGradient(cx, cy, 20, cx, cy, radius);
+      const alpha = mode === 'dark' ? 0.24 : (mode === 'light' ? 0.14 : 0.16);
+      grad.addColorStop(0, rgba(accent, alpha));
+      grad.addColorStop(0.55, rgba(accent, alpha * 0.25));
+      grad.addColorStop(1, rgba(accent, 0));
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+    }
+
+    function drawBrackets(ctx, W, H, color, pad = 44, len = 42, thick = 3) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = thick;
+      // Top-left
+      ctx.beginPath();
+      ctx.moveTo(pad, pad + len); ctx.lineTo(pad, pad); ctx.lineTo(pad + len, pad);
+      // Top-right
+      ctx.moveTo(W - pad - len, pad); ctx.lineTo(W - pad, pad); ctx.lineTo(W - pad, pad + len);
+      // Bottom-left
+      ctx.moveTo(pad, H - pad - len); ctx.lineTo(pad, H - pad); ctx.lineTo(pad + len, H - pad);
+      // Bottom-right
+      ctx.moveTo(W - pad - len, H - pad); ctx.lineTo(W - pad, H - pad); ctx.lineTo(W - pad, H - pad - len);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawPlayIcon(ctx, cx, cy, r, fill, iconColor) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fillStyle = fill;
+      ctx.fill();
+      ctx.beginPath();
+      const tr = r * 0.38;
+      ctx.moveTo(cx - tr * 0.65, cy - tr * 0.9);
+      ctx.lineTo(cx + tr * 1.15, cy);
+      ctx.lineTo(cx - tr * 0.65, cy + tr * 0.9);
+      ctx.closePath();
+      ctx.fillStyle = iconColor;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawProgressBar(ctx, W, H, progress, trackColor, fillColor, height = 10) {
+      ctx.save();
+      ctx.fillStyle = trackColor;
+      ctx.fillRect(0, H - height, W, height);
+      ctx.fillStyle = fillColor;
+      ctx.fillRect(0, H - height, W * Math.max(0.03, Math.min(1, progress || 0.05)), height);
+      ctx.restore();
+    }
+
+    // Master 1920x1080 renderer
+    function renderCover(canvas, item, opts = {}) {
+      const ctx = canvas.getContext('2d');
+      const W = 1920;
+      const H = 1080;
+      if (canvas.width !== W || canvas.height !== H) {
+        canvas.width = W;
+        canvas.height = H;
+      }
+
+      const tpl = opts.template || state.template;
+      const pal = getPalette();
+      const scaleFactor = (state.fontScale || 100) / 100;
+      const fontSans = `'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif`;
+      const fontMono = `'JetBrains Mono', ui-monospace, SFMono-Regular, monospace`;
+
+      // Base fill
+      ctx.clearRect(0, 0, W, H);
+
+      if (tpl === 'light-editorial') {
+        renderLightEditorial(ctx, W, H, item, pal, scaleFactor, fontSans, fontMono);
+      } else if (tpl === 'split') {
+        renderSplit(ctx, W, H, item, pal, scaleFactor, fontSans, fontMono);
+      } else if (tpl === 'phase-card') {
+        renderPhaseCard(ctx, W, H, item, pal, scaleFactor, fontSans, fontMono);
+      } else if (tpl === 'minimal-studio') {
+        renderMinimalStudio(ctx, W, H, item, pal, scaleFactor, fontSans, fontMono);
+      } else {
+        renderDarkHero(ctx, W, H, item, pal, scaleFactor, fontSans, fontMono);
+      }
+    }
+
+    // 1. DARK HERO (or respects active theme)
+    function renderDarkHero(ctx, W, H, item, pal, sf, fontSans, fontMono) {
+      // Background gradient
+      const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+      bgGrad.addColorStop(0, pal.bg);
+      bgGrad.addColorStop(1, pal.mode === 'dark' ? '#161616' : (pal.mode === 'light' ? '#EAEAEA' : pal.bg));
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      drawCustomBg(ctx, W, H, pal);
+      if (state.toggles.grid) drawGrid(ctx, W, H, pal.gridColor, 80);
+      if (state.toggles.glow) drawGlow(ctx, W, H, pal.accent, pal.mode, W * 0.85, H * 0.28, 860);
+
+      // Left vertical accent stripe
+      ctx.fillStyle = pal.accent;
+      ctx.fillRect(0, 0, 18, H);
+
+      // Watermark giant number
+      if (state.toggles.watermark) {
+        ctx.save();
+        const wmText = String(item.number || '').replace('FASE ', 'F');
+        ctx.font = `900 560px ${fontSans}`;
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = pal.mode === 'dark' ? 'rgba(245,245,245,0.045)' : 'rgba(33,33,33,0.055)';
+        ctx.fillText(wmText, W - 70, H * 0.56);
+        ctx.restore();
+      }
+
+      if (state.toggles.brackets) drawBrackets(ctx, W, H, rgba(pal.accent, 0.45), 54, 42, 3);
+
+      // Top Header: Logo + Divider + Top Tag
+      const padX = 112;
+      const lw = drawLogo(ctx, pal.logo, padX, 88, 62);
+      if (lw > 0) {
+        ctx.fillStyle = pal.subtle;
+        ctx.fillRect(padX + lw + 28, 99, 2, 40);
+        ctx.font = `700 22px ${fontMono}`;
+        ctx.fillStyle = pal.muted;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText((item.topTag || 'ACADEMY').toUpperCase(), padX + lw + 52, 120);
+      }
+
+      // Top-right play pill / status
+      if (state.toggles.playBadge) {
+        drawPlayIcon(ctx, W - padX - 38, 118, 36, pal.accent, pal.accentText);
+      }
+
+      // Badge pill
+      const badgeText = (item.badge || '').toUpperCase();
+      ctx.font = `700 24px ${fontMono}`;
+      const bw = ctx.measureText(badgeText).width + 52;
+      const by = 290;
+      drawRoundRect(ctx, padX, by, bw, 56, 28);
+      ctx.fillStyle = rgba(pal.accent, pal.mode === 'orange' ? 0.16 : 0.16);
+      ctx.fill();
+      ctx.strokeStyle = rgba(pal.accent, pal.mode === 'orange' ? 0.45 : 0.55);
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = pal.mode === 'orange' ? pal.fg : pal.accent;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(badgeText, padX + 26, by + 29);
+
+      // Headline
+      const titleLen = (item.title || '').length;
+      let baseTitleSize = titleLen > 62 ? 68 : (titleLen > 45 ? 78 : (titleLen > 28 ? 88 : 98));
+      const titleSize = Math.round(baseTitleSize * sf);
+      ctx.font = `800 ${titleSize}px ${fontSans}`;
+      ctx.fillStyle = pal.fg;
+      const maxTitleW = W - padX * 2 - (state.toggles.watermark ? 140 : 0);
+      const lines = wrapTextLines(ctx, item.title, maxTitleW, 3);
+      const lineH = titleSize * 1.12;
+      let ty = by + 98 + titleSize * 0.5;
+      ctx.textBaseline = 'middle';
+      lines.forEach(line => {
+        ctx.fillText(line, padX, ty);
+        ty += lineH;
+      });
+
+      // Short accent divider
+      const divY = ty - lineH * 0.35 + 40;
+      ctx.fillStyle = pal.accent;
+      ctx.fillRect(padX, divY, 120, 7);
+
+      // Subtitle
+      if (item.subtitle) {
+        const subSize = 31;
+        ctx.font = `400 ${subSize}px ${fontSans}`;
+        ctx.fillStyle = pal.muted;
+        const subLines = wrapTextLines(ctx, item.subtitle, maxTitleW - 60, 2);
+        let sy = divY + 52;
+        subLines.forEach(l => {
+          ctx.fillText(l, padX, sy);
+          sy += subSize * 1.42;
+        });
+      }
+
+      // Bottom Footer
+      ctx.strokeStyle = pal.subtle;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(padX, H - 122);
+      ctx.lineTo(W - padX, H - 122);
+      ctx.stroke();
+
+      // Big subtle lesson chip on bottom left
+      ctx.font = `700 22px ${fontMono}`;
+      ctx.fillStyle = pal.fg;
+      ctx.textAlign = 'left';
+      ctx.fillText(item.kind === 'phase' ? `MODUL ${item.phaseNum} / 6` : `PELAJARAN ${item.number} / 31`, padX, H - 76);
+
+      ctx.font = `500 22px ${fontSans}`;
+      ctx.fillStyle = pal.muted;
+      ctx.textAlign = 'right';
+      ctx.fillText(item.footer || 'podsy.pro', W - padX, H - 76);
+
+      if (state.toggles.progress) {
+        drawProgressBar(ctx, W, H, item.progress, pal.subtle, pal.accent, 12);
+      }
+    }
+
+    // 2. LIGHT EDITORIAL (Swiss clean high-contrast)
+    function renderLightEditorial(ctx, W, H, item, pal, sf, fontSans, fontMono) {
+      // Force crisp editorial light feel unless user selected orange theme
+      const useLight = pal.mode !== 'orange';
+      const bg = useLight ? '#F5F5F5' : pal.bg;
+      const fg = useLight ? '#212121' : '#171717';
+      const muted = useLight ? '#555555' : 'rgba(23,23,23,0.78)';
+      const lineC = 'rgba(33,33,33,0.14)';
+      const accent = state.accent || '#FF751F';
+      const logo = logoLightImg;
+
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+      drawCustomBg(ctx, W, H, { ...pal, bg });
+      if (state.toggles.grid) drawGrid(ctx, W, H, 'rgba(33,33,33,0.045)', 96);
+      if (state.toggles.glow) drawGlow(ctx, W, H, accent, 'light', W * 0.88, H * 0.85, 760);
+
+      // Right structural bar
+      ctx.fillStyle = accent;
+      ctx.fillRect(W - 28, 0, 28, H);
+
+      // Top bar
+      const padX = 112;
+      drawLogo(ctx, logo, padX, 82, 58);
+
+      // Number Block top-right
+      const numStr = String(item.number || '').replace('FASE ', '0');
+      const boxW = item.kind === 'phase' ? 280 : 180;
+      const boxH = 128;
+      drawRoundRect(ctx, W - padX - boxW - 14, 72, boxW, boxH, 20);
+      ctx.fillStyle = '#212121';
+      ctx.fill();
+      ctx.font = `800 ${item.kind === 'phase' ? 52 : 70}px ${fontMono}`;
+      ctx.fillStyle = accent;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(item.kind === 'phase' ? item.number : numStr, W - padX - boxW / 2 - 14, 72 + boxH / 2 + 2);
+
+      // Hairline under header
+      ctx.strokeStyle = lineC;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(padX, 240);
+      ctx.lineTo(W - padX - 14, 240);
+      ctx.stroke();
+
+      // Badge text
+      ctx.font = `700 26px ${fontMono}`;
+      ctx.fillStyle = accent === '#212121' ? fg : accent;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText((item.badge || '').toUpperCase(), padX, 326);
+
+      // Watermark
+      if (state.toggles.watermark) {
+        ctx.save();
+        ctx.font = `900 440px ${fontSans}`;
+        ctx.fillStyle = 'rgba(33,33,33,0.035)';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('PODSY', W - 70, H - 110);
+        ctx.restore();
+      }
+
+      // Main Headline
+      const titleLen = (item.title || '').length;
+      let baseTitleSize = titleLen > 62 ? 68 : (titleLen > 45 ? 78 : (titleLen > 28 ? 90 : 102));
+      const titleSize = Math.round(baseTitleSize * sf);
+      ctx.font = `900 ${titleSize}px ${fontSans}`;
+      ctx.fillStyle = fg;
+      const maxW = W - padX * 2 - 60;
+      const lines = wrapTextLines(ctx, item.title, maxW, 3);
+      let ty = 430;
+      const lineH = titleSize * 1.1;
+      lines.forEach(line => {
+        ctx.fillText(line, padX, ty);
+        ty += lineH;
+      });
+
+      // Highlight underline accent under start of block
+      const barY = ty - lineH * 0.3 + 28;
+      ctx.fillStyle = fg;
+      ctx.fillRect(padX, barY, 72, 8);
+      ctx.fillStyle = accent;
+      ctx.fillRect(padX + 80, barY, 130, 8);
+
+      // Subtitle
+      if (item.subtitle) {
+        ctx.font = `500 32px ${fontSans}`;
+        ctx.fillStyle = muted;
+        const subLines = wrapTextLines(ctx, item.subtitle, maxW - 140, 2);
+        let sy = barY + 56;
+        subLines.forEach(l => {
+          ctx.fillText(l, padX, sy);
+          sy += 46;
+        });
+      }
+
+      // Footer
+      if (state.toggles.brackets) drawBrackets(ctx, W, H, 'rgba(33,33,33,0.2)', 48, 34, 2.5);
+
+      ctx.strokeStyle = lineC;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(padX, H - 122);
+      ctx.lineTo(W - padX - 14, H - 122);
+      ctx.stroke();
+
+      // Play icon + footer label
+      let fx = padX;
+      if (state.toggles.playBadge) {
+        drawPlayIcon(ctx, fx + 26, H - 72, 26, '#212121', '#F5F5F5');
+        fx += 70;
+      }
+      ctx.font = `700 22px ${fontMono}`;
+      ctx.fillStyle = fg;
+      ctx.textAlign = 'left';
+      ctx.fillText(item.topTag || 'PODSY PRO ACADEMY', fx, H - 71);
+
+      ctx.font = `600 22px ${fontSans}`;
+      ctx.fillStyle = muted;
+      ctx.textAlign = 'right';
+      ctx.fillText(item.footer || 'podsy.pro', W - padX - 14, H - 71);
+
+      if (state.toggles.progress) {
+        drawProgressBar(ctx, W - 28, H, item.progress, 'rgba(33,33,33,0.12)', '#212121', 12);
+      }
+    }
+
+    // 3. SPLIT DUAL-TONE (62% Left / 38% Right high-impact YouTube/course style)
+    function renderSplit(ctx, W, H, item, pal, sf, fontSans, fontMono) {
+      const splitX = Math.round(W * 0.65);
+      const accent = state.accent || '#FF751F';
+
+      const leftBg = pal.mode === 'light' ? '#F5F5F5' : '#212121';
+      const leftFg = pal.mode === 'light' ? '#212121' : '#F5F5F5';
+      const leftMuted = pal.mode === 'light' ? '#585858' : '#B8B8B8';
+      const rightBg = pal.mode === 'orange' ? '#212121' : accent;
+      const rightFg = pal.mode === 'orange' ? '#F5F5F5' : '#181818';
+
+      // Left panel
+      ctx.fillStyle = leftBg;
+      ctx.fillRect(0, 0, splitX, H);
+      if (state.toggles.grid) drawGrid(ctx, splitX, H, pal.mode === 'light' ? 'rgba(33,33,33,0.045)' : 'rgba(245,245,245,0.045)', 76);
+
+      // Right panel
+      ctx.fillStyle = rightBg;
+      ctx.fillRect(splitX, 0, W - splitX, H);
+
+      // Subtle diagonal accent sheen on right panel
+      ctx.save();
+      ctx.fillStyle = 'rgba(255,255,255,0.09)';
+      ctx.beginPath();
+      ctx.moveTo(splitX + 180, 0);
+      ctx.lineTo(W, 0);
+      ctx.lineTo(W, H * 0.62);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // Custom bg on left panel if provided
+      if (state.customBgImg && state.customBgImg.complete) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, splitX, H);
+        ctx.clip();
+        drawCustomBg(ctx, W, H, { ...pal, bg: leftBg });
+        ctx.restore();
+      }
+
+      // Logo top-left
+      const padX = 96;
+      drawLogo(ctx, pal.mode === 'light' ? logoLightImg : logoDarkImg, padX, 86, 56);
+
+      // Badge
+      ctx.font = `700 24px ${fontMono}`;
+      ctx.fillStyle = pal.mode === 'orange' ? '#FF751F' : accent;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText((item.badge || '').toUpperCase(), padX, 270);
+
+      // Headline
+      const titleLen = (item.title || '').length;
+      let baseSize = titleLen > 62 ? 58 : (titleLen > 45 ? 66 : (titleLen > 28 ? 76 : 86));
+      const titleSize = Math.round(baseSize * sf);
+      ctx.font = `800 ${titleSize}px ${fontSans}`;
+      ctx.fillStyle = leftFg;
+      const maxW = splitX - padX - 80;
+      const lines = wrapTextLines(ctx, item.title, maxW, 4);
+      let ty = 370;
+      const lh = titleSize * 1.14;
+      lines.forEach(l => {
+        ctx.fillText(l, padX, ty);
+        ty += lh;
+      });
+
+      // Subtitle
+      if (item.subtitle) {
+        ctx.font = `400 28px ${fontSans}`;
+        ctx.fillStyle = leftMuted;
+        const subLines = wrapTextLines(ctx, item.subtitle, maxW, 3);
+        let sy = Math.min(ty + 28, H - 220);
+        subLines.forEach(l => {
+          ctx.fillText(l, padX, sy);
+          sy += 40;
+        });
+      }
+
+      // Footer left
+      ctx.font = `600 21px ${fontMono}`;
+      ctx.fillStyle = leftMuted;
+      ctx.textAlign = 'left';
+      ctx.fillText(item.footer || 'podsy.pro', padX, H - 76);
+
+      // Right panel content: Giant numeral
+      const rcx = splitX + (W - splitX) / 2;
+      if (state.toggles.glow) {
+        ctx.save();
+        ctx.strokeStyle = rgba(rightFg, 0.14);
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(rcx, H * 0.46, 230, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(rcx, H * 0.46, 290, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      const numLabel = item.kind === 'phase' ? 'MODUL' : 'PELAJARAN';
+      ctx.font = `800 26px ${fontMono}`;
+      ctx.fillStyle = rgba(rightFg, 0.72);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(numLabel, rcx, H * 0.30);
+
+      const bigNum = item.kind === 'phase' ? String(item.phaseNum).padStart(2, '0') : String(item.number || '00');
+      ctx.font = `900 270px ${fontSans}`;
+      ctx.fillStyle = rightFg;
+      ctx.fillText(bigNum, rcx, H * 0.49);
+
+      // Play icon or phase range pill at bottom of right panel
+      if (state.toggles.playBadge) {
+        drawPlayIcon(ctx, rcx, H * 0.72, 46, rightFg, rightBg);
+      }
+      ctx.font = `700 22px ${fontMono}`;
+      ctx.fillStyle = rgba(rightFg, 0.8);
+      ctx.fillText((item.topTag || 'ACADEMY').toUpperCase(), rcx, H * 0.84);
+
+      if (state.toggles.brackets) drawBrackets(ctx, W, H, rgba(pal.mode === 'light' ? '#212121' : '#F5F5F5', 0.22), 42, 34, 2.5);
+      if (state.toggles.progress) {
+        drawProgressBar(ctx, splitX, H, item.progress, rgba(leftFg, 0.14), accent, 12);
+      }
+    }
+
+    // 4. PHASE / MODULE COVER (Shows mini syllabus pills for that phase!)
+    function renderPhaseCard(ctx, W, H, item, pal, sf, fontSans, fontMono) {
+      const bg = pal.mode === 'light' ? '#F5F5F5' : (pal.mode === 'orange' ? pal.bg : '#212121');
+      const fg = pal.mode === 'light' ? '#212121' : (pal.mode === 'orange' ? '#171717' : '#F5F5F5');
+      const muted = pal.mode === 'light' ? '#5A5A5A' : (pal.mode === 'orange' ? 'rgba(23,23,23,0.78)' : '#B2B2B2');
+      const accent = pal.mode === 'orange' ? '#212121' : (state.accent || '#FF751F');
+      const cardFill = pal.mode === 'light' ? 'rgba(33,33,33,0.05)' : (pal.mode === 'orange' ? 'rgba(23,23,23,0.1)' : 'rgba(245,245,245,0.055)');
+      const cardBorder = pal.mode === 'light' ? 'rgba(33,33,33,0.12)' : (pal.mode === 'orange' ? 'rgba(23,23,23,0.22)' : 'rgba(245,245,245,0.11)');
+
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+      drawCustomBg(ctx, W, H, { ...pal, bg });
+      if (state.toggles.grid) drawGrid(ctx, W, H, pal.gridColor, 80);
+      if (state.toggles.glow) drawGlow(ctx, W, H, state.accent || '#FF751F', pal.mode, W * 0.18, H * 0.16, 740);
+
+      const padX = 104;
+      // Top bar
+      drawLogo(ctx, pal.mode === 'dark' ? logoDarkImg : logoLightImg, padX, 78, 56);
+
+      // Phase badge top right
+      const pNum = item.phaseNum || 1;
+      const ph = getPhase(pNum) || PHASES[0];
+      const topPill = `FASE ${pNum}  ·  ${ph.range}`;
+      ctx.font = `700 22px ${fontMono}`;
+      const pw = ctx.measureText(topPill).width + 48;
+      drawRoundRect(ctx, W - padX - pw, 80, pw, 52, 26);
+      ctx.fillStyle = accent;
+      ctx.fill();
+      ctx.fillStyle = pal.mode === 'orange' ? '#F5F5F5' : '#141414';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(topPill, W - padX - pw / 2, 107);
+
+      // Left column: Title & subtitle
+      const leftW = 790;
+      if (state.toggles.watermark) {
+        ctx.save();
+        ctx.font = `900 320px ${fontSans}`;
+        ctx.fillStyle = pal.mode === 'dark' ? 'rgba(245,245,245,0.04)' : 'rgba(33,33,33,0.045)';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText('0' + pNum, padX - 10, 175);
+        ctx.restore();
+      }
+
+      ctx.font = `700 24px ${fontMono}`;
+      ctx.fillStyle = accent;
+      ctx.textAlign = 'left';
+      ctx.fillText((item.badge || '').toUpperCase(), padX, 240);
+
+      const titleSize = Math.round(((item.title || '').length > 52 ? 56 : 64) * sf);
+      ctx.font = `800 ${titleSize}px ${fontSans}`;
+      ctx.fillStyle = fg;
+      const tLines = wrapTextLines(ctx, item.title, leftW, 4);
+      let ty = 326;
+      tLines.forEach(l => {
+        ctx.fillText(l, padX, ty);
+        ty += titleSize * 1.15;
+      });
+
+      ctx.fillStyle = accent;
+      ctx.fillRect(padX, ty - titleSize * 0.25 + 24, 110, 7);
+
+      if (item.subtitle) {
+        ctx.font = `400 27px ${fontSans}`;
+        ctx.fillStyle = muted;
+        const sLines = wrapTextLines(ctx, item.subtitle, leftW - 20, 4);
+        let sy = ty + 62;
+        sLines.forEach(l => {
+          ctx.fillText(l, padX, sy);
+          sy += 40;
+        });
+      }
+
+      // Right column: Module syllabus card list
+      const rx = padX + leftW + 72;
+      const rw = W - rx - padX;
+      const pLessons = LESSONS.filter(l => l.phaseNum === pNum).slice(0, 9);
+      const cardTop = 212;
+      const cardH = Math.min(76, Math.floor((H - 350 - (pLessons.length - 1) * 12) / Math.max(1, pLessons.length)));
+
+      pLessons.forEach((les, idx) => {
+        const y = cardTop + idx * (cardH + 12);
+        const isActive = item.kind === 'lesson' && les.id === item.id;
+        drawRoundRect(ctx, rx, y, rw, cardH, 14);
+        ctx.fillStyle = isActive ? rgba(accent, 0.2) : cardFill;
+        ctx.fill();
+        ctx.strokeStyle = isActive ? accent : cardBorder;
+        ctx.lineWidth = isActive ? 2.5 : 1.5;
+        ctx.stroke();
+
+        // Lesson number chip
+        ctx.font = `700 20px ${fontMono}`;
+        ctx.fillStyle = isActive ? accent : (pal.mode === 'orange' ? '#111' : accent);
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(les.number, rx + 22, y + cardH / 2 + 1);
+
+        // Lesson title truncated nicely
+        ctx.font = `${isActive ? 700 : 500} 21px ${fontSans}`;
+        ctx.fillStyle = fg;
+        let t = les.title;
+        const avail = rw - 88;
+        while (t.length > 4 && ctx.measureText(t).width > avail) {
+          t = t.slice(0, -1);
+        }
+        if (t !== les.title) t = t.trimEnd() + '…';
+        ctx.fillText(t, rx + 68, y + cardH / 2 + 1);
+      });
+
+      // Footer
+      ctx.font = `600 21px ${fontMono}`;
+      ctx.fillStyle = muted;
+      ctx.textAlign = 'left';
+      ctx.fillText(`PODSY PRO ACADEMY  ·  ${pLessons.length} VIDEO PELAJARAN`, padX, H - 72);
+      ctx.textAlign = 'right';
+      ctx.fillText(item.footer || 'podsy.pro', W - padX, H - 72);
+
+      if (state.toggles.brackets) drawBrackets(ctx, W, H, rgba(accent, 0.4), 48, 36, 2.5);
+      if (state.toggles.progress) drawProgressBar(ctx, W, H, item.progress, cardBorder, accent, 10);
+    }
+
+    // 5. MINIMAL CINEMATIC (Ultra-clean frame)
+    function renderMinimalStudio(ctx, W, H, item, pal, sf, fontSans, fontMono) {
+      const bg = pal.mode === 'light' ? '#F5F5F5' : (pal.mode === 'orange' ? pal.bg : '#1B1B1B');
+      const fg = pal.mode === 'light' ? '#212121' : (pal.mode === 'orange' ? '#171717' : '#F5F5F5');
+      const muted = pal.mode === 'light' ? '#5E5E5E' : (pal.mode === 'orange' ? 'rgba(23,23,23,0.75)' : '#A0A0A0');
+      const accent = pal.mode === 'orange' ? '#212121' : (state.accent || '#FF751F');
+
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+      drawCustomBg(ctx, W, H, { ...pal, bg });
+      if (state.toggles.grid) drawGrid(ctx, W, H, pal.gridColor, 120);
+      if (state.toggles.glow) drawGlow(ctx, W, H, state.accent || '#FF751F', pal.mode, W * 0.5, H * 0.5, 680);
+
+      // Subtle outer hairline frame
+      ctx.strokeStyle = pal.mode === 'light' ? 'rgba(33,33,33,0.16)' : 'rgba(245,245,245,0.14)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(56, 56, W - 112, H - 112);
+
+      if (state.toggles.brackets) drawBrackets(ctx, W, H, accent, 56, 46, 4);
+
+      // Top centered logo
+      const logo = pal.mode === 'dark' ? logoDarkImg : logoLightImg;
+      if (logo.complete && logo.naturalWidth) {
+        const lh = 50;
+        const lw = (logo.naturalWidth / logo.naturalHeight) * lh;
+        ctx.drawImage(logo, (W - lw) / 2, 108, lw, lh);
+      }
+
+      // Watermark behind title
+      if (state.toggles.watermark) {
+        ctx.save();
+        ctx.font = `900 420px ${fontSans}`;
+        ctx.fillStyle = pal.mode === 'dark' ? 'rgba(245,245,245,0.032)' : 'rgba(33,33,33,0.04)';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(item.number || '').replace('FASE ', 'F'), W / 2, H * 0.5);
+        ctx.restore();
+      }
+
+      // Centered badge
+      ctx.font = `700 24px ${fontMono}`;
+      ctx.fillStyle = accent;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText((item.badge || '').toUpperCase(), W / 2, 340);
+
+      // Centered Headline
+      const titleLen = (item.title || '').length;
+      const base = titleLen > 60 ? 64 : (titleLen > 42 ? 74 : (titleLen > 26 ? 86 : 96));
+      const titleSize = Math.round(base * sf);
+      ctx.font = `800 ${titleSize}px ${fontSans}`;
+      ctx.fillStyle = fg;
+      const lines = wrapTextLines(ctx, item.title, W - 320, 3);
+      const totalH = lines.length * titleSize * 1.14;
+      let ty = H * 0.52 - totalH / 2 + titleSize * 0.4;
+      lines.forEach(l => {
+        ctx.fillText(l, W / 2, ty);
+        ty += titleSize * 1.14;
+      });
+
+      // Subtitle
+      if (item.subtitle) {
+        ctx.font = `400 29px ${fontSans}`;
+        ctx.fillStyle = muted;
+        const sLines = wrapTextLines(ctx, item.subtitle, W - 460, 2);
+        let sy = Math.max(ty + 18, H * 0.69);
+        sLines.forEach(l => {
+          ctx.fillText(l, W / 2, sy);
+          sy += 42;
+        });
+      }
+
+      // Bottom centered play badge & info
+      if (state.toggles.playBadge) {
+        drawPlayIcon(ctx, W / 2, H - 154, 30, accent, pal.mode === 'orange' ? '#F5F5F5' : '#141414');
+      }
+      ctx.font = `600 20px ${fontMono}`;
+      ctx.fillStyle = muted;
+      ctx.fillText((item.footer || 'podsy.pro').toUpperCase(), W / 2, H - 92);
+
+      if (state.toggles.progress) {
+        drawProgressBar(ctx, W - 112, H - 56, item.progress, rgba(fg, 0.12), accent, 8);
+        // align properly inside frame
+        ctx.save();
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, H - 64, 56, 20);
+        ctx.restore();
+      }
+    }
+
+    // UI Rendering
+    function renderMain() {
+      const item = getEffectiveItem(state.activeId);
+      const canvas = document.getElementById('previewCanvas');
+      renderCover(canvas, item);
+
+      // Update stage meta
+      document.getElementById('activeItemBadge').textContent = item.kind === 'phase' ? item.number : `DERS ${item.number}`;
+      document.getElementById('activeItemName').textContent = item.title;
+
+      // Update template active styling
+      document.querySelectorAll('.tpl-btn').forEach(btn => {
+        const active = btn.dataset.tpl === state.template;
+        btn.className = `tpl-btn px-3 py-2 rounded-lg border text-left transition ${
+          active
+            ? 'bg-[#ff751f]/12 border-[#ff751f] text-[#f5f5f5]'
+            : 'bg-[#1a1a1a] border-[#2c2c2c] text-[#9e9e9e] hover:border-[#444] hover:text-[#f5f5f5]'
+        }`;
+      });
+
+      // Update theme buttons
+      document.querySelectorAll('.theme-btn').forEach(btn => {
+        const active = btn.dataset.theme === state.theme;
+        btn.className = `theme-btn px-2 py-2 rounded-lg border text-[11px] font-semibold flex flex-col items-center gap-1 transition ${
+          active
+            ? 'bg-[#ff751f]/12 border-[#ff751f] text-[#f5f5f5]'
+            : 'bg-[#141414] border-[#2c2c2c] text-[#9e9e9e] hover:border-[#444]'
+        }`;
+      });
+
+      document.getElementById('swatchTopAccent').style.background = state.accent;
+      document.getElementById('hexReadout').textContent = state.accent.toUpperCase();
+    }
+
+    function syncInputsFromActive() {
+      const item = getEffectiveItem(state.activeId);
+      document.getElementById('inpBadge').value = item.badge || '';
+      document.getElementById('inpNumber').value = item.number || '';
+      document.getElementById('inpTitle').value = item.title || '';
+      document.getElementById('inpSubtitle').value = item.subtitle || '';
+      document.getElementById('inpTopTag').value = item.topTag || '';
+      document.getElementById('inpFooter').value = item.footer || '';
+    }
+
+    function renderPhaseFilterChips() {
+      const chips = [
+        { key: 'all', label: 'Tümü' },
+        { key: 'phases', label: 'Fazlar' },
+        ...PHASES.map(p => ({ key: String(p.phaseNum), label: `F${p.phaseNum}` }))
+      ];
+      const el = document.getElementById('phaseFilterChips');
+      el.innerHTML = chips.map(c => {
+        const active = state.phaseFilter === c.key;
+        return `<button data-pf="${c.key}" class="shrink-0 px-2 py-1 rounded-md text-[10px] font-semibold transition ${
+          active ? 'bg-[#ff751f] text-[#111]' : 'bg-[#121212] border border-[#2a2a2a] text-[#999] hover:text-white'
+        }">${c.label}</button>`;
+      }).join('');
+      el.querySelectorAll('button').forEach(b => {
+        b.addEventListener('click', () => {
+          state.phaseFilter = b.dataset.pf;
+          renderPhaseFilterChips();
+          renderCurriculumList();
+        });
+      });
+    }
+
+    function renderCurriculumList() {
+      const q = (state.search || '').trim().toLowerCase();
+      const filtered = ALL_ITEMS.filter(item => {
+        if (state.phaseFilter === 'phases' && item.kind !== 'phase') return false;
+        if (state.phaseFilter !== 'all' && state.phaseFilter !== 'phases' && String(item.phaseNum) !== state.phaseFilter) return false;
+        if (q) {
+          const hay = `${item.number} ${item.title} ${item.subtitle || ''} ${item.badge || ''}`.toLowerCase();
+          return hay.includes(q);
+        }
+        return true;
+      });
+
+      const el = document.getElementById('curriculumList');
+      if (!filtered.length) {
+        el.innerHTML = `<div class="p-4 text-center text-xs text-[#666]">Sonuç bulunamadı.</div>`;
+        return;
+      }
+
+      el.innerHTML = filtered.map(item => {
+        const active = item.id === state.activeId;
+        const isPhase = item.kind === 'phase';
+        return `
+          <button data-id="${item.id}" class="w-full text-left px-2.5 py-2 rounded-lg border transition flex items-start gap-2.5 ${
+            active
+              ? 'bg-[#ff751f]/12 border-[#ff751f]/70 text-[#f5f5f5]'
+              : 'bg-transparent border-transparent hover:bg-[#232323] text-[#ccc]'
+          }">
+            <span class="shrink-0 font-mono-tech text-[10px] font-bold px-1.5 py-0.5 rounded mt-0.5 ${
+              isPhase
+                ? 'bg-[#ff751f] text-[#111]'
+                : (active ? 'bg-[#ff751f]/25 text-[#ff751f]' : 'bg-[#282828] text-[#9a9a9a]')
+            }">${isPhase ? 'F' + item.phaseNum : item.number}</span>
+            <div class="min-w-0 flex-1">
+              <div class="text-[11px] font-${isPhase ? 'bold' : 'medium'} leading-snug line-clamp-2">${escapeHtml(item.title)}</div>
+              <div class="text-[10px] text-[#777] mt-0.5">${isPhase ? 'Faz Kapağı · Ders ' + item.range : 'Fase ' + item.phaseNum}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      el.querySelectorAll('button').forEach(b => {
+        b.addEventListener('click', () => {
+          state.activeId = b.dataset.id;
+          // Auto-switch to phase-card hint? Keep user's chosen template so consistency is easy
+          syncInputsFromActive();
+          renderCurriculumList();
+          renderMain();
+        });
+      });
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function renderToggles() {
+      const el = document.getElementById('togglesList');
+      el.innerHTML = TOGGLE_DEFS.map(t => `
+        <label class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[#141414] border border-[#262626] cursor-pointer hover:border-[#353535] transition">
+          <span class="text-[11px] text-[#ccc]">${t.label}</span>
+          <div class="relative inline-flex items-center">
+            <input type="checkbox" data-toggle="${t.key}" class="sr-only toggle-checkbox" ${state.toggles[t.key] ? 'checked' : ''} />
+            <div class="w-9 h-5 rounded-full transition-colors ${state.toggles[t.key] ? 'bg-[#ff751f]' : 'bg-[#333]'}"></div>
+            <span class="absolute left-0.5 top-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform ${state.toggles[t.key] ? 'translate-x-4' : ''}"></span>
+          </div>
+        </label>
+      `).join('');
+
+      el.querySelectorAll('input[data-toggle]').forEach(inp => {
+        inp.addEventListener('change', () => {
+          state.toggles[inp.dataset.toggle] = inp.checked;
+          renderToggles();
+          renderMain();
+        });
+      });
+    }
+
+    // Gallery view rendering
+    function renderGalleryFilterChips() {
+      const chips = [
+        { key: 'all', label: 'Tümü (38)' },
+        { key: 'phases', label: 'Faz Kapakları (6)' },
+        ...PHASES.map(p => ({ key: String(p.phaseNum), label: `Fase ${p.phaseNum}` }))
+      ];
+      const el = document.getElementById('galleryFilterChips');
+      el.innerHTML = chips.map(c => {
+        const active = state.galleryFilter === c.key;
+        return `<button data-gf="${c.key}" class="px-2.5 py-1 rounded-md text-xs font-semibold transition ${
+          active ? 'bg-[#ff751f] text-[#111]' : 'bg-[#1c1c1c] border border-[#2c2c2c] text-[#aaa] hover:text-white'
+        }">${c.label}</button>`;
+      }).join('');
+      el.querySelectorAll('button').forEach(b => {
+        b.addEventListener('click', () => {
+          state.galleryFilter = b.dataset.gf;
+          renderGalleryFilterChips();
+          renderGallery();
+        });
+      });
+    }
+
+    function renderGallery() {
+      const items = ALL_ITEMS.filter(item => {
+        if (state.galleryFilter === 'phases') return item.kind === 'phase';
+        if (state.galleryFilter !== 'all') return String(item.phaseNum) === state.galleryFilter;
+        return true;
+      });
+      const grid = document.getElementById('galleryGrid');
+      grid.innerHTML = items.map(item => `
+        <div class="group rounded-xl overflow-hidden bg-[#1b1b1b] border border-[#2c2c2c] hover:border-[#ff751f]/70 transition flex flex-col">
+          <div class="relative w-full bg-[#212121] cursor-pointer" style="aspect-ratio:16/9" data-open="${item.id}">
+            <canvas id="gal-${item.id}" width="480" height="270" class="w-full h-full block"></canvas>
+          </div>
+          <div class="px-3 py-2 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-mono-tech text-[10px] text-[#ff751f] font-bold">${item.kind === 'phase' ? item.number : 'DERS ' + item.number}</div>
+              <div class="text-[11px] font-medium text-[#e5e5e5] truncate">${escapeHtml(item.title)}</div>
+            </div>
+            <button data-dl="${item.id}" title="1920×1080 PNG İndir" class="shrink-0 p-1.5 rounded-lg bg-[#252525] hover:bg-[#ff751f] text-[#ccc] hover:text-[#111] transition">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      // Draw thumbnails efficiently via one offscreen 1920x1080 buffer scaled down cleanly
+      const off = document.createElement('canvas');
+      off.width = 1920;
+      off.height = 1080;
+      items.forEach(item => {
+        const eff = getEffectiveItem(item.id);
+        renderCover(off, eff, { template: item.kind === 'phase' && state.template === 'dark-hero' ? 'phase-card' : state.template });
+        const thumb = document.getElementById('gal-' + item.id);
+        if (thumb) {
+          const tctx = thumb.getContext('2d');
+          tctx.drawImage(off, 0, 0, thumb.width, thumb.height);
+        }
+      });
+
+      grid.querySelectorAll('[data-open]').forEach(el => {
+        el.addEventListener('click', () => {
+          state.activeId = el.dataset.open;
+          setView('editor');
+          syncInputsFromActive();
+          renderCurriculumList();
+          renderMain();
+        });
+      });
+
+      grid.querySelectorAll('[data-dl]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const eff = getEffectiveItem(btn.dataset.dl);
+          const c = document.createElement('canvas');
+          renderCover(c, eff, { template: eff.kind === 'phase' && state.template === 'dark-hero' ? 'phase-card' : state.template });
+          downloadCanvas(c, getFilename(eff, 'png'), 'image/png');
+          showToast(`${eff.kind === 'phase' ? eff.number : 'Ders ' + eff.number} indirildi (1920×1080)`);
+        });
+      });
+    }
+
+    function getFilename(item, ext) {
+      const slug = (item.title || '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '')
+        .slice(0, 38);
+      if (item.kind === 'phase') return `podsy-pro-fase-${item.phaseNum}-${slug}.${ext}`;
+      return `podsy-pro-ders-${item.number}-${slug}.${ext}`;
+    }
+
+    function downloadCanvas(canvas, filename, mime = 'image/png', quality = 0.94) {
+      const link = document.createElement('a');
+      link.download = filename;
+      link.href = canvas.toDataURL(mime, quality);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function setView(mode) {
+      state.view = mode;
+      const isEd = mode === 'editor';
+      document.getElementById('editorView').classList.toggle('hidden', !isEd);
+      document.getElementById('galleryView').classList.toggle('hidden', isEd);
+      document.getElementById('btnViewEditor').className = `px-3 py-1.5 text-xs font-semibold rounded-md transition ${isEd ? 'bg-[#2a2a2a] text-[#f5f5f5]' : 'text-[#9a9a9a] hover:text-[#f5f5f5]'}`;
+      document.getElementById('btnViewGallery').className = `px-3 py-1.5 text-xs font-semibold rounded-md transition ${!isEd ? 'bg-[#2a2a2a] text-[#f5f5f5]' : 'text-[#9a9a9a] hover:text-[#f5f5f5]'}`;
+      if (!isEd) {
+        renderGalleryFilterChips();
+        renderGallery();
+      }
+    }
+
+    // Batch ZIP export
+    async function runBatchExport() {
+      if (typeof JSZip === 'undefined') {
+        showToast('ZIP kütüphanesi yüklenemedi. Lütfen tekil indirme kullanın.');
+        return;
+      }
+      const scope = document.querySelector('input[name="batchScope"]:checked').value;
+      const targets = ALL_ITEMS.filter(item => {
+        if (scope === 'lessons') return item.kind === 'lesson';
+        if (scope === 'phases') return item.kind === 'phase';
+        return true;
+      });
+
+      const wrap = document.getElementById('batchProgressWrap');
+      const bar = document.getElementById('batchBar');
+      const txt = document.getElementById('batchStatusText');
+      const pct = document.getElementById('batchPercent');
+      const btn = document.getElementById('btnStartBatch');
+      wrap.classList.remove('hidden');
+      btn.disabled = true;
+
+      const zip = new JSZip();
+      const folder = zip.folder('podsy-pro-academy-covers-1920x1080');
+      const off = document.createElement('canvas');
+      off.width = 1920;
+      off.height = 1080;
+
+      for (let i = 0; i < targets.length; i++) {
+        const eff = getEffectiveItem(targets[i].id);
+        const tpl = (eff.kind === 'phase' && scope === 'phases') ? 'phase-card' : state.template;
+        renderCover(off, eff, { template: tpl });
+        const blob = await new Promise(res => off.toBlob(res, 'image/png'));
+        folder.file(getFilename(eff, 'png'), blob);
+        const p = Math.round(((i + 1) / targets.length) * 100);
+        bar.style.width = p + '%';
+        pct.textContent = p + '%';
+        txt.textContent = `Oluşturuluyor: ${i + 1} / ${targets.length}`;
+        await new Promise(r => setTimeout(r, 12));
+      }
+
+      txt.textContent = 'ZIP paketleniyor...';
+      const zipBlob = await zip.generateAsync({ type: 'blob' });
+      const url = URL.createObjectURL(zipBlob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `podsy-pro-academy-covers-${scope}-1920x1080.zip`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+
+      btn.disabled = false;
+      wrap.classList.add('hidden');
+      bar.style.width = '0%';
+      document.getElementById('batchModal').classList.add('hidden');
+      showToast(`${targets.length} kapak ZIP olarak indirildi!`);
+    }
+
+    // Event bindings
+    function initEvents() {
+      document.getElementById('btnViewEditor').addEventListener('click', () => setView('editor'));
+      document.getElementById('btnViewGallery').addEventListener('click', () => setView('gallery'));
+
+      document.getElementById('searchInput').addEventListener('input', (e) => {
+        state.search = e.target.value;
+        renderCurriculumList();
+      });
+
+      document.querySelectorAll('.tpl-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.template = btn.dataset.tpl;
+          if (state.template === 'light-editorial') state.theme = 'light';
+          if (state.template === 'dark-hero') state.theme = 'dark';
+          renderMain();
+        });
+      });
+
+      document.querySelectorAll('.theme-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.theme = btn.dataset.theme;
+          renderMain();
+        });
+      });
+
+      document.querySelectorAll('.accent-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          state.accent = chip.dataset.accent;
+          document.getElementById('accentPicker').value = state.accent;
+          document.querySelectorAll('.accent-chip').forEach(c => c.classList.toggle('border-white/60', c === chip));
+          document.querySelectorAll('.accent-chip').forEach(c => c.classList.toggle('border-transparent', c !== chip));
+          renderMain();
+        });
+      });
+
+      document.getElementById('accentPicker').addEventListener('input', (e) => {
+        state.accent = e.target.value;
+        renderMain();
+      });
+
+      // Live text edits
+      const bindField = (id, key) => {
+        document.getElementById(id).addEventListener('input', (e) => {
+          setOverride(key, e.target.value);
+        });
+      };
+      bindField('inpBadge', 'badge');
+      bindField('inpNumber', 'number');
+      bindField('inpTitle', 'title');
+      bindField('inpSubtitle', 'subtitle');
+      bindField('inpTopTag', 'topTag');
+      bindField('inpFooter', 'footer');
+
+      document.getElementById('inpFontScale').addEventListener('input', (e) => {
+        state.fontScale = Number(e.target.value);
+        document.getElementById('fontSizeVal').textContent = state.fontScale === 100 ? 'Otomatik' : `${state.fontScale}%`;
+        renderMain();
+      });
+
+      document.getElementById('btnPrev').addEventListener('click', () => {
+        const idx = ALL_ITEMS.findIndex(x => x.id === state.activeId);
+        state.activeId = ALL_ITEMS[(idx - 1 + ALL_ITEMS.length) % ALL_ITEMS.length].id;
+        syncInputsFromActive();
+        renderCurriculumList();
+        renderMain();
+      });
+
+      document.getElementById('btnNext').addEventListener('click', () => {
+        const idx = ALL_ITEMS.findIndex(x => x.id === state.activeId);
+        state.activeId = ALL_ITEMS[(idx + 1) % ALL_ITEMS.length].id;
+        syncInputsFromActive();
+        renderCurriculumList();
+        renderMain();
+      });
+
+      document.getElementById('btnDownloadPNG').addEventListener('click', () => {
+        const item = getEffectiveItem(state.activeId);
+        downloadCanvas(document.getElementById('previewCanvas'), getFilename(item, 'png'), 'image/png');
+        showToast('PNG indirildi (1920×1080)');
+      });
+
+      document.getElementById('btnDownloadJPG').addEventListener('click', () => {
+        const item = getEffectiveItem(state.activeId);
+        downloadCanvas(document.getElementById('previewCanvas'), getFilename(item, 'jpg'), 'image/jpeg', 0.94);
+        showToast('JPG indirildi (1920×1080)');
+      });
+
+      document.getElementById('btnCopyImg').addEventListener('click', async () => {
+        const canvas = document.getElementById('previewCanvas');
+        try {
+          const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+          showToast('1920×1080 kapak panoya kopyalandı!');
+        } catch (err) {
+          showToast('Tarayıcı kopyalamaya izin vermedi. PNG İndir kullanabilirsiniz.');
+        }
+      });
+
+      document.getElementById('btnResetItem').addEventListener('click', () => {
+        delete state.overrides[state.activeId];
+        state.fontScale = 100;
+        document.getElementById('inpFontScale').value = 100;
+        document.getElementById('fontSizeVal').textContent = 'Otomatik';
+        syncInputsFromActive();
+        renderMain();
+        showToast('Varsayılan metinler geri yüklendi');
+      });
+
+      // Custom bg upload
+      document.getElementById('bgFileInput').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            state.customBgImg = img;
+            document.getElementById('bgControls').classList.remove('hidden');
+            renderMain();
+            showToast('Arka plan görseli eklendi');
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById('inpBgOpacity').addEventListener('input', (e) => {
+        state.customBgOpacity = Number(e.target.value);
+        document.getElementById('bgOpacityVal').textContent = `${state.customBgOpacity}%`;
+        renderMain();
+      });
+
+      document.getElementById('btnClearBg').addEventListener('click', () => {
+        state.customBgImg = null;
+        document.getElementById('bgFileInput').value = '';
+        document.getElementById('bgControls').classList.add('hidden');
+        renderMain();
+      });
+
+      // Batch modal
+      document.getElementById('btnOpenBatch').addEventListener('click', () => document.getElementById('batchModal').classList.remove('hidden'));
+      document.getElementById('btnCloseBatch').addEventListener('click', () => document.getElementById('batchModal').classList.add('hidden'));
+      document.getElementById('btnCancelBatch').addEventListener('click', () => document.getElementById('batchModal').classList.add('hidden'));
+      document.getElementById('btnStartBatch').addEventListener('click', runBatchExport);
+    }
+
+    // Boot
+    function onLogoLoaded() {
+      logosReady++;
+      renderMain();
+      if (state.view === 'gallery') renderGallery();
+    }
+
+    logoDarkImg.onload = onLogoLoaded;
+    logoLightImg.onload = onLogoLoaded;
+    logoDarkImg.src = LOGO_ON_DARK_SRC;
+    logoLightImg.src = LOGO_ON_LIGHT_SRC;
+    document.getElementById('headerLogo').src = LOGO_ON_DARK_SRC;
+
+    initEvents();
+    renderPhaseFilterChips();
+    renderCurriculumList();
+    renderToggles();
+    syncInputsFromActive();
+    renderMain();
+
+    setTimeout(() => { renderMain(); }, 60);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        renderMain();
+        if (state.view === 'gallery') renderGallery();
+      });
+    }
+  </script>
+</body>
+</html>
