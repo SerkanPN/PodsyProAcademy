@@ -14,8 +14,9 @@ export async function generateMetadata({
   const { code } = await params;
   const normalized = decodeURIComponent(code || '').trim().toUpperCase().slice(0, 64);
   return {
-    title: `Certificate Verification ${normalized} | Podsy Pro`,
-    description: 'Official Podsy Pro Digital Art Academy participation certificate verification record.',
+    title: `Certificate Verification ${normalized} | Digital Art House - Podsy Pro Academy`,
+    description:
+      'Official Digital Art House - Podsy Pro Academy participation certificate verification record.',
     robots: {
       index: false,
       follow: false,
@@ -45,19 +46,18 @@ export default async function VerifyCertificatePage({
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-[#0E0E10] px-4 py-16 text-neutral-100">
       <div className="w-full max-w-xl rounded-3xl border border-white/10 bg-[#151518] p-8 shadow-2xl sm:p-10">
-        <div className="flex items-center justify-between border-b border-white/10 pb-5">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F1641E] text-sm font-extrabold text-white">
-              P
-            </span>
-            <div>
-              <p className="font-display text-sm font-bold text-white">Podsy Pro</p>
-              <p className="text-[11px] text-neutral-400">
-                Digital Art House - Podsy Pro Academy
-              </p>
-            </div>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-5">
+          <div className="flex flex-col gap-1">
+            <img
+              src="/brand/logo-dark.svg"
+              alt="Digital Art House - Podsy Pro Academy"
+              className="h-8 w-auto object-contain object-left"
+            />
+            <p className="text-[11px] font-medium tracking-wide text-neutral-400">
+              Digital Art House — Podsy Pro Academy
+            </p>
           </div>
-          <Award className="h-6 w-6 text-[#F1641E]" />
+          <Award className="h-6 w-6 text-[#D6B260]" />
         </div>
 
         <div className="mt-7 text-center">
@@ -128,10 +128,14 @@ export default async function VerifyCertificatePage({
                     })}
                   </dd>
                 </div>
-                <div className="sm:col-span-2">
-                  <dt className="text-neutral-500">Issued By / Düzenleyen</dt>
+                <div>
+                  <dt className="text-neutral-500">Certifying Authority / Onay Mercii</dt>
+                  <dd className="mt-1 font-semibold text-white">Digital Art House</dd>
+                </div>
+                <div>
+                  <dt className="text-neutral-500">Academy / Akademi</dt>
                   <dd className="mt-1 font-semibold text-white">
-                    Digital Art House - Podsy Pro Academy
+                    Digital Art House — Podsy Pro Academy
                   </dd>
                 </div>
               </dl>
