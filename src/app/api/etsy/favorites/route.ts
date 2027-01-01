@@ -12,6 +12,38 @@ const FavoriteSchema = z.object({
   metadata_json: z.record(z.unknown()).optional().default({}),
 });
 
+export async function GET() {
+  const supabase = await createClient();
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
+
+  if (authError || !user) {
+    return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
+  }
+
+  const admin = createAdminClient();
+  const { data, error } = await admin
+    .from('etsy_favorites')
+    .select('id, item_type, item_key, title, metadata_json, created_at')
+    .eq('user_id', user.id)
+    .order('created_at', { ascending: false })
+    .limit(200);
+
+  if (error) {
+    if (isMissingTableError(error.code, error.message)) {
+      return NextResponse.json({ ok: true, favorites: [] });
+    }
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
+
+  return NextResponse.json(
+    { ok: true, favorites: data || [] },
+    { headers: { 'Cache-Control': 'no-store' } }
+  );
+}
+
 export async function POST(request: NextRequest) {
   const supabase = await createClient();
   const {

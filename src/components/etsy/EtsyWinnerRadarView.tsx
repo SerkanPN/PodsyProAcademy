@@ -45,6 +45,18 @@ const COPY_BY_LOCALE = {
       tags: 'Keşfedilen Alt-Nişler',
     },
     onlyYoung: 'Yalnızca Genç Kazananlar (<= 90 gün)',
+    ageAll: 'Ürün Yaşı: Tümü',
+    age30: '≤ 30 gün',
+    age90: '≤ 90 gün (Genç)',
+    age180: '≤ 6 ay',
+    age365: '≤ 1 yıl',
+    ageOld: '> 1 yıl',
+    sortVelocity: 'Hız Skoru (Varsayılan)',
+    sortNewest: 'En Yeni İlanlar',
+    sortOldest: 'En Eski İlanlar',
+    sortViews: 'En Çok Görüntülenme',
+    sortFavs: 'En Çok Favori',
+    ageDayUnit: 'g',
     empty: 'Henüz radar sinyali birikmedi. Günlük otomatik analizler çalıştıkça yükselen ürünler ve fırsatlar burada listelenecek.',
     cloneAiBtn: 'PodsyPro AI Klonla',
     studioBtn: 'Stüdyoya Aktar',
@@ -76,6 +88,18 @@ const COPY_BY_LOCALE = {
       tags: 'Discovered Sub-Niches',
     },
     onlyYoung: 'Young Winners Only (<= 90 days)',
+    ageAll: 'Listing Age: All',
+    age30: '≤ 30 days',
+    age90: '≤ 90 days (Young)',
+    age180: '≤ 6 months',
+    age365: '≤ 1 year',
+    ageOld: '> 1 year',
+    sortVelocity: 'Velocity Score',
+    sortNewest: 'Newest Listings',
+    sortOldest: 'Oldest Listings',
+    sortViews: 'Most Views',
+    sortFavs: 'Most Favorites',
+    ageDayUnit: 'd',
     empty: 'No radar signals collected yet. As daily tracking accumulates snapshots, rising listings and opportunities will appear here.',
     cloneAiBtn: 'Clone in PodsyPro AI',
     studioBtn: 'Send to Studio',
@@ -107,6 +131,18 @@ const COPY_BY_LOCALE = {
       tags: 'Sub-Niche Ditemukan',
     },
     onlyYoung: 'Hanya Produk Baru (<= 90 hari)',
+    ageAll: 'Usia Produk: Semua',
+    age30: '≤ 30 hari',
+    age90: '≤ 90 hari (Baru)',
+    age180: '≤ 6 bulan',
+    age365: '≤ 1 tahun',
+    ageOld: '> 1 tahun',
+    sortVelocity: 'Skor Laju',
+    sortNewest: 'Produk Terbaru',
+    sortOldest: 'Produk Terlama',
+    sortViews: 'Tayangan Tertinggi',
+    sortFavs: 'Favorit Tertinggi',
+    ageDayUnit: 'h',
     empty: 'Belum ada sinyal radar. Seiring pelacakan harian berjalan, produk pemenang dan peluang akan muncul di sini.',
     cloneAiBtn: 'Kloning PodsyPro AI',
     studioBtn: 'Kirim ke Studio',
@@ -128,6 +164,8 @@ const COPY_BY_LOCALE = {
 } as const;
 
 type RadarTab = 'winners' | 'opportunities' | 'shops' | 'tags';
+type RadarAgeFilter = 'all' | '30' | '90' | '180' | '365' | '365+';
+type RadarSort = 'velocity' | 'newest' | 'oldest' | 'views' | 'favs';
 
 function safeExternalUrl(raw?: string | null): string | null {
   if (!raw) return null;
@@ -148,7 +186,8 @@ export function EtsyWinnerRadarView({
 }: EtsyWinnerRadarViewProps) {
   const t = COPY_BY_LOCALE[locale];
   const [subTab, setSubTab] = useState<RadarTab>('winners');
-  const [onlyYoung, setOnlyYoung] = useState(false);
+  const [ageFilter, setAgeFilter] = useState<RadarAgeFilter>('all');
+  const [radarSort, setRadarSort] = useState<RadarSort>('velocity');
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState<MemberRadarPayload | null>(null);
 
@@ -169,9 +208,34 @@ export function EtsyWinnerRadarView({
     void loadRadar();
   }, [loadRadar]);
 
-  const listingSource: WinnerListingInsight[] = onlyYoung
-    ? data?.youngWinners || []
-    : data?.risingListings || [];
+  const baseListings: WinnerListingInsight[] =
+    ageFilter === '90' && (data?.youngWinners?.length || 0) > 0
+      ? data?.youngWinners || []
+      : data?.risingListings || [];
+
+  const listingSource: WinnerListingInsight[] = [...baseListings]
+    .filter((item) => {
+      if (ageFilter === 'all') return true;
+      const age = item.listing_age_days;
+      if (typeof age !== 'number') return false;
+      if (ageFilter === '365+') return age > 365;
+      return age <= Number(ageFilter);
+    })
+    .sort((a, b) => {
+      if (radarSort === 'newest') {
+        const ageA = a.listing_age_days ?? Number.MAX_SAFE_INTEGER;
+        const ageB = b.listing_age_days ?? Number.MAX_SAFE_INTEGER;
+        return ageA - ageB;
+      }
+      if (radarSort === 'oldest') {
+        const ageA = a.listing_age_days ?? -1;
+        const ageB = b.listing_age_days ?? -1;
+        return ageB - ageA;
+      }
+      if (radarSort === 'views') return b.views - a.views;
+      if (radarSort === 'favs') return b.num_favorers - a.num_favorers;
+      return b.velocity_score - a.velocity_score;
+    });
 
   const tierBadgeClass = (tier: string) => {
     if (tier === 'golden') {
@@ -239,15 +303,31 @@ export function EtsyWinnerRadarView({
         </div>
 
         {subTab === 'winners' && (
-          <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-neutral-600 dark:text-neutral-300">
-            <input
-              type="checkbox"
-              checked={onlyYoung}
-              onChange={(e) => setOnlyYoung(e.target.checked)}
-              className="h-4 w-4 rounded border-neutral-300 accent-[#F1641E]"
-            />
-            <span>{t.onlyYoung}</span>
-          </label>
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              value={ageFilter}
+              onChange={(e) => setAgeFilter(e.target.value as RadarAgeFilter)}
+              className="rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-xs font-medium text-[#212121] dark:border-white/10 dark:bg-[#151518] dark:text-white"
+            >
+              <option value="all">{t.ageAll}</option>
+              <option value="30">{t.age30}</option>
+              <option value="90">{t.age90}</option>
+              <option value="180">{t.age180}</option>
+              <option value="365">{t.age365}</option>
+              <option value="365+">{t.ageOld}</option>
+            </select>
+            <select
+              value={radarSort}
+              onChange={(e) => setRadarSort(e.target.value as RadarSort)}
+              className="rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-xs font-medium text-[#212121] dark:border-white/10 dark:bg-[#151518] dark:text-white"
+            >
+              <option value="velocity">{t.sortVelocity}</option>
+              <option value="newest">{t.sortNewest}</option>
+              <option value="oldest">{t.sortOldest}</option>
+              <option value="views">{t.sortViews}</option>
+              <option value="favs">{t.sortFavs}</option>
+            </select>
+          </div>
         )}
       </div>
 
@@ -289,13 +369,17 @@ export function EtsyWinnerRadarView({
                             )}
                             <div className="min-w-0 flex-1">
                               <div className="flex flex-wrap items-center gap-1.5">
-                                {item.is_young_winner && (
+                                {item.is_young_winner ? (
                                   <span className="inline-flex items-center gap-1 rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
                                     <Flame className="h-2.5 w-2.5" />
                                     {t.youngBadge}
-                                    {item.listing_age_days !== null ? ` (${item.listing_age_days}g)` : ''}
+                                    {item.listing_age_days !== null ? ` (${item.listing_age_days}${t.ageDayUnit})` : ''}
                                   </span>
-                                )}
+                                ) : item.listing_age_days !== null ? (
+                                  <span className="inline-flex items-center rounded bg-neutral-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-neutral-600 dark:bg-white/10 dark:text-neutral-300">
+                                    {item.listing_age_days}{t.ageDayUnit}
+                                  </span>
+                                ) : null}
                                 {item.source_keyword && (
                                   <span className="truncate rounded bg-neutral-100 px-1.5 py-0.5 text-[10px] font-medium text-neutral-600 dark:bg-white/10 dark:text-neutral-300">
                                     {item.source_keyword}

@@ -19,6 +19,7 @@ interface EtsyHeaderProps {
   onOpenMobileMenu: () => void;
   onSubmitSearch: (query: string) => void;
   onNavigateView: (view: EtsyViewKey) => void;
+  onLocaleChange?: (nextLocale: EtsyCopyLocale) => void;
 }
 
 export function EtsyHeader({
@@ -30,6 +31,7 @@ export function EtsyHeader({
   onOpenMobileMenu,
   onSubmitSearch,
   onNavigateView,
+  onLocaleChange,
 }: EtsyHeaderProps) {
   const c = ETSY_COPY[locale];
   const uc = UNIFIED_COPY[locale];
@@ -91,7 +93,11 @@ export function EtsyHeader({
 
         {/* Right: Language, Theme, Shop Connect, Favorites, Sign Out */}
         <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
-          <LanguageSwitcher currentLocale={locale} mode="marketing" />
+          <LanguageSwitcher
+            currentLocale={locale}
+            mode="marketing"
+            onLocaleChange={onLocaleChange}
+          />
           <ThemeToggle />
 
           {isConnected ? (

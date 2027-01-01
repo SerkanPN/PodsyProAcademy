@@ -167,7 +167,7 @@ export function EtsyProfitCalculator({
               step="0.01"
               value={salePrice}
               onChange={(e) => setSalePrice(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-neutral-200 bg-[#F5F5F5] px-3.5 py-2.5 font-mono text-sm font-semibold text-[#212121] tabular-nums focus:border-[#F1641E] focus:bg-white focus:outline-none dark:border-white/10 dark:bg-white/[0.04] dark:text-white"
+              className="mt-1.5 w-full rounded-xl border border-neutral-200 bg-[#F5F5F5] px-3.5 py-2.5 font-mono text-sm font-semibold text-[#212121] tabular-nums focus:border-[#F1641E] focus:bg-white focus:outline-none dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:focus:bg-[#1A1A1E]"
             />
           </div>
 
@@ -181,7 +181,7 @@ export function EtsyProfitCalculator({
               step="0.01"
               value={shippingCharged}
               onChange={(e) => setShippingCharged(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-neutral-200 bg-[#F5F5F5] px-3.5 py-2.5 font-mono text-sm font-semibold text-[#212121] tabular-nums focus:border-[#F1641E] focus:bg-white focus:outline-none dark:border-white/10 dark:bg-white/[0.04] dark:text-white"
+              className="mt-1.5 w-full rounded-xl border border-neutral-200 bg-[#F5F5F5] px-3.5 py-2.5 font-mono text-sm font-semibold text-[#212121] tabular-nums focus:border-[#F1641E] focus:bg-white focus:outline-none dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:focus:bg-[#1A1A1E]"
             />
           </div>
 
@@ -195,7 +195,7 @@ export function EtsyProfitCalculator({
               step="0.01"
               value={productCost}
               onChange={(e) => setProductCost(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-neutral-200 bg-[#F5F5F5] px-3.5 py-2.5 font-mono text-sm font-semibold text-[#212121] tabular-nums focus:border-[#F1641E] focus:bg-white focus:outline-none dark:border-white/10 dark:bg-white/[0.04] dark:text-white"
+              className="mt-1.5 w-full rounded-xl border border-neutral-200 bg-[#F5F5F5] px-3.5 py-2.5 font-mono text-sm font-semibold text-[#212121] tabular-nums focus:border-[#F1641E] focus:bg-white focus:outline-none dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:focus:bg-[#1A1A1E]"
             />
           </div>
 
@@ -209,7 +209,7 @@ export function EtsyProfitCalculator({
               step="0.01"
               value={shippingCost}
               onChange={(e) => setShippingCost(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-neutral-200 bg-[#F5F5F5] px-3.5 py-2.5 font-mono text-sm font-semibold text-[#212121] tabular-nums focus:border-[#F1641E] focus:bg-white focus:outline-none dark:border-white/10 dark:bg-white/[0.04] dark:text-white"
+              className="mt-1.5 w-full rounded-xl border border-neutral-200 bg-[#F5F5F5] px-3.5 py-2.5 font-mono text-sm font-semibold text-[#212121] tabular-nums focus:border-[#F1641E] focus:bg-white focus:outline-none dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:focus:bg-[#1A1A1E]"
             />
           </div>
         </div>

@@ -9,11 +9,13 @@ import { LOCALE_COOKIE_NAME, LOCALE_OPTIONS } from '@/lib/i18n/locale';
 interface LanguageSwitcherProps {
   currentLocale: AppLocale;
   mode?: 'app' | 'marketing';
+  onLocaleChange?: (nextLocale: AppLocale) => void;
 }
 
 export function LanguageSwitcher({
   currentLocale,
   mode = 'app',
+  onLocaleChange,
 }: LanguageSwitcherProps) {
   const [open, setOpen] = useState(false);
   const [activeLocale, setActiveLocale] = useState<AppLocale>(currentLocale);
@@ -68,14 +70,37 @@ export function LanguageSwitcher({
       setSaving(false);
     }
 
+    const currentPathname =
+      typeof window !== 'undefined' && window.location.pathname
+        ? window.location.pathname
+        : pathname;
+    const search = typeof window !== 'undefined' ? window.location.search : '';
+    const hash = typeof window !== 'undefined' ? window.location.hash : '';
+
+    if (onLocaleChange) {
+      if (typeof window !== 'undefined') {
+        const stripped = currentPathname.replace(/^\/(tr|id)(?=\/|$)/, '') || '/';
+        const nextPath =
+          nextLocale === 'en'
+            ? stripped
+            : `/${nextLocale}${stripped === '/' ? '' : stripped}`;
+        try {
+          window.history.replaceState(null, '', `${nextPath}${search}${hash}`);
+        } catch {
+          // Ignore History API restriction if any
+        }
+      }
+      onLocaleChange(nextLocale);
+      return;
+    }
+
     if (mode === 'marketing') {
-      const stripped = pathname.replace(/^\/(tr|id)(?=\/|$)/, '') || '/';
+      const stripped = currentPathname.replace(/^\/(tr|id)(?=\/|$)/, '') || '/';
       const nextPath =
         nextLocale === 'en'
           ? stripped
           : `/${nextLocale}${stripped === '/' ? '' : stripped}`;
-      const search = typeof window !== 'undefined' ? window.location.search : '';
-      window.location.assign(`${nextPath}${search}`);
+      window.location.assign(`${nextPath}${search}${hash}`);
       return;
     }
 

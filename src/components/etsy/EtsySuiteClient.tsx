@@ -6,6 +6,7 @@ import {
   ArrowRight,
   Bookmark,
   Check,
+  Clock,
   Copy,
   Download,
   ExternalLink,
@@ -112,15 +113,39 @@ export function EtsySuiteClient({
   initialCloneListingId = null,
   initialNiche = null,
 }: EtsySuiteClientProps) {
-  const c = ETSY_COPY[locale];
-  const uc = UNIFIED_COPY[locale];
-  const intlLocale = getIntlLocale(locale);
+  const [uiLocale, setUiLocale] = useState<EtsyCopyLocale>(locale);
+  useEffect(() => {
+    setUiLocale(locale);
+  }, [locale]);
+
+  const c = ETSY_COPY[uiLocale];
+  const uc = UNIFIED_COPY[uiLocale];
+  const intlLocale = getIntlLocale(uiLocale);
 
   const [workspace, setWorkspace] = useState<EtsySuiteWorkspaceData>(initialWorkspace);
   const [activeView, setActiveViewState] = useState<EtsyViewKey>(initialView);
   const [viewHistory, setViewHistory] = useState<EtsyViewKey[]>([]);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mockupSubTab, setMockupSubTab] = useState<'composer' | 'ai'>('composer');
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      const url = new URL(window.location.href);
+      if (activeView === 'dashboard') {
+        url.searchParams.delete('view');
+      } else {
+        url.searchParams.set('view', activeView);
+      }
+      const nextUrl = `${url.pathname}${url.search}${url.hash}`;
+      const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+      if (nextUrl !== currentUrl) {
+        window.history.replaceState(null, '', nextUrl);
+      }
+    } catch {
+      // Ignore History API restrictions
+    }
+  }, [activeView]);
 
   function setActiveView(next: EtsyViewKey) {
     setActiveViewState((curr) => {
@@ -178,9 +203,9 @@ export function EtsySuiteClient({
           merged.title.trim() ||
           merged.niche.trim() ||
           merged.selectedToolSlug ||
-          (locale === 'tr'
+          (uiLocale === 'tr'
             ? 'Adsız Tasarım'
-            : locale === 'id'
+            : uiLocale === 'id'
               ? 'Desain Tanpa Judul'
               : 'Untitled Design'),
         niche: merged.niche.trim() || null,
@@ -223,11 +248,11 @@ export function EtsySuiteClient({
           setStatusMessage({
             tone: 'success',
             text:
-              locale === 'tr'
+              uiLocale === 'tr'
                 ? isUpdate
                   ? 'Tasarımınız güncellendi.'
                   : 'Tasarımınız hesabınıza kaydedildi.'
-                : locale === 'id'
+                : uiLocale === 'id'
                   ? 'Desain berhasil disimpan.'
                   : isUpdate
                     ? 'Saved design updated.'
@@ -239,9 +264,9 @@ export function EtsySuiteClient({
           tone: 'error',
           text:
             json.error ||
-            (locale === 'tr'
+            (uiLocale === 'tr'
               ? 'Tasarım kaydedilemedi.'
-              : locale === 'id'
+              : uiLocale === 'id'
                 ? 'Tidak dapat menyimpan desain.'
                 : 'Could not save design.'),
         });
@@ -251,9 +276,9 @@ export function EtsySuiteClient({
         setStatusMessage({
           tone: 'error',
           text:
-            locale === 'tr'
+            uiLocale === 'tr'
               ? 'Tasarım kaydedilemedi.'
-              : locale === 'id'
+              : uiLocale === 'id'
                 ? 'Tidak dapat menyimpan desain.'
                 : 'Could not save design.',
         });
@@ -336,8 +361,23 @@ export function EtsySuiteClient({
   const [productType, setProductType] = useState<'all' | 'digital' | 'physical'>('all');
   const [minPrice, setMinPrice] = useState('');
   const [maxPrice, setMaxPrice] = useState('');
+  const [listingAgeFilter, setListingAgeFilter] = useState<
+    'all' | '7' | '30' | '90' | '180' | '365' | '365+'
+  >('all');
+  const [shopAgeFilter, setShopAgeFilter] = useState<
+    'all' | '90' | '180' | '365' | '730' | '730+'
+  >('all');
   const [sortBy, setSortBy] = useState<
-    'relevant' | 'views' | 'favorites' | 'fav_rate' | 'price_asc' | 'price_desc' | 'newest'
+    | 'relevant'
+    | 'views'
+    | 'favorites'
+    | 'fav_rate'
+    | 'price_asc'
+    | 'price_desc'
+    | 'newest'
+    | 'oldest'
+    | 'newest_shop'
+    | 'oldest_shop'
   >('relevant');
   const [searching, setSearching] = useState(false);
   const [searchError, setSearchError] = useState<string | null>(null);
@@ -354,8 +394,18 @@ export function EtsySuiteClient({
   const [shopResult, setShopResult] = useState<EtsySearchShop | null>(null);
   const [shopListings, setShopListings] = useState<EtsySearchListing[]>([]);
   const [shopFilterType, setShopFilterType] = useState<'all' | 'digital' | 'physical'>('all');
+  const [shopListingAgeFilter, setShopListingAgeFilter] = useState<
+    'all' | '7' | '30' | '90' | '180' | '365' | '365+'
+  >('all');
   const [shopSortBy, setShopSortBy] = useState<
-    'relevant' | 'views' | 'favorites' | 'fav_rate' | 'price_asc' | 'price_desc' | 'newest'
+    | 'relevant'
+    | 'views'
+    | 'favorites'
+    | 'fav_rate'
+    | 'price_asc'
+    | 'price_desc'
+    | 'newest'
+    | 'oldest'
   >('relevant');
   const [shopSearching, setShopSearching] = useState(false);
   const [shopError, setShopError] = useState<string | null>(null);
@@ -370,6 +420,8 @@ export function EtsySuiteClient({
 
   // Favorites Folder Tab State
   const [favFolderTab, setFavFolderTab] = useState<'keyword' | 'listing' | 'shop'>('keyword');
+  const [favoritesLoading, setFavoritesLoading] = useState(false);
+  const [openingFavId, setOpeningFavId] = useState<string | null>(null);
 
   // AI Studio State
   const [aiPrompt, setAiPrompt] = useState('');
@@ -396,7 +448,7 @@ export function EtsySuiteClient({
   const fmtInt = (n: number) =>
     new Intl.NumberFormat(intlLocale, { maximumFractionDigits: 0 }).format(n);
   const fmtMoney = (usd: number) =>
-    formatMoneyFromUsd(usd, geoPricing.currency, geoPricing.rate, locale);
+    formatMoneyFromUsd(usd, geoPricing.currency, geoPricing.rate, uiLocale);
   const fmtDate = (iso: string | null) => {
     if (!iso) return c.shop.never;
     try {
@@ -446,9 +498,41 @@ export function EtsySuiteClient({
     }
   }
 
+  async function refreshFavorites() {
+    setFavoritesLoading(true);
+    try {
+      const res = await fetch('/api/etsy/favorites', { cache: 'no-store' });
+      if (res.ok) {
+        const data = (await res.json()) as { favorites?: EtsyFavoriteItem[] };
+        if (Array.isArray(data.favorites)) {
+          setWorkspace((prev) => ({
+            ...prev,
+            favorites: data.favorites!,
+          }));
+        }
+      }
+    } catch {
+      // Non-fatal favorites refresh error
+    } finally {
+      setFavoritesLoading(false);
+    }
+  }
+
   useEffect(() => {
     refreshHistory();
   }, []);
+
+  useEffect(() => {
+    if (activeView === 'my-favs') {
+      void refreshFavorites();
+    }
+    if (activeView !== 'my-favs' && activeView !== 'chrome-extension') return;
+    const onFocus = () => {
+      void refreshFavorites();
+    };
+    window.addEventListener('focus', onFocus);
+    return () => window.removeEventListener('focus', onFocus);
+  }, [activeView]);
 
   useEffect(() => {
     if (initialNiche) {
@@ -471,9 +555,9 @@ export function EtsySuiteClient({
         const cleanTags = (l.tags || []).slice(0, 13);
         const promptHint = initialNiche || cleanTags[0] || l.title.slice(0, 80);
         setAiPrompt(
-          locale === 'tr'
+          uiLocale === 'tr'
             ? `Bu kazanan ürünün nişi için telifsiz, özgün ve yüksek dönüşümlü benzerini üret: ${promptHint}`
-            : locale === 'id'
+            : uiLocale === 'id'
               ? `Buat variasi produk orisinal bebas hak cipta dengan konversi tinggi untuk niche ini: ${promptHint}`
               : `Create an original, trademark-safe, high-converting variation for this winning niche: ${promptHint}`
         );
@@ -501,7 +585,7 @@ export function EtsySuiteClient({
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [productType, minPrice, maxPrice, sortBy]);
+  }, [productType, minPrice, maxPrice, listingAgeFilter, shopAgeFilter, sortBy]);
 
   async function openHistoryEntry(entry: EtsyHistoryEntry) {
     try {
@@ -638,6 +722,10 @@ export function EtsySuiteClient({
       });
       if (minPrice.trim()) params.set('min_price', minPrice.trim());
       if (maxPrice.trim()) params.set('max_price', maxPrice.trim());
+      if (listingAgeFilter === '365+') params.set('min_age_days', '366');
+      else if (listingAgeFilter !== 'all') params.set('max_age_days', listingAgeFilter);
+      if (shopAgeFilter === '730+') params.set('min_shop_age_days', '731');
+      else if (shopAgeFilter !== 'all') params.set('max_shop_age_days', shopAgeFilter);
 
       const res = await fetch(`/api/etsy/search?${params.toString()}`, { cache: 'no-store' });
       const data = (await res.json()) as {
@@ -690,6 +778,7 @@ export function EtsySuiteClient({
         setShopResult(data.shop || null);
         setShopListings(data.listings || []);
         setShopFilterType('all');
+        setShopListingAgeFilter('all');
         setShopSortBy('relevant');
         refreshHistory();
       }
@@ -862,6 +951,162 @@ export function EtsySuiteClient({
     }
   }
 
+  async function openFavoriteWithoutAnalyze(fav: EtsyFavoriteItem) {
+    setOpeningFavId(fav.id);
+    const meta = (fav.metadata_json || {}) as Record<string, unknown>;
+    try {
+      const params = new URLSearchParams({
+        item_type: fav.item_type,
+        item_key: fav.item_key,
+      });
+      if (fav.item_type === 'shop') {
+        params.set('shop_name', String(meta.shop_name || fav.title || fav.item_key));
+      }
+
+      const res = await fetch(`/api/etsy/favorites/open?${params.toString()}`, {
+        cache: 'no-store',
+      });
+      const data = res.ok
+        ? ((await res.json()) as {
+            found?: boolean;
+            listing?: EtsySearchListing | null;
+            shop?: EtsySearchShop | null;
+            listings?: EtsySearchListing[];
+            query?: string;
+          })
+        : null;
+
+      if (fav.item_type === 'listing') {
+        const numericId = /^\d{5,20}$/.test(fav.item_key) ? Number(fav.item_key) : 0;
+        const views = typeof meta.views === 'number' ? meta.views : 0;
+        const favs = typeof meta.num_favorers === 'number' ? meta.num_favorers : 0;
+        const listingType = String(meta.listing_type || (meta.is_digital ? 'download' : 'physical')).toLowerCase();
+        const creationTs = typeof meta.creation_timestamp === 'number' ? meta.creation_timestamp : null;
+        const ageDays =
+          typeof meta.listing_age_days === 'number'
+            ? meta.listing_age_days
+            : creationTs && creationTs > 0
+              ? Math.max(1, Math.floor((Math.floor(Date.now() / 1000) - creationTs) / 86400))
+              : null;
+
+        const fallbackListing: EtsySearchListing = {
+          listing_id: numericId,
+          title: fav.title || `Listing #${fav.item_key}`,
+          description: typeof meta.description === 'string' ? meta.description : '',
+          state: 'active',
+          price: typeof meta.price === 'number' ? meta.price : 0,
+          currency_code: typeof meta.currency === 'string' ? meta.currency : 'USD',
+          views,
+          num_favorers: favs,
+          quantity: typeof meta.quantity === 'number' ? meta.quantity : 1,
+          listing_type: listingType,
+          is_digital: Boolean(meta.is_digital) || listingType === 'download' || listingType === 'digital',
+          tags: Array.isArray(meta.tags) ? meta.tags.map(String).filter(Boolean) : [],
+          url:
+            typeof meta.url === 'string' && meta.url
+              ? meta.url
+              : numericId
+                ? `https://www.etsy.com/listing/${numericId}`
+                : 'https://www.etsy.com',
+          image_url: typeof meta.image_url === 'string' ? meta.image_url : null,
+          shop_id: typeof meta.shop_id === 'number' ? meta.shop_id : null,
+          shop_name: typeof meta.shop_name === 'string' ? meta.shop_name : null,
+          shop_url:
+            typeof meta.shop_name === 'string' && meta.shop_name
+              ? `https://www.etsy.com/shop/${encodeURIComponent(meta.shop_name)}`
+              : null,
+          creation_timestamp: creationTs,
+          listing_age_days: ageDays,
+          fav_rate: views > 0 ? Math.round((favs / views) * 10000) / 100 : 0,
+          views_per_day: ageDays ? Math.round((views / ageDays) * 10) / 10 : null,
+          favs_per_day: ageDays ? Math.round((favs / ageDays) * 100) / 100 : null,
+        };
+
+        const resolvedListing = data?.listing
+          ? {
+              ...fallbackListing,
+              ...data.listing,
+              image_url: data.listing.image_url || fallbackListing.image_url,
+              tags: data.listing.tags?.length ? data.listing.tags : fallbackListing.tags,
+            }
+          : fallbackListing;
+
+        setSelectedListing(resolvedListing);
+        setListingLookupInput(String(resolvedListing.listing_id || fav.item_key));
+        setListingError(null);
+        setActiveView('listing-analysis');
+        return;
+      }
+
+      if (fav.item_type === 'shop') {
+        const shopName = String(meta.shop_name || fav.title || fav.item_key);
+        const numericId =
+          typeof meta.shop_id === 'number'
+            ? meta.shop_id
+            : /^\d{1,20}$/.test(fav.item_key)
+              ? Number(fav.item_key)
+              : 0;
+        const fallbackShop: EtsySearchShop = {
+          shop_id: numericId,
+          shop_name: shopName,
+          title: typeof meta.shop_title === 'string' ? meta.shop_title : null,
+          url:
+            typeof meta.url === 'string' && meta.url
+              ? meta.url
+              : `https://www.etsy.com/shop/${encodeURIComponent(shopName)}`,
+          icon_url: typeof meta.image_url === 'string' ? meta.image_url : null,
+          transaction_sold_count: typeof meta.sales === 'number' ? meta.sales : 0,
+          listing_active_count: typeof meta.active_listings === 'number' ? meta.active_listings : 0,
+          review_count: typeof meta.review_count === 'number' ? meta.review_count : 0,
+          review_average: typeof meta.review_average === 'number' ? meta.review_average : 0,
+          currency_code: typeof meta.currency === 'string' ? meta.currency : 'USD',
+          created_timestamp: typeof meta.created_timestamp === 'number' ? meta.created_timestamp : null,
+        };
+
+        const resolvedShop = data?.shop
+          ? {
+              ...fallbackShop,
+              ...data.shop,
+              icon_url: data.shop.icon_url || fallbackShop.icon_url,
+            }
+          : fallbackShop;
+
+        setShopLookupQuery(resolvedShop.shop_name);
+        setShopResult(resolvedShop);
+        setShopListings(data?.listings || []);
+        setShopFilterType('all');
+        setShopListingAgeFilter('all');
+        setShopSortBy('relevant');
+        setShopError(null);
+        setActiveView('shop-analysis');
+        return;
+      }
+
+      // Keyword / Tag favorite: open directly in Keyword Analysis with cached listings (no fresh live search)
+      const kw = fav.title || fav.item_key;
+      setSearchQuery(kw);
+      setLastSearchedQuery(kw);
+      setSearchListings(data?.listings || []);
+      setSearchError(null);
+      setCurrentPage(1);
+      setActiveView('keyword-analysis');
+    } catch {
+      // Fallback: open cleanly with metadata only
+      if (fav.item_type === 'listing') {
+        setListingLookupInput(fav.item_key);
+        setActiveView('listing-analysis');
+      } else if (fav.item_type === 'shop') {
+        setShopLookupQuery(String(meta.shop_name || fav.title || fav.item_key));
+        setActiveView('shop-analysis');
+      } else {
+        setSearchQuery(fav.title || fav.item_key);
+        setActiveView('keyword-analysis');
+      }
+    } finally {
+      setOpeningFavId(null);
+    }
+  }
+
   async function runAiStudio(
     mode: AiModeKey,
     targetView?: EtsyViewKey,
@@ -896,7 +1141,7 @@ export function EtsySuiteClient({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           mode,
-          locale,
+          locale: uiLocale,
           prompt: overrides?.prompt ?? aiPrompt,
           title: overrides?.title ?? aiTitle,
           tags: tagsArray,
@@ -1012,6 +1257,29 @@ export function EtsySuiteClient({
     }
   }
 
+  function resolveListingAgeDays(l: EtsySearchListing): number | null {
+    if (typeof l.listing_age_days === 'number' && Number.isFinite(l.listing_age_days)) {
+      return l.listing_age_days;
+    }
+    if (typeof l.creation_timestamp === 'number' && l.creation_timestamp > 0) {
+      return Math.max(1, Math.floor((Math.floor(Date.now() / 1000) - l.creation_timestamp) / 86400));
+    }
+    return null;
+  }
+
+  function resolveShopAgeDays(l: EtsySearchListing): number | null {
+    if (typeof l.shop_age_days === 'number' && Number.isFinite(l.shop_age_days)) {
+      return l.shop_age_days;
+    }
+    if (typeof l.shop_created_timestamp === 'number' && l.shop_created_timestamp > 0) {
+      return Math.max(
+        1,
+        Math.floor((Math.floor(Date.now() / 1000) - l.shop_created_timestamp) / 86400)
+      );
+    }
+    return null;
+  }
+
   // Instant live client-side filtering & sorting for searchListings
   const filteredSearchListings = useMemo(() => {
     let items = [...searchListings];
@@ -1028,6 +1296,22 @@ export function EtsySuiteClient({
     if (maxPrice.trim() && Number.isFinite(maxP) && maxP > 0) {
       items = items.filter((l) => l.price <= maxP);
     }
+    if (listingAgeFilter !== 'all') {
+      items = items.filter((l) => {
+        const age = resolveListingAgeDays(l);
+        if (age === null) return false;
+        if (listingAgeFilter === '365+') return age > 365;
+        return age <= Number(listingAgeFilter);
+      });
+    }
+    if (shopAgeFilter !== 'all') {
+      items = items.filter((l) => {
+        const age = resolveShopAgeDays(l);
+        if (age === null) return false;
+        if (shopAgeFilter === '730+') return age > 730;
+        return age <= Number(shopAgeFilter);
+      });
+    }
     if (sortBy === 'views') items.sort((a, b) => b.views - a.views);
     else if (sortBy === 'favorites') items.sort((a, b) => b.num_favorers - a.num_favorers);
     else if (sortBy === 'fav_rate') {
@@ -1040,9 +1324,23 @@ export function EtsySuiteClient({
     else if (sortBy === 'price_desc') items.sort((a, b) => b.price - a.price);
     else if (sortBy === 'newest') {
       items.sort((a, b) => (b.creation_timestamp || 0) - (a.creation_timestamp || 0));
+    } else if (sortBy === 'oldest') {
+      items.sort(
+        (a, b) =>
+          (a.creation_timestamp || Number.MAX_SAFE_INTEGER) -
+          (b.creation_timestamp || Number.MAX_SAFE_INTEGER)
+      );
+    } else if (sortBy === 'newest_shop') {
+      items.sort((a, b) => (b.shop_created_timestamp || 0) - (a.shop_created_timestamp || 0));
+    } else if (sortBy === 'oldest_shop') {
+      items.sort(
+        (a, b) =>
+          (a.shop_created_timestamp || Number.MAX_SAFE_INTEGER) -
+          (b.shop_created_timestamp || Number.MAX_SAFE_INTEGER)
+      );
     }
     return items;
-  }, [searchListings, productType, minPrice, maxPrice, sortBy]);
+  }, [searchListings, productType, minPrice, maxPrice, listingAgeFilter, shopAgeFilter, sortBy]);
 
   // Instant live client-side filtering & sorting for shopListings
   const filteredShopListings = useMemo(() => {
@@ -1051,6 +1349,14 @@ export function EtsySuiteClient({
       items = items.filter((l) => l.is_digital || isDigitalListingType(l.listing_type));
     } else if (shopFilterType === 'physical') {
       items = items.filter((l) => !(l.is_digital || isDigitalListingType(l.listing_type)));
+    }
+    if (shopListingAgeFilter !== 'all') {
+      items = items.filter((l) => {
+        const age = resolveListingAgeDays(l);
+        if (age === null) return false;
+        if (shopListingAgeFilter === '365+') return age > 365;
+        return age <= Number(shopListingAgeFilter);
+      });
     }
     if (shopSortBy === 'views') items.sort((a, b) => b.views - a.views);
     else if (shopSortBy === 'favorites') items.sort((a, b) => b.num_favorers - a.num_favorers);
@@ -1064,17 +1370,30 @@ export function EtsySuiteClient({
     else if (shopSortBy === 'price_desc') items.sort((a, b) => b.price - a.price);
     else if (shopSortBy === 'newest') {
       items.sort((a, b) => (b.creation_timestamp || 0) - (a.creation_timestamp || 0));
+    } else if (shopSortBy === 'oldest') {
+      items.sort(
+        (a, b) =>
+          (a.creation_timestamp || Number.MAX_SAFE_INTEGER) -
+          (b.creation_timestamp || Number.MAX_SAFE_INTEGER)
+      );
     }
     return items;
-  }, [shopListings, shopFilterType, shopSortBy]);
+  }, [shopListings, shopFilterType, shopListingAgeFilter, shopSortBy]);
 
   const hasActiveFilters =
-    productType !== 'all' || minPrice.trim() !== '' || maxPrice.trim() !== '' || sortBy !== 'relevant';
+    productType !== 'all' ||
+    minPrice.trim() !== '' ||
+    maxPrice.trim() !== '' ||
+    listingAgeFilter !== 'all' ||
+    shopAgeFilter !== 'all' ||
+    sortBy !== 'relevant';
 
   function resetSearchFilters() {
     setProductType('all');
     setMinPrice('');
     setMaxPrice('');
+    setListingAgeFilter('all');
+    setShopAgeFilter('all');
     setSortBy('relevant');
     setCurrentPage(1);
   }
@@ -1131,7 +1450,7 @@ export function EtsySuiteClient({
       <EtsySidebar
         activeView={activeView}
         onSelectView={setActiveView}
-        locale={locale}
+        locale={uiLocale}
         homeUrl={homeUrl || academyUrl}
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
@@ -1139,7 +1458,7 @@ export function EtsySuiteClient({
 
       <div className="flex min-w-0 flex-1 flex-col">
         <EtsyHeader
-          locale={locale}
+          locale={uiLocale}
           returnRoute={returnRoute}
           isConnected={Boolean(conn)}
           etsyApiConfigured={workspace.etsyApiConfigured}
@@ -1147,6 +1466,7 @@ export function EtsySuiteClient({
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
           onSubmitSearch={(q) => runKeywordSearch(q, 'keyword-analysis')}
           onNavigateView={setActiveView}
+          onLocaleChange={(next) => setUiLocale(next)}
         />
 
         <main className="h-full flex-1 overflow-y-auto p-4 md:p-8">
@@ -1179,7 +1499,7 @@ export function EtsySuiteClient({
             {/* 1. DASHBOARD */}
             {activeView === 'dashboard' && (
               <EtsyDashboardView
-                locale={locale}
+                locale={uiLocale}
                 pipelineDraft={pipelineDraft}
                 assistantDay={assistantDay}
                 assistantCompletedDays={assistantProgress?.completedDays.length}
@@ -1212,7 +1532,7 @@ export function EtsySuiteClient({
                         </p>
                       </div>
                       <a
-                        href={`/api/etsy/auth?locale=${locale}&next=${returnRoute}`}
+                        href={`/api/etsy/auth?locale=${uiLocale}&next=${returnRoute}`}
                         className={`inline-flex shrink-0 items-center gap-2 rounded-full px-6 py-2.5 text-xs font-bold text-white transition ${
                           workspace.etsyApiConfigured
                             ? 'bg-[#F1641E] hover:bg-[#D95314]'
@@ -1298,7 +1618,7 @@ export function EtsySuiteClient({
                     storesTableReady={unifiedData.account.storesTableReady}
                     requests={unifiedData.account.requests}
                     refLink={unifiedData.account.refLink}
-                    locale={locale}
+                    locale={uiLocale}
                     geoPricing={geoPricing}
                     certificateData={unifiedData.account.certificateData}
                     workspaceLinks={unifiedData.account.workspaceLinks}
@@ -1312,23 +1632,46 @@ export function EtsySuiteClient({
             {/* 3. MY FAVS (Exact MyFavs.tsx Tab Structure) */}
             {activeView === 'my-favs' && (
               <div className="space-y-6">
-                <div>
-                  <h1 className="flex items-center gap-2 font-display text-2xl font-bold text-[#212121] dark:text-white">
-                    <Heart className="h-6 w-6 text-[#F1641E]" />
-                    <span>{c.favs.title}</span>
-                  </h1>
-                  <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
-                    {c.favs.subtitle}
-                  </p>
+                <div className="flex flex-wrap items-end justify-between gap-3">
+                  <div>
+                    <h1 className="flex items-center gap-2 font-display text-2xl font-bold text-[#212121] dark:text-white">
+                      <Heart className="h-6 w-6 text-[#F1641E]" />
+                      <span>{c.favs.title}</span>
+                    </h1>
+                    <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+                      {c.favs.subtitle} · {c.favs.openSavedHint}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => void refreshFavorites()}
+                    disabled={favoritesLoading}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-4 py-2 text-xs font-semibold text-neutral-700 transition hover:border-[#F1641E] hover:text-[#F1641E] disabled:opacity-60 dark:border-white/10 dark:bg-[#151518] dark:text-neutral-200"
+                  >
+                    <RefreshCw className={`h-3.5 w-3.5 ${favoritesLoading ? 'animate-spin' : ''}`} />
+                    <span>{favoritesLoading ? c.favs.refreshing : c.favs.refreshBtn}</span>
+                  </button>
                 </div>
 
                 <div>
                   <div className="flex space-x-2 border-b border-neutral-200 pb-2 dark:border-white/10">
                     {(
                       [
-                        { id: 'keyword', label: c.favs.tabs.keyword },
-                        { id: 'listing', label: c.favs.tabs.listing },
-                        { id: 'shop', label: c.favs.tabs.shop },
+                        {
+                          id: 'keyword',
+                          label: c.favs.tabs.keyword,
+                          count: workspace.favorites.filter((f) => f.item_type === 'keyword').length,
+                        },
+                        {
+                          id: 'listing',
+                          label: c.favs.tabs.listing,
+                          count: workspace.favorites.filter((f) => f.item_type === 'listing').length,
+                        },
+                        {
+                          id: 'shop',
+                          label: c.favs.tabs.shop,
+                          count: workspace.favorites.filter((f) => f.item_type === 'shop').length,
+                        },
                       ] as const
                     ).map((t) => (
                       <button
@@ -1341,7 +1684,8 @@ export function EtsySuiteClient({
                             : 'text-neutral-500 hover:text-[#212121] dark:text-neutral-400 dark:hover:text-white'
                         }`}
                       >
-                        {t.label}
+                        {t.label}{' '}
+                        <span className="ml-1 font-mono text-[11px] opacity-75">({t.count})</span>
                       </button>
                     ))}
                   </div>
@@ -1361,64 +1705,117 @@ export function EtsySuiteClient({
                           const viewsNum = typeof meta.views === 'number' ? meta.views : null;
                           const favsNum = typeof meta.num_favorers === 'number' ? meta.num_favorers : null;
                           const salesNum = typeof meta.sales === 'number' ? meta.sales : null;
+                          const isFromExtension = meta.source === 'chrome-extension';
+                          const externalEtsyUrl =
+                            typeof meta.url === 'string' && meta.url
+                              ? meta.url
+                              : fav.item_type === 'listing' && /^\d{5,20}$/.test(fav.item_key)
+                                ? `https://www.etsy.com/listing/${fav.item_key}`
+                                : fav.item_type === 'shop'
+                                  ? `https://www.etsy.com/shop/${encodeURIComponent(String(meta.shop_name || fav.title || fav.item_key))}`
+                                  : `https://www.etsy.com/search?q=${encodeURIComponent(fav.title || fav.item_key)}`;
+
                           return (
-                          <div
-                            key={fav.id}
-                            className="flex flex-col justify-between gap-3 py-3 sm:flex-row sm:items-center"
-                          >
-                            <div className="flex min-w-0 items-center gap-3">
-                              {imgUrl && (
-                                <img
-                                  src={imgUrl}
-                                  alt={fav.title}
-                                  className="h-12 w-12 shrink-0 rounded-lg border border-neutral-200 object-cover dark:border-white/10"
-                                />
-                              )}
-                              <div className="min-w-0">
-                                <div className="truncate text-xs font-bold text-[#212121] dark:text-white">
-                                  {fav.title}
-                                </div>
-                                <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-neutral-500 tabular-nums">
-                                  <span className="font-mono">{fav.item_key}</span>
-                                  {priceNum !== null && (
-                                    <span className="font-mono font-semibold text-[#F1641E]">
-                                      · {currency} {priceNum.toFixed(2)}
-                                    </span>
-                                  )}
-                                  {viewsNum !== null && <span>· {fmtInt(viewsNum)} {c.research.views}</span>}
-                                  {favsNum !== null && <span>· {fmtInt(favsNum)} {c.research.favs}</span>}
-                                  {salesNum !== null && <span>· {fmtInt(salesNum)} {c.research.shopSales}</span>}
+                            <div
+                              key={fav.id}
+                              className="flex flex-col justify-between gap-3 py-3 sm:flex-row sm:items-center"
+                            >
+                              <div className="flex min-w-0 items-center gap-3">
+                                {imgUrl && (
+                                  <button
+                                    type="button"
+                                    onClick={() => void openFavoriteWithoutAnalyze(fav)}
+                                    className="shrink-0 overflow-hidden rounded-lg border border-neutral-200 transition hover:border-[#F1641E] dark:border-white/10"
+                                  >
+                                    <img
+                                      src={imgUrl}
+                                      alt={fav.title}
+                                      className="h-12 w-12 object-cover"
+                                    />
+                                  </button>
+                                )}
+                                <div className="min-w-0">
+                                  <div className="flex items-center gap-2">
+                                    <button
+                                      type="button"
+                                      onClick={() => void openFavoriteWithoutAnalyze(fav)}
+                                      disabled={openingFavId === fav.id}
+                                      title={c.favs.openSavedHint}
+                                      className="truncate text-left text-xs font-bold text-[#212121] transition hover:text-[#F1641E] hover:underline disabled:opacity-60 dark:text-white dark:hover:text-[#FF9B6B]"
+                                    >
+                                      {fav.title}
+                                    </button>
+                                    {openingFavId === fav.id && (
+                                      <RefreshCw className="h-3 w-3 shrink-0 animate-spin text-[#F1641E]" />
+                                    )}
+                                    {isFromExtension && (
+                                      <span className="shrink-0 rounded bg-[#F1641E]/15 px-1.5 py-0.5 text-[10px] font-semibold text-[#F1641E] dark:text-[#FF9B6B]">
+                                        {c.favs.extBadge}
+                                      </span>
+                                    )}
+                                  </div>
+                                  <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-neutral-500 tabular-nums">
+                                    <span className="font-mono">{fav.item_key}</span>
+                                    {priceNum !== null && (
+                                      <span className="font-mono font-semibold text-[#F1641E]">
+                                        · {currency} {priceNum.toFixed(2)}
+                                      </span>
+                                    )}
+                                    {viewsNum !== null && (
+                                      <span>
+                                        · {fmtInt(viewsNum)} {c.research.views}
+                                      </span>
+                                    )}
+                                    {favsNum !== null && (
+                                      <span>
+                                        · {fmtInt(favsNum)} {c.research.favs}
+                                      </span>
+                                    )}
+                                    {salesNum !== null && (
+                                      <span>
+                                        · {fmtInt(salesNum)} {c.research.shopSales}
+                                      </span>
+                                    )}
+                                  </div>
                                 </div>
                               </div>
+                              <div className="flex shrink-0 items-center gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    if (fav.item_type === 'shop') {
+                                      runShopLookup(
+                                        String(fav.metadata_json?.shop_name || fav.title)
+                                      );
+                                    } else if (fav.item_type === 'listing') {
+                                      runListingLookup(fav.item_key);
+                                    } else {
+                                      runKeywordSearch(fav.item_key, 'keyword-analysis');
+                                    }
+                                  }}
+                                  className="rounded-full border border-neutral-200 px-3.5 py-1.5 text-xs font-semibold text-[#212121] transition hover:border-[#F1641E] hover:text-[#F1641E] dark:border-white/10 dark:text-neutral-200"
+                                >
+                                  {c.favs.reanalyzeBtn}
+                                </button>
+                                <a
+                                  href={externalEtsyUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  title={c.research.openEtsy}
+                                  className="rounded-lg border border-neutral-200 p-1.5 text-neutral-500 transition hover:border-[#F1641E] hover:text-[#F1641E] dark:border-white/10 dark:text-neutral-400"
+                                >
+                                  <ExternalLink className="h-3.5 w-3.5" />
+                                </a>
+                                <button
+                                  type="button"
+                                  onClick={() => removeFavoriteById(fav.id)}
+                                  className="rounded-lg p-1.5 text-neutral-500 hover:text-rose-600"
+                                  aria-label={c.favs.deleteBtn}
+                                >
+                                  <Trash2 className="h-4 w-4" />
+                                </button>
+                              </div>
                             </div>
-                            <div className="flex shrink-0 items-center gap-2">
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  if (fav.item_type === 'shop') {
-                                    runShopLookup(
-                                      String(fav.metadata_json?.shop_name || fav.title)
-                                    );
-                                  } else if (fav.item_type === 'listing') {
-                                    runListingLookup(fav.item_key);
-                                  } else {
-                                    runKeywordSearch(fav.item_key, 'keyword-analysis');
-                                  }
-                                }}
-                                className="rounded-full border border-neutral-200 px-3.5 py-1.5 text-xs font-semibold text-[#212121] hover:border-[#F1641E] hover:text-[#F1641E] dark:border-white/10 dark:text-neutral-200"
-                              >
-                                {c.favs.researchBtn}
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => removeFavoriteById(fav.id)}
-                                className="rounded-lg p-1.5 text-neutral-500 hover:text-rose-600"
-                                aria-label={c.favs.deleteBtn}
-                              >
-                                <Trash2 className="h-4 w-4" />
-                              </button>
-                            </div>
-                          </div>
                           );
                         })}
                       </div>
@@ -1443,7 +1840,7 @@ export function EtsySuiteClient({
                         </p>
                       </div>
                       <a
-                        href={`/api/etsy/auth?locale=${locale}&next=${returnRoute}`}
+                        href={`/api/etsy/auth?locale=${uiLocale}&next=${returnRoute}`}
                         className={`inline-flex shrink-0 items-center gap-2 rounded-full px-6 py-2.5 text-xs font-bold text-white transition ${
                           workspace.etsyApiConfigured
                             ? 'bg-[#F1641E] hover:bg-[#D95314]'
@@ -1644,7 +2041,7 @@ export function EtsySuiteClient({
                 </div>
 
                 {conn && (
-                  <EtsyDailySnapshotsCard snapshots={shopSnapshots} locale={locale} />
+                  <EtsyDailySnapshotsCard snapshots={shopSnapshots} locale={uiLocale} />
                 )}
               </div>
             )}
@@ -1946,7 +2343,7 @@ export function EtsySuiteClient({
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder={c.research.searchPlaceholder}
-                      className="flex-1 rounded-full border border-neutral-200 bg-[#F5F5F5] px-4 py-2.5 text-xs font-medium text-[#212121] focus:border-[#F1641E] focus:bg-white focus:outline-none dark:border-white/10 dark:bg-white/[0.04] dark:text-white"
+                      className="flex-1 rounded-full border border-neutral-200 bg-[#F5F5F5] px-4 py-2.5 text-xs font-medium text-[#212121] focus:border-[#F1641E] focus:bg-white focus:outline-none dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:focus:bg-[#1A1A1E]"
                     />
                     <button
                       type="submit"
@@ -1990,6 +2387,41 @@ export function EtsySuiteClient({
                     />
 
                     <select
+                      value={listingAgeFilter}
+                      onChange={(e) =>
+                        setListingAgeFilter(
+                          e.target.value as 'all' | '7' | '30' | '90' | '180' | '365' | '365+'
+                        )
+                      }
+                      className="rounded-lg border border-neutral-200 bg-[#F5F5F5] px-3 py-1.5 text-xs font-medium text-[#212121] dark:border-white/10 dark:bg-white/[0.04] dark:text-white"
+                    >
+                      <option value="all">{c.research.ageAll}</option>
+                      <option value="7">{c.research.age7d}</option>
+                      <option value="30">{c.research.age30d}</option>
+                      <option value="90">{c.research.age90d}</option>
+                      <option value="180">{c.research.age180d}</option>
+                      <option value="365">{c.research.age365d}</option>
+                      <option value="365+">{c.research.ageOld}</option>
+                    </select>
+
+                    <select
+                      value={shopAgeFilter}
+                      onChange={(e) =>
+                        setShopAgeFilter(
+                          e.target.value as 'all' | '90' | '180' | '365' | '730' | '730+'
+                        )
+                      }
+                      className="rounded-lg border border-neutral-200 bg-[#F5F5F5] px-3 py-1.5 text-xs font-medium text-[#212121] dark:border-white/10 dark:bg-white/[0.04] dark:text-white"
+                    >
+                      <option value="all">{c.research.shopAgeAll}</option>
+                      <option value="90">{c.research.shopAge90d}</option>
+                      <option value="180">{c.research.shopAge180d}</option>
+                      <option value="365">{c.research.shopAge365d}</option>
+                      <option value="730">{c.research.shopAge730d}</option>
+                      <option value="730+">{c.research.shopAgeOld}</option>
+                    </select>
+
+                    <select
                       value={sortBy}
                       onChange={(e) =>
                         setSortBy(
@@ -2001,6 +2433,9 @@ export function EtsySuiteClient({
                             | 'price_asc'
                             | 'price_desc'
                             | 'newest'
+                            | 'oldest'
+                            | 'newest_shop'
+                            | 'oldest_shop'
                         )
                       }
                       className="rounded-lg border border-neutral-200 bg-[#F5F5F5] px-3 py-1.5 text-xs font-medium text-[#212121] dark:border-white/10 dark:bg-white/[0.04] dark:text-white"
@@ -2012,6 +2447,9 @@ export function EtsySuiteClient({
                       <option value="price_asc">{c.research.sortPriceAsc}</option>
                       <option value="price_desc">{c.research.sortPriceDesc}</option>
                       <option value="newest">{c.research.sortNewest}</option>
+                      <option value="oldest">{c.research.sortOldest}</option>
+                      <option value="newest_shop">{c.research.sortNewestShop}</option>
+                      <option value="oldest_shop">{c.research.sortOldestShop}</option>
                     </select>
 
                     {hasActiveFilters && (
@@ -2037,7 +2475,7 @@ export function EtsySuiteClient({
                 <EtsyHistoryPanel
                   items={historyItems}
                   loading={historyLoading}
-                  locale={locale}
+                  locale={uiLocale}
                   intlLocale={intlLocale}
                   onOpen={openHistoryEntry}
                   onDelete={deleteHistoryEntry}
@@ -2177,7 +2615,7 @@ export function EtsySuiteClient({
                                   </div>
                                 )}
 
-                                <div className="flex items-center gap-2 text-xs font-medium text-neutral-500 tabular-nums dark:text-neutral-400">
+                                <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-neutral-500 tabular-nums dark:text-neutral-400">
                                   <span>
                                     {c.research.views}:{' '}
                                     <span className="text-[#212121] dark:text-neutral-200">
@@ -2191,6 +2629,12 @@ export function EtsySuiteClient({
                                       {fmtInt(item.num_favorers)}
                                     </span>
                                   </span>
+                                  {resolveListingAgeDays(item) !== null && (
+                                    <span className="inline-flex items-center gap-0.5 font-mono text-[11px] text-neutral-400">
+                                      · <Clock className="h-3 w-3" /> {resolveListingAgeDays(item)}
+                                      {c.research.ageDayUnit}
+                                    </span>
+                                  )}
                                 </div>
 
                                 {isDigital && (
@@ -2283,7 +2727,7 @@ export function EtsySuiteClient({
             {/* 5b. OPPORTUNITY & WINNER RADAR */}
             {activeView === 'winner-radar' && (
               <EtsyWinnerRadarView
-                locale={locale}
+                locale={uiLocale}
                 onInspectListing={(listingId) => void runListingLookup(String(listingId))}
                 onInspectKeyword={(kw) => void runKeywordSearch(kw, 'keyword-analysis')}
                 onInspectShop={(shopName) => void runShopLookup(shopName)}
@@ -2313,7 +2757,7 @@ export function EtsySuiteClient({
 
             {/* 5c. CHROME EXTENSION BRIDGE */}
             {activeView === 'chrome-extension' && (
-              <EtsyExtensionView locale={locale} />
+              <EtsyExtensionView locale={uiLocale} />
             )}
 
             {/* 7. LISTING ANALYSIS & RICH DETAIL VIEW */}
@@ -2351,7 +2795,7 @@ export function EtsySuiteClient({
                     value={listingLookupInput}
                     onChange={(e) => setListingLookupInput(e.target.value)}
                     placeholder={c.research.listingPlaceholder}
-                    className="flex-1 rounded-full border border-neutral-200 bg-[#F5F5F5] px-4 py-2.5 text-xs font-medium text-[#212121] focus:border-[#F1641E] focus:bg-white focus:outline-none dark:border-white/10 dark:bg-white/[0.04] dark:text-white"
+                    className="flex-1 rounded-full border border-neutral-200 bg-[#F5F5F5] px-4 py-2.5 text-xs font-medium text-[#212121] focus:border-[#F1641E] focus:bg-white focus:outline-none dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:focus:bg-[#1A1A1E]"
                   />
                   <button
                     type="submit"
@@ -2372,7 +2816,7 @@ export function EtsySuiteClient({
                   <EtsyListingDetailView
                     listing={selectedListing}
                     loadingFull={listingHydrating}
-                    locale={locale}
+                    locale={uiLocale}
                     intlLocale={intlLocale}
                     isListingFavorited={favoriteKeySet.has(`listing:${selectedListing.listing_id}`)}
                     isShopFavorited={Boolean(
@@ -2446,12 +2890,12 @@ export function EtsySuiteClient({
                     <EtsyHistoryPanel
                       items={historyItems}
                       loading={historyLoading}
-                      locale={locale}
+                      locale={uiLocale}
                       intlLocale={intlLocale}
                       onOpen={openHistoryEntry}
                       onDelete={deleteHistoryEntry}
                     />
-                    <EtsyProfitCalculator locale={locale} />
+                    <EtsyProfitCalculator locale={uiLocale} />
                   </>
                 )}
               </div>
@@ -2492,7 +2936,7 @@ export function EtsySuiteClient({
                     value={shopLookupQuery}
                     onChange={(e) => setShopLookupQuery(e.target.value)}
                     placeholder={c.research.shopPlaceholder}
-                    className="flex-1 rounded-full border border-neutral-200 bg-[#F5F5F5] px-4 py-2.5 text-xs font-medium text-[#212121] focus:border-[#F1641E] focus:bg-white focus:outline-none dark:border-white/10 dark:bg-white/[0.04] dark:text-white"
+                    className="flex-1 rounded-full border border-neutral-200 bg-[#F5F5F5] px-4 py-2.5 text-xs font-medium text-[#212121] focus:border-[#F1641E] focus:bg-white focus:outline-none dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:focus:bg-[#1A1A1E]"
                   />
                   <button
                     type="submit"
@@ -2506,7 +2950,7 @@ export function EtsySuiteClient({
                 <EtsyHistoryPanel
                   items={historyItems}
                   loading={historyLoading}
-                  locale={locale}
+                  locale={uiLocale}
                   intlLocale={intlLocale}
                   onOpen={openHistoryEntry}
                   onDelete={deleteHistoryEntry}
@@ -2544,6 +2988,15 @@ export function EtsySuiteClient({
                             {shopResult.review_average.toFixed(1)}★ (
                             {fmtInt(shopResult.review_count)})
                             {shopResult.country_iso ? ` · ${shopResult.country_iso}` : ''}
+                            {shopResult.created_timestamp && shopResult.created_timestamp > 0
+                              ? ` · ${c.research.shopAgeLabel}: ${Math.max(
+                                  1,
+                                  Math.floor(
+                                    (Math.floor(Date.now() / 1000) - shopResult.created_timestamp) /
+                                      86400
+                                  )
+                                )}${c.research.ageDayUnit}`
+                              : ''}
                           </p>
                         </div>
                       </div>
@@ -2621,6 +3074,23 @@ export function EtsySuiteClient({
                           <option value="physical">{c.research.productPhysical}</option>
                         </select>
                         <select
+                          value={shopListingAgeFilter}
+                          onChange={(e) =>
+                            setShopListingAgeFilter(
+                              e.target.value as 'all' | '7' | '30' | '90' | '180' | '365' | '365+'
+                            )
+                          }
+                          className="rounded-lg border border-neutral-200 bg-[#F5F5F5] px-3 py-1.5 text-xs font-medium text-[#212121] dark:border-white/10 dark:bg-white/[0.04] dark:text-white"
+                        >
+                          <option value="all">{c.research.ageAll}</option>
+                          <option value="7">{c.research.age7d}</option>
+                          <option value="30">{c.research.age30d}</option>
+                          <option value="90">{c.research.age90d}</option>
+                          <option value="180">{c.research.age180d}</option>
+                          <option value="365">{c.research.age365d}</option>
+                          <option value="365+">{c.research.ageOld}</option>
+                        </select>
+                        <select
                           value={shopSortBy}
                           onChange={(e) =>
                             setShopSortBy(
@@ -2632,6 +3102,7 @@ export function EtsySuiteClient({
                                 | 'price_asc'
                                 | 'price_desc'
                                 | 'newest'
+                                | 'oldest'
                             )
                           }
                           className="rounded-lg border border-neutral-200 bg-[#F5F5F5] px-3 py-1.5 text-xs font-medium text-[#212121] dark:border-white/10 dark:bg-white/[0.04] dark:text-white"
@@ -2643,6 +3114,7 @@ export function EtsySuiteClient({
                           <option value="price_asc">{c.research.sortPriceAsc}</option>
                           <option value="price_desc">{c.research.sortPriceDesc}</option>
                           <option value="newest">{c.research.sortNewest}</option>
+                          <option value="oldest">{c.research.sortOldest}</option>
                         </select>
                         <span className="ml-auto font-mono text-[11px] font-semibold text-neutral-500 tabular-nums">
                           {c.research.showingCount}: {filteredShopListings.length} / {shopListings.length}
@@ -2685,10 +3157,16 @@ export function EtsySuiteClient({
                                   {item.title}
                                 </h3>
                               </button>
-                              <div className="flex items-center gap-2 text-[11px] text-neutral-500 tabular-nums">
+                              <div className="flex flex-wrap items-center gap-2 text-[11px] text-neutral-500 tabular-nums">
                                 <span>{c.research.views}: {fmtInt(item.views)}</span>
                                 <span>·</span>
                                 <span>{c.research.favs}: {fmtInt(item.num_favorers)}</span>
+                                {resolveListingAgeDays(item) !== null && (
+                                  <span className="inline-flex items-center gap-0.5 font-mono text-[10px] text-neutral-400">
+                                    · <Clock className="h-2.5 w-2.5" /> {resolveListingAgeDays(item)}
+                                    {c.research.ageDayUnit}
+                                  </span>
+                                )}
                               </div>
                               <div className="font-mono text-sm font-bold text-[#F1641E] tabular-nums">
                                 {item.currency_code} {item.price.toFixed(2)}
@@ -2734,7 +3212,7 @@ export function EtsySuiteClient({
                 {shopResult && (
                   <EtsyShopIntelPanels
                     shop={shopResult}
-                    locale={locale}
+                    locale={uiLocale}
                     intlLocale={intlLocale}
                     onOpenListing={openListingDetail}
                   />
@@ -2745,7 +3223,7 @@ export function EtsySuiteClient({
             {/* 9. DESIGN TOOLS STUDIO */}
             {activeView === 'tools-studio' && unifiedData && (
               <EtsyToolsStudioView
-                locale={locale}
+                locale={uiLocale}
                 tools={unifiedData.toolsData.tools}
                 toolsCopy={unifiedData.toolsData.copy}
                 activeNiche={pipelineDraft.niche}
@@ -2766,7 +3244,7 @@ export function EtsySuiteClient({
                 }}
                 savedDesignsSlot={
                   <EtsyMyDesignsPanel
-                    locale={locale}
+                    locale={uiLocale}
                     refreshTrigger={designsRefreshKey}
                     activeDesignId={pipelineDraft.designId}
                     onLoadDesign={handleLoadSavedDesign}
@@ -2778,7 +3256,7 @@ export function EtsySuiteClient({
             {/* 10. LISTING SEO & ETSY AUTO-PUBLISH (Steps 4-5) */}
             {activeView === 'ai-listing' && (
               <EtsyListingPublishView
-                locale={locale}
+                locale={uiLocale}
                 returnRoute={returnRoute}
                 isConnected={Boolean(conn)}
                 etsyApiConfigured={workspace.etsyApiConfigured}
@@ -2838,7 +3316,7 @@ export function EtsySuiteClient({
 
                 {activeView === 'ai-mockup' && mockupSubTab === 'composer' ? (
                   <EtsyMockupComposer
-                    locale={locale}
+                    locale={uiLocale}
                     niche={pipelineDraft.niche}
                     designImageDataUrl={pipelineDraft.designImageDataUrl}
                     savedMockupDataUrl={pipelineDraft.mockupImageDataUrl}
@@ -2870,7 +3348,7 @@ export function EtsySuiteClient({
                           value={aiPrompt}
                           onChange={(e) => setAiPrompt(e.target.value)}
                           placeholder={c.ai.promptPlaceholder}
-                          className="mt-1 w-full rounded-lg border border-neutral-200 bg-[#F5F5F5] px-3 py-2 text-xs text-[#212121] focus:border-[#F1641E] focus:bg-white focus:outline-none dark:border-white/10 dark:bg-white/[0.04] dark:text-white"
+                          className="mt-1 w-full rounded-lg border border-neutral-200 bg-[#F5F5F5] px-3 py-2 text-xs text-[#212121] focus:border-[#F1641E] focus:bg-white focus:outline-none dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:focus:bg-[#1A1A1E]"
                         />
                       </div>
 
@@ -2885,7 +3363,7 @@ export function EtsySuiteClient({
                               value={aiTitle}
                               onChange={(e) => setAiTitle(e.target.value)}
                               placeholder={c.ai.titlePlaceholder}
-                              className="mt-1 w-full rounded-lg border border-neutral-200 bg-[#F5F5F5] px-3 py-2 text-xs text-[#212121] focus:border-[#F1641E] focus:bg-white focus:outline-none dark:border-white/10 dark:bg-white/[0.04] dark:text-white"
+                              className="mt-1 w-full rounded-lg border border-neutral-200 bg-[#F5F5F5] px-3 py-2 text-xs text-[#212121] focus:border-[#F1641E] focus:bg-white focus:outline-none dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:focus:bg-[#1A1A1E]"
                             />
                           </div>
                           <div>
@@ -2897,7 +3375,7 @@ export function EtsySuiteClient({
                               value={aiTagsText}
                               onChange={(e) => setAiTagsText(e.target.value)}
                               placeholder={c.ai.tagsPlaceholder}
-                              className="mt-1 w-full rounded-lg border border-neutral-200 bg-[#F5F5F5] px-3 py-2 text-xs text-[#212121] focus:border-[#F1641E] focus:bg-white focus:outline-none dark:border-white/10 dark:bg-white/[0.04] dark:text-white"
+                              className="mt-1 w-full rounded-lg border border-neutral-200 bg-[#F5F5F5] px-3 py-2 text-xs text-[#212121] focus:border-[#F1641E] focus:bg-white focus:outline-none dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:focus:bg-[#1A1A1E]"
                             />
                           </div>
                         </>
@@ -2939,7 +3417,7 @@ export function EtsySuiteClient({
                           value={aiDescription}
                           onChange={(e) => setAiDescription(e.target.value)}
                           placeholder={c.ai.descPlaceholder}
-                          className="mt-1 w-full rounded-lg border border-neutral-200 bg-[#F5F5F5] px-3 py-2 text-xs text-[#212121] focus:border-[#F1641E] focus:bg-white focus:outline-none dark:border-white/10 dark:bg-white/[0.04] dark:text-white"
+                          className="mt-1 w-full rounded-lg border border-neutral-200 bg-[#F5F5F5] px-3 py-2 text-xs text-[#212121] focus:border-[#F1641E] focus:bg-white focus:outline-none dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:focus:bg-[#1A1A1E]"
                         />
                       </div>
 
@@ -2996,7 +3474,7 @@ export function EtsySuiteClient({
                     ) : (
                       <EtsyAiResultView
                         result={aiResult}
-                        locale={locale}
+                        locale={uiLocale}
                         copiedKey={copiedKey}
                         onCopy={handleCopy}
                       />
@@ -3011,7 +3489,7 @@ export function EtsySuiteClient({
             {isAcademyView && unifiedData && (
               <EtsyAcademySections
                 activeView={activeView}
-                locale={locale}
+                locale={uiLocale}
                 unifiedData={unifiedData}
                 onNavigateView={setActiveView}
               />

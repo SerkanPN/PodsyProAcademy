@@ -337,12 +337,25 @@ body {
 }
 
 .psp-tag-chip {
+  display: inline-flex;
+  align-items: center;
   font-size: 11px;
-  padding: 3px 8px;
+  padding: 4px 9px;
   border-radius: 6px;
   background: #111114;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   color: #e4e4e7;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.psp-tag-chip:hover,
+.psp-tag-chip:focus-visible {
+  border-color: #f1641e;
+  background: rgba(241, 100, 30, 0.18);
+  color: #ffffff;
+  outline: none;
 }
 
 .psp-list {

@@ -160,6 +160,44 @@ export async function POST(request: NextRequest) {
 
     await upsertListingsIntoPool(auth.userId, [listingRecord]);
 
+    let savedToFavorites = false;
+    const { error: favErr } = await admin.from('etsy_favorites').upsert(
+      {
+        user_id: auth.userId,
+        item_type: 'listing',
+        item_key: String(listingId),
+        title,
+        metadata_json: {
+          listing_id: listingId,
+          price,
+          currency,
+          url: listingUrl,
+          image_url: imageUrl,
+          views: listingRecord.views,
+          num_favorers: listingRecord.num_favorers,
+          quantity: listingRecord.quantity,
+          is_digital: listingRecord.is_digital,
+          listing_type: listingRecord.listing_type,
+          tags,
+          description: listingRecord.description.slice(0, 1500),
+          shop_id: shopId,
+          shop_name: shopName,
+          creation_timestamp:
+            body.creationTimestamp && Number.isFinite(Number(body.creationTimestamp))
+              ? Number(body.creationTimestamp)
+              : null,
+          listing_age_days:
+            body.listingAgeDays && Number.isFinite(Number(body.listingAgeDays))
+              ? Number(body.listingAgeDays)
+              : null,
+          source: 'chrome-extension',
+          saved_at: new Date().toISOString(),
+        },
+      },
+      { onConflict: 'user_id,item_type,item_key' }
+    );
+    if (!favErr) savedToFavorites = true;
+
     const actionPayload = {
       action_type: 'LISTING_SCRAPE',
       etsy_listing_id: listingId,
@@ -170,6 +208,7 @@ export async function POST(request: NextRequest) {
       totalReviews: listingRecord.shop_review_count,
       itemAverage: listingRecord.shop_review_average,
       tagsCount: tags.length,
+      savedToFavorites,
     };
 
     await logExtensionAction({
@@ -185,7 +224,7 @@ export async function POST(request: NextRequest) {
     void pushToCpanelIngest('extension_scrape', actionPayload);
 
     return NextResponse.json(
-      { ok: true, type, listingId, synced: true },
+      { ok: true, type, listingId, synced: true, savedToFavorites },
       { headers: corsHeaders }
     );
   }
@@ -202,6 +241,21 @@ export async function POST(request: NextRequest) {
     const totalSales = toPosInt(body.totalSales);
     const activeListings = toPosInt(body.activeListings);
     const shopId = body.shopId ? toPosInt(body.shopId, Number.MAX_SAFE_INTEGER) : null;
+    const shopTitle = body.shopTitle ? String(body.shopTitle).trim().slice(0, 255) : null;
+    const shopUrl = safeHttpUrl(
+      body.url,
+      `https://www.etsy.com/shop/${encodeURIComponent(shopName)}`
+    );
+    const iconUrl = body.iconUrl ? safeHttpUrl(body.iconUrl, '') || null : null;
+    const reviewCount = body.reviewCount !== undefined ? toPosInt(body.reviewCount) : null;
+    const reviewAverage =
+      body.reviewAverage !== undefined && Number.isFinite(Number(body.reviewAverage))
+        ? Math.min(5, Math.max(0, Number(body.reviewAverage)))
+        : null;
+    const createdTimestamp =
+      body.createdTimestamp && Number.isFinite(Number(body.createdTimestamp))
+        ? Number(body.createdTimestamp)
+        : null;
 
     if (shopId) {
       await admin
@@ -210,10 +264,13 @@ export async function POST(request: NextRequest) {
           {
             shop_id: shopId,
             shop_name: shopName,
-            title: body.shopTitle ? String(body.shopTitle).slice(0, 255) : null,
-            url: `https://www.etsy.com/shop/${encodeURIComponent(shopName)}`,
+            title: shopTitle,
+            url: shopUrl,
+            icon_url: iconUrl,
             transaction_sold_count: totalSales,
             listing_active_count: activeListings,
+            review_count: reviewCount ?? 0,
+            review_average: reviewAverage ?? 0,
             last_seen_at: new Date().toISOString(),
             last_fetched_by: auth.userId,
           },
@@ -221,6 +278,33 @@ export async function POST(request: NextRequest) {
         )
         .then(() => undefined, () => undefined);
     }
+
+    let savedToFavorites = false;
+    const shopFavKey = shopId ? String(shopId) : shopName.toLowerCase();
+    const { error: favErr } = await admin.from('etsy_favorites').upsert(
+      {
+        user_id: auth.userId,
+        item_type: 'shop',
+        item_key: shopFavKey,
+        title: shopName,
+        metadata_json: {
+          shop_id: shopId,
+          shop_name: shopName,
+          shop_title: shopTitle,
+          url: shopUrl,
+          image_url: iconUrl,
+          sales: totalSales,
+          active_listings: activeListings,
+          review_count: reviewCount,
+          review_average: reviewAverage,
+          created_timestamp: createdTimestamp,
+          source: 'chrome-extension',
+          saved_at: new Date().toISOString(),
+        },
+      },
+      { onConflict: 'user_id,item_type,item_key' }
+    );
+    if (!favErr) savedToFavorites = true;
 
     const actionPayload = {
       action_type: 'SHOP_SCRAPE',
@@ -230,6 +314,7 @@ export async function POST(request: NextRequest) {
       activeListings,
       isSalesPublic: Boolean(body.isSalesPublic),
       salesUrl: body.salesUrl ? safeHttpUrl(body.salesUrl, '') : null,
+      savedToFavorites,
     };
 
     await logExtensionAction({
@@ -243,7 +328,7 @@ export async function POST(request: NextRequest) {
     void pushToCpanelIngest('extension_scrape', actionPayload);
 
     return NextResponse.json(
-      { ok: true, type, shopName, synced: true },
+      { ok: true, type, shopName, synced: true, savedToFavorites },
       { headers: corsHeaders }
     );
   }
@@ -362,7 +447,12 @@ export async function POST(request: NextRequest) {
           item_type: 'keyword',
           item_key: keyword.toLowerCase(),
           title: keyword,
-          metadata_json: { source: 'chrome-extension', sample_count: mapped.length },
+          metadata_json: {
+            source: 'chrome-extension',
+            sample_count: mapped.length,
+            url: `https://www.etsy.com/search?q=${encodeURIComponent(keyword)}`,
+            saved_at: new Date().toISOString(),
+          },
         },
         { onConflict: 'user_id,item_type,item_key' }
       );

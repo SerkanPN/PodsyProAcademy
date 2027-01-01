@@ -5,20 +5,27 @@ let cachedDefaultApiBase = null;
 async function getApiBaseUrl() {
   const stored = await chrome.storage.local.get(['podsy_api_base']);
   if (stored.podsy_api_base && isAllowedApiBase(stored.podsy_api_base)) {
-    return stored.podsy_api_base.replace(/\/+$/, '');
+    const cleaned = stored.podsy_api_base.replace(/\/+$/, '');
+    if (cleaned === 'https://app.podsy.pro') {
+      chrome.storage.local.set({ podsy_api_base: 'https://podsy.pro' }).catch(() => {});
+      return 'https://podsy.pro';
+    }
+    return cleaned;
   }
   if (!cachedDefaultApiBase) {
     try {
       const res = await fetch(chrome.runtime.getURL('config.json'));
       const cfg = await res.json();
       if (cfg && isAllowedApiBase(cfg.apiBaseUrl)) {
-        cachedDefaultApiBase = cfg.apiBaseUrl.replace(/\/+$/, '');
+        const cleanedCfg = cfg.apiBaseUrl.replace(/\/+$/, '');
+        cachedDefaultApiBase =
+          cleanedCfg === 'https://app.podsy.pro' ? 'https://podsy.pro' : cleanedCfg;
       }
     } catch {
-      cachedDefaultApiBase = 'https://app.podsy.pro';
+      cachedDefaultApiBase = 'https://podsy.pro';
     }
   }
-  return cachedDefaultApiBase || 'https://app.podsy.pro';
+  return cachedDefaultApiBase || 'https://podsy.pro';
 }
 
 function isAllowedApiBase(raw) {

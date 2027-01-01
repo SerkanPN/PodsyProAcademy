@@ -282,7 +282,7 @@
   let activeMode = null;
   let activeId = null;
   let cachedState = {};
-  let apiBase = 'https://app.podsy.pro';
+  let apiBase = 'https://podsy.pro';
   let hasToken = false;
   let lang = 'en';
   let lastLookupCache = { key: '', data: null };
@@ -363,12 +363,13 @@
   }
 
   async function loadConfigAndToken() {
-    let defaultBase = 'https://app.podsy.pro';
+    let defaultBase = 'https://podsy.pro';
     try {
       const res = await fetch(chrome.runtime.getURL('config.json'));
       const cfg = await res.json();
       if (cfg && typeof cfg.apiBaseUrl === 'string' && cfg.apiBaseUrl.startsWith('http')) {
-        defaultBase = cfg.apiBaseUrl.replace(/\/+$/, '');
+        const cleanedCfg = cfg.apiBaseUrl.replace(/\/+$/, '');
+        defaultBase = cleanedCfg === 'https://app.podsy.pro' ? 'https://podsy.pro' : cleanedCfg;
       }
     } catch {
       // Keep default
@@ -386,7 +387,14 @@
     ]);
 
     lang = stored.podsy_ext_lang && I18N[stored.podsy_ext_lang] ? stored.podsy_ext_lang : detectBrowserLang();
-    apiBase = (stored.podsy_api_base || defaultBase).replace(/\/+$/, '');
+    const rawStoredBase = (stored.podsy_api_base || '').replace(/\/+$/, '');
+    apiBase =
+      rawStoredBase && rawStoredBase !== 'https://app.podsy.pro'
+        ? rawStoredBase
+        : defaultBase;
+    if (rawStoredBase === 'https://app.podsy.pro') {
+      chrome.storage.local.set({ podsy_api_base: apiBase }).catch(() => {});
+    }
     hasToken = Boolean(stored.podsy_ext_token && String(stored.podsy_ext_token).trim().length > 10);
     cachedState = stored;
 
@@ -661,14 +669,19 @@
             listingId: activeId,
             title,
             price: priceNum,
+            currency: apiData?.currency_code || 'USD',
             views: apiData?.views || 0,
             numFavorers: apiData?.num_favorers || 0,
+            quantity: apiData?.quantity || 1,
             totalReviews: reviewCount,
             itemAverage: reviewAvg,
+            shopId: apiData?.shop_id || null,
             shopName,
             tags,
             imageUrl,
             isDigital: Boolean(apiData?.is_digital ?? (matchesDom && dom.isDigital)),
+            creationTimestamp: apiData?.creation_timestamp || null,
+            listingAgeDays: apiData?.listing_age_days || null,
             url: `https://www.etsy.com/listing/${activeId}`,
           },
         },
@@ -748,7 +761,17 @@
 
       const chipWrap = el('div', 'psp-badges');
       for (const tg of tags) {
-        chipWrap.appendChild(el('span', 'psp-tag-chip', tg));
+        const tagLink = el('a', 'psp-tag-chip', tg);
+        tagLink.href = safeHref(`https://www.etsy.com/search?q=${encodeURIComponent(tg)}`);
+        tagLink.target = '_blank';
+        tagLink.rel = 'noreferrer';
+        tagLink.title =
+          lang === 'tr'
+            ? `Etsy'de ara: ${tg}`
+            : lang === 'id'
+              ? `Cari di Etsy: ${tg}`
+              : `Search on Etsy: ${tg}`;
+        chipWrap.appendChild(tagLink);
       }
       seoCard.appendChild(chipWrap);
     }
@@ -918,8 +941,14 @@
             shopName: activeId,
             shopId: apiShop?.shop_id || null,
             shopTitle: subTitle || activeId,
+            url: apiShop?.url || `https://www.etsy.com/shop/${encodeURIComponent(activeId)}`,
+            iconUrl: apiShop?.icon_url || null,
             totalSales: totalSalesVal,
             activeListings: Number(apiShop?.listing_active_count || 0),
+            reviewCount:
+              apiShop?.review_count ?? (isDomMatch && dom.reviewCountDom ? dom.reviewCountDom : 0),
+            reviewAverage: apiShop?.review_average ?? null,
+            createdTimestamp: apiShop?.created_timestamp || null,
             isSalesPublic: Boolean(isDomMatch && dom.isSalesPublic),
             salesUrl: isDomMatch ? dom.salesUrl : null,
           },
@@ -1116,7 +1145,17 @@
 
       const chipWrap = el('div', 'psp-badges');
       for (const tg of apiKw.related_tags.slice(0, 13)) {
-        chipWrap.appendChild(el('span', 'psp-tag-chip', tg));
+        const tagLink = el('a', 'psp-tag-chip', tg);
+        tagLink.href = safeHref(`https://www.etsy.com/search?q=${encodeURIComponent(tg)}`);
+        tagLink.target = '_blank';
+        tagLink.rel = 'noreferrer';
+        tagLink.title =
+          lang === 'tr'
+            ? `Etsy'de ara: ${tg}`
+            : lang === 'id'
+              ? `Cari di Etsy: ${tg}`
+              : `Search on Etsy: ${tg}`;
+        chipWrap.appendChild(tagLink);
       }
       tagsCard.appendChild(chipWrap);
       mainEl.appendChild(tagsCard);

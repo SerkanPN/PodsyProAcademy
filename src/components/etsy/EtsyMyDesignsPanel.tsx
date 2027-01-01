@@ -426,7 +426,7 @@ export function EtsyMyDesignsPanel({
             value={searchQ}
             onChange={(e) => setSearchQ(e.target.value)}
             placeholder={c.searchPlaceholder}
-            className="w-56 rounded-full border border-neutral-200 bg-neutral-50 py-1.5 pr-3 pl-8 text-xs text-[#212121] focus:border-[#F1641E] focus:bg-white focus:outline-none dark:border-white/10 dark:bg-white/[0.04] dark:text-white"
+            className="w-56 rounded-full border border-neutral-200 bg-neutral-50 py-1.5 pr-3 pl-8 text-xs text-[#212121] focus:border-[#F1641E] focus:bg-white focus:outline-none dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:focus:bg-[#1A1A1E]"
           />
         </form>
       </div>

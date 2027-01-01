@@ -1,0 +1,1430 @@
+{
+  "project": "Podsy Pro Ecosystem",
+  "version": "1.0.0",
+  "generated_at": "2027-01-01",
+  "language": "tr",
+  "description": "Podsy Pro platformundaki tüm sayfaların, alt alan adlarının, panellerin, araçların, kullanıcı etkileşimlerinin, API uç noktalarının, otomasyonların ve Chrome uzantısının kategorize edilmiş tam işlev ağacı.",
+  "excluded_scope": {
+    "excluded_modules": [
+      "Academy / Eğitim Modülü (academy.podsy.pro, /academy, /academy/lessons/[slug])",
+      "Özel Video Oynatıcı & Filigran Akışı (/api/video/[lessonId], /api/video/[lessonId]/source)",
+      "Admin Akademi & Müfredat Yönetimi (/admin/academy)",
+      "Akademi Ders İlerleme Metrikleri"
+    ],
+    "reason": "Kullanıcı talebi doğrultusunda Academy/Eğitim kapsamı tamamen dışarıda bırakılmıştır."
+  },
+  "summary": {
+    "total_subdomains": 10,
+    "total_categories": 14,
+    "supported_locales": ["en", "tr", "id"],
+    "supported_currencies": ["USD", "TRY", "IDR"],
+    "user_roles": ["free", "tools_only", "level_1", "level_2", "level_3", "admin"],
+    "account_statuses": ["active", "pending_payment", "suspended"]
+  },
+  "subdomains": {
+    "podsy.pro": "Ana web sitesi, tanıtım sayfaları, blog, fiyatlandırma, kayıt/giriş, hesap yönetimi, Etsy Suite, 365 Günlük Asistan, Top 10 Liderlik Tablosu, Açık Affiliate Merkezi, Yasal Belgeler ve Sertifika Doğrulama",
+    "tools.podsy.pro": "Araçlar Merkezi (harici/dahili stüdyo ve üretim uygulamaları kataloğu)",
+    "community.podsy.pro": "Üyelere özel topluluk akışı ve moderasyon alanı",
+    "templates.podsy.pro": "Rol tabanlı dijital şablon indirme kataloğu",
+    "partners.podsy.pro": "Üye referans/affiliate paneli ve küratörlü ekosistem iş ortakları dizini",
+    "admin.podsy.pro": "Yönetici Kontrol Merkezi (lead, ödeme, öğrenci, analiz havuzu, istihbarat, blog, paket, affiliate ve site ayarları)",
+    "form.podsy.pro": "2027 Endonezya E-Kitap (Lead Magnet) başvuru ve anında PDF indirme hunisi",
+    "join.podsy.pro": "Batch 1 (Kurucu 100 kontenjan) Öğrenci başvuru ve otomatik eleme hunisi",
+    "waitlist.podsy.pro": "High-Class çoklu pazaryeri bekleme listesi hunisi",
+    "api.podsy.pro": "API alt alan adı yönlendirmesi (/api/*)"
+  },
+  "categories": [
+    {
+      "id": "genel_platform_ve_altyapi",
+      "title": "Genel Platform, Altyapı, Dil, Tema ve SEO",
+      "description": "Tüm site genelinde çalışan yönlendirme, çoklu dil, coğrafi fiyatlandırma, oturum senkronizasyonu, tema, duyuru bandı ve arama motoru / yapay zeka indeksleme altyapısı.",
+      "subdomains": ["podsy.pro", "tools.podsy.pro", "community.podsy.pro", "templates.podsy.pro", "partners.podsy.pro", "admin.podsy.pro", "form.podsy.pro", "join.podsy.pro", "waitlist.podsy.pro"],
+      "routes": ["/*", "/unauthorized", "/sitemap.xml", "/robots.txt", "/llms.txt", "/llms-full.txt", "/api/health"],
+      "access_roles": ["public", "authenticated", "admin"],
+      "modules": [
+        {
+          "id": "subdomain_ve_sso_yonlendirmesi",
+          "title": "Alt Alan Adı Yönlendirme ve Çapraz Domain Oturumu (Middleware)",
+          "features": [
+            {
+              "name": "Alt Alan Adı Rewrite / Routing",
+              "description": "Gelen host bilgisine göre tools, community, templates, partners, admin, form, join, waitlist alt alan adlarını ilgili Next.js yollarına yönlendirir."
+            },
+            {
+              "name": "Çapraz Subdomain Supabase SSO",
+              "description": "Kullanıcının oturum çerezlerini tüm *.podsy.pro alt alan adları arasında otomatik yeniler ve taşır."
+            },
+            {
+              "name": "Rol Tabanlı Erişim Koruması ve Yetkisiz Erişim Sayfası",
+              "route": "/unauthorized",
+              "description": "Yetersiz rol veya askıya alınmış hesap durumunda kullanıcıyı yetkisiz erişim ekranına veya uygun panele yönlendirir."
+            }
+          ]
+        },
+        {
+          "id": "coklu_dil_ve_yerellestirme",
+          "title": "Çoklu Dil (EN / TR / ID) ve Yerinde Dil Değiştirme",
+          "api_endpoints": ["POST /api/account/locale"],
+          "features": [
+            {
+              "name": "Otomatik Dil Algılama",
+              "description": "Çerez, Accept-Language başlığı ve IP/bölge bilgisine göre varsayılan dili (en, tr, id) otomatik seçer."
+            },
+            {
+              "name": "Yerinde Dil Değiştirici (LanguageSwitcher)",
+              "description": "Kullanıcının bulunduğu sayfayı, aktif Etsy Suite görünümünü (?view=) ve sorgu parametrelerini kaybetmeden dili anında değiştirir; tercihi çereze ve giriş yapılmışsa /api/account/locale ile profile kaydeder."
+            }
+          ]
+        },
+        {
+          "id": "cografi_fiyatlandirma_ve_para_birimi",
+          "title": "Coğrafi Fiyatlandırma ve Para Birimi Dönüşümü",
+          "features": [
+            {
+              "name": "Otomatik Para Birimi Gösterimi",
+              "description": "Ziyaretçi bölgesine göre USD, TRY veya IDR cinsinden dinamik fiyat ve ciro gösterimi yapar (convertFromUsd / formatMoneyFromUsd)."
+            }
+          ]
+        },
+        {
+          "id": "tema_duyuru_ve_oturum_kontrolleri",
+          "title": "Global Arayüz Kontrolleri",
+          "features": [
+            {
+              "name": "Karanlık / Aydınlık Tema Geçişi (ThemeToggle)",
+              "description": "Tüm sayfa ve panellerde anlık Dark / Light tema geçişi ve tarayıcı tercihi saklama."
+            },
+            {
+              "name": "Global Duyuru Bandı (SiteAnnouncementBanner)",
+              "description": "Admin panelinden yönetilen, dile göre değişen (TR/EN/ID), 4 renk temalı (orange, info, emerald, dark) ve isteğe bağlı tıklanabilir bağlantılı üst duyuru şeridi."
+            },
+            {
+              "name": "Güvenli Çıkış (SignOutButton)",
+              "description": "Tüm alt alan adlarından geçerli olacak şekilde oturumu sonlandırır."
+            }
+          ]
+        },
+        {
+          "id": "seo_ve_ai_tarayici_altyapisi",
+          "title": "SEO, Site Haritası ve AI Crawler İndeksi",
+          "routes": ["/sitemap.xml", "/robots.txt", "/llms.txt", "/llms-full.txt", "/api/health"],
+          "features": [
+            {
+              "name": "Dinamik Çok Dilli XML Sitemap",
+              "route": "/sitemap.xml",
+              "description": "Tüm statik sayfalar, yasal metinler, yayınlanan blog yazıları ve AI indeks uç noktaları için en/tr/id/x-default hreflang alternatiflerini dinamik üretir."
+            },
+            {
+              "name": "Arama Motoru ve AI Bot Kuralları (robots.txt)",
+              "route": "/robots.txt",
+              "description": "Googlebot, Bingbot, GPTBot, ClaudeBot, PerplexityBot, Applebot vb. botlar için kamusal sayfaları açar; admin, API, hesap ve özel panelleri engeller."
+            },
+            {
+              "name": "AI Bilgi Tabanı (llms.txt & llms-full.txt)",
+              "routes": ["/llms.txt", "/llms-full.txt"],
+              "description": "Yapay zeka arama motorları için platform özeti, yasal bağlantılar ve yayınlanan tüm SEO blog makalelerinin Markdown formatında tam metin dizinini sunar."
+            },
+            {
+              "name": "Sistem Sağlık Kontrolü",
+              "route": "GET /api/health",
+              "description": "Servisin ayakta olduğunu ve güncel zaman damgasını JSON olarak döndürür."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tanitim_sayfalari_ve_pazarlama",
+      "title": "Tanıtım Sayfaları, Blog, Yasal Belgeler ve Sertifika Doğrulama",
+      "description": "Ziyaretçilere açık ana sayfa varyantları, ücretsiz danışmanlık formu, çok dilli SEO blog, yasal politika merkezi ve QR sertifika doğrulama ekranı.",
+      "subdomains": ["podsy.pro"],
+      "routes": ["/[locale]", "/[locale]/blog", "/[locale]/blog/[slug]", "/[locale]/legal/[slug]", "/verify/[code]"],
+      "access_roles": ["public"],
+      "api_endpoints": ["POST /api/consultation", "GET /api/seats"],
+      "modules": [
+        {
+          "id": "ana_sayfa_landing_varyantlari",
+          "title": "Çok Modlu Ana Sayfa (Landing Page Presets)",
+          "route": "/[locale]",
+          "features": [
+            {
+              "name": "4 Seçilebilir Ana Sayfa Modu",
+              "description": "Admin panelinden canlı değiştirilebilen ve ?lp= parametresiyle önizlenebilen 4 farklı ana sayfa şablonu: etsy_review (varsayılan satıcı operasyonları), aggressive (Kurucu 100 kontenjan lansmanı), academy (tanıtım varyantı), indonesia (Endonezya pazarı IDR/GoPay/QRIS odaklı)."
+            },
+            {
+              "name": "Etkileşimli Çalışma Alanı Gezgini (4 Sekmeli)",
+              "description": "etsy_review modunda 365 Günlük Satıcı Uygulaması, Kişiselleştirme Stüdyoları, Print-on-Demand (Yakında) ve Ücretsiz Danışmanlık sekmeleri arasında canlı geçiş."
+            },
+            {
+              "name": "Canlı Kurucu Kontenjan Sayacı",
+              "api_endpoint": "GET /api/seats",
+              "description": "Batch 1 için kalan/toplam kontenjan durumunu gerçek zamanlı gösterir."
+            },
+            {
+              "name": "Ücretsiz Danışmanlık ve Destek Talep Formu (EtsyConsultationWidget)",
+              "api_endpoint": "POST /api/consultation",
+              "user_actions": [
+                "Ad Soyad, E-posta, Opsiyonel Mağaza URL'si girme",
+                "4 farklı danışmanlık konusundan birini seçme",
+                "Detaylı mesaj yazıp talep gönderme"
+              ]
+            },
+            {
+              "name": "Sıkça Sorulan Sorular (FAQ) ve Coğrafi Fiyat Önizlemesi",
+              "description": "Genişletilebilir SSS akordeonu ve ziyaretçinin para biriminde plan özeti."
+            }
+          ]
+        },
+        {
+          "id": "cok_dilli_seo_blog",
+          "title": "Çok Dilli SEO Blog",
+          "routes": ["/[locale]/blog", "/[locale]/blog/[slug]"],
+          "features": [
+            {
+              "name": "Kategori Filtreli Blog Dizini",
+              "filters_and_controls": ["Dinamik kategori sekmeleri (?cat=guide, seo, niches, workflow, case-study, compliance, news)"],
+              "description": "TR/EN/ID dillerinde yayınlanan rehberleri okuma süresi, kapak görseli, özet ve yayın tarihiyle listeler."
+            },
+            {
+              "name": "Blog Makale Detay Sayfası",
+              "description": "SafeArticleBody ile güvenli Markdown render, etiket rozetleri, yazar bilgisi, ilgili 3 önerilen makale, Schema.org Blog & BlogPosting JSON-LD yapısal verisi ve join.podsy.pro dönüşüm çağrısı (CTA)."
+            }
+          ]
+        },
+        {
+          "id": "yasal_belgeler_merkezi",
+          "title": "Yasal Belgeler ve Politikalar Merkezi",
+          "route": "/[locale]/legal/[slug]",
+          "features": [
+            {
+              "name": "8 Çok Dilli Yasal Politika Sayfası",
+              "supported_slugs": ["terms", "privacy", "cookies", "refund", "delivery", "acceptable-use", "disclaimer", "affiliate"],
+              "description": "Yürürlük tarihi, şirket/kurum bilgisi, support@podsy.pro iletişim bağlantısı ve tüm politikalar arasında sabit (sticky) yan menü geçişi sunar."
+            }
+          ]
+        },
+        {
+          "id": "sertifika_dogrulama",
+          "title": "Kamusal QR Sertifika Doğrulama",
+          "route": "/verify/[code]",
+          "features": [
+            {
+              "name": "Kod ve QR ile Anlık Sertifika Doğrulama",
+              "description": "Kişisel gizli veri (PII) sızdırmadan sertifika kodunu sorgular; Geçerli (Verified), İptal Edilmiş (Revoked) veya Bulunamadı (Not Found) durumlarını, alıcı adını, program başlığını, sertifika kodunu, düzenlenme tarihini ve onay merciini (Digital Art House) gösterir."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "satis_hunileri_ve_lead_toplama",
+      "title": "Satış Hunileri, Lead Magnet ve Başvuru Eleme Sistemi",
+      "description": "E-kitap dağıtımı, otomatik başvuru eleme, 2 saatlik kontenjan rezervasyonu ve yüksek seviye bekleme listesi hunileri.",
+      "subdomains": ["form.podsy.pro", "join.podsy.pro", "waitlist.podsy.pro"],
+      "routes": ["/form", "/join", "/waitlist"],
+      "access_roles": ["public"],
+      "api_endpoints": ["POST /api/funnel/submit", "GET /api/funnel/ebook", "GET /api/seats"],
+      "modules": [
+        {
+          "id": "ekitap_lead_magnet_hunisi",
+          "title": "2027 E-Kitap Lead Magnet Hunisi (form.podsy.pro)",
+          "route": "/form",
+          "features": [
+            {
+              "name": "Honeypot Korumalı Lead Yakalama Formu",
+              "api_endpoint": "POST /api/funnel/submit",
+              "form_fields": ["Ad", "Soyad", "E-posta", "WhatsApp", "Şehir", "Meslek seçimi (+ 'Lainnya' özel meslek girişi)", "Otomatik UTM parametre yakalama", "Bot koruması (honeypot)"]
+            },
+            {
+              "name": "Anında PDF İndirme ve Tarayıcı Okuyucu",
+              "api_endpoint": "GET /api/funnel/ebook",
+              "user_actions": [
+                "10 sayfalık Etsy 2027 PDF rehberini doğrudan indirme (/api/funnel/ebook)",
+                "PDF'yi tarayıcı içinde görüntüleme (/api/funnel/ebook?view=1)",
+                "Öncelikli Okuyucu Kodunu (BOOK2027) tek tıkla kopyalama"
+              ]
+            },
+            {
+              "name": "Akıllı Sonraki Adım Yönlendirmesi",
+              "description": "Kullanıcının form verilerini ve öncelik kodunu sorgu parametreleriyle doldurarak join.podsy.pro veya waitlist.podsy.pro hunisine tek tıkla aktarır."
+            }
+          ]
+        },
+        {
+          "id": "ogrenci_basvuru_ve_otomatik_eleme",
+          "title": "Batch 1 Öğrenci Başvuru ve Otomatik Eleme Hunisi (join.podsy.pro)",
+          "route": "/join",
+          "features": [
+            {
+              "name": "Canlı Kontenjan ve Kabul Kriterleri Tanıtımı",
+              "description": "100 kurucu koltuktan kalan canlı sayaç, Kabul Edilen / Edilmeyen profil tablosu, 6 kapsam bileşeni, şeffaf tek seferlik indirimli fiyat kartı (Rp 3.000.000 -> Rp 1.000.000) ve 5 maddelik SSS akordeonu."
+            },
+            {
+              "name": "Otomatik Eleme Başvuru Formu",
+              "api_endpoint": "POST /api/funnel/submit",
+              "form_fields": [
+                "Ad Soyad, E-posta, WhatsApp, Şehir",
+                "Öncelik Kodu (BOOK2027 canlı doğrulama rozeti ile)",
+                "Deneyim seviyesi seçimi (zero / tried_little / active_seller_designer — deneyimli seçilirse anında High-Class yönlendirme uyarısı)",
+                "Cihaz seçimi (laptop_pc / phone_only — telefon seçilirse uyarı)",
+                "Günlük çalışma taahhüdü (ready_daily / unsure)",
+                "Motivasyon metni, honeypot ve UTM yakalama"
+              ]
+            },
+            {
+              "name": "Anında Otomatik Karar Ekranı",
+              "outputs": [
+                "approved_2h: 2 saatlik koltuk rezervasyonu + e-posta ile ödeme daveti",
+                "rejected_experienced: Deneyimli satıcılar için High-Class bekleme listesine yönlendirme",
+                "quota_full: Kontenjan dolduğunda öncelik listesine kayıt",
+                "criteria_not_met: Uygunluk kriterleri karşılanmadığında bilgilendirme"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "high_class_bekleme_listesi",
+          "title": "High-Class Çoklu Pazaryeri Bekleme Listesi (waitlist.podsy.pro)",
+          "route": "/waitlist",
+          "features": [
+            {
+              "name": "Çoklu Pazaryeri Genişleme Başvuru Formu",
+              "api_endpoint": "POST /api/funnel/submit",
+              "form_fields": [
+                "Ad Soyad, E-posta, WhatsApp",
+                "Satıcı Profili seçimi (4 profil seviyesi)",
+                "Çoklu Pazaryeri seçim ızgarası (Amazon, Walmart, eBay, Etsy Scale, Shopee, Lazada, Tokopedia, AliExpress, Alibaba)",
+                "Opsiyonel Öncelik Kodu",
+                "En Büyük Zorluk alanı, honeypot ve UTM yakalama"
+              ],
+              "description": "Yeni başlayanlar için join.podsy.pro yönlendirme kutusu, 4 odak kartı ve ideal profil kontrol listesi içerir."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kimlik_dogrulama_kayit_ve_odeme",
+      "title": "Kimlik Doğrulama, Davetli Kayıt, Fiyatlandırma ve Manuel Ödeme Onayı",
+      "description": "Giriş, şifre sıfırlama, plan inceleme, imzalı davet linkiyle 4 adımlı kayıt, çok kanallı ödeme bildirimi ve reddedilen ödeme dekontunu yeniden yükleme.",
+      "subdomains": ["podsy.pro"],
+      "routes": ["/[locale]/login", "/[locale]/reset-password", "/[locale]/pricing", "/[locale]/register"],
+      "access_roles": ["public", "authenticated"],
+      "api_endpoints": ["GET /api/auth/callback", "POST /api/auth/enroll", "POST /api/payments/notify"],
+      "modules": [
+        {
+          "id": "giris_ve_sifre_kurtarma",
+          "title": "Giriş ve Şifre Sıfırlama",
+          "routes": ["/[locale]/login", "/[locale]/reset-password", "/api/auth/callback"],
+          "features": [
+            {
+              "name": "E-posta / Şifre ile Giriş ve Rol Bazlı Yönlendirme",
+              "route": "/[locale]/login",
+              "user_actions": [
+                "E-posta ve şifre ile oturum açma",
+                "?next= parametresiyle güvenli dönüş yönlendirmesi",
+                "Admin kullanıcıyı otomatik admin.podsy.pro'ya, askıya alınmış kullanıcıyı hata mesajıyla dışarıya, aktif üyeyi /account sayfasına yönlendirme",
+                "Sayfa içi 'Şifremi Unuttum' modu ile kurtarma e-postası gönderme"
+              ]
+            },
+            {
+              "name": "Yeni Şifre Belirleme",
+              "route": "/[locale]/reset-password",
+              "description": "Minimum 8 karakter ve şifre tekrar eşleşmesi doğrulaması ile Supabase Auth şifresini günceller."
+            }
+          ]
+        },
+        {
+          "id": "fiyatlandirma_ve_odeme_bildirimi",
+          "title": "Dinamik Fiyatlandırma ve Manuel Ödeme Kanalı Seçici",
+          "route": "/[locale]/pricing",
+          "api_endpoints": ["POST /api/payments/notify"],
+          "features": [
+            {
+              "name": "Dinamik Paket Kartları",
+              "description": "Student (level_1), Master (level_2), PhD (level_3) paketlerini kontenjan limiti, periyot (tek seferlik/aylık/yıllık), üstü çizili liste fiyatı, coğrafi para birimi dönüşümü ve özellik maddeleriyle gösterir."
+            },
+            {
+              "name": "Ziyaretçi İçin Seçici Kabul Kapısı",
+              "description": "Giriş yapmamış ziyaretçileri doğrudan satın alma yerine join.podsy.pro eleme hunisine yönlendirir."
+            },
+            {
+              "name": "4 Kanallı Ödeme Seçici ve Dekont Yükleme (PaymentChannelSelector)",
+              "user_actions": [
+                "Ödeme kanalı seçme: USDT Kripto (ağ rozeti + kopyalanabilir cüzdan), GoPay (isim + kopyalanabilir numara), ShopeePay (isim + kopyalanabilir numara), Banka/Diğer",
+                "TXID / Referans notu girme",
+                "Ödeme dekontu yükleme (PNG, JPG, WEBP, PDF — maks. 4 MB)",
+                "Ödeme talebi gönderme ve PaymentPendingModal onay ekranını görüntüleme"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "davetli_kayit_akisi",
+          "title": "İmzalı Davet Linkiyle 4 Adımlı Kayıt (RegisterEnrollmentClient)",
+          "route": "/[locale]/register",
+          "api_endpoints": ["POST /api/auth/enroll"],
+          "features": [
+            {
+              "name": "İmzalı Davet Token Doğrulaması",
+              "description": "Süreli ve imzalı kayıt davetiyesini doğrular, davet edilen e-posta adresini kilitler ve son geçerlilik tarihini gösterir."
+            },
+            {
+              "name": "4 Adımlı Kayıt ve Ödeme Formu",
+              "steps": [
+                "Adım 1: Paket Seçimi",
+                "Adım 2: Öğrenci Bilgileri (Ad Soyad, Telefon, kilitli E-posta, min. 8 karakter Şifre, opsiyonel Referans Kodu)",
+                "Adım 3: Ödeme Kanalı Seçimi, TXID/Referans ve Zorunlu Dekont Yükleme (maks. 4 MB)",
+                "Adım 4: 5 Zorunlu Yasal Onay Kutusu (Kullanım Şartları, Gizlilik & Çerezler, İade & Teslimat, Kabul Edilebilir Kullanım & Sorumluluk Reddi, Affiliate Şartları) — onay zaman damgası ve IP kaydı ile"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "odeme_dekontu_yeniden_gonderim",
+          "title": "Reddedilen Ödeme İçin Yeniden Dekont Yükleme (RetryPaymentProofForm)",
+          "api_endpoints": ["POST /api/payments/notify"],
+          "features": [
+            {
+              "name": "Ret Notu Görüntüleme ve Yeni Dekont Gönderimi",
+              "description": "Yöneticinin reddetme gerekçesini gösterir ve kullanıcının yeni TXID + güncel dekont dosyasını (maks. 4 MB) yeniden göndermesini sağlar."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hesap_profil_ve_coklu_magaza_yonetimi",
+      "title": "Hesap, Gelişmiş Profil, Güvenlik ve Çoklu Mağaza Yönetimi",
+      "description": "Kullanıcının genel hesap özeti, birden fazla pazaryerindeki mağazalarını yönetmesi, kişisel/ödeme/bildirim ayarları, güvenlik işlemleri, sertifika indirme ve ödeme geçmişi.",
+      "subdomains": ["podsy.pro"],
+      "routes": ["/[locale]/account", "/[locale]/etsy?view=account"],
+      "access_roles": ["authenticated"],
+      "api_endpoints": [
+        "GET/POST /api/account/stores",
+        "PATCH/DELETE /api/account/stores/[id]",
+        "PATCH /api/account/profile",
+        "POST /api/account/security",
+        "POST /api/certificates/issue"
+      ],
+      "modules": [
+        {
+          "id": "hesap_genel_bakis_sekmesi",
+          "title": "Genel Bakış Sekmesi (Overview)",
+          "features": [
+            {
+              "name": "Hesap Özet Kartları",
+              "outputs": ["Aktif Rol / Paket", "Bağlı Mağaza Sayısı", "Aktif Mağaza Sayısı", "Üyelik Başlangıç Tarihi"]
+            },
+            {
+              "name": "Bağımsız Görünümde Günlük 365 Asistan Widget'ı",
+              "description": "Standalone hesap sayfasında günün 365 görevine hızlı erişim sunar."
+            },
+            {
+              "name": "Bağlı Mağazalar Özet Listesi (İlk 4)",
+              "description": "Kullanıcının kayıtlı mağazalarına hızlı bakış sağlar."
+            },
+            {
+              "name": "Kişisel Referans Bağlantısı Kopyalama",
+              "description": "Kullanıcının kendi affiliate davet linkini tek tıkla kopyalamasını sağlar."
+            },
+            {
+              "name": "Katılım Sertifikası Kartı (CertificateCardClient)",
+              "api_endpoint": "POST /api/certificates/issue",
+              "user_actions": [
+                "Dijital sertifikayı önizleme (Digital Art House - Podsy Pro Academy logosu, arka plan filigranı, Serkan Pişkin imzası, QR doğrulama kodu)",
+                "Yüksek çözünürlüklü sertifika görselini indirme / yazdırma",
+                "Kamusal /verify/[code] doğrulama sayfasını açma"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "coklu_magaza_yonetimi",
+          "title": "Çoklu Pazaryeri Mağaza Yönetimi (Stores Sekmesi)",
+          "api_endpoints": ["GET /api/account/stores", "POST /api/account/stores", "PATCH /api/account/stores/[id]", "DELETE /api/account/stores/[id]"],
+          "features": [
+            {
+              "name": "Mağaza Ekleme, Düzenleme ve Silme (CRUD)",
+              "supported_platforms": ["etsy", "shopify", "amazon", "shopee", "tiktok_shop", "other"],
+              "form_fields": ["Platform", "Mağaza Adı", "Mağaza URL'si", "Handle / Kullanıcı Adı", "Niş", "Aylık Ciro Hedefi (ziyaretçi para birimine/IDR'ye çevrilir)", "Durum (pending_setup, active, paused, disconnected)", "Notlar"],
+              "user_actions": [
+                "Yeni mağaza kaydetme",
+                "Mağaza tablosunda satış adedi, ciro, hedef, durum ve harici mağaza linkini görüntüleme",
+                "Mevcut mağazayı düzenleme",
+                "Satır içi onay ile mağaza silme"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "gelismis_profil_ve_guvenlik",
+          "title": "Gelişmiş Profil, Hakediş Adresi ve Hesap Güvenliği (Profile Sekmesi)",
+          "api_endpoints": ["PATCH /api/account/profile", "POST /api/account/security"],
+          "features": [
+            {
+              "name": "Kişisel ve İşletme Profil Düzenleme",
+              "form_fields": ["Baş Harf Avatarı", "Ad", "Soyad", "Telefon", "İşletme / Stüdyo Adı", "Ülke", "Şehir", "Web Sitesi URL", "Saat Dilimi (9 seçenek)", "Biyografi"]
+            },
+            {
+              "name": "Affiliate / Referans Ödeme Bilgileri",
+              "form_fields": ["Ödeme Yöntemi (usdt_trc20, usdt_bep20, gopay, shopeepay, bank, payoneer, other)", "Hesap Sahibi Adı", "Cüzdan / IBAN / Ödeme Adresi"]
+            },
+            {
+              "name": "Bildirim Tercihleri",
+              "filters_and_controls": ["E-posta Güncellemeleri anahtarı", "Sipariş Bildirimleri anahtarı"]
+            },
+            {
+              "name": "Hesap Uyumluluk ve Güvenlik Durum Kartı",
+              "outputs": ["Hesap Durumu", "Üyelik Katmanı", "Referans Kodu", "Kayıt Tarihi", "Yasal Onay Doğrulama Rozeti"]
+            },
+            {
+              "name": "E-posta ve Şifre Değiştirme",
+              "user_actions": [
+                "Mevcut şifreyi doğrulayarak e-posta adresi değiştirme (action: change_email)",
+                "Mevcut şifre ve yeni şifre ile şifre güncelleme (action: change_password)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "odeme_gecmisi_sekmesi",
+          "title": "Ödeme Talepleri Geçmişi (Payments Sekmesi)",
+          "features": [
+            {
+              "name": "Kullanıcı Ödeme Geçmişi Tablosu",
+              "outputs": ["Paket Adı", "Tutar ve Para Birimi", "Referans / TXID Notu", "Durum Rozeti (Bekliyor / Onaylı / Reddedildi / İade)", "Tarih"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "etsy_arastirma_ve_pazar_istihbarati",
+      "title": "Etsy Araştırma, Pazar Analizi, Favoriler ve Kazanan Ürün Radarı",
+      "description": "Birleşik Etsy Suite içinde çalışan anahtar kelime, trend, rakip, pazar, mağaza ve ürün detay analizleri, kâr hesaplayıcı, kazanan ürün radarı, favoriler ve kişisel analiz geçmişi.",
+      "subdomains": ["podsy.pro"],
+      "routes": ["/[locale]/etsy", "/[locale]/etsy?view=dashboard", "/[locale]/etsy?view=my-favs", "/[locale]/etsy?view=keyword-analysis", "/[locale]/etsy?view=trend-analysis", "/[locale]/etsy?view=competitor-analysis", "/[locale]/etsy?view=market-analysis", "/[locale]/etsy?view=shop-analysis", "/[locale]/etsy?view=listing-analysis", "/[locale]/etsy?view=winner-radar"],
+      "access_roles": ["level_1", "level_2", "level_3", "tools_only", "admin"],
+      "api_endpoints": [
+        "GET /api/etsy/search",
+        "GET /api/etsy/listing/[id]",
+        "GET /api/etsy/shop/[id]",
+        "GET /api/etsy/radar",
+        "GET/POST/DELETE /api/etsy/favorites",
+        "GET /api/etsy/favorites/open",
+        "GET/DELETE /api/etsy/history",
+        "DELETE /api/etsy/history/[id]"
+      ],
+      "modules": [
+        {
+          "id": "etsy_suite_kabuk_ve_navigasyon",
+          "title": "Birleşik Etsy Suite Çalışma Alanı Kabuğu (EtsySuiteClient & EtsyHeader)",
+          "features": [
+            {
+              "name": "Kategorize Sol Kenar Çubuğu ve Mobil Çekmece",
+              "description": "Tüm analiz, üretim, mağaza, Chrome uzantısı, 365 asistan, topluluk, şablonlar, liderlik tablosu, partner ve hesap modüllerini tek sol menüde gruplar."
+            },
+            {
+              "name": "Global Üst Arama Çubuğu ve Görünüm Geçmişi",
+              "user_actions": [
+                "Anahtar kelime, Etsy Listing ID veya Etsy ürün/mağaza URL'si yazarak doğrudan ilgili analiz ekranına atlama",
+                "Görünüm geçmişinde Geri (Back) butonuyla önceki ekrana dönme",
+                "URL ?view= senkronizasyonu ile sayfa yenilense veya dil değişse bile aynı modülde kalma",
+                "Üst çubukta canlı Favori sayacı ve Etsy OAuth bağlantı durum rozetini görme"
+              ]
+            },
+            {
+              "name": "Dashboard (Genel Bakış)",
+              "route": "/[locale]/etsy?view=dashboard",
+              "description": "Hızlı KPI özetleri, sık kullanılan analiz kısayolları ve 5 Adımlı Ürün Üretim & Yayınlama Hattı özet şeridi."
+            }
+          ]
+        },
+        {
+          "id": "favoriler_klasoru",
+          "title": "Favorilerim (My Favs) — Panel & Uzantı Senkronlu",
+          "route": "/[locale]/etsy?view=my-favs",
+          "api_endpoints": ["GET /api/etsy/favorites", "POST /api/etsy/favorites", "DELETE /api/etsy/favorites", "GET /api/etsy/favorites/open"],
+          "features": [
+            {
+              "name": "3 Klasörlü Favori Yönetimi",
+              "filters_and_controls": ["Etiketler (Tags) sekmesi", "Listeler / Ürünler (Listings) sekmesi", "Mağazalar (Shops) sekmesi", "Manuel Yenile butonu", "Pencere odağında (window focus) otomatik yenileme"],
+              "user_actions": [
+                "Chrome uzantısından kaydedilen öğeleri uzantı kaynak rozetiyle birlikte görme",
+                "Favori adına veya küçük görseline tıklayarak yeniden canlı analiz çalıştırmadan önbellekteki detayları anında açma (/api/etsy/favorites/open)",
+                "İstenirse ayrı 'Analiz Et' butonuyla canlı güncel analiz başlatma",
+                "Doğrudan Etsy sayfasına gitme",
+                "Favoriden kaldırma / silme"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "anahtar_kelime_trend_rakip_pazar_analizi",
+          "title": "Anahtar Kelime, Trend, Rakip ve Pazar Analiz Modülleri",
+          "routes": [
+            "/[locale]/etsy?view=keyword-analysis",
+            "/[locale]/etsy?view=trend-analysis",
+            "/[locale]/etsy?view=competitor-analysis",
+            "/[locale]/etsy?view=market-analysis"
+          ],
+          "api_endpoints": ["GET /api/etsy/search", "GET /api/etsy/history", "DELETE /api/etsy/history/[id]"],
+          "features": [
+            {
+              "name": "Gelişmiş Arama, Filtreleme ve Sıralama Motoru",
+              "filters_and_controls": [
+                "Format filtresi: Tümü / Dijital / Fiziksel",
+                "Min. ve Maks. Fiyat (USD) aralığı",
+                "Ürün / Liste Yaşı filtresi: ≤7 gün, ≤30 gün, ≤90 gün, ≤180 gün, ≤365 gün, >1 yıl",
+                "Mağaza Yaşı filtresi: ≤3 ay, ≤6 ay, ≤1 yıl, ≤2 yıl, >2 yıl",
+                "10 Sıralama Modu: İlgililik, En Çok Görüntüleme, En Çok Favori, En İyi Favori Oranı, Fiyat Artan, Fiyat Azalan, En Yeni Ürünler, En Eski Ürünler, En Yeni Mağazalar, En Eski Mağazalar",
+                "Filtreleri Sıfırla butonu",
+                "4 sütunlu sayfalı sonuç ızgarası (sayfa başına 12 ürün)"
+              ]
+            },
+            {
+              "name": "Pazar KPI Şeridi ve Trend Niş Hazır Şablonları",
+              "description": "Ortalama fiyat, toplam/ortalama görüntüleme, favori oranı, dijital ürün yüzdesi KPI'ları ve Trend Analizinde 6 küratörlü hazır niş kısayolu."
+            },
+            {
+              "name": "Sonuç Kartı Etkileşimleri",
+              "user_actions": [
+                "Ürünü veya etiketi favorilere ekleme/çıkarma",
+                "Ürün yaşı rozetini görme",
+                "Ürün detay analizini açma",
+                "Nişi tek tıkla 5 Adımlı Üretim Hattına gönderme",
+                "Podsy AI ile Pazar Raporu veya SEO Denetimi başlatma"
+              ]
+            },
+            {
+              "name": "Kişisel Analiz Geçmişi Paneli (EtsyHistoryPanel)",
+              "user_actions": ["Geçmiş sorguları tek tıkla yeniden açma", "Kayıtlı analiz geçmişi öğesini silme"]
+            }
+          ]
+        },
+        {
+          "id": "magaza_analizi",
+          "title": "Mağaza Analizi ve Mağaza İstihbarat Panelleri",
+          "route": "/[locale]/etsy?view=shop-analysis",
+          "api_endpoints": ["GET /api/etsy/shop/[id]"],
+          "features": [
+            {
+              "name": "Mağaza Profili ve Metrik Özeti",
+              "outputs": ["Mağaza adı/URL ile arama", "Toplam satış", "Aktif liste sayısı", "Puan ve yorum sayısı", "Ülke", "Mağaza yaşı"],
+              "user_actions": ["Mağazayı Favorilere / Takibe Ekle", "Etsy'de Aç", "AI Mağaza Denetimi (AI Shop Audit) başlat"]
+            },
+            {
+              "name": "Mağaza Ürünleri Filtreleme ve Sıralama",
+              "filters_and_controls": ["Format (Tümü/Dijital/Fiziksel)", "Liste Yaşı filtresi", "8 sıralama modu (en yeni, en eski, görüntüleme, favori, fiyat vb.)"]
+            },
+            {
+              "name": "Mağaza İstihbarat Panelleri (EtsyShopIntelPanels)",
+              "outputs": ["Mağaza Bölümleri (Shop Sections)", "Müşteri Yorumları", "Öne Çıkan Ürünler (Featured Listings)", "Mağaza Politikaları"]
+            }
+          ]
+        },
+        {
+          "id": "urun_detay_analizi_ve_kar_hesaplayici",
+          "title": "Ürün (Listing) Detay Analizi ve Kâr Hesaplayıcı (EtsyListingDetailView)",
+          "route": "/[locale]/etsy?view=listing-analysis",
+          "api_endpoints": ["GET /api/etsy/listing/[id]"],
+          "features": [
+            {
+              "name": "Görsel Galeri, Medya ve Teknik Özellikler",
+              "outputs": ["Tüm ürün görselleri galerisi", "Renk paleti çıkarma", "Görsel boyut/teknik özellikler ve Alt metinleri", "Ürün video bağlantısı"]
+            },
+            {
+              "name": "Performans Metrikleri ve SEO Etiket Etkileşimi",
+              "outputs": ["Görüntüleme", "Favori", "Favori oranı (%)", "Günlük görüntüleme", "Stok", "Ürün yaşı", "Dijital/Fiziksel rozeti"],
+              "user_actions": [
+                "Tıklanabilir SEO etiketleriyle anında anahtar kelime analizi başlatma",
+                "Etiketleri favoriye kaydetme",
+                "Tüm 13 etiketi tek tıkla kopyalama",
+                "Ürün nitelikleri (attributes/properties), kargo profili, varyasyon görselleri, çeviriler, müşteri yorumları dağılımı ve satıcı özetini inceleme",
+                "Ürün açıklamasını genişletme ve kopyalama"
+              ]
+            },
+            {
+              "name": "Entegre Etsy Net Kâr Hesaplayıcı (EtsyProfitCalculator)",
+              "description": "Etsy kesintilerini ($0.20 listeleme + %6.5 işlem + %3+$0.25 ödeme işleme + %0/%12/%15 Offsite Ads) otomatik hesaplayarak Net Kâr, Kâr Marjı (%), Başabaş (Break-even) Fiyatı ve ROI (%) sonuçlarını verir."
+            },
+            {
+              "name": "Üretim ve Yapay Zeka Kısayolları",
+              "user_actions": ["AI ile Klonla (Clone in AI)", "AI SEO Denetimi", "5 Adımlı Üretim Hattına Gönder"]
+            }
+          ]
+        },
+        {
+          "id": "kazanan_urun_radari",
+          "title": "Kazanan Ürün Radarı (EtsyWinnerRadarView)",
+          "route": "/[locale]/etsy?view=winner-radar",
+          "api_endpoints": ["GET /api/etsy/radar"],
+          "features": [
+            {
+              "name": "4 Sekmeli Pazar İstihbarat Radarı",
+              "tabs": [
+                {
+                  "tab": "Yükselen Ürünler (Rising Listings)",
+                  "filters_and_controls": ["Ürün Yaşı filtresi (Tümü, ≤30g, ≤90g, ≤6a, ≤1y, >1y)", "Sıralama (Hız/Velocity, En Yeni, En Eski, Görüntüleme, Favori)"],
+                  "outputs": ["Young Winner (Genç Kazanan) rozetleri", "Günlük görüntüleme/favori artış deltaları"],
+                  "user_actions": ["AI ile Klonla", "Stüdyoda Aç", "Ürünü İncele", "Etsy'de Gör"]
+                },
+                {
+                  "tab": "Fırsat Matrisi (Opportunity Matrix)",
+                  "outputs": ["0–100 Fırsat Skoru", "Golden / Rising / Balanced seviye rozetleri", "Rekabet düzeyi", "Ortalama fiyat, görüntüleme ve favori"]
+                },
+                {
+                  "tab": "Sıçrama Yapan Mağazalar (Surging Shops)",
+                  "outputs": ["Toplam satış", "Günlük satış artışı (+delta)", "Mağaza puanı"]
+                },
+                {
+                  "tab": "Keşfedilen Alt Nişler / Maden Etiketler (Mined Tags)",
+                  "outputs": ["Keşif skoru", "Geçiş sıklığı", "Ortalama fiyat ve favori", "Tek tıkla analiz başlatma"]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "etsy_urun_uretim_ve_yayinlama_hatti",
+      "title": "5 Adımlı Ürün Üretim, Tasarım, Mockup, AI SEO ve Etsy Yayınlama Hattı",
+      "description": "Niş keşfinden başlayarak tasarım arşivi, HTML5 Canvas mockup oluşturucu, Podsy AI Studio (6 mod) ve doğrudan Etsy taslak/canlı yayınlama akışını kapsar.",
+      "subdomains": ["podsy.pro", "tools.podsy.pro"],
+      "routes": [
+        "/[locale]/etsy?view=tools-studio",
+        "/[locale]/etsy?view=ai-mockup",
+        "/[locale]/etsy?view=ai-listing",
+        "/[locale]/etsy?view=ai-studio",
+        "/tools",
+        "/tools/[slug]"
+      ],
+      "access_roles": ["level_1", "level_2", "level_3", "tools_only", "admin"],
+      "api_endpoints": [
+        "POST /api/etsy/ai",
+        "GET/POST /api/etsy/designs",
+        "PATCH/DELETE /api/etsy/designs/[id]",
+        "POST /api/etsy/publish",
+        "GET /api/etsy/taxonomy"
+      ],
+      "modules": [
+        {
+          "id": "araclar_merkezi_ve_tasarim_arsivi",
+          "title": "Araçlar Merkezi (tools.podsy.pro) ve Kayıtlı Tasarımlarım (EtsyMyDesignsPanel)",
+          "routes": ["/tools", "/tools/[slug]", "/[locale]/etsy?view=tools-studio"],
+          "api_endpoints": ["GET /api/etsy/designs", "POST /api/etsy/designs", "PATCH /api/etsy/designs/[id]", "DELETE /api/etsy/designs/[id]"],
+          "features": [
+            {
+              "name": "Dinamik Araçlar Kataloğu Kabuğu",
+              "description": "Admin panelinden eklenen dahili stüdyoları (iframe workspace) veya harici SSO araçlarını barındırır. (Mevcut durum: Dahili araç kayıt defteri sıfırdan yeniden kurulmak üzere temizlenmiş boş kabuk durumundadır.)"
+            },
+            {
+              "name": "Kayıtlı Tasarımlarım Arşivi (EtsyMyDesignsPanel)",
+              "filters_and_controls": ["Metin arama", "Durum filtreleri: Tümü (all), Taslak (draft), Yayında (published), Arşiv (archived), İşaretli (flagged)"],
+              "user_actions": [
+                "Tasarım detay ve düzenleme modalını açma",
+                "Revizyon geçmişini ve yönetici moderasyon notlarını görme",
+                "Kayıtlı tasarımı 5 Adımlı Üretim Hattına yeniden yükleme",
+                "Tasarımı kalıcı olarak silme"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "html5_canvas_mockup_stüdyosu",
+          "title": "HTML5 Canvas Mockup Oluşturucu (EtsyMockupComposer)",
+          "route": "/[locale]/etsy?view=ai-mockup",
+          "features": [
+            {
+              "name": "Tarayıcı İçi Yüksek Çözünürlüklü Mockup Sahnesi",
+              "filters_and_controls": [
+                "Çıktı formatı: 1600x1200 (4:3) veya 1600x1600 (1:1)",
+                "5 hazır stüdyo sahnesi: minimal-oak, gallery-black, studio-desk, linen-card, dark-museum",
+                "Çerçeve paspartu (frame mat) aç/kapat",
+                "Rozet seçimi: none, digital, pod",
+                "Başlık metni yedeği (headline fallback)",
+                "Tasarım/görsel dosyası yükleme"
+              ],
+              "user_actions": ["Mockup'ı PNG olarak indirme", "Mockup'ı kaydedip 4. Adım (Listing & SEO) aşamasına devam etme"]
+            }
+          ]
+        },
+        {
+          "id": "podsy_ai_studio",
+          "title": "Podsy AI Studio (6 Yapay Zeka Modu)",
+          "route": "/[locale]/etsy?view=ai-studio",
+          "api_endpoints": ["POST /api/etsy/ai"],
+          "features": [
+            {
+              "name": "6 Uzmanlaşmış Yapay Zeka Üretim Modu",
+              "modes": [
+                "listing: Etsy SEO uyumlu başlık, 13 etiket ve açıklama üretimi",
+                "keyword: Anahtar kelime stratejisi ve uzun kuyruk önerileri",
+                "idea: Kârlı dijital/POD ürün fikirleri üretimi",
+                "clone: Başarılı rakip ürünü özgünleştirerek klonlama planı",
+                "shop: Kapsamlı mağaza büyüme ve SEO denetimi",
+                "report: Detaylı pazar ve niş fırsat raporu"
+              ],
+              "user_actions": ["Tek tıkla çıktı kopyalama", "Son 15 AI üretim geçmişi arasında anlık geçiş yapma"]
+            }
+          ]
+        },
+        {
+          "id": "etsy_listing_ve_dogrudan_yayinlama",
+          "title": "AI Listing Hazırlayıcı ve Doğrudan Etsy Yayınlama (EtsyListingPublishView)",
+          "route": "/[locale]/etsy?view=ai-listing",
+          "api_endpoints": ["POST /api/etsy/ai", "GET /api/etsy/taxonomy", "POST /api/etsy/publish"],
+          "features": [
+            {
+              "name": "Tek Tıkla SEO İçerik Doldurma ve Yayınlama",
+              "form_fields": ["SEO Başlık", "13 Etsy Etiketi", "Ürün Açıklaması", "Kapak Görseli Yükleme", "Dijital / Fiziksel Ürün Türü", "Etsy Kategori (Taxonomy) Seçimi", "Fiyat ve Stok Adedi"],
+              "user_actions": [
+                "Tek tıkla AI ile başlık, 13 etiket ve açıklama oluşturma",
+                "Yerel taslak olarak kaydetme",
+                "Bağlı Etsy mağazasına OAuth yazma yetkisiyle doğrudan taslak/ürün olarak yayınlama (/api/etsy/publish)"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "etsy_magaza_entegrasyonu_ve_fulfillment",
+      "title": "Etsy OAuth Mağaza Entegrasyonu, Sipariş Senkronizasyonu ve POD Fulfillment",
+      "description": "Gerçek Etsy mağazası OAuth bağlantısı, sipariş/ciro senkronizasyonu, günlük performans anlık görüntüleri ve Print-on-Demand tedarikçi yönetimi.",
+      "subdomains": ["podsy.pro"],
+      "routes": ["/[locale]/etsy?view=my-shop", "/[locale]/etsy?view=fulfillment"],
+      "access_roles": ["level_1", "level_2", "level_3", "tools_only", "admin"],
+      "api_endpoints": [
+        "GET /api/etsy/auth",
+        "GET /api/etsy/callback",
+        "POST /api/etsy/disconnect",
+        "GET /api/etsy/status",
+        "POST /api/etsy/sync-shop",
+        "GET /api/etsy/shop-snapshots",
+        "GET/POST/PATCH/DELETE /api/etsy/pod-providers",
+        "GET /api/etsy/shipping-carriers"
+      ],
+      "modules": [
+        {
+          "id": "etsy_magazam_ve_siparisler",
+          "title": "Mağazam (My Shop) ve Günlük Anlık Görüntüler",
+          "route": "/[locale]/etsy?view=my-shop",
+          "features": [
+            {
+              "name": "Etsy OAuth 2.0 PKCE Mağaza Bağlantısı",
+              "user_actions": ["Etsy mağazasını bağlama", "Bağlantıyı yenileme (reconnect)", "Bağlantıyı kesme (disconnect)", "Manuel 'Mağazayı Şimdi Senkronize Et' tetikleme"]
+            },
+            {
+              "name": "Mağaza KPI ve Senkronize Sipariş Tablosu",
+              "outputs": ["Toplam Satış", "Aktif Ürün Sayısı", "Senkronize Ciro", "Yorum Sayısı ve Mağaza Puanı", "Senkronize Siparişler / Fişler (Receipts) Tablosu"]
+            },
+            {
+              "name": "Günlük Performans Anlık Görüntüleri (EtsyDailySnapshotsCard)",
+              "api_endpoint": "GET /api/etsy/shop-snapshots",
+              "description": "Mağazanın günlük satış, görüntüleme ve favori değişim geçmişini gösterir."
+            }
+          ]
+        },
+        {
+          "id": "pod_tedarikcileri_ve_siparis_kuyrugu",
+          "title": "POD Tedarikçi Yönetimi ve Sipariş Fulfillment Kuyruğu",
+          "route": "/[locale]/etsy?view=fulfillment",
+          "api_endpoints": ["GET/POST/PATCH/DELETE /api/etsy/pod-providers", "GET /api/etsy/shipping-carriers"],
+          "features": [
+            {
+              "name": "POD Tedarikçi Bağlantı Yönetimi",
+              "supported_providers": ["Printify", "Printful", "Gelato", "Özel POD İş Ortağı (Custom)"],
+              "user_actions": ["API anahtarı ve mağaza etiketiyle tedarikçi ekleme", "Aktif / Duraklatıldı (Active/Paused) durum geçişi", "Tedarikçi kaydını silme"]
+            },
+            {
+              "name": "Etsy Sipariş Fulfillment Kuyruğu ve Kargo Taşıyıcıları",
+              "description": "Senkronize edilen Etsy siparişlerini üretim/gönderim takibi için listeler ve desteklenen kargo firmalarını (/api/etsy/shipping-carriers) sağlar."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chrome_uzantisi",
+      "title": "PodsyPro Chrome Uzantısı (Manifest V3 v2.1.0) ve Panel Entegrasyonu",
+      "description": "Etsy üzerinde gerçek zamanlı çalışan yan panel uzantısı ve web panelindeki anahtar/senkronizasyon/reklam analitiği yönetim ekranı.",
+      "subdomains": ["podsy.pro"],
+      "routes": ["/[locale]/etsy?view=extension"],
+      "access_roles": ["level_1", "level_2", "level_3", "tools_only", "admin"],
+      "api_endpoints": [
+        "GET /api/extension/download",
+        "GET/POST/DELETE /api/extension/token",
+        "POST /api/extension/lookup",
+        "POST /api/extension/sync"
+      ],
+      "modules": [
+        {
+          "id": "web_panel_uzanti_yonetimi",
+          "title": "Web Paneli Uzantı Yönetim Merkezi (EtsyExtensionView)",
+          "route": "/[locale]/etsy?view=extension",
+          "features": [
+            {
+              "name": "Canlı Uzantı Algılama ve Otomatik Token Senkronizasyonu",
+              "description": "PODSY_EXT_PING / ACK köprüsü ile tarayıcıda uzantının kurulu olup olmadığını canlı algılar; yeni anahtar üretildiğinde PODSY_EXT_TOKEN_SYNC ile uzantıya otomatik aktarır."
+            },
+            {
+              "name": "Kurulum Paketi ve Erişim Anahtarı Yönetimi",
+              "user_actions": [
+                "Chrome uzantısı .zip paketini indirme (/api/extension/download)",
+                "3 adımlı kurulum rehberini görüntüleme",
+                "Yeni Bearer erişim anahtarı oluşturma (/api/extension/token)",
+                "Aktif ve iptal edilmiş anahtarları listeleme",
+                "Tüm anahtarları tek tıkla iptal etme (Revoke All)"
+              ]
+            },
+            {
+              "name": "Senkronize Etsy Ads Tablosu ve Uzantı Aktivite Günlüğü",
+              "outputs": ["Etsy Ads tablosu: Tarih, Mağaza, Harcama (Spend), Gelir (Revenue), ROAS", "Son uzantı senkronizasyon aktiviteleri listesi"]
+            }
+          ]
+        },
+        {
+          "id": "uzanti_canli_etsy_modlari",
+          "title": "Etsy Sayfalarında Çalışan 4 Canlı Yan Panel Modu",
+          "features": [
+            {
+              "name": "Ortak Uzantı Arayüzü",
+              "description": "Etsy ürün, mağaza, arama ve satıcı paneli sayfalarına turuncu yüzen PodsyPro FAB butonu enjekte eder; EN/TR/ID çok dilli yan panel ve Ayarlar çekmecesi (Workspace URL, Token, Token Al kısayolu) içerir."
+            },
+            {
+              "name": "Ürün (Listing) Modu",
+              "outputs": ["Varyasyon duyarlı fiyat ve indirim yüzdesi", "24 saatlik görüntüleme ve sepetteki ürün aciliyet rozetleri", "Canlı /api/extension/lookup ile günlük görüntüleme, favori/oran, tahmini satış ve gelir, ürün yaşı, SEO skoru (/100)", "SEO kontrol listesi (etiket/13, video, başlık uzunluğu/140, stok)"],
+              "user_actions": [
+                "Tıklanabilir SEO etiket çipleriyle doğrudan Etsy araması açma ve Tüm Etiketleri Kopyalama",
+                "Hızlı Net Kâr Hesaplayıcı (satış fiyatı, maliyet, %9.5+$0.45 Etsy kesintisi -> net kâr & marj %)",
+                "Ürünü paneldeki Favorilere ve merkezi havuza kaydetme (/api/extension/sync)",
+                "AI ile Klonla ve Tasarım Stüdyosunu Aç kısayolları"
+              ]
+            },
+            {
+              "name": "Mağaza (Shop) Modu ve Otomatik /sold Satış Geçmişi Tarayıcısı",
+              "outputs": ["Mağaza avatarı/başlığı, toplam satış + günlük delta, aktif ürün, yorum ve puan", "Açık / Gizli satış geçmişi tespiti", "En çok satan ve popüler ürünler listesi"],
+              "user_actions": [
+                "Arka plan işçisinde (background worker) 250 sayfaya kadar otomatik /sold satış geçmişi taraması başlatma ve ilerleme durumunu izleme",
+                "En çok satan ürünleri sıralayıp backend'e senkronize etme",
+                "Mağazayı paneldeki Favorilere ve havuza kaydetme",
+                "Popüler ürünleri AI ile Klonla kısayoluyla açma"
+              ]
+            },
+            {
+              "name": "Arama Sonuçları (Search) Modu",
+              "outputs": ["Etsy arama DOM'undan 48 ürüne kadar canlı tarama (fiyat, mağaza, dijital, bestseller)", "Canlı Fırsat Skoru (/100), rakip sayısı, ortalama fiyat, dijital %, ortalama görüntüleme ve favori"],
+              "user_actions": [
+                "Anahtar kelimeyi Kaydet & Takip Et (Favorilere ve Watchlist'e ekler)",
+                "Stüdyoda Aç kısayolu",
+                "Tıklanabilir İlgili SEO Etiketleri (Etsy araması açar) ve Tüm Etiketleri Kopyala"
+              ]
+            },
+            {
+              "name": "Satıcı Paneli / Etsy Ads Modu",
+              "outputs": ["Etsy Ads ekranından Reklam Harcaması, Gelir, Tıklama, Görüntüleme, Sipariş ve ROAS metriklerini otomatik okuma"],
+              "user_actions": ["Metrikleri manuel düzenleme", "Etsy Ads verisini PodsyPro kâr analitiğine senkronize etme", "Mağazam & Kâr ekranına hızlı geçiş"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "365_gunluk_magaza_asistani",
+      "title": "365 Günlük Mağaza Kurma ve Büyütme Asistanı",
+      "description": "1'den 365'e kadar günlük yapılandırılmış görevler, fazlar, kontrol listeleri, kişisel notlar ve seri (streak) takibi sunan çalışma asistanı.",
+      "subdomains": ["podsy.pro"],
+      "routes": ["/[locale]/assistant", "/[locale]/etsy?view=assistant"],
+      "access_roles": ["level_1", "level_2", "level_3", "admin"],
+      "api_endpoints": ["GET/POST /api/account/assistant"],
+      "modules": [
+        {
+          "id": "gunluk_gorev_ve_yol_haritasi",
+          "title": "Günlük Görev Motoru ve 365 Günlük Yol Haritası (Assistant365Client)",
+          "features": [
+            {
+              "name": "Günlük Görev ve Uygulama Kontrol Listesi",
+              "user_actions": [
+                "1–365 arası günlük görevi tamamlama / geri alma",
+                "Güne özel alt uygulama kontrol listesi maddelerini işaretleme",
+                "Her gün için kişisel çalışma notu yazıp kaydetme",
+                "Önceki Gün / Sonraki Gün geçişi ve 'Önerilen Güne Atla' kısayolu"
+              ]
+            },
+            {
+              "name": "İlerleme KPI'ları ve Aranabilir Yol Haritası",
+              "outputs": ["Günlük seri (streak) sayısı", "Tamamlanma yüzdesi (%)", "Tamamlanan gün sayısı"],
+              "filters_and_controls": ["Görev arama", "Faz filtresi", "Durum filtresi: Tümü / Kalanlar / Tamamlananlar"]
+            },
+            {
+              "name": "Sunucu ve Çevrimdışı (localStorage) Çift Senkronizasyon",
+              "description": "İlerleme ve notları /api/account/assistant üzerinden veritabanına kaydeder; bağlantı yokken localStorage yedeğiyle kesintisiz çalışır."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "topluluk_sablonlar_ve_siralama",
+      "title": "Topluluk, Dijital Şablon Kataloğu ve Top 10 Başarılı Satıcı Sıralaması",
+      "description": "Üyeler arası etkileşim, rol bazlı dijital dosya indirme kütüphanesi ve gizlilik maskeli Top 10 satıcı liderlik tablosu.",
+      "subdomains": ["community.podsy.pro", "templates.podsy.pro", "podsy.pro"],
+      "routes": ["/community", "/templates", "/[locale]/leaderboard", "/[locale]/etsy?view=community", "/[locale]/etsy?view=templates", "/[locale]/etsy?view=leaderboard"],
+      "access_roles": ["authenticated"],
+      "api_endpoints": ["GET /api/storage/signed-url", "GET /api/leaderboard"],
+      "modules": [
+        {
+          "id": "topluluk_akisi",
+          "title": "Topluluk Akışı (community.podsy.pro — CommunityClient)",
+          "route": "/community",
+          "features": [
+            {
+              "name": "Gönderi Paylaşımı ve Kategori Filtreleme",
+              "filters_and_controls": ["Kategoriler: Genel (general), Aktivasyon (activation), Soru-Cevap (qa), Başarılar (wins)"],
+              "user_actions": [
+                "Başlık, içerik ve kategori seçerek yeni gönderi oluşturma",
+                "Sabitlenmiş (pinned) gönderileri ve yazar rol rozetlerini görme",
+                "Kendi gönderisini silme",
+                "Admin yetkisiyle gönderiyi sabitleme/kaldırma ve herhangi bir gönderiyi silme"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sablon_katalogu",
+          "title": "Dijital Şablon Kataloğu (templates.podsy.pro)",
+          "route": "/templates",
+          "api_endpoints": ["GET /api/storage/signed-url"],
+          "features": [
+            {
+              "name": "Rol Bazlı Güvenli Şablon İndirme",
+              "description": "templates_catalog tablosundaki şablonları kategori rozeti ve çok dilli başlık/açıklamayla listeler. Yetkili roller için /api/storage/signed-url?bucket=templates-files üzerinden süreli imzalı indirme linki üretir; yetkisiz rollere /pricing erişim kilidi açma çağrısı gösterir."
+            }
+          ]
+        },
+        {
+          "id": "top10_liderlik_tablosu",
+          "title": "Top 10 Başarılı Satıcı Sıralaması (LeaderboardClient)",
+          "route": "/[locale]/leaderboard",
+          "api_endpoints": ["GET /api/leaderboard"],
+          "features": [
+            {
+              "name": "Gizlilik Maskeli Top 10 Satış Tablosu",
+              "outputs": [
+                "3 Özet KPI: Top Mağaza (/10), Toplam Satış Adedi, Toplam Ciro (ziyaretçi para biriminde)",
+                "İlk 3 sıra için Altın / Gümüş / Bronz madalya rozetleri",
+                "Sütunlar: Sıra, Maskeli Üye Adı (örn. Se***), Maskeli Mağaza & Niş, Platform, 365-Gün İlerlemesi, Satış, Ciro",
+                "Giriş yapan üyenin kendi satırını yeşil vurgu ve 'Sen (You)' rozetiyle tam adıyla göstermesi"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "affiliate_ve_ortaklik_sistemi",
+      "title": "Açık Affiliate Merkezi ve İş Ortakları Paneli",
+      "description": "Ücretli öğrenci olmadan ücretsiz affiliate kaydı, içerik üretici kiti, kazanç simülatörü, üye referans takip paneli ve ekosistem iş ortakları bağlantıları.",
+      "subdomains": ["podsy.pro", "partners.podsy.pro"],
+      "routes": ["/[locale]/affiliate", "/partners", "/[locale]/etsy?view=partners"],
+      "access_roles": ["public", "authenticated"],
+      "api_endpoints": ["POST /api/affiliate/register"],
+      "modules": [
+        {
+          "id": "acik_affiliate_merkezi",
+          "title": "Kamusal Açık Affiliate Merkezi (PublicAffiliateHubClient)",
+          "route": "/[locale]/affiliate",
+          "api_endpoints": ["POST /api/affiliate/register"],
+          "features": [
+            {
+              "name": "Ücretsiz Bağımsız Affiliate Kayıt Formu",
+              "form_fields": ["Ad Soyad", "E-posta", "Telefon", "İçerik Kanalı", "Opsiyonel Özel Referans Kodu", "Ödeme Yöntemi, Hesap Sahibi ve Ödeme Adresi", "Opsiyonel Şifre", "Anti-fraud / Affiliate kuralları onayı"],
+              "outputs": ["Anında oluşturulan home, join ve register yönlendirmeli kişisel referans bağlantıları"]
+            },
+            {
+              "name": "30 Günlük Kazanç Simülatörü ve Ödeme Takvimi Hesaplayıcı",
+              "filters_and_controls": ["Founder vs Standard komisyon modu", "IDR vs USD para birimi geçişi", "Satış adedi kaydırıcısı"],
+              "description": "30 günlük bekleme sonrası gelecek ayın aynı günü ödeme takvimini ve tahmini komisyon kazancını hesaplar."
+            },
+            {
+              "name": "İçerik Üretici Kiti (Creator Content Kit) ve Kurallar",
+              "user_actions": [
+                "Kişisel {CODE} ve {LINK} otomatik yerleştirilmiş Video Kancaları (Hooks), Sosyal Medya Açıklamaları (Captions) ve Takipçi SSS yanıtlarını tek tıkla kopyalama",
+                "6 sistem bilgi kartı ve Yapılması / Yapılmaması Gerekenler (Do's & Don'ts) anti-fraud kurallarını inceleme"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "partner_ve_referans_paneli",
+          "title": "Üye Referans ve Ekosistem Ortakları Paneli (partners.podsy.pro — PartnersDashboardClient)",
+          "route": "/partners",
+          "features": [
+            {
+              "name": "Kişisel Referans Performans Paneli",
+              "outputs": ["Kopyalanabilir kişisel referans linki ve kodu", "Aktif komisyon oranı (%)", "Ödeme adresi eksikse uyarı bandı", "30 günlük ödeme takvimi bilgisi", "KPI'lar: Davet Edilen Öğrenci, Onaylı Dönüşüm, Bekleyen/Onaylı Komisyon, Toplam Ödenen", "Davet Edilen Öğrenciler detaylı tablosu"]
+            },
+            {
+              "name": "Küratörlü Ekosistem Partner Bağlantıları",
+              "description": "Admin panelinden yönetilen dış iş ortağı ve araç bağlantı kartlarını listeler."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "yonetici_paneli_admin",
+      "title": "Yönetici Kontrol Merkezi (admin.podsy.pro)",
+      "description": "Tüm platform operasyonlarının, lead hunilerinin, manuel ödemelerin, kullanıcıların, merkezi Etsy istihbarat/analiz havuzunun, içeriklerin, paketlerin, blogun, affiliate hakedişlerinin ve global ayarların yönetildiği admin paneli (Academy modülü hariç).",
+      "subdomains": ["admin.podsy.pro"],
+      "routes": [
+        "/admin",
+        "/admin/leads",
+        "/admin/payments",
+        "/admin/users",
+        "/admin/progress",
+        "/admin/leaderboard",
+        "/admin/content",
+        "/admin/tools",
+        "/admin/analyses",
+        "/admin/blog",
+        "/admin/plans",
+        "/admin/affiliate",
+        "/admin/settings"
+      ],
+      "access_roles": ["admin"],
+      "api_endpoints": [
+        "GET/PATCH /api/admin/funnel-leads",
+        "POST /api/admin/funnel-leads/invite",
+        "POST /api/admin/funnel-leads/run-automation",
+        "POST /api/admin/funnel-leads/waitlist-launch",
+        "GET/POST /api/admin/users",
+        "PATCH/DELETE /api/admin/users/[id]",
+        "GET /api/admin/analyses",
+        "GET /api/admin/etsy-orders",
+        "GET/PATCH/DELETE /api/admin/designs",
+        "GET/POST/PATCH/DELETE /api/admin/keyword-watchlist",
+        "GET/POST /api/admin/intel-insights"
+      ],
+      "modules": [
+        {
+          "id": "admin_kabuk_ve_genel_bakis",
+          "title": "Admin Navigasyon Kabuğu ve Genel Bakış (/admin)",
+          "route": "/admin",
+          "features": [
+            {
+              "name": "Kategorize Yan Menü ve Üst Çubuk (AdminShellClient)",
+              "description": "Genel Bakış, Öğrenciler & Gelir, İçerik & Araçlar, Ticari & Sistem kategorileri altında sol menü, mobil çekmece, bağlamsal breadcrumb başlık, Dil/Tema/Çıkış kontrolleri ve Öğrenci Paneli / podsy.pro hızlı geçiş linkleri."
+            },
+            {
+              "name": "Canlı KPI Kartları ve Dönüşüm Hunisi",
+              "outputs": ["Canlı platform KPI kartları", "ConversionFunnelWrapper (dolu/kalan kurucu kontenjan ve dönüşüm hunisi)", "Bekleyen son 5 ödeme talebi tablosu ve hızlı aksiyon kısayolları"]
+            }
+          ]
+        },
+        {
+          "id": "admin_funnel_leads",
+          "title": "Funnel Lead Yönetimi ve Davetiye Üretici (/admin/leads)",
+          "route": "/admin/leads",
+          "api_endpoints": ["GET/PATCH /api/admin/funnel-leads", "POST /api/admin/funnel-leads/invite", "POST /api/admin/funnel-leads/run-automation", "POST /api/admin/funnel-leads/waitlist-launch"],
+          "features": [
+            {
+              "name": "Kişisel İmzalı Ödeme Davet Linki Oluşturucu",
+              "user_actions": ["E-posta, ad, dil ve paket (level_1/2/3) seçerek süreli ve imzalı kayıt/ödeme davetiyesi üretme ve otomatik kopyalama"]
+            },
+            {
+              "name": "Manuel Drip E-posta ve High-Class Lansman Yayını",
+              "user_actions": [
+                "02/03/05 şablonlu drip e-posta otomasyonunu manuel tetikleme",
+                "High-Class bekleme listesine son tarihli (deadline) ve 'sadece gönderilmemişlere' seçenekli Template 12 lansman yayını gönderme"
+              ]
+            },
+            {
+              "name": "Lead Filtreleme ve Satır İçi Durum Yönetimi",
+              "filters_and_controls": ["Kaynak sekmeleri: Tümü, E-Kitap, Öğrenci Başvurusu, High-Class Waitlist", "Arama", "9 durumlu satır içi dropdown: new, contacted, approved, proof_received, enrolled, expired, quota_full, rejected, archived"],
+              "user_actions": ["Her lead satırı için tek tıkla kişisel ödeme linki oluşturma", "form/join/waitlist.podsy.pro hızlı bağlantıları"]
+            }
+          ]
+        },
+        {
+          "id": "admin_odemeler",
+          "title": "Manuel Ödeme ve Dekont İnceleme (/admin/payments)",
+          "route": "/admin/payments",
+          "features": [
+            {
+              "name": "Ödeme Kuyruğu ve Dekont Önizleme (AdminPaymentsClient)",
+              "filters_and_controls": ["Durum sekmeleri: Tümü, Bekleyen, Onaylanan, Reddedilen, İade (sayılı)", "Ad, e-posta, telefon, TXID veya paket araması"],
+              "user_actions": [
+                "Ödeme yöntemini, paketi/rolü, referans bağlantısını ve TXID'yi inceleme",
+                "İmzalı URL ile görsel veya PDF dekontu modal içinde önizleme veya yeni sekmede açma",
+                "Opsiyonel yönetici notu ekleyerek Onayla (erişimi otomatik açar) veya Reddet işlemi yapma"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "admin_ogrenciler",
+          "title": "Kullanıcı ve Öğrenci Yönetimi (/admin/users)",
+          "route": "/admin/users",
+          "api_endpoints": ["GET/POST /api/admin/users", "PATCH/DELETE /api/admin/users/[id]"],
+          "features": [
+            {
+              "name": "Tam Kapsamlı Üye CRUD ve Uyumluluk Denetimi (AdminUsersClient)",
+              "filters_and_controls": ["Metin arama", "Rol filtresi", "Hesap durumu filtresi"],
+              "user_actions": [
+                "Yeni Öğrenci Oluşturma modalı",
+                "Öğrenci Düzenleme modalı: tüm profil alanları, Supabase Auth ile senkron e-posta güncelleme, rol ve hesap durumu değiştirme, opsiyonel şifre sıfırlama, yönetici notları",
+                "Referans getiren kişi bilgisi, bağlı mağazalar listesi, ödeme talepleri özeti ve yasal onay zaman damgası/IP/versiyon denetimini görüntüleme",
+                "Onaylı kullanıcı silme"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "admin_sertifika_yonetimi",
+          "title": "Sertifika Yönetimi (/admin/progress — Sertifika Kapsamı)",
+          "route": "/admin/progress",
+          "features": [
+            {
+              "name": "Dijital Sertifika Verme, İptal Etme ve Yeniden Aktifleştirme (AdminProgressClient)",
+              "filters_and_controls": ["İsim/e-posta arama", "Durum filtreleri: Tümü, Hazır, Sertifikalı, İptal Edilen"],
+              "user_actions": [
+                "Öğrenciye tek tıkla benzersiz kodlu dijital katılım sertifikası verme (issueCertificateAction)",
+                "Geçerli sertifikanın /verify/[code] doğrulama bağlantısını açma",
+                "Sertifikayı iptal etme (revoked) veya yeniden aktifleştirme (valid)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "admin_liderlik_tablosu",
+          "title": "Top 10 Mağaza Satış ve Sıralama Kontrolü (/admin/leaderboard)",
+          "route": "/admin/leaderboard",
+          "features": [
+            {
+              "name": "Doğrulanmış Mağaza Metrikleri ve Canlı Top 10 Önizlemesi (AdminLeaderboardClient)",
+              "filters_and_controls": ["Öğrenci, e-posta, mağaza, niş veya platform araması"],
+              "user_actions": [
+                "Her mağaza için Satış Adedi, Toplam Ciro (USD), Aktif Ürün Sayısı ve 'Listede Göster (Açık/Gizli)' bayrağını satır içi düzenleyip kaydetme",
+                "Top 10'a giren mağazaların canlı sıralama önizlemesini (#1–#10) anlık görme"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "admin_sablon_ve_partnerler",
+          "title": "Şablon Kataloğu ve Partner Bağlantıları Yönetimi (/admin/content)",
+          "route": "/admin/content",
+          "features": [
+            {
+              "name": "Şablon Kataloğu CRUD (AdminContentClient — Şablonlar Sekmesi)",
+              "form_fields": ["Slug, Kategori, Sıralama", "TR/EN/ID Başlık ve Açıklamalar", "Depolama dosya yolu", "Önizleme görsel URL", "Erişim yetkisi rolleri (level_1, level_2, level_3, tools_only, admin)", "Yayında (is_published) anahtarı"],
+              "user_actions": ["Yeni şablon ekleme, düzenleme ve onaylı silme"]
+            },
+            {
+              "name": "Partner Bağlantıları CRUD (Partner Bağlantıları Sekmesi)",
+              "form_fields": ["Slug, Başlık, Kategori, Hedef HTTPS URL, Sıralama", "TR/EN/ID Açıklamalar", "Aktif (is_active) anahtarı"],
+              "user_actions": ["Yeni partner bağlantısı ekleme, düzenleme, canlı URL açma ve onaylı silme"]
+            }
+          ]
+        },
+        {
+          "id": "admin_araclar_yonetimi",
+          "title": "Araçlar Merkezi Yönetimi (/admin/tools)",
+          "route": "/admin/tools",
+          "features": [
+            {
+              "name": "Harici ve Dahili Stüdyo Kayıt Yönetimi",
+              "form_fields": ["Slug", "Türkçe ve İngilizce Araç Adı", "Canlı HTTPS URL veya dahili yol (/tools/...)", "GitHub Repo URL", "Açılış Şekli (Uygulama İçi iframe Workspace / Harici Yeni Sekme SSO)", "TR/EN Kısa Açıklamalar"],
+              "user_actions": ["Yeni araç kaydetme/güncelleme", "Aracı açma", "GitHub reposuna gitme", "Aktif / Pasif (Gizle / Aktifleştir) geçişi", "Aracı kaldırma"]
+            }
+          ]
+        },
+        {
+          "id": "admin_merkezi_analiz_ve_istihbarat_havuzu",
+          "title": "Merkezi Etsy Analiz Havuzu, Siparişler, Tasarım Moderasyonu ve İstihbarat Radarı (/admin/analyses)",
+          "route": "/admin/analyses",
+          "api_endpoints": [
+            "GET /api/admin/analyses",
+            "GET /api/admin/etsy-orders",
+            "GET/PATCH/DELETE /api/admin/designs",
+            "GET/POST/PATCH/DELETE /api/admin/keyword-watchlist",
+            "GET/POST /api/admin/intel-insights"
+          ],
+          "features": [
+            {
+              "name": "Üst KPI Şeridi ve En Çok Analiz Edilen Sorgular",
+              "outputs": ["Toplam Analiz", "Benzersiz Üye", "Toplanan Benzersiz Ürün", "Toplanan Benzersiz Mağaza", "Tıklanabilir popüler sorgu etiketleri"]
+            },
+            {
+              "name": "7 Alt Sekmeli Merkezi Operasyon Ekranı",
+              "sub_tabs": [
+                {
+                  "tab": "1. Tüm Analizler",
+                  "description": "Analiz türü (keyword/trend/competitor/market/listing/shop/ai) ve arama filtresi; özet metrikler, mağaza anlık görüntüsü ve kayıtlı ürün tablosu içeren Detay Modalı."
+                },
+                {
+                  "tab": "2. Ürün Havuzu (Listings Pool)",
+                  "description": "Tümü / Dijital / Fiziksel filtresi, arama, AI Klonla ve Etsy bağlantıları."
+                },
+                {
+                  "tab": "3. Mağaza Havuzu (Shops Pool)",
+                  "description": "Toplanan tüm mağazalarda arama, istatistik özeti ve Etsy bağlantısı."
+                },
+                {
+                  "tab": "4. Siparişler ve Müşteriler (AdminOrdersTab)",
+                  "description": "Mağaza filtresi ve arama ile 5 alt sekme: Siparişler & Müşteriler (adres, hediye, notlar, finansallar ve ham JSON modalı), Varyasyonlar & SKU, Yorumlar, Muhasebe Defteri (Ledger), Ödemeler."
+                },
+                {
+                  "tab": "5. Tasarım Moderasyonu (AdminDesignsTab)",
+                  "description": "Toplam/Kullanıcı/Yayında/İşaretli KPI'ları, durum sekmeleri, görsel kart ızgarası, ham tasarım vs mockup karşılaştırma ve AI prompt görüntüleme modalı, durum değiştirme (draft/published/flagged/archived), güvenlik/admin notu ve kalıcı silme."
+                },
+                {
+                  "tab": "6. Anahtar Kelime Takip Listesi & Otomasyon (AdminKeywordWatchlistTab)",
+                  "description": "Excel (.xlsx/.csv/.tsv/.txt) veya toplu metin içe aktarma, kalite eşikleri (min_views, min_favorers, min_shop_sales), tek parti veya zincirli otomatik 'Şimdi Çalıştır' + 'Durdur' kontrolü; 5 alt görünüm: Anahtar Kelimeler (duraklat/devam/sil), Günlük Keyword Anlık Görüntüleri (Fırsat Skoru ile), Takip Edilen Ürünler (+delta), Takip Edilen Mağazalar (+delta), Otomasyon Çalışma Günlüğü."
+                },
+                {
+                  "tab": "7. İstihbarat Radarı & Veri Ambarı (AdminIntelRadarTab)",
+                  "description": "Canlı cPanel PostgreSQL veri ambarı rozeti ile 5 alt sekme: Kazananlar Radarı (≤90g Genç Kazanan filtresi + Sıçrayan Mağazalar), Fırsat Matrisi (Stüdyo CTA), Otomatik Etiket Madenciliği (çoklu seçim ve Watchlist'e yükseltme), Veri Ambarı Analitiği (Varyasyon dağılımı, Alıcı LTV & Tekrar Alıcılar, Ülke Net Kârlılık ısı haritası), Katalog SEO Denetçisi (6 sorun KPI'ı: video eksik, <13 etiket, kısa başlık, kısa açıklama, düşük stok + Optimize Et CTA)."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "admin_seo_blog_ve_ai_ajan",
+          "title": "SEO Blog Yönetimi ve Otonom AI SEO Ajanı (/admin/blog)",
+          "route": "/admin/blog",
+          "features": [
+            {
+              "name": "Otonom AI SEO Blog Ajanı (Google Search Grounding)",
+              "filters_and_controls": ["Opsiyonel odak konu / anahtar kelime", "Kategori seçimi (Otomatik veya 7 kategori)", "'Hemen Yayınla' / Taslak anahtarı"],
+              "outputs": ["Hedef anahtar kelimeler raporu", "Google Arama kaynak bağlantıları", "TR / EN / ID 3 dilde otomatik üretilmiş makale ve SEO meta etiketleri", "Hızlı /llms.txt, /sitemap.xml ve /robots.txt kısayolları"]
+            },
+            {
+              "name": "Çok Dilli Blog CRUD Editörü",
+              "form_fields": ["URL Slug (otomatik dönüştürmeli)", "Kategori (7 seçenek)", "Yayın Tarihi", "Kapak Görseli URL", "Yazar", "Okuma Süresi (dk)", "Etiketler", "Yayında anahtarı", "TR/EN/ID sekmeli Başlık, Özet, Markdown İçerik, SEO Meta Başlık (maks. 80) ve SEO Meta Açıklama (maks. 170)"],
+              "user_actions": ["Yeni yazı oluşturma", "Mevcut yazıyı düzenleme", "Yayındaki yazıyı yeni sekmede açma", "Onaylı silme"]
+            }
+          ]
+        },
+        {
+          "id": "admin_paketler_ve_fiyatlar",
+          "title": "Paketler, Çoklu Para Birimi Fiyatlandırma ve Kontenjan (/admin/plans)",
+          "route": "/admin/plans",
+          "features": [
+            {
+              "name": "Canlı Paket Editörü (AdminPlansClient)",
+              "form_fields": ["Satışta (Aktif) anahtarı", "Fiyat USD / TRY / IDR", "Üstü çizili Liste Fiyatı USD / IDR", "Kontenjan limiti", "TR/EN/ID Paket Adı", "TR/EN/ID Açıklama", "TR/EN/ID Özellik Maddeleri (satır başına 1)"],
+              "description": "Değişiklikleri kaydedip fiyatlandırma sayfalarını anlık yeniler."
+            }
+          ]
+        },
+        {
+          "id": "admin_affiliate_hakedis_yonetimi",
+          "title": "Affiliate ve Referans Hakediş Yönetimi (/admin/affiliate)",
+          "route": "/admin/affiliate",
+          "features": [
+            {
+              "name": "5 KPI Kartı, Dönem/Arama Filtreleri ve CSV/Excel Dışa Aktarım",
+              "outputs": ["Referanslı Öğrenci", "Aktif Referans Sahibi", "Bekleyen Hakediş", "Ödenecek (Onaylı)", "Toplam Ödenen (çoklu para birimi kırılımlı)"],
+              "filters_and_controls": ["2 Görünüm: Referans Sahipleri (gruplu) / Tüm Hareketler (defter)", "Ay filtresi (Tüm Zamanlar veya YYYY-AA)", "İsim, e-posta, telefon, kod, ödeme adresi araması", "Global varsayılan komisyon oranı (%) güncelleme", "UTF-8 BOM'lu CSV / Excel indirme"]
+            },
+            {
+              "name": "Referans Sahibi ve Tekil/Toplu Hakediş İşlemleri",
+              "user_actions": [
+                "Referans kodunu veya ödeme adresini tek tıkla kopyalama",
+                "Referans sahibinin ödeme yöntemini, adresini, hesap adını ve kişiye özel komisyon oranını düzenleme",
+                "Tek bir öğrenci referansı için hakediş kaydı oluşturma/düzenleme (durum: pending/approved/paid/cancelled, tutar, para birimi, not)",
+                "Bir referans sahibinin tüm açık hakedişlerini not ekleyerek 'Toplu Ödendi' işaretleme",
+                "30/60 günlük ödeme olgunlaşma penceresi takibi"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "admin_global_ayarlar_ve_iletisim",
+          "title": "Global Platform, Ana Sayfa Modu, Ödeme Kanalları ve Toplu İletişim (/admin/settings)",
+          "route": "/admin/settings",
+          "features": [
+            {
+              "name": "Ana Sayfa (Landing Page) Mod Seçici (AdminLandingPresetClient)",
+              "user_actions": ["4 landing modundan (etsy_review, aggressive, academy, indonesia) birini tek tıkla canlıya alma", "Her modu EN / TR / ID dillerinde ?lp= parametresiyle yeni sekmede önizleme"]
+            },
+            {
+              "name": "Yapılandırılmış Ödeme Kanalları ve Talimatlar Formu",
+              "form_fields": ["USDT Ağı (TRC20/BEP20), Cüzdan Adresi ve Notu", "GoPay Numarası ve Hesap Sahibi", "ShopeePay Numarası ve Hesap Sahibi", "Banka Transferi / Payoneer / Diğer metni", "Harici Medya/Sunucu Ana URL", "TR / EN / ID Ödeme Talimatları"]
+            },
+            {
+              "name": "Global Duyuru Bandı Editörü (AdminCommsClient)",
+              "form_fields": ["Sitede Göster (Aktif) anahtarı", "4 Renk Teması (orange, info, emerald, dark)", "Opsiyonel Bağlantı URL", "TR / EN / ID Duyuru Metinleri"]
+            },
+            {
+              "name": "Segmentli Toplu E-posta Gönderici (Resend)",
+              "filters_and_controls": ["4 Hedef Kitle Segmenti (canlı kişi sayısıyla): Aktif Öğrenciler, Ödeme Bekleyenler, Referans Sahipleri, Tüm Kayıtlı Kullanıcılar"],
+              "form_fields": ["Konu", "Mesaj İçeriği", "Opsiyonel CTA Buton Metni", "Opsiyonel CTA HTTPS URL"],
+              "user_actions": ["Alıcı gizliliğiyle tek tek gönderim öncesi çift aşamalı onay ve gönderilen/hatalı sonuç raporu"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "arka_plan_otomasyonlari_cron_ve_webhook",
+      "title": "Arka Plan Otomasyonları (Cron Jobs) ve Ödeme Webhook'ları",
+      "description": "CRON_SECRET korumalı zamanlanmış arka plan görevleri ve harici ödeme sağlayıcılarından gelen imzalı webhook dinleyicileri.",
+      "subdomains": ["podsy.pro", "api.podsy.pro"],
+      "routes": [
+        "/api/cron/daily-etsy-sync",
+        "/api/cron/daily-intel-sync",
+        "/api/cron/daily-seo-blog",
+        "/api/cron/funnel-emails",
+        "/api/webhooks/[provider]"
+      ],
+      "access_roles": ["system_cron", "payment_provider_webhook"],
+      "modules": [
+        {
+          "id": "zamanlanmis_cron_gorevleri",
+          "title": "Zamanlanmış Arka Plan Görevleri (Cron)",
+          "features": [
+            {
+              "name": "Günlük Etsy Mağaza Senkronizasyonu",
+              "api_endpoint": "GET/POST /api/cron/daily-etsy-sync",
+              "description": "CRON_SECRET doğrulamasıyla çalışır; 48 saniyelik çalışma bütçesi içinde 25'e kadar bağlı Etsy mağazasının siparişlerini (receipts) ve günlük ürün anlık görüntülerini otomatik senkronize eder."
+            },
+            {
+              "name": "Günlük Pazar İstihbarat Senkronizasyonu",
+              "api_endpoint": "GET/POST /api/cron/daily-intel-sync",
+              "description": "Takip listesindeki anahtar kelimeler, mağaza genişletme ve ürün metrik yenileme partilerini (runAutomatedIntelBatch) otomatik çalıştırır."
+            },
+            {
+              "name": "Günlük Otonom AI SEO Blog Yayını",
+              "api_endpoint": "GET/POST /api/cron/daily-seo-blog",
+              "description": "Her gün 07:00 UTC'de Gemini + Google Search Grounding ile yeni SEO konusunu seçer, 3 dilde makale üretir ve otomatik yayınlar."
+            },
+            {
+              "name": "Funnel Drip ve Rezervasyon Süre Dolumu E-posta Otomasyonu",
+              "api_endpoint": "GET/POST /api/cron/funnel-emails",
+              "description": "2 saatlik koltuk rezervasyonu dolanlara hatırlatma (Template 05) ve e-kitap indiren kullanıcılara 24. ile 72. saat takip e-postalarını (Template 02 & 03) otomatik gönderir."
+            }
+          ]
+        },
+        {
+          "id": "odeme_webhook_dinleyicisi",
+          "title": "Çok Sağlayıcılı Ödeme Webhook İşleyicisi",
+          "api_endpoints": ["POST /api/webhooks/[provider]"],
+          "features": [
+            {
+              "name": "İmzalı ve İdempotent Ödeme Onay Webhook'u",
+              "supported_providers": ["2checkout", "payoneer", "stripe", "paypal"],
+              "description": "Sağlayıcı imza doğrulamasını yapar, mükerrer işleme karşı webhook_events tablosuna kaydeder ve doğrulanan ödemeler için approve_payment_request RPC'sini çağırarak kullanıcı erişimini otomatik açar."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

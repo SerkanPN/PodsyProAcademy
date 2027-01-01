@@ -396,6 +396,12 @@ export function normalizeListing(
   const nowSec = Math.floor(Date.now() / 1000);
   const ageDays =
     creationTs && creationTs > 0 ? Math.max(1, Math.floor((nowSec - creationTs) / 86400)) : null;
+  const shopCreatedTs =
+    shopRaw?.created_timestamp ?? shopRaw?.create_date ?? fallbackShop?.created_timestamp ?? null;
+  const shopAgeDays =
+    shopCreatedTs && shopCreatedTs > 0
+      ? Math.max(1, Math.floor((nowSec - shopCreatedTs) / 86400))
+      : null;
 
   const favRate = views > 0 ? Math.round((favs / views) * 10000) / 100 : 0;
   const viewsPerDay = ageDays ? Math.round((views / ageDays) * 10) / 10 : null;
@@ -464,6 +470,8 @@ export function normalizeListing(
       typeof shopRaw?.review_average === 'number'
         ? shopRaw.review_average
         : fallbackShop?.review_average ?? null,
+    shop_created_timestamp: shopCreatedTs,
+    shop_age_days: shopAgeDays,
     creation_timestamp: creationTs,
     last_modified_timestamp: raw.last_modified_timestamp ?? null,
     ending_timestamp: raw.ending_timestamp ?? null,

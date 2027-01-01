@@ -362,7 +362,7 @@ export function EtsyMockupComposer({
               type="text"
               value={headline}
               onChange={(e) => setHeadline(e.target.value)}
-              className="mt-1.5 w-full rounded-lg border border-neutral-200 bg-[#F5F5F5] px-3 py-2 text-xs font-medium text-[#212121] focus:border-[#F1641E] focus:bg-white focus:outline-none dark:border-white/10 dark:bg-white/[0.04] dark:text-white"
+              className="mt-1.5 w-full rounded-lg border border-neutral-200 bg-[#F5F5F5] px-3 py-2 text-xs font-medium text-[#212121] focus:border-[#F1641E] focus:bg-white focus:outline-none dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:focus:bg-[#1A1A1E]"
             />
           </div>
         )}

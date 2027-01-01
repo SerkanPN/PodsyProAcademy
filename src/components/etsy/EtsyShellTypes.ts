@@ -200,6 +200,8 @@ export interface EtsySearchListing {
   shop_active_listings?: number | null;
   shop_review_count?: number | null;
   shop_review_average?: number | null;
+  shop_created_timestamp?: number | null;
+  shop_age_days?: number | null;
   creation_timestamp?: number | null;
   last_modified_timestamp?: number | null;
   ending_timestamp?: number | null;

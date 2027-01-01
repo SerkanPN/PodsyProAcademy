@@ -266,7 +266,7 @@ export function EtsyListingPublishView({
               value={draft.title}
               onChange={(e) => onUpdateDraft({ title: e.target.value })}
               placeholder={draft.niche || 'Minimalist Botanical Wall Art Printable Set...'}
-              className="mt-1.5 w-full rounded-lg border border-neutral-200 bg-[#F5F5F5] px-3 py-2 text-xs font-medium text-[#212121] focus:border-[#F1641E] focus:bg-white focus:outline-none dark:border-white/10 dark:bg-white/[0.04] dark:text-white"
+              className="mt-1.5 w-full rounded-lg border border-neutral-200 bg-[#F5F5F5] px-3 py-2 text-xs font-medium text-[#212121] focus:border-[#F1641E] focus:bg-white focus:outline-none dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:focus:bg-[#1A1A1E]"
             />
           </div>
 
@@ -291,7 +291,7 @@ export function EtsyListingPublishView({
                 })
               }
               placeholder="wall art, printable poster, minimalist decor..."
-              className="mt-1.5 w-full rounded-lg border border-neutral-200 bg-[#F5F5F5] px-3 py-2 text-xs font-medium text-[#212121] focus:border-[#F1641E] focus:bg-white focus:outline-none dark:border-white/10 dark:bg-white/[0.04] dark:text-white"
+              className="mt-1.5 w-full rounded-lg border border-neutral-200 bg-[#F5F5F5] px-3 py-2 text-xs font-medium text-[#212121] focus:border-[#F1641E] focus:bg-white focus:outline-none dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:focus:bg-[#1A1A1E]"
             />
             {draft.tags.filter(Boolean).length > 0 && (
               <div className="mt-2 flex flex-wrap gap-1.5">
@@ -316,7 +316,7 @@ export function EtsyListingPublishView({
               value={draft.description}
               onChange={(e) => onUpdateDraft({ description: e.target.value })}
               placeholder="Full SEO description for Etsy buyers..."
-              className="mt-1.5 w-full rounded-lg border border-neutral-200 bg-[#F5F5F5] px-3 py-2 text-xs leading-relaxed text-[#212121] focus:border-[#F1641E] focus:bg-white focus:outline-none dark:border-white/10 dark:bg-white/[0.04] dark:text-white"
+              className="mt-1.5 w-full rounded-lg border border-neutral-200 bg-[#F5F5F5] px-3 py-2 text-xs leading-relaxed text-[#212121] focus:border-[#F1641E] focus:bg-white focus:outline-none dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:focus:bg-[#1A1A1E]"
             />
           </div>
 

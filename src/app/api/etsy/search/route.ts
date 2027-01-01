@@ -93,6 +93,10 @@ function applyListingFiltersAndSort(
     productType: string;
     minPrice: string;
     maxPrice: string;
+    minAgeDays?: string;
+    maxAgeDays?: string;
+    minShopAgeDays?: string;
+    maxShopAgeDays?: string;
     sort: string;
   }
 ): EtsySearchListing[] {
@@ -113,6 +117,32 @@ function applyListingFiltersAndSort(
     out = out.filter((item) => item.price <= maxP);
   }
 
+  const minAge = Number(opts.minAgeDays || '');
+  if ((opts.minAgeDays || '').trim() && Number.isFinite(minAge) && minAge > 0) {
+    out = out.filter(
+      (item) => typeof item.listing_age_days === 'number' && item.listing_age_days >= minAge
+    );
+  }
+  const maxAge = Number(opts.maxAgeDays || '');
+  if ((opts.maxAgeDays || '').trim() && Number.isFinite(maxAge) && maxAge > 0) {
+    out = out.filter(
+      (item) => typeof item.listing_age_days === 'number' && item.listing_age_days <= maxAge
+    );
+  }
+
+  const minShopAge = Number(opts.minShopAgeDays || '');
+  if ((opts.minShopAgeDays || '').trim() && Number.isFinite(minShopAge) && minShopAge > 0) {
+    out = out.filter(
+      (item) => typeof item.shop_age_days === 'number' && item.shop_age_days >= minShopAge
+    );
+  }
+  const maxShopAge = Number(opts.maxShopAgeDays || '');
+  if ((opts.maxShopAgeDays || '').trim() && Number.isFinite(maxShopAge) && maxShopAge > 0) {
+    out = out.filter(
+      (item) => typeof item.shop_age_days === 'number' && item.shop_age_days <= maxShopAge
+    );
+  }
+
   if (opts.sort === 'views') {
     out.sort((a, b) => b.views - a.views);
   } else if (opts.sort === 'favorites') {
@@ -125,6 +155,20 @@ function applyListingFiltersAndSort(
     out.sort((a, b) => (b.fav_rate || 0) - (a.fav_rate || 0));
   } else if (opts.sort === 'newest') {
     out.sort((a, b) => (b.creation_timestamp || 0) - (a.creation_timestamp || 0));
+  } else if (opts.sort === 'oldest') {
+    out.sort(
+      (a, b) =>
+        (a.creation_timestamp || Number.MAX_SAFE_INTEGER) -
+        (b.creation_timestamp || Number.MAX_SAFE_INTEGER)
+    );
+  } else if (opts.sort === 'newest_shop') {
+    out.sort((a, b) => (b.shop_created_timestamp || 0) - (a.shop_created_timestamp || 0));
+  } else if (opts.sort === 'oldest_shop') {
+    out.sort(
+      (a, b) =>
+        (a.shop_created_timestamp || Number.MAX_SAFE_INTEGER) -
+        (b.shop_created_timestamp || Number.MAX_SAFE_INTEGER)
+    );
   }
 
   return out;
@@ -185,6 +229,10 @@ export async function GET(request: NextRequest) {
   const analysisView = url.searchParams.get('view')?.trim() || '';
   const minPrice = url.searchParams.get('min_price')?.trim() || '';
   const maxPrice = url.searchParams.get('max_price')?.trim() || '';
+  const minAgeDays = url.searchParams.get('min_age_days')?.trim() || '';
+  const maxAgeDays = url.searchParams.get('max_age_days')?.trim() || '';
+  const minShopAgeDays = url.searchParams.get('min_shop_age_days')?.trim() || '';
+  const maxShopAgeDays = url.searchParams.get('max_shop_age_days')?.trim() || '';
   const productType = url.searchParams.get('product_type')?.trim().toLowerCase() || 'all';
   const sort = url.searchParams.get('sort')?.trim().toLowerCase() || 'relevant';
 
@@ -197,6 +245,10 @@ export async function GET(request: NextRequest) {
     product_type: productType,
     min_price: minPrice || null,
     max_price: maxPrice || null,
+    min_age_days: minAgeDays || null,
+    max_age_days: maxAgeDays || null,
+    min_shop_age_days: minShopAgeDays || null,
+    max_shop_age_days: maxShopAgeDays || null,
     sort,
   };
 
@@ -205,6 +257,10 @@ export async function GET(request: NextRequest) {
     mode,
     minPrice,
     maxPrice,
+    minAgeDays,
+    maxAgeDays,
+    minShopAgeDays,
+    maxShopAgeDays,
     productType,
     sort,
   });
@@ -320,6 +376,10 @@ export async function GET(request: NextRequest) {
       productType,
       minPrice,
       maxPrice,
+      minAgeDays,
+      maxAgeDays,
+      minShopAgeDays,
+      maxShopAgeDays,
       sort,
     });
     const summary = computeAnalysisSummary(filteredListings);
@@ -358,10 +418,10 @@ export async function GET(request: NextRequest) {
     sort_on:
       sort === 'price_asc' || sort === 'price_desc'
         ? 'price'
-        : sort === 'newest'
+        : sort === 'newest' || sort === 'oldest'
           ? 'created'
           : 'score',
-    sort_order: sort === 'price_asc' ? 'asc' : 'desc',
+    sort_order: sort === 'price_asc' || sort === 'oldest' ? 'asc' : 'desc',
   });
 
   const minP = Number(minPrice);
@@ -427,6 +487,10 @@ export async function GET(request: NextRequest) {
     productType,
     minPrice,
     maxPrice,
+    minAgeDays,
+    maxAgeDays,
+    minShopAgeDays,
+    maxShopAgeDays,
     sort,
   });
 
