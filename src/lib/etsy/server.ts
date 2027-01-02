@@ -17,9 +17,15 @@ import type {
   EtsyConnectionSummary,
   EtsyFavoriteItem,
   EtsyPodProviderItem,
+  EtsyRawSyncArchiveItem,
   EtsyReceiptItem,
+  EtsyShopAdsItem,
+  EtsyShopLedgerEntryItem,
   EtsyShopListingItem,
+  EtsyShopMessageItem,
+  EtsyShopProfileIntel,
   EtsyShopReviewItem,
+  EtsyShopStatsItem,
 } from '@/lib/types';
 
 export interface EtsySuiteWorkspaceData {
@@ -27,9 +33,15 @@ export interface EtsySuiteWorkspaceData {
   etsyApiConfigured: boolean;
   geminiConfigured: boolean;
   connection: EtsyConnectionSummary | null;
+  shopProfile: EtsyShopProfileIntel | null;
   receipts: EtsyReceiptItem[];
   shopListings: EtsyShopListingItem[];
   shopReviews: EtsyShopReviewItem[];
+  shopStats: EtsyShopStatsItem[];
+  shopFinances: EtsyShopLedgerEntryItem[];
+  shopAds: EtsyShopAdsItem[];
+  shopMessages: EtsyShopMessageItem[];
+  rawSyncArchive: EtsyRawSyncArchiveItem[];
   favorites: EtsyFavoriteItem[];
   podProviders: EtsyPodProviderItem[];
   aiHistory: EtsyAiHistoryItem[];
@@ -671,21 +683,37 @@ export async function loadEtsySuiteWorkspace(
       | EtsyConnectionSummary
       | null;
 
+    let shopProfile: EtsyShopProfileIntel | null = null;
     let receipts: EtsyReceiptItem[] = [];
     let shopListings: EtsyShopListingItem[] = [];
     let shopReviews: EtsyShopReviewItem[] = [];
+    let shopStats: EtsyShopStatsItem[] = [];
+    let shopFinances: EtsyShopLedgerEntryItem[] = [];
+    let shopAds: EtsyShopAdsItem[] = [];
+    let shopMessages: EtsyShopMessageItem[] = [];
+    let rawSyncArchive: EtsyRawSyncArchiveItem[] = [];
 
     if (!missing && activeConn?.id) {
-      const [richRecRes, listingsRes, reviewsRes] = await Promise.all([
+      const [
+        richRecRes,
+        listingsRes,
+        reviewsRes,
+        statsRes,
+        financesRes,
+        adsRes,
+        messagesRes,
+        latestSnapRes,
+        rawArchiveRes,
+      ] = await Promise.all([
         admin
           .from('etsy_receipts')
           .select(
-            'id, etsy_receipt_id, status, grandtotal_amount, subtotal_amount, total_shipping_cost, total_tax_cost, discount_amount, currency, is_paid, is_shipped, buyer_country_iso, buyer_name, city, state, message_from_buyer, is_gift, gift_message, items_count, items_json, receipt_created_at'
+            'id, etsy_receipt_id, status, grandtotal_amount, subtotal_amount, total_shipping_cost, total_tax_cost, total_vat_cost, discount_amount, gift_wrap_price, currency, is_paid, is_shipped, buyer_country_iso, buyer_name, buyer_email, first_line, second_line, city, state, zip, formatted_address, payment_method, message_from_buyer, message_from_seller, is_gift, gift_message, gift_sender, shipments_json, refunds_json, items_count, items_json, receipt_created_at'
           )
           .eq('user_id', userId)
           .eq('etsy_connection_id', activeConn.id)
           .order('receipt_created_at', { ascending: false })
-          .limit(60),
+          .limit(150),
         activeConn.etsy_shop_id
           ? admin
               .from('etsy_listings_pool')
@@ -694,7 +722,7 @@ export async function loadEtsySuiteWorkspace(
               )
               .eq('shop_id', activeConn.etsy_shop_id)
               .order('views', { ascending: false })
-              .limit(60)
+              .limit(300)
           : Promise.resolve({ data: null, error: null }),
         admin
           .from('etsy_shop_reviews')
@@ -703,7 +731,55 @@ export async function loadEtsySuiteWorkspace(
           )
           .eq('etsy_connection_id', activeConn.id)
           .order('review_created_at', { ascending: false })
-          .limit(25),
+          .limit(100),
+        admin
+          .from('etsy_shop_stats_snapshots')
+          .select(
+            'id, snapshot_date, period_key, views, visits, orders, revenue, conversion_rate, currency, traffic_sources_json, top_search_terms_json, captured_at'
+          )
+          .eq('user_id', userId)
+          .order('snapshot_date', { ascending: false })
+          .order('captured_at', { ascending: false })
+          .limit(30),
+        admin
+          .from('etsy_shop_ledger_entries')
+          .select(
+            'id, entry_id, ledger_type, reference_type, reference_id, description, amount, balance, currency, entry_created_at'
+          )
+          .eq('etsy_connection_id', activeConn.id)
+          .order('entry_created_at', { ascending: false })
+          .limit(150),
+        admin
+          .from('etsy_ads_snapshots')
+          .select(
+            'id, shop_name, snapshot_date, spend, clicks, views, orders_from_ads, revenue_from_ads, roas, currency, source, raw_json, captured_at'
+          )
+          .eq('user_id', userId)
+          .order('snapshot_date', { ascending: false })
+          .limit(30),
+        admin
+          .from('etsy_messages_cache')
+          .select(
+            'id, conversation_id, buyer_name, buyer_username, linked_receipt_id, linked_listing_id, last_message_snippet, last_message_from, unread_count, status, last_message_at'
+          )
+          .eq('user_id', userId)
+          .order('last_message_at', { ascending: false })
+          .limit(60),
+        admin
+          .from('etsy_shop_daily_snapshots')
+          .select(
+            'digital_listing_count, draft_listing_count, inactive_listing_count, expired_listing_count, sold_out_listing_count, num_favorers, sections_json, shipping_profiles_json, return_policies_json, ledger_summary_json, raw_shop_json'
+          )
+          .eq('etsy_connection_id', activeConn.id)
+          .order('snapshot_date', { ascending: false })
+          .limit(1)
+          .maybeSingle(),
+        admin
+          .from('etsy_raw_sync_payloads')
+          .select('id, category, source_type, endpoint_path, byte_size, item_count, captured_at')
+          .eq('user_id', userId)
+          .order('captured_at', { ascending: false })
+          .limit(40),
       ]);
 
       if (!richRecRes.error && richRecRes.data) {
@@ -717,7 +793,7 @@ export async function loadEtsySuiteWorkspace(
           .eq('user_id', userId)
           .eq('etsy_connection_id', activeConn.id)
           .order('receipt_created_at', { ascending: false })
-          .limit(60);
+          .limit(150);
         receipts = (minRecRes.data || []) as EtsyReceiptItem[];
       }
 
@@ -727,6 +803,98 @@ export async function loadEtsySuiteWorkspace(
       if (!reviewsRes.error && Array.isArray(reviewsRes.data)) {
         shopReviews = reviewsRes.data as EtsyShopReviewItem[];
       }
+      if (!statsRes.error && Array.isArray(statsRes.data)) {
+        shopStats = statsRes.data as EtsyShopStatsItem[];
+      }
+      if (!financesRes.error && Array.isArray(financesRes.data)) {
+        shopFinances = financesRes.data as EtsyShopLedgerEntryItem[];
+      }
+      if (!adsRes.error && Array.isArray(adsRes.data)) {
+        shopAds = adsRes.data as EtsyShopAdsItem[];
+      }
+      if (!messagesRes.error && Array.isArray(messagesRes.data)) {
+        shopMessages = messagesRes.data as EtsyShopMessageItem[];
+      }
+      if (!latestSnapRes.error && latestSnapRes.data) {
+        const snap = latestSnapRes.data as Record<string, unknown>;
+        const rawShop =
+          snap.raw_shop_json && typeof snap.raw_shop_json === 'object'
+            ? (snap.raw_shop_json as Record<string, unknown>)
+            : {};
+        const sectionsArr = Array.isArray(snap.sections_json) && snap.sections_json.length > 0
+          ? snap.sections_json
+          : Array.isArray(rawShop.sections)
+            ? rawShop.sections
+            : [];
+        const shipArr = Array.isArray(snap.shipping_profiles_json) && snap.shipping_profiles_json.length > 0
+          ? snap.shipping_profiles_json
+          : Array.isArray(rawShop.shipping_profiles)
+            ? rawShop.shipping_profiles
+            : [];
+        const retArr = Array.isArray(snap.return_policies_json) && snap.return_policies_json.length > 0
+          ? snap.return_policies_json
+          : Array.isArray(rawShop.return_policies)
+            ? rawShop.return_policies
+            : [];
+        shopProfile = {
+          title: typeof rawShop.title === 'string' ? rawShop.title : null,
+          announcement: typeof rawShop.announcement === 'string' ? rawShop.announcement : null,
+          is_vacation: Boolean(rawShop.is_vacation),
+          num_favorers: Number(snap.num_favorers || rawShop.num_favorers || 0),
+          digital_listing_count: Number(snap.digital_listing_count || rawShop.digital_listing_count || 0),
+          draft_listing_count: Number(snap.draft_listing_count || 0),
+          inactive_listing_count: Number(snap.inactive_listing_count || 0),
+          expired_listing_count: Number(snap.expired_listing_count || 0),
+          sold_out_listing_count: Number(snap.sold_out_listing_count || 0),
+          sections: sectionsArr as EtsyShopProfileIntel['sections'],
+          shipping_profiles: shipArr as Array<Record<string, unknown>>,
+          return_policies: retArr as Array<Record<string, unknown>>,
+          promotions: Array.isArray(rawShop.promotions)
+            ? (rawShop.promotions as Array<Record<string, unknown>>)
+            : [],
+          ledger_summary:
+            snap.ledger_summary_json && typeof snap.ledger_summary_json === 'object'
+              ? (snap.ledger_summary_json as Record<string, unknown>)
+              : {},
+          featured_listing_ids: Array.isArray(rawShop.featured_listing_ids)
+            ? rawShop.featured_listing_ids.map((n) => Number(n)).filter((n) => Number.isFinite(n) && n > 0)
+            : [],
+        };
+      }
+
+      if (!rawArchiveRes.error && Array.isArray(rawArchiveRes.data)) {
+        rawSyncArchive = (rawArchiveRes.data as EtsyRawSyncArchiveItem[]).map((r) => ({
+          ...r,
+          storage: 'archive',
+        }));
+      } else {
+        // Graceful fallback if migration 0029 hasn't been applied yet
+        const { data: fallbackActions } = await admin
+          .from('etsy_extension_actions')
+          .select('id, action_type, payload, created_at')
+          .eq('user_id', userId)
+          .order('created_at', { ascending: false })
+          .limit(30);
+        if (Array.isArray(fallbackActions)) {
+          rawSyncArchive = fallbackActions.map((a) => {
+            const p = (a.payload && typeof a.payload === 'object' ? a.payload : {}) as Record<string, unknown>;
+            return {
+              id: String(a.id),
+              category: String(p.category || a.action_type || 'sync'),
+              source_type: String(p.source_type || a.action_type || 'extension'),
+              endpoint_path: typeof p.endpoint_path === 'string'
+                ? p.endpoint_path
+                : typeof p.sourceUrl === 'string'
+                  ? p.sourceUrl
+                  : null,
+              byte_size: Number(p.byte_size || JSON.stringify(p).length),
+              item_count: Number(p.item_count || 0),
+              captured_at: String(a.created_at),
+              storage: 'action',
+            };
+          });
+        }
+      }
     }
 
     return {
@@ -734,9 +902,15 @@ export async function loadEtsySuiteWorkspace(
       etsyApiConfigured,
       geminiConfigured,
       connection: activeConn,
+      shopProfile,
       receipts,
       shopListings,
       shopReviews,
+      shopStats,
+      shopFinances,
+      shopAds,
+      shopMessages,
+      rawSyncArchive,
       favorites: (!missing && favRes.data ? favRes.data : []) as EtsyFavoriteItem[],
       podProviders: (!missing && podRes.data ? podRes.data : []) as EtsyPodProviderItem[],
       aiHistory: (!missing && aiRes.data ? aiRes.data : []) as EtsyAiHistoryItem[],
@@ -747,9 +921,15 @@ export async function loadEtsySuiteWorkspace(
       etsyApiConfigured,
       geminiConfigured,
       connection: null,
+      shopProfile: null,
       receipts: [],
       shopListings: [],
       shopReviews: [],
+      shopStats: [],
+      shopFinances: [],
+      shopAds: [],
+      shopMessages: [],
+      rawSyncArchive: [],
       favorites: [],
       podProviders: [],
       aiHistory: [],

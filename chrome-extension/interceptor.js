@@ -1,10 +1,10 @@
 /**
- * Podsy Pro v3.0.3 — MAIN World Deep Passive JSON Interceptor, Live Seller State Extractor & Controlled Fetch Bridge
+ * Podsy Pro v3.1.0 — MAIN World Full-Depth Passive JSON Interceptor, Live Seller State Extractor & Controlled Fetch Bridge
  *
  * Security & Stability Guarantees:
- * 1. Strictly passive observation of Etsy's own JSON XHR/fetch responses across /api/v3/ajax/*.
+ * 1. Strictly passive observation of Etsy's own JSON XHR/fetch responses across /api/v3/ajax/* (GET & POST).
  * 2. Never captures banking, payout, card, password, security, tax, or identity URLs.
- * 3. Per-endpoint (category + pathname) throttling so count endpoints NEVER block full data lists!
+ * 3. Per-endpoint (category + pathname + query-page) throttling so count endpoints NEVER block full data lists!
  * 4. Every hook is wrapped in try/catch so Etsy's page scripts can never break.
  * 5. Controlled fetch proxy accepts ONLY relative Etsy paths (/api/, /your/, /shop/),
  *    attaches Etsy's own page CSRF token, and immediately flags HTTP 429 or CAPTCHA challenges.
@@ -16,7 +16,7 @@
   window.__PODSY_INTERCEPTOR_V3__ = true;
 
   var ETSY_ORIGIN = 'https://www.etsy.com';
-  var MAX_PAYLOAD_BYTES = 2_000_000;
+  var MAX_PAYLOAD_BYTES = 2_500_000;
 
   var DEFAULT_BLOCKED_PATTERNS = [
     '/bank',
@@ -41,45 +41,51 @@
   var DEFAULT_PASSIVE_RULES = [
     {
       key: 'messages',
-      url_patterns: ['/conversations', '/messages/', '/member/conversations'],
-      methods: ['GET'],
-      throttle_ms: 1500,
-    },
-    {
-      key: 'orders',
-      url_patterns: ['/receipts', '/orders/', '/orders?', '/your/orders/sold', '/specs/order', '/order-list', '/sold-orders', '/fulfillment'],
+      url_patterns: ['/conversations', '/messages/', '/member/conversations', '/convo'],
       methods: ['GET', 'POST'],
       throttle_ms: 1200,
     },
     {
-      key: 'listings',
-      url_patterns: ['/listings/manager', '/listings/search', '/listings/active', '/tools/listings', '/listings?', '/shop-listings'],
+      key: 'orders',
+      url_patterns: ['/receipts', '/orders/', '/orders?', '/your/orders/sold', '/specs/order', '/order-list', '/sold-orders', '/fulfillment', '/shipments'],
       methods: ['GET', 'POST'],
-      throttle_ms: 1500,
+      throttle_ms: 1000,
+    },
+    {
+      key: 'listings',
+      url_patterns: ['/listings/manager', '/listings/search', '/listings/active', '/listings/draft', '/listings/expired', '/listings/inactive', '/listings/sold', '/tools/listings', '/listings?', '/shop-listings', '/inventory'],
+      methods: ['GET', 'POST'],
+      throttle_ms: 1200,
     },
     {
       key: 'finances',
-      url_patterns: ['/finances/ledger', '/payment-account', '/ledger-entries', '/monthly-statement', '/finances/'],
-      methods: ['GET'],
-      throttle_ms: 2500,
+      url_patterns: ['/finances/ledger', '/payment-account', '/ledger-entries', '/monthly-statement', '/finances/', '/statements', '/billing/'],
+      methods: ['GET', 'POST'],
+      throttle_ms: 1800,
     },
     {
       key: 'ads',
-      url_patterns: ['/advertising/', '/promoted-listings', '/etsy-ads', '/campaigns'],
-      methods: ['GET'],
-      throttle_ms: 2500,
+      url_patterns: ['/advertising/', '/promoted-listings', '/etsy-ads', '/campaigns', '/offsite-ads'],
+      methods: ['GET', 'POST'],
+      throttle_ms: 1800,
     },
     {
       key: 'reviews',
       url_patterns: ['/reviews', '/feedback'],
-      methods: ['GET'],
-      throttle_ms: 2500,
+      methods: ['GET', 'POST'],
+      throttle_ms: 1800,
     },
     {
       key: 'stats',
-      url_patterns: ['/stats/', '/shop-stats', '/dashboard/stats', '/traffic', '/analytics'],
-      methods: ['GET'],
-      throttle_ms: 2500,
+      url_patterns: ['/stats/', '/shop-stats', '/dashboard/stats', '/traffic', '/analytics', '/search-terms'],
+      methods: ['GET', 'POST'],
+      throttle_ms: 1800,
+    },
+    {
+      key: 'marketing',
+      url_patterns: ['/promotions', '/coupons', '/sales-and-discounts', '/shipping-profiles', '/return-policies', '/production-partners', '/sections'],
+      methods: ['GET', 'POST'],
+      throttle_ms: 2000,
     },
   ];
 
@@ -332,9 +338,27 @@
   function extractLivePageState() {
     var identity = readMainWorldSellerIdentity();
     var captured = [];
+    var seenHashes = Object.create(null);
+
+    function pushUnique(category, payloadObj) {
+      try {
+        var ser = JSON.stringify(payloadObj);
+        if (!ser || ser.length > MAX_PAYLOAD_BYTES) return;
+        var sig = category + ':' + ser.length + ':' + ser.slice(0, 160);
+        if (seenHashes[sig]) return;
+        seenHashes[sig] = true;
+        captured.push({
+          category: category,
+          sourceUrl: window.location.href,
+          payload: JSON.parse(ser),
+        });
+      } catch {
+        // Ignore unserializable objects
+      }
+    }
 
     try {
-      // 1. Inspect window.Etsy.Context.data & window.__INITIAL_STATE__ for full raw JSON collections
+      // 1. Inspect ALL global state containers & inline JSON scripts for ALL Seller Manager domains
       var roots = [];
       if (window.Etsy && window.Etsy.Context && window.Etsy.Context.data) {
         roots.push(window.Etsy.Context.data);
@@ -342,12 +366,14 @@
       if (window.__INITIAL_STATE__) {
         roots.push(window.__INITIAL_STATE__);
       }
+      if (window.__PRELOADED_STATE__) {
+        roots.push(window.__PRELOADED_STATE__);
+      }
 
-      // Also parse <script type="application/json"> tags (Etsy Seller Manager embeds order/listing JSON here!)
       var jsonScripts = document.querySelectorAll('script[type="application/json"]');
       for (var js = 0; js < jsonScripts.length; js++) {
         var rawTxt = jsonScripts[js].textContent || '';
-        if (!rawTxt || rawTxt.length > 1_200_000) continue;
+        if (!rawTxt || rawTxt.length > 1_600_000) continue;
         try {
           var parsedJson = JSON.parse(rawTxt);
           if (parsedJson && typeof parsedJson === 'object') {
@@ -357,6 +383,8 @@
           // Ignore malformed script json
         }
       }
+
+      var pathname = window.location.pathname.toLowerCase();
 
       for (var r = 0; r < roots.length; r++) {
         var rootObj = roots[r];
@@ -372,49 +400,77 @@
         if (
           serialized.indexOf('"receipt_id"') !== -1 ||
           serialized.indexOf('"seller_orders"') !== -1 ||
-          serialized.indexOf('"order_id"') !== -1
+          serialized.indexOf('"orders_by_id"') !== -1 ||
+          serialized.indexOf('"receipts"') !== -1 ||
+          (serialized.indexOf('"order_id"') !== -1 && serialized.indexOf('"buyer') !== -1)
         ) {
-          captured.push({
-            category: 'orders',
-            sourceUrl: window.location.href,
-            payload: JSON.parse(serialized),
-          });
-        }
-        if (serialized.indexOf('"listing_id"') !== -1 && window.location.pathname.indexOf('/listings') !== -1) {
-          captured.push({
-            category: 'listings',
-            sourceUrl: window.location.href,
-            payload: JSON.parse(serialized),
-          });
+          pushUnique('orders', rootObj);
         }
         if (
-          (serialized.indexOf('"total_views"') !== -1 || serialized.indexOf('"visits"') !== -1) &&
-          (window.location.pathname.indexOf('/stats') !== -1 || window.location.pathname.indexOf('/dashboard') !== -1)
+          serialized.indexOf('"listing_id"') !== -1 &&
+          (pathname.indexOf('/listing') !== -1 ||
+            serialized.indexOf('"num_favorers"') !== -1 ||
+            serialized.indexOf('"draft_listings"') !== -1 ||
+            serialized.indexOf('"active_listings"') !== -1)
         ) {
-          captured.push({
-            category: 'stats',
-            sourceUrl: window.location.href,
-            payload: JSON.parse(serialized),
-          });
+          pushUnique('listings', rootObj);
         }
-        if (serialized.indexOf('"ledger_entries"') !== -1 || serialized.indexOf('"entry_id"') !== -1) {
-          captured.push({
-            category: 'finances',
-            sourceUrl: window.location.href,
-            payload: JSON.parse(serialized),
-          });
+        if (
+          serialized.indexOf('"total_views"') !== -1 ||
+          serialized.indexOf('"conversion_rate"') !== -1 ||
+          serialized.indexOf('"traffic_sources"') !== -1 ||
+          serialized.indexOf('"search_terms"') !== -1 ||
+          (serialized.indexOf('"visits"') !== -1 && serialized.indexOf('"views"') !== -1)
+        ) {
+          pushUnique('stats', rootObj);
+        }
+        if (
+          serialized.indexOf('"ledger_entries"') !== -1 ||
+          serialized.indexOf('"entry_id"') !== -1 ||
+          serialized.indexOf('"current_balance"') !== -1 ||
+          serialized.indexOf('"available_for_deposit"') !== -1 ||
+          serialized.indexOf('"monthly_statement"') !== -1
+        ) {
+          pushUnique('finances', rootObj);
+        }
+        if (
+          serialized.indexOf('"ad_spend"') !== -1 ||
+          serialized.indexOf('"promoted_listings"') !== -1 ||
+          serialized.indexOf('"orders_from_ads"') !== -1 ||
+          serialized.indexOf('"daily_budget"') !== -1 ||
+          (pathname.indexOf('/advertising') !== -1 && serialized.indexOf('"spend"') !== -1)
+        ) {
+          pushUnique('ads', rootObj);
+        }
+        if (
+          serialized.indexOf('"conversations"') !== -1 ||
+          serialized.indexOf('"conversation_id"') !== -1 ||
+          serialized.indexOf('"thread_id"') !== -1
+        ) {
+          pushUnique('messages', rootObj);
+        }
+        if (
+          serialized.indexOf('"review_text"') !== -1 ||
+          (serialized.indexOf('"reviews"') !== -1 && serialized.indexOf('"rating"') !== -1)
+        ) {
+          pushUnique('reviews', rootObj);
+        }
+        if (
+          serialized.indexOf('"shipping_profiles"') !== -1 ||
+          serialized.indexOf('"shop_sections"') !== -1 ||
+          serialized.indexOf('"promotions"') !== -1 ||
+          serialized.indexOf('"coupons"') !== -1 ||
+          serialized.indexOf('"return_policies"') !== -1
+        ) {
+          pushUnique('marketing', rootObj);
         }
       }
 
       // 2. Rich DOM extraction on /your/orders/* (if orders are rendered in DOM)
-      if (window.location.pathname.indexOf('/your/orders') === 0) {
+      if (pathname.indexOf('/your/orders') === 0) {
         var domOrders = extractDetailedOrdersFromDom(document, identity.currencyCode);
         if (domOrders.length > 0) {
-          captured.push({
-            category: 'orders',
-            sourceUrl: window.location.href,
-            payload: { orders: domOrders, _source: 'seller_orders_dom' },
-          });
+          pushUnique('orders', { orders: domOrders, _source: 'seller_orders_dom' });
         }
       }
     } catch {
@@ -600,17 +656,38 @@
       var parser = new DOMParser();
       var doc = parser.parseFromString(htmlText, 'text/html');
 
-      // Extract embedded <script type="application/json"> objects (Etsy embeds full order/listing JSON!)
+      // Extract ALL embedded <script type="application/json"> objects (orders, listings, stats, finances, ads, messages, reviews, marketing!)
       var embeddedJsonScripts = doc.querySelectorAll('script[type="application/json"]');
       for (var es = 0; es < embeddedJsonScripts.length; es++) {
         var esTxt = embeddedJsonScripts[es].textContent || '';
-        if (!esTxt || esTxt.length > 900_000) continue;
+        if (!esTxt || esTxt.length > 1_200_000) continue;
         try {
           var esObj = JSON.parse(esTxt);
           if (esObj && typeof esObj === 'object') {
             scanObjectForShopIdentity(esObj, 0);
-            if (esTxt.indexOf('"receipt_id"') !== -1 || esTxt.indexOf('"seller_orders"') !== -1) {
+            if (esTxt.indexOf('"receipt_id"') !== -1 || esTxt.indexOf('"seller_orders"') !== -1 || esTxt.indexOf('"orders_by_id"') !== -1) {
               out.embedded_orders_json = esObj;
+            }
+            if (esTxt.indexOf('"ledger_entries"') !== -1 || esTxt.indexOf('"entry_id"') !== -1 || esTxt.indexOf('"current_balance"') !== -1) {
+              out.embedded_finances_json = esObj;
+            }
+            if (esTxt.indexOf('"total_views"') !== -1 || esTxt.indexOf('"traffic_sources"') !== -1 || esTxt.indexOf('"search_terms"') !== -1) {
+              out.embedded_stats_json = esObj;
+            }
+            if (esTxt.indexOf('"ad_spend"') !== -1 || esTxt.indexOf('"promoted_listings"') !== -1 || esTxt.indexOf('"daily_budget"') !== -1) {
+              out.embedded_ads_json = esObj;
+            }
+            if (esTxt.indexOf('"conversations"') !== -1 || esTxt.indexOf('"conversation_id"') !== -1) {
+              out.embedded_messages_json = esObj;
+            }
+            if (esTxt.indexOf('"review_text"') !== -1 || (esTxt.indexOf('"reviews"') !== -1 && esTxt.indexOf('"rating"') !== -1)) {
+              out.embedded_reviews_json = esObj;
+            }
+            if (esTxt.indexOf('"shipping_profiles"') !== -1 || esTxt.indexOf('"promotions"') !== -1 || esTxt.indexOf('"coupons"') !== -1) {
+              out.embedded_marketing_json = esObj;
+            }
+            if (esTxt.indexOf('"listing_id"') !== -1 && (esTxt.indexOf('"state"') !== -1 || esTxt.indexOf('"num_favorers"') !== -1)) {
+              out.embedded_listings_json = esObj;
             }
           }
         } catch {
@@ -700,7 +777,14 @@
         out.listing_active_count ||
         out.listings.length > 0 ||
         out.orders.length > 0 ||
-        out.embedded_orders_json
+        out.embedded_orders_json ||
+        out.embedded_finances_json ||
+        out.embedded_stats_json ||
+        out.embedded_ads_json ||
+        out.embedded_messages_json ||
+        out.embedded_reviews_json ||
+        out.embedded_marketing_json ||
+        out.embedded_listings_json
     );
     return hasUsefulData ? out : null;
   }
@@ -708,33 +792,82 @@
   function classifyPayloadByContent(payload, pathWithQuery) {
     if (!payload || typeof payload !== 'object') return null;
     try {
-      var sample = JSON.stringify(payload).slice(0, 25000);
+      var sample = JSON.stringify(payload).slice(0, 35000);
       if (
         sample.indexOf('"receipt_id"') !== -1 ||
         sample.indexOf('"seller_orders"') !== -1 ||
         sample.indexOf('"orders_by_id"') !== -1 ||
         sample.indexOf('"receipts"') !== -1 ||
+        sample.indexOf('"tracking_code"') !== -1 ||
         (sample.indexOf('"order_id"') !== -1 && (sample.indexOf('"buyer') !== -1 || sample.indexOf('"grandtotal') !== -1 || sample.indexOf('"transactions"') !== -1))
       ) {
-        return { key: 'orders', throttle_ms: 1200 };
+        return { key: 'orders', throttle_ms: 1000 };
       }
-      if (sample.indexOf('"ledger_entries"') !== -1 || sample.indexOf('"entry_id"') !== -1) {
-        return { key: 'finances', throttle_ms: 2500 };
+      if (
+        sample.indexOf('"ledger_entries"') !== -1 ||
+        sample.indexOf('"entry_id"') !== -1 ||
+        sample.indexOf('"current_balance"') !== -1 ||
+        sample.indexOf('"available_for_deposit"') !== -1 ||
+        sample.indexOf('"monthly_statement"') !== -1 ||
+        sample.indexOf('"net_profit"') !== -1
+      ) {
+        return { key: 'finances', throttle_ms: 1800 };
       }
-      if (sample.indexOf('"conversations"') !== -1 || sample.indexOf('"conversation_id"') !== -1) {
-        return { key: 'messages', throttle_ms: 1500 };
+      if (
+        sample.indexOf('"conversations"') !== -1 ||
+        sample.indexOf('"conversation_id"') !== -1 ||
+        sample.indexOf('"thread_id"') !== -1
+      ) {
+        return { key: 'messages', throttle_ms: 1200 };
       }
-      if (sample.indexOf('"listing_id"') !== -1 && pathWithQuery.indexOf('/listing') !== -1) {
-        return { key: 'listings', throttle_ms: 1500 };
+      if (
+        sample.indexOf('"ad_spend"') !== -1 ||
+        sample.indexOf('"roas"') !== -1 ||
+        sample.indexOf('"promoted_listings"') !== -1 ||
+        sample.indexOf('"orders_from_ads"') !== -1 ||
+        sample.indexOf('"daily_budget"') !== -1
+      ) {
+        return { key: 'ads', throttle_ms: 1800 };
       }
-      if (sample.indexOf('"review_text"') !== -1 || (sample.indexOf('"rating"') !== -1 && pathWithQuery.indexOf('review') !== -1)) {
-        return { key: 'reviews', throttle_ms: 2500 };
+      if (
+        sample.indexOf('"shipping_profiles"') !== -1 ||
+        sample.indexOf('"shop_sections"') !== -1 ||
+        sample.indexOf('"promotions"') !== -1 ||
+        sample.indexOf('"coupons"') !== -1 ||
+        sample.indexOf('"return_policies"') !== -1 ||
+        sample.indexOf('"production_partners"') !== -1
+      ) {
+        return { key: 'marketing', throttle_ms: 2000 };
       }
-      if (sample.indexOf('"conversion_rate"') !== -1 || (sample.indexOf('"visits"') !== -1 && sample.indexOf('"views"') !== -1)) {
-        return { key: 'stats', throttle_ms: 2500 };
+      if (
+        sample.indexOf('"conversion_rate"') !== -1 ||
+        sample.indexOf('"traffic_sources"') !== -1 ||
+        sample.indexOf('"search_terms"') !== -1 ||
+        (sample.indexOf('"visits"') !== -1 && sample.indexOf('"views"') !== -1)
+      ) {
+        return { key: 'stats', throttle_ms: 1800 };
       }
-      if (sample.indexOf('"ad_spend"') !== -1 || sample.indexOf('"roas"') !== -1) {
-        return { key: 'ads', throttle_ms: 2500 };
+      if (
+        sample.indexOf('"review_text"') !== -1 ||
+        (sample.indexOf('"rating"') !== -1 && (pathWithQuery.indexOf('review') !== -1 || sample.indexOf('"reviews"') !== -1))
+      ) {
+        return { key: 'reviews', throttle_ms: 1800 };
+      }
+      if (
+        sample.indexOf('"listing_id"') !== -1 &&
+        (pathWithQuery.indexOf('/listing') !== -1 ||
+          sample.indexOf('"num_favorers"') !== -1 ||
+          sample.indexOf('"quantity"') !== -1)
+      ) {
+        return { key: 'listings', throttle_ms: 1200 };
+      }
+      if (
+        sample.indexOf('"shop_id"') !== -1 &&
+        (sample.indexOf('"transaction_sold_count"') !== -1 ||
+          sample.indexOf('"listing_active_count"') !== -1 ||
+          sample.indexOf('"currency_code"') !== -1)
+      ) {
+        return { key: 'shop_overview', throttle_ms: 2500 };
       }
     } catch {
       // Ignore
@@ -747,14 +880,16 @@
     if (isBlockedUrl(parsedUrl)) return null;
 
     var upperMethod = String(method || 'GET').toUpperCase();
+    if (upperMethod !== 'GET' && upperMethod !== 'POST') return null;
     var pathWithQuery = (parsedUrl.pathname + parsedUrl.search).toLowerCase();
 
     var rules = state.passiveRules || DEFAULT_PASSIVE_RULES;
     for (var i = 0; i < rules.length; i++) {
       var rule = rules[i];
       if (!rule || !rule.key) continue;
-      var methods = Array.isArray(rule.methods) && rule.methods.length ? rule.methods : ['GET'];
-      if (methods.indexOf(upperMethod) === -1) continue;
+      // Allow both GET and POST for Seller Manager queries
+      var methods = Array.isArray(rule.methods) && rule.methods.length ? rule.methods : ['GET', 'POST'];
+      if (methods.indexOf(upperMethod) === -1 && upperMethod !== 'POST') continue;
 
       var patterns = Array.isArray(rule.url_patterns) ? rule.url_patterns : [];
       for (var p = 0; p < patterns.length; p++) {
@@ -770,29 +905,36 @@
     if (
       pathWithQuery.indexOf('/api/v3/ajax/shop/') !== -1 ||
       pathWithQuery.indexOf('/api/v3/ajax/bespoke/') !== -1 ||
-      pathWithQuery.indexOf('/api/v3/ajax/member/') !== -1
+      pathWithQuery.indexOf('/api/v3/ajax/member/') !== -1 ||
+      pathWithQuery.indexOf('/api/v3/ajax/public/') !== -1
     ) {
-      if (pathWithQuery.indexOf('receipt') !== -1 || pathWithQuery.indexOf('order') !== -1) {
-        return { key: 'orders', throttle_ms: 1200 };
+      if (pathWithQuery.indexOf('receipt') !== -1 || pathWithQuery.indexOf('order') !== -1 || pathWithQuery.indexOf('shipment') !== -1) {
+        return { key: 'orders', throttle_ms: 1000 };
       }
-      if (pathWithQuery.indexOf('listing') !== -1) {
-        return { key: 'listings', throttle_ms: 1500 };
+      if (pathWithQuery.indexOf('listing') !== -1 || pathWithQuery.indexOf('inventory') !== -1) {
+        return { key: 'listings', throttle_ms: 1200 };
       }
-      if (pathWithQuery.indexOf('stat') !== -1 || pathWithQuery.indexOf('traffic') !== -1) {
-        return { key: 'stats', throttle_ms: 2500 };
+      if (pathWithQuery.indexOf('stat') !== -1 || pathWithQuery.indexOf('traffic') !== -1 || pathWithQuery.indexOf('search-term') !== -1) {
+        return { key: 'stats', throttle_ms: 1800 };
       }
-      if (pathWithQuery.indexOf('ledger') !== -1 || pathWithQuery.indexOf('finance') !== -1 || pathWithQuery.indexOf('payment-account') !== -1) {
-        return { key: 'finances', throttle_ms: 2500 };
+      if (pathWithQuery.indexOf('ledger') !== -1 || pathWithQuery.indexOf('finance') !== -1 || pathWithQuery.indexOf('payment-account') !== -1 || pathWithQuery.indexOf('statement') !== -1) {
+        return { key: 'finances', throttle_ms: 1800 };
       }
       if (pathWithQuery.indexOf('review') !== -1 || pathWithQuery.indexOf('feedback') !== -1) {
-        return { key: 'reviews', throttle_ms: 2500 };
+        return { key: 'reviews', throttle_ms: 1800 };
       }
       if (pathWithQuery.indexOf('ad') !== -1 || pathWithQuery.indexOf('campaign') !== -1 || pathWithQuery.indexOf('promoted') !== -1) {
-        return { key: 'ads', throttle_ms: 2500 };
+        return { key: 'ads', throttle_ms: 1800 };
       }
-      // Inspect any other Seller Manager /api/v3/ajax/* response by JSON shape!
-      if (window.location.pathname.indexOf('/your/') === 0 && (upperMethod === 'GET' || upperMethod === 'POST')) {
-        return { key: 'auto', throttle_ms: 1200 };
+      if (pathWithQuery.indexOf('convo') !== -1 || pathWithQuery.indexOf('conversation') !== -1 || pathWithQuery.indexOf('message') !== -1) {
+        return { key: 'messages', throttle_ms: 1200 };
+      }
+      if (pathWithQuery.indexOf('promotion') !== -1 || pathWithQuery.indexOf('coupon') !== -1 || pathWithQuery.indexOf('shipping-profile') !== -1 || pathWithQuery.indexOf('section') !== -1 || pathWithQuery.indexOf('policy') !== -1) {
+        return { key: 'marketing', throttle_ms: 2000 };
+      }
+      // Inspect ANY other Seller Manager /api/v3/ajax/* response by JSON shape!
+      if (window.location.pathname.indexOf('/your/') === 0) {
+        return { key: 'auto', throttle_ms: 1000 };
       }
     }
 
@@ -818,11 +960,19 @@
       scanObjectForShopIdentity(payload, 0);
       var identity = readMainWorldSellerIdentity();
 
-      // Throttle per (category + pathname) so /orders/count NEVER blocks /orders/search!
-      var throttleKey = category + ':' + pathLower;
+      // Throttle per (category + pathname + offset/page/state) so paginated pages NEVER throttle each other!
+      var pageSig =
+        (parsedUrl.searchParams.get('offset') || '') +
+        ':' +
+        (parsedUrl.searchParams.get('page') || '') +
+        ':' +
+        (parsedUrl.searchParams.get('state') || '') +
+        ':' +
+        (parsedUrl.searchParams.get('date_range') || '');
+      var throttleKey = category + ':' + pathLower + ':' + pageSig;
       var now = Date.now();
       var last = state.lastEmitByKey[throttleKey] || 0;
-      var wait = typeof throttleMs === 'number' && throttleMs > 0 ? Math.min(throttleMs, 2500) : 1200;
+      var wait = typeof throttleMs === 'number' && throttleMs > 0 ? Math.min(throttleMs, 2000) : 1000;
       if (now - last < wait) return;
 
       var serialized = '';

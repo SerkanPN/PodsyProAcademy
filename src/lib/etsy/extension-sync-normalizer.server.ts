@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { isMissingTableError, toUsdAmount } from '@/lib/etsy/server';
 import { pushToCpanelIngest } from '@/lib/etsy/cpanel-sync.server';
@@ -12,7 +13,8 @@ export type ExtensionCaptureCategory =
   | 'stats'
   | 'finances'
   | 'reviews'
-  | 'ads';
+  | 'ads'
+  | 'marketing';
 
 export interface ExtensionShopMeta {
   etsyShopId?: number | null;
@@ -39,6 +41,8 @@ export interface ExtensionSyncSummary {
     reviews: number;
     messages: number;
     ads: number;
+    marketing: number;
+    rawArchived: number;
   };
 }
 
@@ -73,7 +77,7 @@ function str(v: unknown, fallback = ''): string {
   return fallback;
 }
 
-function detectCurrencyCode(v: unknown): string | null {
+export function detectCurrencyCode(v: unknown): string | null {
   const s = str(v);
   if (!s) return null;
   if (/^[A-Z]{3}$/i.test(s)) return s.toUpperCase();
@@ -104,6 +108,19 @@ function isoDate(v: unknown, fallbackIso?: string): string {
     if (Number.isFinite(parsed)) return new Date(parsed).toISOString();
   }
   return fallbackIso || new Date().toISOString();
+}
+
+function optionalIsoDate(v: unknown): string | null {
+  if (typeof v === 'number' && Number.isFinite(v) && v > 0) {
+    const ms = v > 1e12 ? v : v * 1000;
+    const d = new Date(ms);
+    if (!Number.isNaN(d.getTime())) return d.toISOString();
+  }
+  if (typeof v === 'string' && v.trim()) {
+    const parsed = Date.parse(v);
+    if (Number.isFinite(parsed)) return new Date(parsed).toISOString();
+  }
+  return null;
 }
 
 function unwrapMetricNum(v: unknown, fallback = 0): number {
@@ -165,7 +182,6 @@ function extractArrayCandidates(
     if (direct.length > 0) return direct;
   }
 
-  // Recurse into common Etsy AJAX wrapper keys (output, data, payload, response, body, etc.)
   const wrapperKeys = [
     'output',
     'data',
@@ -178,6 +194,9 @@ function extractArrayCandidates(
     'orders',
     'receipts',
     'listings',
+    'finances',
+    'advertising',
+    'stats',
     ...keys,
   ];
   const seen = new Set<string>();
@@ -190,7 +209,6 @@ function extractArrayCandidates(
     if (found.length > 0) return found;
   }
 
-  // Last-resort shallow scan of other nested objects on depth <= 2
   if (depth <= 2) {
     for (const val of Object.values(root)) {
       if (val && typeof val === 'object' && !Array.isArray(val)) {
@@ -334,6 +352,179 @@ function inferShopMetaFromPayload(
   };
 }
 
+/**
+ * Archives the COMPLETE raw JSON payload into `etsy_raw_sync_payloads` (zero data loss!).
+ * Gracefully falls back if migration 0029 hasn't been applied on production yet.
+ */
+export async function archiveRawSyncPayload(params: {
+  userId: string;
+  connectionId: string | null;
+  etsyShopId: number | null;
+  shopName: string;
+  category: string;
+  sourceType: 'extension_passive' | 'extension_active' | 'etsy_open_api' | 'extension';
+  endpointPath?: string | null;
+  itemCount?: number;
+  payload: unknown;
+}): Promise<boolean> {
+  if (!params.payload || typeof params.payload !== 'object') return false;
+  let serialized = '';
+  try {
+    serialized = JSON.stringify(params.payload);
+  } catch {
+    return false;
+  }
+  if (!serialized || serialized.length < 4 || serialized.length > 2_500_000) return false;
+
+  const hash = crypto.createHash('sha256').update(`${params.category}:${serialized}`).digest('hex');
+  const admin = createAdminClient();
+  const tenMinAgo = new Date(Date.now() - 10 * 60 * 1000).toISOString();
+
+  try {
+    const { data: dup } = await admin
+      .from('etsy_raw_sync_payloads')
+      .select('id')
+      .eq('user_id', params.userId)
+      .eq('payload_hash', hash)
+      .gte('captured_at', tenMinAgo)
+      .limit(1)
+      .maybeSingle();
+
+    if (dup?.id) return true;
+
+    const { error } = await admin.from('etsy_raw_sync_payloads').insert({
+      user_id: params.userId,
+      etsy_connection_id: params.connectionId,
+      etsy_shop_id: params.etsyShopId,
+      shop_name: params.shopName.slice(0, 140),
+      category: params.category.slice(0, 60),
+      source_type: params.sourceType,
+      endpoint_path: params.endpointPath ? params.endpointPath.slice(0, 500) : null,
+      payload_hash: hash,
+      byte_size: serialized.length,
+      item_count: Math.max(0, Math.trunc(params.itemCount || 0)),
+      raw_json: params.payload,
+      captured_at: new Date().toISOString(),
+    });
+
+    if (!error) return true;
+    if (isMissingTableError(error.code, error.message)) {
+      // Fallback: archive compactly into etsy_extension_actions if migration 0029 not run yet
+      if (serialized.length <= 400_000) {
+        await admin
+          .from('etsy_extension_actions')
+          .insert({
+            user_id: params.userId,
+            shop_name: params.shopName.slice(0, 160),
+            etsy_shop_id: params.etsyShopId,
+            action_type: 'OTHER',
+            payload: {
+              _raw_archive: true,
+              category: params.category,
+              source_type: params.sourceType,
+              endpoint_path: params.endpointPath || null,
+              byte_size: serialized.length,
+              item_count: params.itemCount || 0,
+              raw_json: params.payload,
+            },
+            status: 'PROCESSED',
+          })
+          .then(() => undefined, () => undefined);
+      }
+      return true;
+    }
+  } catch {
+    return false;
+  }
+  return false;
+}
+
+/**
+ * Safely merges partial JSON fields into today's `etsy_shop_daily_snapshots` row
+ * without ever wiping previously saved sections, shipping profiles, finances, or official API shop data!
+ */
+export async function mergeDailyShopSnapshot(params: {
+  userId: string;
+  connectionId: string;
+  etsyShopId: number;
+  currencyCode?: string | null;
+  scalarUpdates?: Record<string, unknown>;
+  rawShopMerge?: Record<string, unknown>;
+  ledgerSummaryMerge?: Record<string, unknown>;
+  sectionsJson?: unknown[];
+  shippingProfilesJson?: unknown[];
+  returnPoliciesJson?: unknown[];
+  productionPartnersJson?: unknown[];
+  policiesMerge?: Record<string, unknown>;
+}): Promise<void> {
+  const admin = createAdminClient();
+  const today = new Date().toISOString().slice(0, 10);
+  const nowIso = new Date().toISOString();
+
+  const { data: existing } = await admin
+    .from('etsy_shop_daily_snapshots')
+    .select(
+      'id, currency_code, raw_shop_json, ledger_summary_json, sections_json, shipping_profiles_json, return_policies_json, production_partners_json, policies_json'
+    )
+    .eq('etsy_connection_id', params.connectionId)
+    .eq('snapshot_date', today)
+    .maybeSingle();
+
+  const prevRaw = asRecord(existing?.raw_shop_json) || {};
+  const prevLedger = asRecord(existing?.ledger_summary_json) || {};
+  const prevPolicies = asRecord(existing?.policies_json) || {};
+
+  const row: Record<string, unknown> = {
+    user_id: params.userId,
+    etsy_connection_id: params.connectionId,
+    etsy_shop_id: params.etsyShopId,
+    snapshot_date: today,
+    currency_code:
+      (detectCurrencyCode(params.currencyCode) ||
+        detectCurrencyCode(existing?.currency_code) ||
+        'USD').toUpperCase(),
+    ...(params.scalarUpdates || {}),
+    raw_shop_json: params.rawShopMerge ? { ...prevRaw, ...params.rawShopMerge } : prevRaw,
+    ledger_summary_json: params.ledgerSummaryMerge
+      ? { ...prevLedger, ...params.ledgerSummaryMerge }
+      : prevLedger,
+    policies_json: params.policiesMerge ? { ...prevPolicies, ...params.policiesMerge } : prevPolicies,
+    updated_at: nowIso,
+  };
+
+  if (Array.isArray(params.sectionsJson) && params.sectionsJson.length > 0) {
+    row.sections_json = params.sectionsJson;
+  }
+  if (Array.isArray(params.shippingProfilesJson) && params.shippingProfilesJson.length > 0) {
+    row.shipping_profiles_json = params.shippingProfilesJson;
+    row.raw_shipping_profiles_json = params.shippingProfilesJson;
+  }
+  if (Array.isArray(params.returnPoliciesJson) && params.returnPoliciesJson.length > 0) {
+    row.return_policies_json = params.returnPoliciesJson;
+    row.raw_return_policies_json = params.returnPoliciesJson;
+  }
+  if (Array.isArray(params.productionPartnersJson) && params.productionPartnersJson.length > 0) {
+    row.production_partners_json = params.productionPartnersJson;
+    row.raw_production_partners_json = params.productionPartnersJson;
+  }
+
+  const { error } = await admin
+    .from('etsy_shop_daily_snapshots')
+    .upsert(row, { onConflict: 'etsy_connection_id,snapshot_date' });
+  if (error && !isMissingTableError(error.code, error.message)) {
+    // Retry without 0019 raw_* columns if only 0018 exists
+    delete row.raw_shipping_profiles_json;
+    delete row.raw_return_policies_json;
+    delete row.raw_production_partners_json;
+    await admin
+      .from('etsy_shop_daily_snapshots')
+      .upsert(row, { onConflict: 'etsy_connection_id,snapshot_date' })
+      .then(() => undefined, () => undefined);
+  } else if (!error) {
+    void pushToCpanelIngest('shop_snapshot', row);
+  }
+}
+
 export async function ensureExtensionShopConnection(
   userId: string,
   meta: ExtensionShopMeta
@@ -341,13 +532,11 @@ export async function ensureExtensionShopConnection(
   const admin = createAdminClient();
   const nowIso = new Date().toISOString();
 
-  // Check if user already has a connection (by etsy_shop_id, shop_name, or latest)
   let existing: {
     id: string;
     etsy_shop_id: number;
     shop_name: string;
     currency_code?: string | null;
-    connection_source?: string | null;
     user_store_id?: string | null;
   } | null = null;
 
@@ -383,7 +572,6 @@ export async function ensureExtensionShopConnection(
     if (data) existing = data;
   }
 
-  // Compute deterministic numeric shop ID fallback if Etsy didn't expose numeric shop_id yet
   let resolvedShopId =
     meta.etsyShopId && meta.etsyShopId > 0
       ? Math.trunc(meta.etsyShopId)
@@ -396,7 +584,6 @@ export async function ensureExtensionShopConnection(
     ).slice(0, 140);
 
   if (!resolvedShopId) {
-    // Deterministic positive integer derived from userId + shopName
     let hash = 0;
     const seed = `${userId}:${resolvedShopName.toLowerCase()}`;
     for (let i = 0; i < seed.length; i++) {
@@ -435,30 +622,30 @@ export async function ensureExtensionShopConnection(
       updatePayload.listing_active_count = Math.trunc(meta.listingActiveCount);
     }
 
-    if (existing.shop_name === 'My Etsy Shop' && meta.etsyShopId && meta.etsyShopId > 1000 && existing.etsy_shop_id !== meta.etsyShopId) {
+    if (
+      existing.shop_name === 'My Etsy Shop' &&
+      meta.etsyShopId &&
+      meta.etsyShopId > 1000 &&
+      existing.etsy_shop_id !== meta.etsyShopId
+    ) {
       updatePayload.etsy_shop_id = Math.trunc(meta.etsyShopId);
     }
 
-    // Try with v3 columns first; gracefully fallback if 0028 not run yet
     const { error: upErr } = await admin
       .from('etsy_connections')
-      .update({
-        ...updatePayload,
-        last_extension_sync_at: nowIso,
-      })
+      .update({ ...updatePayload, last_extension_sync_at: nowIso })
       .eq('id', existing.id);
 
     if (upErr) {
       await admin.from('etsy_connections').update(updatePayload).eq('id', existing.id);
     }
 
-    // Sync user_stores row if we just learned the real shop name
     if (resolvedShopName && resolvedShopName !== 'My Etsy Shop') {
       try {
         if (existing.user_store_id) {
           await admin
             .from('user_stores')
-            .update({ store_name: resolvedShopName, ...(shopUrl ? { etsy_url: shopUrl } : {}) })
+            .update({ store_name: resolvedShopName, ...(shopUrl ? { store_url: shopUrl } : {}) })
             .eq('id', existing.user_store_id);
         } else {
           const { data: existingStore } = await admin
@@ -472,9 +659,11 @@ export async function ensureExtensionShopConnection(
               .from('user_stores')
               .insert({
                 user_id: userId,
+                platform: 'etsy',
                 store_name: resolvedShopName,
-                etsy_url: shopUrl,
-                is_primary: true,
+                store_url: shopUrl,
+                status: 'active',
+                show_on_leaderboard: true,
               })
               .select('id')
               .maybeSingle();
@@ -499,7 +688,6 @@ export async function ensureExtensionShopConnection(
     };
   }
 
-  // Ensure a linked user_stores row exists so leaderboard & dashboard stay synced
   let userStoreId: string | null = null;
   try {
     const { data: existingStore } = await admin
@@ -517,9 +705,11 @@ export async function ensureExtensionShopConnection(
         .from('user_stores')
         .insert({
           user_id: userId,
+          platform: 'etsy',
           store_name: resolvedShopName,
-          etsy_url: shopUrl,
-          is_primary: true,
+          store_url: shopUrl,
+          status: 'active',
+          show_on_leaderboard: true,
         })
         .select('id')
         .maybeSingle();
@@ -537,7 +727,7 @@ export async function ensureExtensionShopConnection(
     shop_name: resolvedShopName,
     shop_url: shopUrl,
     icon_url: meta.iconUrl || null,
-    currency_code: (meta.currencyCode || 'USD').slice(0, 10).toUpperCase(),
+    currency_code: (detectCurrencyCode(meta.currencyCode) || 'USD').slice(0, 10).toUpperCase(),
     transaction_sold_count: Math.max(0, Math.trunc(meta.transactionSoldCount || 0)),
     review_count: Math.max(0, Math.trunc(meta.reviewCount || 0)),
     review_average: Math.max(0, Math.round((meta.reviewAverage || 0) * 100) / 100),
@@ -580,6 +770,26 @@ export async function ensureExtensionShopConnection(
   };
 }
 
+function normalizeShipments(raw: unknown): Array<Record<string, unknown>> {
+  const arr = asArray(raw);
+  const out: Array<Record<string, unknown>> = [];
+  for (const s of arr) {
+    const r = asRecord(s);
+    if (!r) continue;
+    out.push({
+      receipt_shipping_id: Math.trunc(num(r.receipt_shipping_id ?? r.shipment_id ?? r.id, 0)) || null,
+      carrier_name: str(r.carrier_name ?? r.carrier ?? r.shipping_carrier) || null,
+      tracking_code: str(r.tracking_code ?? r.tracking_number ?? r.tracking) || null,
+      tracking_url: str(r.tracking_url) || null,
+      mail_class: str(r.mail_class ?? r.service_name) || null,
+      shipment_notification_timestamp:
+        optionalIsoDate(r.shipment_notification_timestamp ?? r.shipped_at ?? r.create_timestamp) || null,
+      current_step: str(r.current_step ?? r.status) || null,
+    });
+  }
+  return out;
+}
+
 async function ingestOrders(
   userId: string,
   connectionId: string | null,
@@ -588,7 +798,7 @@ async function ingestOrders(
   shopCurrency?: string | null
 ): Promise<{ orders: number; transactions: number }> {
   const admin = createAdminClient();
-  const candidates = extractArrayCandidates(rawPayload, [
+  let candidates = extractArrayCandidates(rawPayload, [
     'orders',
     'receipts',
     'orders_by_id',
@@ -601,14 +811,18 @@ async function ingestOrders(
     'items',
     'sold_orders',
   ]);
+  // Also support single-order detail view payload
+  const rootObj = asRecord(rawPayload);
+  if (candidates.length === 0 && rootObj && (rootObj.receipt_id || rootObj.order_id)) {
+    candidates = [rootObj];
+  }
   if (!candidates.length || !connectionId) return { orders: 0, transactions: 0 };
 
   const fallbackCurrency = detectCurrencyCode(shopCurrency) || 'USD';
   const nowIso = new Date().toISOString();
 
-  // Preload existing receipts for these IDs so sparse stubs never wipe rich order data
-  const incomingIds = candidates
-    .slice(0, 120)
+  const slice = candidates.slice(0, 500);
+  const incomingIds = slice
     .map((r) => Math.trunc(num(r.receipt_id ?? r.order_id ?? r.receiptId ?? r.id, 0)))
     .filter((id) => id > 0);
 
@@ -620,26 +834,30 @@ async function ingestOrders(
       buyer_name: string | null;
       buyer_country_iso: string | null;
       items_json: unknown[];
+      shipments_json: unknown[];
     }
   >();
 
   if (incomingIds.length > 0) {
-    const { data: existingRows } = await admin
-      .from('etsy_receipts')
-      .select('etsy_receipt_id, grandtotal_amount, currency, buyer_name, buyer_country_iso, items_json')
-      .eq('etsy_connection_id', connectionId)
-      .in('etsy_receipt_id', incomingIds);
-    if (Array.isArray(existingRows)) {
-      for (const ex of existingRows) {
-        existingMap.set(Number(ex.etsy_receipt_id), {
-          grandtotal_amount: num(ex.grandtotal_amount, 0),
-          currency: str(ex.currency) || fallbackCurrency,
-          buyer_name: (ex as Record<string, unknown>).buyer_name
-            ? str((ex as Record<string, unknown>).buyer_name)
-            : null,
-          buyer_country_iso: ex.buyer_country_iso ? str(ex.buyer_country_iso) : null,
-          items_json: Array.isArray(ex.items_json) ? ex.items_json : [],
-        });
+    for (let i = 0; i < incomingIds.length; i += 100) {
+      const idBatch = incomingIds.slice(i, i + 100);
+      const { data: existingRows } = await admin
+        .from('etsy_receipts')
+        .select('etsy_receipt_id, grandtotal_amount, currency, buyer_name, buyer_country_iso, items_json, shipments_json')
+        .eq('etsy_connection_id', connectionId)
+        .in('etsy_receipt_id', idBatch);
+      if (Array.isArray(existingRows)) {
+        for (const ex of existingRows) {
+          const rec = ex as Record<string, unknown>;
+          existingMap.set(Number(rec.etsy_receipt_id), {
+            grandtotal_amount: num(rec.grandtotal_amount, 0),
+            currency: str(rec.currency) || fallbackCurrency,
+            buyer_name: rec.buyer_name ? str(rec.buyer_name) : null,
+            buyer_country_iso: rec.buyer_country_iso ? str(rec.buyer_country_iso) : null,
+            items_json: Array.isArray(rec.items_json) ? rec.items_json : [],
+            shipments_json: Array.isArray(rec.shipments_json) ? rec.shipments_json : [],
+          });
+        }
       }
     }
   }
@@ -650,10 +868,12 @@ async function ingestOrders(
   const cpanelTransactions: Record<string, unknown>[] = [];
 
   let totalWindowRevenueUsd = 0;
+  const seenReceiptIds = new Set<number>();
 
-  for (const r of candidates.slice(0, 120)) {
+  for (const r of slice) {
     const receiptId = Math.trunc(num(r.receipt_id ?? r.order_id ?? r.receiptId ?? r.id, 0));
-    if (!receiptId || receiptId <= 0) continue;
+    if (!receiptId || receiptId <= 0 || seenReceiptIds.has(receiptId)) continue;
+    seenReceiptIds.add(receiptId);
 
     const buyerObj =
       asRecord(r.buyer) || asRecord(r.buyer_user) || asRecord(r.buyer_info) || asRecord(r.customer);
@@ -695,10 +915,12 @@ async function ingestOrders(
       r.total_tax_cost ?? r.tax_cost ?? totalsObj?.tax ?? totalsObj?.total_tax_cost,
       0
     );
+    const vatCost = num(r.total_vat_cost ?? r.vat_cost ?? totalsObj?.vat ?? totalsObj?.total_vat_cost, 0);
     const discount = num(
       r.discount_amt ?? r.discount_amount ?? totalsObj?.discount ?? totalsObj?.discount_amt,
       0
     );
+    const giftWrapPrice = num(r.gift_wrap_price ?? asRecord(r.gift_info)?.wrap_price, 0);
 
     const currency =
       detectCurrencyCode(r.currency_code) ||
@@ -737,6 +959,7 @@ async function ingestOrders(
         r.date_str,
       nowIso
     );
+    const updatedAt = optionalIsoDate(r.update_timestamp ?? r.updated_timestamp ?? r.updated_at);
 
     const rawTxs = asArray(
       r.transactions ?? r.order_items ?? r.items ?? r.line_items ?? r.listings ?? r.products
@@ -774,14 +997,14 @@ async function ingestOrders(
       }
       const personalization = str(tx.personalization ?? tx.buyer_personalization);
       if (personalization) {
-        normalizedVars.push({ formatted_name: 'Personalization', formatted_value: personalization.slice(0, 240) });
+        normalizedVars.push({ formatted_name: 'Personalization', formatted_value: personalization.slice(0, 300) });
       }
 
       const itemPrice = num(tx.price ?? tx.price_amount ?? tx.unit_price ?? tx.cost, 0);
       const qty = Math.max(1, Math.trunc(num(tx.quantity ?? tx.qty, 1)));
       const lid = Math.trunc(num(tx.listing_id ?? listingObj?.listing_id ?? listingObj?.id, 0)) || null;
       const title =
-        str(tx.title ?? tx.listing_title ?? tx.name ?? listingObj?.title).slice(0, 240) ||
+        str(tx.title ?? tx.listing_title ?? tx.name ?? listingObj?.title).slice(0, 260) ||
         (lid ? `Listing #${lid}` : 'Etsy Item');
 
       return {
@@ -790,6 +1013,7 @@ async function ingestOrders(
         title,
         quantity: qty,
         price: itemPrice,
+        shipping_cost: num(tx.shipping_cost, 0),
         image_url: imageUrl,
         variations: normalizedVars,
         sku: str(tx.sku ?? listingObj?.sku) || null,
@@ -797,11 +1021,10 @@ async function ingestOrders(
       };
     });
 
-    // If grandTotal wasn't on the order root, sum item prices * quantity + shipping
     if (grandTotal <= 0 && compactItems.length > 0) {
       const itemsSum = compactItems.reduce((s, it) => s + num(it.price, 0) * Math.max(1, it.quantity), 0);
       if (itemsSum > 0) {
-        grandTotal = Math.round((itemsSum + shippingCost + taxCost - discount) * 100) / 100;
+        grandTotal = Math.round((itemsSum + shippingCost + taxCost + vatCost - discount) * 100) / 100;
       }
     }
 
@@ -816,6 +1039,15 @@ async function ingestOrders(
           buyerObj?.name ??
           buyerObj?.login_name
       ).slice(0, 160) || null;
+    const buyerEmail = str(r.buyer_email ?? buyerObj?.email).slice(0, 200) || null;
+    const buyerUserId = Math.trunc(num(r.buyer_user_id ?? buyerObj?.user_id ?? buyerObj?.id, 0)) || null;
+    const sellerUserId = Math.trunc(num(r.seller_user_id, 0)) || null;
+    const sellerEmail = str(r.seller_email).slice(0, 200) || null;
+    const firstLine = str(r.first_line ?? shipObj?.first_line ?? shipObj?.line1 ?? shipObj?.street1).slice(0, 200) || null;
+    const secondLine = str(r.second_line ?? shipObj?.second_line ?? shipObj?.line2 ?? shipObj?.street2).slice(0, 200) || null;
+    const city = str(r.city ?? shipObj?.city).slice(0, 120) || null;
+    const state = str(r.state ?? shipObj?.state ?? shipObj?.region).slice(0, 120) || null;
+    const zip = str(r.zip ?? shipObj?.zip ?? shipObj?.postal_code).slice(0, 40) || null;
     const countryIso =
       str(
         r.country_iso ??
@@ -824,55 +1056,84 @@ async function ingestOrders(
           shipObj?.country_code ??
           shipObj?.country
       ).slice(0, 12) || null;
-    const city = str(r.city ?? shipObj?.city).slice(0, 120) || null;
-    const state = str(r.state ?? shipObj?.state ?? shipObj?.region).slice(0, 120) || null;
+    const formattedAddress =
+      str(r.formatted_address ?? shipObj?.formatted_address).slice(0, 500) ||
+      [firstLine, secondLine, [city, state, zip].filter(Boolean).join(', '), countryIso]
+        .filter(Boolean)
+        .join('\n') ||
+      null;
+    const paymentMethod = str(r.payment_method ?? paymentObj?.method ?? paymentObj?.payment_method).slice(0, 80) || null;
+    const paymentEmail = str(r.payment_email ?? paymentObj?.email).slice(0, 200) || null;
     const buyerMsg =
-      str(r.message_from_buyer ?? r.buyer_note ?? r.note_from_buyer ?? r.note).slice(0, 2000) || null;
-    const giftMsg = str(r.gift_message ?? asRecord(r.gift_info)?.message).slice(0, 1000) || null;
+      str(r.message_from_buyer ?? r.buyer_note ?? r.note_from_buyer ?? r.note).slice(0, 2500) || null;
+    const sellerMsg = str(r.message_from_seller ?? r.seller_note).slice(0, 2500) || null;
+    const paymentMsg = str(r.message_from_payment).slice(0, 1000) || null;
+    const giftMsg = str(r.gift_message ?? asRecord(r.gift_info)?.message).slice(0, 1200) || null;
+    const giftSender = str(r.gift_sender ?? asRecord(r.gift_info)?.sender).slice(0, 140) || null;
+    const shipments = normalizeShipments(r.shipments ?? r.shipping_notifications ?? r.fulfillments);
+    const refunds = asArray(r.refunds);
 
-    // Never wipe an already-detailed receipt with a sparse stub
     const prev = existingMap.get(receiptId);
-    const isSparseIncoming = grandTotal <= 0 && compactItems.length === 0 && !buyerName;
+    const isSparseIncoming = grandTotal <= 0 && compactItems.length === 0 && !buyerName && shipments.length === 0;
     if (prev && isSparseIncoming && (prev.grandtotal_amount > 0 || prev.items_json.length > 0)) {
       continue;
     }
 
     const finalGrandTotal = grandTotal > 0 ? grandTotal : prev?.grandtotal_amount || 0;
     const finalItems = compactItems.length > 0 ? compactItems : prev?.items_json || [];
+    const finalShipments = shipments.length > 0 ? shipments : prev?.shipments_json || [];
     const finalBuyerName = buyerName || prev?.buyer_name || null;
     const finalCountry = countryIso || prev?.buyer_country_iso || null;
-    const finalCurrency =
-      currency !== 'USD' || !prev?.currency ? currency : prev.currency;
+    const finalCurrency = currency !== 'USD' || !prev?.currency ? currency : prev.currency;
 
     const receiptRow: Record<string, unknown> = {
       user_id: userId,
       etsy_connection_id: connectionId,
       etsy_shop_id: etsyShopId,
       etsy_receipt_id: receiptId,
+      receipt_type: r.receipt_type !== undefined ? Math.trunc(num(r.receipt_type, 0)) : null,
+      seller_user_id: sellerUserId,
+      seller_email: sellerEmail,
+      buyer_user_id: buyerUserId,
+      buyer_email: buyerEmail,
+      buyer_name: finalBuyerName,
+      first_line: firstLine,
+      second_line: secondLine,
+      city,
+      state,
+      zip,
+      formatted_address: formattedAddress,
+      buyer_country_iso: finalCountry,
+      payment_method: paymentMethod,
+      payment_email: paymentEmail,
+      message_from_seller: sellerMsg,
+      message_from_buyer: buyerMsg,
+      message_from_payment: paymentMsg,
       status: status.slice(0, 40),
       grandtotal_amount: finalGrandTotal,
       subtotal_amount: subtotal > 0 ? subtotal : finalGrandTotal,
       total_price_amount: finalGrandTotal,
       total_shipping_cost: shippingCost,
       total_tax_cost: taxCost,
+      total_vat_cost: vatCost,
       discount_amount: discount,
+      gift_wrap_price: giftWrapPrice,
       currency: finalCurrency.slice(0, 10).toUpperCase(),
       is_paid: isPaid,
       is_shipped: isShipped,
-      buyer_country_iso: finalCountry,
-      buyer_name: finalBuyerName,
-      city,
-      state,
-      message_from_buyer: buyerMsg,
       is_gift: Boolean(r.is_gift || giftMsg),
       gift_message: giftMsg,
+      gift_sender: giftSender,
       items_count: Math.max(
         1,
         finalItems.length || Math.trunc(num(r.items_count ?? r.quantity, 1))
       ),
       items_json: finalItems,
-      transactions_json: finalItems,
+      transactions_json: rawTxs.length > 0 ? rawTxs : finalItems,
+      shipments_json: finalShipments,
+      refunds_json: refunds,
       receipt_created_at: createdAt,
+      receipt_updated_at: updatedAt,
       last_synced_at: nowIso,
       raw_receipt_json: r,
     };
@@ -894,7 +1155,12 @@ async function ingestOrders(
         transaction_id: txId,
         receipt_id: receiptId,
         listing_id: Math.trunc(num(tx.listing_id ?? listingObj?.listing_id, 0)) || null,
+        product_id: Math.trunc(num(tx.product_id ?? listingObj?.product_id, 0)) || null,
+        buyer_user_id: Math.trunc(num(tx.buyer_user_id, 0)) || buyerUserId,
+        seller_user_id: Math.trunc(num(tx.seller_user_id, 0)) || sellerUserId,
         title: str(tx.title ?? tx.listing_title ?? listingObj?.title).slice(0, 400),
+        description: str(tx.description).slice(0, 2000) || null,
+        transaction_type: str(tx.transaction_type).slice(0, 60) || null,
         sku: str(tx.sku ?? listingObj?.sku).slice(0, 120) || null,
         quantity: Math.max(1, Math.trunc(num(tx.quantity ?? tx.qty, 1))),
         price_amount: num(tx.price ?? tx.price_amount ?? tx.unit_price, 0),
@@ -902,6 +1168,14 @@ async function ingestOrders(
         currency: finalCurrency.slice(0, 10).toUpperCase(),
         is_digital: Boolean(tx.is_digital ?? listingObj?.is_digital),
         variations_json: asArray(tx.variations ?? tx.selected_variations),
+        product_data_json: asArray(tx.product_data),
+        shipping_method: str(tx.shipping_method).slice(0, 120) || null,
+        shipping_upgrade: str(tx.shipping_upgrade).slice(0, 120) || null,
+        expected_ship_date: optionalIsoDate(tx.expected_ship_date),
+        buyer_coupon: num(tx.buyer_coupon, 0),
+        shop_coupon: num(tx.shop_coupon, 0),
+        paid_at: optionalIsoDate(tx.paid_timestamp ?? tx.paid_at),
+        shipped_at: optionalIsoDate(tx.shipped_timestamp ?? tx.shipped_at),
         tx_created_at: isoDate(tx.created_timestamp ?? tx.create_timestamp, createdAt),
         raw_json: tx,
         synced_at: nowIso,
@@ -912,37 +1186,38 @@ async function ingestOrders(
   }
 
   if (receiptRows.length > 0) {
-    const { error } = await admin
-      .from('etsy_receipts')
-      .upsert(receiptRows, { onConflict: 'etsy_connection_id,etsy_receipt_id' });
-    if (error && !isMissingTableError(error.code, error.message)) {
-      // Fallback with minimal 0016 columns if 0019 columns not present
-      const minimalRows = receiptRows.map((row) => ({
-        user_id: row.user_id,
-        etsy_connection_id: row.etsy_connection_id,
-        etsy_receipt_id: row.etsy_receipt_id,
-        status: row.status,
-        grandtotal_amount: row.grandtotal_amount,
-        currency: row.currency,
-        is_paid: row.is_paid,
-        is_shipped: row.is_shipped,
-        buyer_country_iso: row.buyer_country_iso,
-        items_count: row.items_count,
-        items_json: row.items_json,
-        receipt_created_at: row.receipt_created_at,
-        last_synced_at: row.last_synced_at,
-      }));
-      await admin
+    for (let i = 0; i < receiptRows.length; i += 80) {
+      const chunk = receiptRows.slice(i, i + 80);
+      const { error } = await admin
         .from('etsy_receipts')
-        .upsert(minimalRows, { onConflict: 'etsy_connection_id,etsy_receipt_id' });
+        .upsert(chunk, { onConflict: 'etsy_connection_id,etsy_receipt_id' });
+      if (error && !isMissingTableError(error.code, error.message)) {
+        const minimalRows = chunk.map((row) => ({
+          user_id: row.user_id,
+          etsy_connection_id: row.etsy_connection_id,
+          etsy_receipt_id: row.etsy_receipt_id,
+          status: row.status,
+          grandtotal_amount: row.grandtotal_amount,
+          currency: row.currency,
+          is_paid: row.is_paid,
+          is_shipped: row.is_shipped,
+          buyer_country_iso: row.buyer_country_iso,
+          items_count: row.items_count,
+          items_json: row.items_json,
+          receipt_created_at: row.receipt_created_at,
+          last_synced_at: row.last_synced_at,
+        }));
+        await admin
+          .from('etsy_receipts')
+          .upsert(minimalRows, { onConflict: 'etsy_connection_id,etsy_receipt_id' });
+      }
     }
 
-    // Recompute total revenue in USD across stored receipts so KPIs stay accurate across currencies
     const { data: allReceipts } = await admin
       .from('etsy_receipts')
       .select('grandtotal_amount, currency, is_paid')
       .eq('etsy_connection_id', connectionId)
-      .limit(500);
+      .limit(1000);
     const computedRevenueUsd = Array.isArray(allReceipts)
       ? allReceipts.reduce((sum, row) => {
           if (row.is_paid === false) return sum;
@@ -951,23 +1226,23 @@ async function ingestOrders(
       : totalWindowRevenueUsd;
     const finalRevenueUsd = Math.max(totalWindowRevenueUsd, computedRevenueUsd);
 
-    const connUpdates: Record<string, unknown> = {
-      last_synced_at: nowIso,
-    };
+    const connUpdates: Record<string, unknown> = { last_synced_at: nowIso };
     if (finalRevenueUsd > 0) {
       connUpdates.total_synced_revenue_usd = Math.round(finalRevenueUsd * 100) / 100;
     }
     await admin.from('etsy_connections').update(connUpdates).eq('id', connectionId);
-
     void pushToCpanelIngest('receipts_full', cpanelReceipts);
   }
 
   if (txRows.length > 0) {
-    const { error } = await admin
-      .from('etsy_shop_transactions')
-      .upsert(txRows, { onConflict: 'etsy_connection_id,transaction_id' });
-    if (!error) {
-      void pushToCpanelIngest('transactions_full', cpanelTransactions);
+    for (let i = 0; i < txRows.length; i += 100) {
+      const chunk = txRows.slice(i, i + 100);
+      const { error } = await admin
+        .from('etsy_shop_transactions')
+        .upsert(chunk, { onConflict: 'etsy_connection_id,transaction_id' });
+      if (!error && i === 0) {
+        void pushToCpanelIngest('transactions_full', cpanelTransactions);
+      }
     }
   }
 
@@ -979,7 +1254,8 @@ async function ingestListings(
   connectionId: string | null,
   etsyShopId: number,
   shopName: string,
-  rawPayload: unknown
+  rawPayload: unknown,
+  sourceUrl?: string
 ): Promise<number> {
   const admin = createAdminClient();
   const candidates = extractArrayCandidates(rawPayload, [
@@ -987,33 +1263,47 @@ async function ingestListings(
     'results',
     'items',
     'active_listings',
+    'draft_listings',
+    'inactive_listings',
+    'expired_listings',
+    'sold_out_listings',
   ]);
   if (!candidates.length) return 0;
+
+  // Infer default state from sourceUrl query (e.g. ?state=draft)
+  let inferredState = 'active';
+  if (sourceUrl) {
+    const sm = sourceUrl.match(/[?&]state=([a-z_]+)/i);
+    if (sm && sm[1]) inferredState = sm[1].toLowerCase();
+  }
 
   const today = new Date().toISOString().slice(0, 10);
   const poolListings: EtsySearchListing[] = [];
   const snapshotRows: Record<string, unknown>[] = [];
+  const seenIds = new Set<number>();
 
-  for (const item of candidates.slice(0, 120)) {
+  for (const item of candidates.slice(0, 500)) {
     const listingId = Math.trunc(num(item.listing_id ?? item.id, 0));
-    if (!listingId || listingId <= 0) continue;
+    if (!listingId || listingId <= 0 || seenIds.has(listingId)) continue;
+    seenIds.add(listingId);
 
     const title = str(item.title).slice(0, 400);
     const price = num(item.price ?? item.price_amount, 0);
     const currency =
-      str(item.currency_code) ||
-      str(asRecord(item.price)?.currency_code) ||
+      detectCurrencyCode(item.currency_code) ||
+      detectCurrencyCode(asRecord(item.price)?.currency_code) ||
       'USD';
     const views = Math.max(0, Math.trunc(num(item.views ?? item.total_views, 0)));
     const favs = Math.max(0, Math.trunc(num(item.num_favorers ?? item.favorites, 0)));
     const quantity = Math.max(0, Math.trunc(num(item.quantity, 0)));
-    const state = str(item.state, 'active').toLowerCase();
+    const state = str(item.state, inferredState).toLowerCase();
     const isDigital = Boolean(item.is_digital || str(item.listing_type) === 'download');
     const tags = asArray(item.tags).map((t) => str(t)).filter(Boolean).slice(0, 13);
+    const imagesArr = asArray(item.images);
+    const firstImg = asRecord(imagesArr[0]);
     const imageUrl =
       str(item.image_url) ||
-      str(asRecord(asArray(item.images)[0])?.url_570xN) ||
-      str(asRecord(asArray(item.images)[0])?.url_fullxfull) ||
+      str(firstImg?.url_570xN ?? firstImg?.url_fullxfull ?? firstImg?.url_170x135) ||
       null;
 
     poolListings.push({
@@ -1021,7 +1311,7 @@ async function ingestListings(
       shop_id: etsyShopId,
       shop_name: shopName,
       title: title || `Listing #${listingId}`,
-      description: str(item.description).slice(0, 6000),
+      description: str(item.description).slice(0, 8000),
       state,
       price,
       currency_code: currency.toUpperCase(),
@@ -1034,6 +1324,8 @@ async function ingestListings(
       materials: asArray(item.materials).map((m) => str(m)).filter(Boolean),
       url: str(item.url) || `https://www.etsy.com/listing/${listingId}`,
       image_url: imageUrl,
+      creation_timestamp: num(item.original_creation_timestamp ?? item.creation_timestamp, 0) || undefined,
+      last_modified_timestamp: num(item.last_modified_timestamp ?? item.updated_timestamp, 0) || undefined,
       fav_rate: views > 0 ? Math.round((favs / views) * 1000) / 10 : 0,
     });
 
@@ -1050,32 +1342,64 @@ async function ingestListings(
       quantity,
       is_digital: isDigital,
       has_variations: Boolean(item.has_variations),
-      has_video: Boolean(item.has_video),
+      has_video: Boolean(item.has_video || (Array.isArray(item.videos) && item.videos.length > 0)),
       raw_listing_json: item,
     });
   }
 
   if (poolListings.length > 0) {
-    await upsertListingsIntoPool(userId, poolListings);
-  }
-
-  if (snapshotRows.length > 0) {
-    const { error } = await admin
-      .from('etsy_listing_daily_snapshots')
-      .upsert(snapshotRows, { onConflict: 'listing_id,snapshot_date' });
-    if (!error) {
-      void pushToCpanelIngest('listing_snapshots', snapshotRows);
+    for (let i = 0; i < poolListings.length; i += 100) {
+      await upsertListingsIntoPool(userId, poolListings.slice(i, i + 100));
     }
   }
 
+  if (snapshotRows.length > 0) {
+    for (let i = 0; i < snapshotRows.length; i += 100) {
+      const { error } = await admin
+        .from('etsy_listing_daily_snapshots')
+        .upsert(snapshotRows.slice(i, i + 100), { onConflict: 'listing_id,snapshot_date' });
+      if (!error && i === 0) {
+        void pushToCpanelIngest('listing_snapshots', snapshotRows);
+      }
+    }
+  }
+
+  // Track state breakdown in daily snapshot without clobbering active count with non-active batches
   if (connectionId && poolListings.length > 0) {
-    await admin
-      .from('etsy_connections')
-      .update({
-        listing_active_count: poolListings.filter((l) => l.state === 'active').length || poolListings.length,
-        last_synced_at: new Date().toISOString(),
-      })
-      .eq('id', connectionId);
+    const activeCount = poolListings.filter((l) => l.state === 'active').length;
+    const draftCount = poolListings.filter((l) => l.state === 'draft').length;
+    const inactiveCount = poolListings.filter((l) => l.state === 'inactive').length;
+    const expiredCount = poolListings.filter((l) => l.state === 'expired').length;
+    const soldOutCount = poolListings.filter((l) => l.state === 'sold_out').length;
+    const scalarUpdates: Record<string, unknown> = {};
+    if (draftCount > 0) scalarUpdates.draft_listing_count = draftCount;
+    if (inactiveCount > 0) scalarUpdates.inactive_listing_count = inactiveCount;
+    if (expiredCount > 0) scalarUpdates.expired_listing_count = expiredCount;
+    if (soldOutCount > 0) scalarUpdates.sold_out_listing_count = soldOutCount;
+    if (Object.keys(scalarUpdates).length > 0) {
+      await mergeDailyShopSnapshot({
+        userId,
+        connectionId,
+        etsyShopId,
+        scalarUpdates,
+      });
+    }
+    if (activeCount > 0 && inferredState === 'active') {
+      const { data: currConn } = await admin
+        .from('etsy_connections')
+        .select('listing_active_count')
+        .eq('id', connectionId)
+        .maybeSingle();
+      if (!currConn || activeCount > Number(currConn.listing_active_count || 0)) {
+        await admin
+          .from('etsy_connections')
+          .update({
+            listing_active_count: activeCount,
+            last_synced_at: new Date().toISOString(),
+          })
+          .eq('id', connectionId);
+      }
+    }
   }
 
   return poolListings.length;
@@ -1086,7 +1410,8 @@ async function ingestStats(
   connectionId: string | null,
   etsyShopId: number,
   shopName: string,
-  rawPayload: unknown
+  rawPayload: unknown,
+  sourceUrl?: string
 ): Promise<number> {
   const admin = createAdminClient();
   const root = asRecord(rawPayload);
@@ -1104,6 +1429,7 @@ async function ingestStats(
     asRecord(root.stats) ||
     asRecord(root.totals) ||
     dataNode;
+
   const views = Math.max(
     0,
     Math.trunc(unwrapMetricNum(summary.views ?? summary.total_views ?? summary.listing_views, 0))
@@ -1123,60 +1449,145 @@ async function ingestStats(
   const convRate =
     unwrapMetricNum(summary.conversion_rate, 0) ||
     (visits > 0 ? Math.round((orders / visits) * 10000) / 100 : 0);
-  const periodKey = str(root.period_key ?? root.date_range ?? dataNode.period_key ?? 'last_30_days').slice(0, 40);
+
+  let urlPeriod = '';
+  if (sourceUrl) {
+    const pm = sourceUrl.match(/[?&](?:date_range|period|range)=([a-z0-9_-]+)/i);
+    if (pm && pm[1]) urlPeriod = pm[1].toLowerCase();
+  }
+  const rawPeriod = str(root.period_key ?? root.date_range ?? dataNode.period_key ?? urlPeriod ?? 'last_30').toLowerCase();
+  const periodKey =
+    rawPeriod === 'last_30' ? 'last_30_days'
+      : rawPeriod === 'last_7' ? 'last_7_days'
+        : rawPeriod.slice(0, 40) || 'last_30_days';
+
   const currency =
-    detectCurrencyCode(summary.currency ?? summary.currency_code ?? dataNode.currency_code) ||
-    'USD';
+    detectCurrencyCode(summary.currency ?? summary.currency_code ?? dataNode.currency_code) || 'USD';
   const today = new Date().toISOString().slice(0, 10);
 
-  if (views === 0 && visits === 0 && orders === 0 && revenue === 0) {
+  // Extract traffic sources, search terms, daily series & per-listing stats
+  const trafficSources =
+    asRecord(dataNode.traffic_sources) ||
+    asRecord(root.traffic_sources) ||
+    asRecord(dataNode.referrers) ||
+    asRecord(dataNode.channels) ||
+    (Array.isArray(dataNode.sources) ? { sources: dataNode.sources } : null) ||
+    (sourceUrl?.includes('traffic-sources') ? dataNode : null);
+
+  const searchTerms = asArray(
+    dataNode.search_terms ??
+      dataNode.top_search_terms ??
+      dataNode.keywords ??
+      dataNode.queries ??
+      root.search_terms ??
+      root.top_search_terms ??
+      (sourceUrl?.includes('search-terms') ? dataNode.results ?? dataNode.items : [])
+  ).slice(0, 100);
+
+  const dailySeries = asArray(
+    dataNode.daily ?? dataNode.series ?? dataNode.chart_data ?? dataNode.time_series ?? dataNode.points ?? root.series
+  ).slice(0, 120);
+
+  const perListingStats = asArray(
+    dataNode.listings ?? dataNode.top_listings ?? dataNode.listing_stats ?? (sourceUrl?.includes('/stats/listings') ? dataNode.results : [])
+  ).slice(0, 100);
+
+  const hasSubData =
+    Boolean(trafficSources && Object.keys(trafficSources).length > 0) ||
+    searchTerms.length > 0 ||
+    dailySeries.length > 0 ||
+    perListingStats.length > 0;
+
+  if (views === 0 && visits === 0 && orders === 0 && revenue === 0 && !hasSubData) {
     return 0;
   }
 
-  const revenueUsd = toUsdAmount(revenue, currency);
+  // Merge with existing snapshot for today + periodKey so traffic-sources / search-terms enrich overview instead of zeroing it out!
+  const { data: existingSnap } = await admin
+    .from('etsy_shop_stats_snapshots')
+    .select('views, visits, orders, revenue, conversion_rate, currency, traffic_sources_json, top_search_terms_json, raw_json')
+    .eq('user_id', userId)
+    .eq('etsy_shop_id', etsyShopId)
+    .eq('snapshot_date', today)
+    .eq('period_key', periodKey)
+    .maybeSingle();
 
-  const { error } = await admin.from('etsy_shop_stats_snapshots').upsert(
-    {
-      user_id: userId,
-      etsy_connection_id: connectionId,
-      etsy_shop_id: etsyShopId,
-      shop_name: shopName,
-      snapshot_date: today,
-      period_key: periodKey,
-      views,
-      visits,
-      orders,
-      revenue,
-      conversion_rate: convRate,
-      currency,
-      traffic_sources_json: asRecord(root.traffic_sources) || {},
-      top_search_terms_json: asArray(root.search_terms ?? root.top_search_terms).slice(0, 30),
-      raw_json: root,
-      captured_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    },
-    { onConflict: 'user_id,etsy_shop_id,snapshot_date,period_key' }
-  );
+  const mergedViews = views > 0 ? views : Number(existingSnap?.views || 0);
+  const mergedVisits = visits > 0 ? visits : Number(existingSnap?.visits || 0);
+  const mergedOrders = orders > 0 ? orders : Number(existingSnap?.orders || 0);
+  const mergedRevenue = revenue > 0 ? revenue : Number(existingSnap?.revenue || 0);
+  const mergedConv =
+    convRate > 0
+      ? convRate
+      : Number(existingSnap?.conversion_rate || 0) ||
+        (mergedVisits > 0 ? Math.round((mergedOrders / mergedVisits) * 10000) / 100 : 0);
+  const mergedTraffic = {
+    ...(asRecord(existingSnap?.traffic_sources_json) || {}),
+    ...(trafficSources || {}),
+  };
+  const mergedSearchTerms =
+    searchTerms.length > 0 ? searchTerms : asArray(existingSnap?.top_search_terms_json);
+  const mergedRaw = {
+    ...(asRecord(existingSnap?.raw_json) || {}),
+    ...(sourceUrl?.includes('traffic-sources')
+      ? { traffic_sources_payload: root }
+      : sourceUrl?.includes('search-terms')
+        ? { search_terms_payload: root }
+        : sourceUrl?.includes('/stats/listings')
+          ? { per_listing_payload: root }
+          : root),
+    ...(dailySeries.length > 0 ? { daily_series: dailySeries } : {}),
+    ...(perListingStats.length > 0 ? { per_listing_stats: perListingStats } : {}),
+  };
 
-  // Also upsert today's daily shop snapshot so My Shop trends immediately update
-  if (connectionId) {
-    const snapRow = {
-      etsy_connection_id: connectionId,
-      etsy_shop_id: etsyShopId,
-      user_id: userId,
-      snapshot_date: today,
-      currency_code: currency,
-      receipts_count_window: orders,
-      gross_revenue_usd: revenueUsd,
-      raw_shop_json: root,
-      updated_at: new Date().toISOString(),
-    };
-    const { error: snapErr } = await admin
-      .from('etsy_shop_daily_snapshots')
-      .upsert(snapRow, { onConflict: 'etsy_connection_id,snapshot_date' });
-    if (!snapErr) {
-      void pushToCpanelIngest('shop_snapshot', snapRow);
-    }
+  const upsertRow: Record<string, unknown> = {
+    user_id: userId,
+    etsy_connection_id: connectionId,
+    etsy_shop_id: etsyShopId,
+    shop_name: shopName,
+    snapshot_date: today,
+    period_key: periodKey,
+    views: mergedViews,
+    visits: mergedVisits,
+    orders: mergedOrders,
+    revenue: mergedRevenue,
+    conversion_rate: mergedConv,
+    currency: currency !== 'USD' || !existingSnap?.currency ? currency : existingSnap.currency,
+    traffic_sources_json: mergedTraffic,
+    top_search_terms_json: mergedSearchTerms,
+    daily_series_json: dailySeries,
+    per_listing_stats_json: perListingStats,
+    raw_json: mergedRaw,
+    captured_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  };
+
+  const { error } = await admin
+    .from('etsy_shop_stats_snapshots')
+    .upsert(upsertRow, { onConflict: 'user_id,etsy_shop_id,snapshot_date,period_key' });
+
+  if (error && !isMissingTableError(error.code, error.message)) {
+    // Retry without 0029 columns if not migrated yet
+    delete upsertRow.daily_series_json;
+    delete upsertRow.per_listing_stats_json;
+    await admin
+      .from('etsy_shop_stats_snapshots')
+      .upsert(upsertRow, { onConflict: 'user_id,etsy_shop_id,snapshot_date,period_key' });
+  }
+
+  if (connectionId && (mergedOrders > 0 || mergedRevenue > 0)) {
+    const revenueUsd = toUsdAmount(mergedRevenue, currency);
+    await mergeDailyShopSnapshot({
+      userId,
+      connectionId,
+      etsyShopId,
+      currencyCode: currency,
+      scalarUpdates: {
+        ...(mergedOrders > 0 ? { receipts_count_window: mergedOrders } : {}),
+        ...(revenueUsd > 0 ? { gross_revenue_usd: revenueUsd } : {}),
+      },
+      rawShopMerge: { latest_stats_summary: { periodKey, views: mergedViews, visits: mergedVisits, orders: mergedOrders, revenue: mergedRevenue, conversion_rate: mergedConv } },
+    });
     if (revenueUsd > 0) {
       const { data: currConn } = await admin
         .from('etsy_connections')
@@ -1192,11 +1603,7 @@ async function ingestStats(
     }
   }
 
-  if (error && isMissingTableError(error.code, error.message)) {
-    return 1;
-  }
-
-  return error ? 0 : 1;
+  return 1;
 }
 
 async function ingestFinances(
@@ -1207,48 +1614,131 @@ async function ingestFinances(
 ): Promise<number> {
   if (!connectionId) return 0;
   const admin = createAdminClient();
+  const root = asRecord(rawPayload);
+  const dataNode = asRecord(root?.data) || asRecord(root?.output) || root;
+
+  // 1. Parse ledger entries (up to 500)
   const candidates = extractArrayCandidates(rawPayload, [
     'entries',
     'ledger_entries',
+    'activities',
+    'statements',
     'results',
     'items',
-    'activities',
   ]);
-  if (!candidates.length) return 0;
 
   const nowIso = new Date().toISOString();
   const rows: Record<string, unknown>[] = [];
-  for (const e of candidates.slice(0, 100)) {
-    const entryId = Math.trunc(num(e.entry_id ?? e.id, 0));
+  let sumFees = 0;
+  let sumNet = 0;
+  let detectedCurr: string | null = null;
+
+  for (const e of candidates.slice(0, 500)) {
+    const entryId = Math.trunc(num(e.entry_id ?? e.id ?? e.sequence_number, 0));
     if (!entryId || entryId <= 0) continue;
+    const amount = num(e.amount, 0);
+    const balance = num(e.balance, 0);
+    const curr =
+      detectCurrencyCode(e.currency ?? e.currency_code ?? asRecord(e.amount)?.currency_code) || 'USD';
+    if (!detectedCurr) detectedCurr = curr;
+    const lType = str(e.ledger_type ?? e.type).slice(0, 60) || null;
+    if (amount < 0 && lType && /fee|tax|vat|shipping|ad|marketing/i.test(lType)) {
+      sumFees += Math.abs(amount);
+    }
+    sumNet += amount;
+
     rows.push({
       user_id: userId,
       etsy_connection_id: connectionId,
       etsy_shop_id: etsyShopId,
       entry_id: entryId,
       ledger_id: Math.trunc(num(e.ledger_id, 0)) || null,
-      ledger_type: str(e.ledger_type ?? e.type).slice(0, 60) || null,
+      sequence_number: Math.trunc(num(e.sequence_number, 0)) || null,
+      ledger_type: lType,
       reference_type: str(e.reference_type).slice(0, 60) || null,
       reference_id: str(e.reference_id).slice(0, 80) || null,
       description: str(e.description ?? e.title).slice(0, 400) || null,
-      amount: num(e.amount, 0),
-      balance: num(e.balance, 0),
-      currency: str(e.currency ?? e.currency_code ?? 'USD').slice(0, 10).toUpperCase(),
-      entry_created_at: isoDate(e.create_date ?? e.created_timestamp, nowIso),
+      amount,
+      balance,
+      currency: curr.slice(0, 10).toUpperCase(),
+      payment_adjustments_json: asArray(e.payment_adjustments),
+      entry_created_at: isoDate(e.create_date ?? e.created_timestamp ?? e.created_at, nowIso),
       raw_json: e,
       synced_at: nowIso,
     });
   }
 
   if (rows.length > 0) {
-    const { error } = await admin
-      .from('etsy_shop_ledger_entries')
-      .upsert(rows, { onConflict: 'etsy_connection_id,entry_id' });
-    if (!error) {
-      void pushToCpanelIngest('ledger_full', rows);
+    for (let i = 0; i < rows.length; i += 100) {
+      const { error } = await admin
+        .from('etsy_shop_ledger_entries')
+        .upsert(rows.slice(i, i + 100), { onConflict: 'etsy_connection_id,entry_id' });
+      if (!error && i === 0) {
+        void pushToCpanelIngest('ledger_full', rows);
+      }
     }
   }
-  return rows.length;
+
+  // 2. Also extract Payment Account Summary / Monthly Statement breakdown (balance, deposit, reserve, fees, net profit)
+  const summaryNode =
+    asRecord(dataNode?.summary) ||
+    asRecord(dataNode?.payment_account) ||
+    asRecord(dataNode?.monthly_statement) ||
+    asRecord(dataNode?.statement) ||
+    dataNode;
+
+  let savedSummary = 0;
+  if (summaryNode) {
+    const ledgerSummary: Record<string, unknown> = {};
+    const fields: Array<[string, string[]]> = [
+      ['current_balance', ['current_balance', 'balance', 'amount_due']],
+      ['available_for_deposit', ['available_for_deposit', 'available_balance', 'deposit_amount']],
+      ['reserve_amount', ['reserve', 'reserve_amount', 'payment_reserve']],
+      ['total_sales', ['sales', 'total_sales', 'gross_sales']],
+      ['total_fees', ['fees', 'total_fees']],
+      ['listing_fees', ['listing_fees']],
+      ['transaction_fees', ['transaction_fees']],
+      ['processing_fees', ['processing_fees', 'payment_processing_fees']],
+      ['shipping_labels', ['shipping_labels', 'shipping_cost', 'shipping']],
+      ['marketing_fees', ['marketing', 'marketing_fees', 'etsy_ads_fees']],
+      ['offsite_ads_fees', ['offsite_ads', 'offsite_ads_fees']],
+      ['vat_tax', ['vat', 'tax', 'vat_and_tax']],
+      ['refunds', ['refunds', 'total_refunds']],
+      ['net_profit', ['net_profit', 'net_amount', 'net']],
+    ];
+    for (const [targetKey, sourceKeys] of fields) {
+      for (const sk of sourceKeys) {
+        if (summaryNode[sk] !== undefined && summaryNode[sk] !== null) {
+          ledgerSummary[targetKey] = num(summaryNode[sk], 0);
+          break;
+        }
+      }
+    }
+    const summaryCurr =
+      detectCurrencyCode(summaryNode.currency ?? summaryNode.currency_code) || detectedCurr;
+    if (summaryCurr) ledgerSummary.currency = summaryCurr;
+
+    if (Object.keys(ledgerSummary).length > 0 || rows.length > 0) {
+      savedSummary = 1;
+      await mergeDailyShopSnapshot({
+        userId,
+        connectionId,
+        etsyShopId,
+        currencyCode: summaryCurr,
+        scalarUpdates: {
+          ...(rows.length > 0 ? { ledger_entry_count: rows.length } : {}),
+          ...(sumNet !== 0 ? { ledger_net_amount: Math.round(sumNet * 100) / 100 } : {}),
+          ...(sumFees > 0 ? { ledger_fees_amount: Math.round(sumFees * 100) / 100 } : {}),
+        },
+        ledgerSummaryMerge: {
+          ...ledgerSummary,
+          synced_at: nowIso,
+        },
+      });
+    }
+  }
+
+  return Math.max(rows.length, savedSummary);
 }
 
 async function ingestReviews(
@@ -1264,11 +1754,13 @@ async function ingestReviews(
 
   const nowIso = new Date().toISOString();
   const rows: Record<string, unknown>[] = [];
-  for (const r of candidates.slice(0, 100)) {
+  for (const r of candidates.slice(0, 250)) {
     const txId = Math.trunc(num(r.transaction_id ?? r.id, 0));
     const listingId = Math.trunc(num(r.listing_id, 0));
+    const buyerUserId = Math.trunc(num(r.buyer_user_id, 0));
     const rating = Math.max(1, Math.min(5, Math.trunc(num(r.rating, 5))));
-    const createdAt = isoDate(r.create_timestamp ?? r.created_timestamp, nowIso);
+    const createdAt = isoDate(r.create_timestamp ?? r.created_timestamp ?? r.created_at, nowIso);
+    const updatedAt = optionalIsoDate(r.update_timestamp ?? r.updated_timestamp);
     const reviewKey =
       str(r.review_key) ||
       (txId > 0 ? `tx_${txId}` : `ext_${etsyShopId}_${listingId}_${createdAt.slice(0, 10)}_${rating}`);
@@ -1280,22 +1772,26 @@ async function ingestReviews(
       review_key: reviewKey.slice(0, 120),
       listing_id: listingId > 0 ? listingId : null,
       transaction_id: txId > 0 ? txId : null,
+      buyer_user_id: buyerUserId > 0 ? buyerUserId : null,
       rating,
       review_text: str(r.review ?? r.review_text ?? r.message).slice(0, 3000) || null,
       language: str(r.language).slice(0, 16) || null,
-      image_url_fullxfull: str(r.image_url_fullxfull).slice(0, 500) || null,
+      image_url_fullxfull: str(r.image_url_fullxfull ?? r.image_url).slice(0, 500) || null,
       review_created_at: createdAt,
+      review_updated_at: updatedAt,
       raw_json: r,
       synced_at: nowIso,
     });
   }
 
   if (rows.length > 0) {
-    const { error } = await admin
-      .from('etsy_shop_reviews')
-      .upsert(rows, { onConflict: 'etsy_connection_id,review_key' });
-    if (!error) {
-      void pushToCpanelIngest('reviews', rows);
+    for (let i = 0; i < rows.length; i += 100) {
+      const { error } = await admin
+        .from('etsy_shop_reviews')
+        .upsert(rows.slice(i, i + 100), { onConflict: 'etsy_connection_id,review_key' });
+      if (!error && i === 0) {
+        void pushToCpanelIngest('reviews', rows);
+      }
     }
   }
   return rows.length;
@@ -1319,31 +1815,32 @@ async function ingestMessages(
 
   const nowIso = new Date().toISOString();
   const rows: Record<string, unknown>[] = [];
-  for (const c of candidates.slice(0, 60)) {
+  for (const c of candidates.slice(0, 150)) {
     const convoId = str(c.conversation_id ?? c.thread_id ?? c.id);
     if (!convoId) continue;
-    const otherUser = asRecord(c.other_user) || asRecord(c.buyer) || {};
+    const otherUser = asRecord(c.other_user) || asRecord(c.buyer) || asRecord(c.sender) || {};
     const lastMsg = asRecord(c.last_message) || {};
     const snippet = str(
-      lastMsg.message ?? lastMsg.body ?? c.last_message_snippet ?? c.snippet ?? c.message
-    ).slice(0, 600);
+      lastMsg.message ?? lastMsg.body ?? c.last_message_snippet ?? c.snippet ?? c.message ?? c.subject
+    ).slice(0, 1000);
 
     rows.push({
       user_id: userId,
       etsy_connection_id: connectionId,
       etsy_shop_id: etsyShopId,
       conversation_id: convoId.slice(0, 120),
-      buyer_name: str(c.buyer_name ?? otherUser.display_name ?? otherUser.name).slice(0, 140) || null,
-      buyer_username: str(c.buyer_username ?? otherUser.login_name).slice(0, 120) || null,
+      buyer_name:
+        str(c.buyer_name ?? otherUser.display_name ?? otherUser.real_name ?? otherUser.name).slice(0, 140) || null,
+      buyer_username: str(c.buyer_username ?? otherUser.login_name ?? otherUser.username).slice(0, 120) || null,
       linked_receipt_id: Math.trunc(num(c.receipt_id ?? c.order_id, 0)) || null,
       linked_listing_id: Math.trunc(num(c.listing_id, 0)) || null,
       last_message_snippet: snippet || null,
       last_message_from:
         c.last_message_from === 'seller' || c.is_from_seller ? 'seller' : 'buyer',
       unread_count: Math.max(0, Math.trunc(num(c.unread_count ?? (c.is_unread ? 1 : 0), 0))),
-      status: 'open',
+      status: c.is_archived ? 'archived' : c.is_spam ? 'spam' : 'open',
       last_message_at: isoDate(
-        lastMsg.create_date ?? c.last_message_date ?? c.updated_at,
+        lastMsg.create_date ?? lastMsg.created_timestamp ?? c.last_message_date ?? c.updated_at,
         nowIso
       ),
       raw_json: c,
@@ -1371,53 +1868,196 @@ async function ingestAds(
   const root = asRecord(rawPayload);
   if (!root) return 0;
 
-  const summary = asRecord(root.summary) || asRecord(root.stats) || root;
-  const spend = Math.max(0, num(summary.spend ?? summary.ad_spend ?? summary.cost, 0));
-  const clicks = Math.max(0, Math.trunc(num(summary.clicks, 0)));
-  const views = Math.max(0, Math.trunc(num(summary.views ?? summary.impressions, 0)));
-  const orders = Math.max(0, Math.trunc(num(summary.orders ?? summary.orders_from_ads, 0)));
-  const revenue = Math.max(0, num(summary.revenue ?? summary.revenue_from_ads, 0));
+  const dataNode = asRecord(root.data) || asRecord(root.output) || root;
+  const summary =
+    asRecord(dataNode.summary) ||
+    asRecord(dataNode.stats) ||
+    asRecord(dataNode.totals) ||
+    asRecord(root.summary) ||
+    asRecord(root.stats) ||
+    dataNode;
+
+  const perListingRaw = extractArrayCandidates(rawPayload, [
+    'promoted_listings',
+    'listings',
+    'campaigns',
+    'ad_listings',
+    'results',
+    'items',
+  ]).slice(0, 150);
+
+  const perListingNormalized = perListingRaw
+    .map((l) => {
+      const lid = Math.trunc(num(l.listing_id ?? l.id, 0));
+      if (!lid) return null;
+      const spend = Math.max(0, num(l.spend ?? l.ad_spend ?? l.cost, 0));
+      const revenue = Math.max(0, num(l.revenue ?? l.revenue_from_ads ?? l.sales_revenue, 0));
+      return {
+        listing_id: lid,
+        title: str(l.title ?? l.listing_title).slice(0, 200) || `Listing #${lid}`,
+        is_promoted: l.is_promoted !== undefined ? Boolean(l.is_promoted) : true,
+        spend,
+        clicks: Math.max(0, Math.trunc(num(l.clicks, 0))),
+        views: Math.max(0, Math.trunc(num(l.views ?? l.impressions, 0))),
+        orders: Math.max(0, Math.trunc(num(l.orders ?? l.orders_from_ads, 0))),
+        revenue,
+        roas: spend > 0 ? Math.round((revenue / spend) * 100) / 100 : num(l.roas, 0),
+        image_url: str(l.image_url) || null,
+      };
+    })
+    .filter((x): x is NonNullable<typeof x> => Boolean(x));
+
+  let spend = Math.max(0, num(summary.spend ?? summary.ad_spend ?? summary.cost ?? summary.total_spend, 0));
+  let clicks = Math.max(0, Math.trunc(num(summary.clicks ?? summary.total_clicks, 0)));
+  let views = Math.max(0, Math.trunc(num(summary.views ?? summary.impressions ?? summary.total_views, 0)));
+  let orders = Math.max(0, Math.trunc(num(summary.orders ?? summary.orders_from_ads ?? summary.total_orders, 0)));
+  let revenue = Math.max(0, num(summary.revenue ?? summary.revenue_from_ads ?? summary.total_revenue, 0));
+  const dailyBudget = Math.max(0, num(summary.daily_budget ?? summary.budget ?? dataNode.daily_budget, 0));
+
+  // If summary was empty but per-listing ads came in, aggregate totals from per-listing ads!
+  if (spend === 0 && clicks === 0 && views === 0 && perListingNormalized.length > 0) {
+    spend = Math.round(perListingNormalized.reduce((s, x) => s + x.spend, 0) * 100) / 100;
+    clicks = perListingNormalized.reduce((s, x) => s + x.clicks, 0);
+    views = perListingNormalized.reduce((s, x) => s + x.views, 0);
+    orders = perListingNormalized.reduce((s, x) => s + x.orders, 0);
+    revenue = Math.round(perListingNormalized.reduce((s, x) => s + x.revenue, 0) * 100) / 100;
+  }
+
   const roas = spend > 0 ? Math.round((revenue / spend) * 100) / 100 : num(summary.roas, 0);
-  const currency = str(summary.currency ?? 'USD').slice(0, 10).toUpperCase();
+  const currency = detectCurrencyCode(summary.currency ?? summary.currency_code ?? dataNode.currency_code) || 'USD';
   const today = new Date().toISOString().slice(0, 10);
 
-  if (spend === 0 && clicks === 0 && views === 0 && revenue === 0) return 0;
+  if (spend === 0 && clicks === 0 && views === 0 && revenue === 0 && dailyBudget === 0 && perListingNormalized.length === 0) {
+    return 0;
+  }
 
-  const { error } = await admin.from('etsy_ads_snapshots').upsert(
-    {
-      user_id: userId,
-      shop_name: shopName.slice(0, 140),
-      snapshot_date: today,
-      spend,
-      clicks,
-      views,
-      orders_from_ads: orders,
-      revenue_from_ads: revenue,
-      roas,
-      currency,
-      source: 'extension_passive',
-      raw_json: root,
-      captured_at: new Date().toISOString(),
-    },
-    { onConflict: 'user_id,shop_name,snapshot_date' }
-  );
+  const { data: existingAds } = await admin
+    .from('etsy_ads_snapshots')
+    .select('spend, clicks, views, orders_from_ads, revenue_from_ads, roas, currency, raw_json')
+    .eq('user_id', userId)
+    .eq('shop_name', shopName.slice(0, 140))
+    .eq('snapshot_date', today)
+    .maybeSingle();
+
+  const prevRaw = asRecord(existingAds?.raw_json) || {};
+  const mergedRaw = {
+    ...prevRaw,
+    ...root,
+    ...(dailyBudget > 0 ? { daily_budget: dailyBudget } : {}),
+    ...(perListingNormalized.length > 0 ? { per_listing: perListingNormalized } : {}),
+  };
+
+  const finalSpend = spend > 0 ? spend : Number(existingAds?.spend || 0);
+  const finalClicks = clicks > 0 ? clicks : Number(existingAds?.clicks || 0);
+  const finalViews = views > 0 ? views : Number(existingAds?.views || 0);
+  const finalOrders = orders > 0 ? orders : Number(existingAds?.orders_from_ads || 0);
+  const finalRevenue = revenue > 0 ? revenue : Number(existingAds?.revenue_from_ads || 0);
+  const finalRoas = finalSpend > 0 ? Math.round((finalRevenue / finalSpend) * 100) / 100 : roas;
+
+  const adsRow: Record<string, unknown> = {
+    user_id: userId,
+    shop_name: shopName.slice(0, 140),
+    snapshot_date: today,
+    spend: finalSpend,
+    clicks: finalClicks,
+    views: finalViews,
+    orders_from_ads: finalOrders,
+    revenue_from_ads: finalRevenue,
+    roas: finalRoas,
+    daily_budget: dailyBudget,
+    per_listing_json: perListingNormalized,
+    currency,
+    source: 'extension_passive',
+    raw_json: mergedRaw,
+    captured_at: new Date().toISOString(),
+  };
+
+  let { error } = await admin
+    .from('etsy_ads_snapshots')
+    .upsert(adsRow, { onConflict: 'user_id,shop_name,snapshot_date' });
+
+  if (error && !isMissingTableError(error.code, error.message)) {
+    delete adsRow.daily_budget;
+    delete adsRow.per_listing_json;
+    const retry = await admin
+      .from('etsy_ads_snapshots')
+      .upsert(adsRow, { onConflict: 'user_id,shop_name,snapshot_date' });
+    error = retry.error;
+  }
 
   if (!error) {
     void pushToCpanelIngest('extension_scrape', {
       type: 'ads_passive',
       user_id: userId,
       shop_name: shopName,
-      spend,
-      clicks,
-      views,
-      orders,
-      revenue,
-      roas,
+      spend: finalSpend,
+      clicks: finalClicks,
+      views: finalViews,
+      orders: finalOrders,
+      revenue: finalRevenue,
+      roas: finalRoas,
       currency,
+      per_listing_count: perListingNormalized.length,
     });
   }
 
-  return error && !isMissingTableError(error.code, error.message) ? 0 : 1;
+  return error && !isMissingTableError(error.code, error.message) ? 0 : Math.max(1, perListingNormalized.length);
+}
+
+async function ingestMarketing(
+  userId: string,
+  connectionId: string | null,
+  etsyShopId: number,
+  rawPayload: unknown,
+  sourceUrl?: string
+): Promise<number> {
+  if (!connectionId) return 0;
+  const root = asRecord(rawPayload);
+  if (!root && !Array.isArray(rawPayload)) return 0;
+
+  const sections = extractArrayCandidates(rawPayload, ['sections', 'shop_sections']);
+  const shippingProfiles = extractArrayCandidates(rawPayload, ['shipping_profiles', 'shippingProfiles']);
+  const returnPolicies = extractArrayCandidates(rawPayload, ['return_policies', 'returnPolicies']);
+  const productionPartners = extractArrayCandidates(rawPayload, ['production_partners']);
+  const promotions = extractArrayCandidates(rawPayload, ['promotions', 'coupons', 'sales', 'discounts']);
+
+  const lowerUrl = (sourceUrl || '').toLowerCase();
+  const genericResults = extractArrayCandidates(rawPayload, ['results', 'items']);
+
+  const finalSections = sections.length > 0 ? sections : lowerUrl.includes('section') ? genericResults : [];
+  const finalShipping =
+    shippingProfiles.length > 0 ? shippingProfiles : lowerUrl.includes('shipping-profile') ? genericResults : [];
+  const finalReturns =
+    returnPolicies.length > 0 ? returnPolicies : lowerUrl.includes('return-polic') ? genericResults : [];
+  const finalPartners =
+    productionPartners.length > 0 ? productionPartners : lowerUrl.includes('production-partner') ? genericResults : [];
+  const finalPromos =
+    promotions.length > 0 ? promotions : lowerUrl.includes('promotion') || lowerUrl.includes('coupon') ? genericResults : [];
+
+  const totalItems =
+    finalSections.length +
+    finalShipping.length +
+    finalReturns.length +
+    finalPartners.length +
+    finalPromos.length;
+
+  await mergeDailyShopSnapshot({
+    userId,
+    connectionId,
+    etsyShopId,
+    sectionsJson: finalSections,
+    shippingProfilesJson: finalShipping,
+    returnPoliciesJson: finalReturns,
+    productionPartnersJson: finalPartners,
+    rawShopMerge: {
+      ...(finalPromos.length > 0 ? { promotions: finalPromos } : {}),
+      ...(finalShipping.length > 0 ? { shipping_profiles: finalShipping } : {}),
+      ...(finalSections.length > 0 ? { sections: finalSections } : {}),
+      ...(finalReturns.length > 0 ? { return_policies: finalReturns } : {}),
+    },
+  });
+
+  return Math.max(totalItems, root ? 1 : 0);
 }
 
 async function ingestShopOverview(
@@ -1428,31 +2068,23 @@ async function ingestShopOverview(
   meta: ExtensionShopMeta,
   rawPayload: unknown
 ): Promise<{ listings: number; stats: number }> {
-  const admin = createAdminClient();
-  const today = new Date().toISOString().slice(0, 10);
   let statsCount = 0;
 
   if (connectionId && (meta.transactionSoldCount || meta.listingActiveCount || meta.reviewCount)) {
-    const snapRow = {
-      etsy_connection_id: connectionId,
-      etsy_shop_id: etsyShopId,
-      user_id: userId,
-      snapshot_date: today,
-      currency_code: (meta.currencyCode || 'USD').slice(0, 10).toUpperCase(),
-      transaction_sold_count: Math.max(0, Math.trunc(meta.transactionSoldCount || 0)),
-      listing_active_count: Math.max(0, Math.trunc(meta.listingActiveCount || 0)),
-      review_count: Math.max(0, Math.trunc(meta.reviewCount || 0)),
-      review_average: Math.max(0, Math.round((meta.reviewAverage || 0) * 100) / 100),
-      raw_shop_json: asRecord(rawPayload) || {},
-      updated_at: new Date().toISOString(),
-    };
-    const { error: snapErr } = await admin
-      .from('etsy_shop_daily_snapshots')
-      .upsert(snapRow, { onConflict: 'etsy_connection_id,snapshot_date' });
-    if (!snapErr) {
-      statsCount = 1;
-      void pushToCpanelIngest('shop_snapshot', snapRow);
-    }
+    await mergeDailyShopSnapshot({
+      userId,
+      connectionId,
+      etsyShopId,
+      currencyCode: meta.currencyCode,
+      scalarUpdates: {
+        ...(meta.transactionSoldCount ? { transaction_sold_count: Math.trunc(meta.transactionSoldCount) } : {}),
+        ...(meta.listingActiveCount ? { listing_active_count: Math.trunc(meta.listingActiveCount) } : {}),
+        ...(meta.reviewCount ? { review_count: Math.trunc(meta.reviewCount) } : {}),
+        ...(meta.reviewAverage ? { review_average: Math.round(meta.reviewAverage * 100) / 100 } : {}),
+      },
+      rawShopMerge: asRecord(rawPayload) || {},
+    });
+    statsCount = 1;
   }
 
   let listingsCount = 0;
@@ -1473,6 +2105,7 @@ export async function processExtensionCapture(params: {
   payload: unknown;
   shopMeta?: ExtensionShopMeta;
   sourceUrl?: string;
+  sourceType?: 'extension_passive' | 'extension_active';
 }): Promise<ExtensionSyncSummary> {
   const inferred = inferShopMetaFromPayload(params.payload, params.shopMeta, params.sourceUrl);
   const conn = await ensureExtensionShopConnection(params.userId, {
@@ -1495,6 +2128,8 @@ export async function processExtensionCapture(params: {
     reviews: 0,
     messages: 0,
     ads: 0,
+    marketing: 0,
+    rawArchived: 0,
   };
 
   if (params.category === 'shop_overview') {
@@ -1524,7 +2159,8 @@ export async function processExtensionCapture(params: {
       conn.connectionId,
       conn.etsyShopId,
       conn.shopName,
-      params.payload
+      params.payload,
+      params.sourceUrl
     );
   } else if (params.category === 'stats') {
     counts.stats = await ingestStats(
@@ -1532,7 +2168,8 @@ export async function processExtensionCapture(params: {
       conn.connectionId,
       conn.etsyShopId,
       conn.shopName,
-      params.payload
+      params.payload,
+      params.sourceUrl
     );
   } else if (params.category === 'finances') {
     counts.finances = await ingestFinances(
@@ -1557,7 +2194,39 @@ export async function processExtensionCapture(params: {
     );
   } else if (params.category === 'ads') {
     counts.ads = await ingestAds(params.userId, conn.shopName, params.payload);
+  } else if (params.category === 'marketing') {
+    counts.marketing = await ingestMarketing(
+      params.userId,
+      conn.connectionId,
+      conn.etsyShopId,
+      params.payload,
+      params.sourceUrl
+    );
   }
+
+  // Always archive FULL raw JSON so ZERO fields are ever lost!
+  const itemCount =
+    counts.orders +
+    counts.listings +
+    counts.stats +
+    counts.finances +
+    counts.reviews +
+    counts.messages +
+    counts.ads +
+    counts.marketing;
+
+  const archived = await archiveRawSyncPayload({
+    userId: params.userId,
+    connectionId: conn.connectionId,
+    etsyShopId: conn.etsyShopId,
+    shopName: conn.shopName,
+    category: params.category,
+    sourceType: params.sourceType || 'extension_passive',
+    endpointPath: params.sourceUrl || null,
+    itemCount,
+    payload: params.payload,
+  });
+  if (archived) counts.rawArchived = 1;
 
   return {
     connectionId: conn.connectionId,

@@ -50,9 +50,9 @@ interface AdsSnapshotRow {
 
 const COPY = {
   tr: {
-    badge: 'Etsy Side Panel Kokpiti v3.0',
+    badge: 'Etsy Side Panel Kokpiti v3.1',
     title: 'PodsyPro Chrome Uzantısı & Satıcı Kokpiti',
-    sub: 'Etsy API onayı beklemeden mağazanızı tek tıkla ve pasif olarak senkronize edin; müşteri mesajlarını AI ile çevirip yanıtlayın, ilan formlarını tek tıkla doldurun ve 365 Gün Satıcı Asistanı’nı doğrudan Etsy yan panelinden yönetin.',
+    sub: 'Etsy API onayı beklemeden mağazanızı tek tıkla ve pasif olarak senkronize edin; tüm sipariş, ilan, istatistik, finans, reklam, mesaj, yorum ve ham JSON verilerini eksiksiz aktarın.',
     detectedOn: 'Uzantı Tarayıcıda Aktif',
     detectedOff: 'Tarayıcıda Uzantı Bekleniyor',
     downloadBtn: 'Chrome Uzantısını İndir (.zip)',
@@ -74,11 +74,11 @@ const COPY = {
       'Chrome adres çubuğuna chrome://extensions yazın, sağ üstten "Geliştirici modu"nu açın ve "Paketlenmemiş öğe yükle" butonuna tıklayıp çıkardığınız klasörü seçin.',
       'Bu sayfadan "Bağlantı Anahtarı Oluştur ve Bağla" butonuna basın veya doğrudan Etsy yan panelinden PodsyPro hesabınızla giriş yapın.',
     ],
-    featuresTitle: 'v3.0 Yan Panel Kokpiti Neler Sağlar?',
+    featuresTitle: 'v3.1 Yan Panel Kokpiti Neler Sağlar?',
     features: [
+      'Tam Derinlikli Mağaza Senkronizasyonu + Ham JSON Arşivi: Çok sayfalı sipariş (adres/kargo/vergi/iade), tüm ilan durumları (aktif/taslak/pasif/süresi dolmuş), istatistikler, finans defteri, Etsy Ads, mesajlar, yorumlar ve Open API v3 zenginleştirmesini sıfır veri kaybıyla aktarır',
       'AI Müşteri Mesajı Çeviri & Yanıt Asistanı: Alıcı mesajını Türkçeye çevirir, sipariş bağlamını otomatik tanır ve 3 farklı tonda yanıt taslağını tek tıkla Etsy kutusuna yerleştirir (Gönder tuşuna her zaman siz basarsınız)',
       'Akıllı Listing Form Doldurucu: PodsyPro AI ile üretilmiş başlık (≤100 karakter), açıklama, 13 benzersiz etiket, fiyat, stok ve görselleri Etsy ilan formuna tek tıkla aktarır (Yayınla tuşuna her zaman siz basarsınız)',
-      'Pasif + Güvenli Tek Tık Mağaza Senkronizasyonu: Etsy Satıcı Paneli’nde gezerken sipariş, ilan, istatistik, finans, yorum ve Etsy Ads verilerini banka/şifre sayfalarına dokunmadan senkronize eder',
       'İlan & Rakip İstihbaratı + 365 Gün Satıcı Asistanı: Canlı SEO analizi, /sold çok satan tarayıcı, Podsy AI Studio ve günlük görev takibi tek yan panelde',
     ],
     adsTitle: 'Uzantıdan Aktarılan Etsy Ads Verileri',
@@ -98,9 +98,9 @@ const COPY = {
     activeLabel: 'Aktif',
   },
   en: {
-    badge: 'Etsy Side Panel Cockpit v3.0',
+    badge: 'Etsy Side Panel Cockpit v3.1',
     title: 'PodsyPro Chrome Extension & Seller Cockpit',
-    sub: 'Sync your Etsy shop passively or with one safe click—translate and reply to buyer messages with AI, auto-fill Etsy listing forms from saved drafts, and run your 365-Day Seller Assistant right inside Chrome Side Panel.',
+    sub: 'Sync your entire Etsy shop passively or with one safe click—full order/shipping details, all listing states, traffic stats, financial ledger, Etsy Ads, buyer messages, reviews, and lossless raw JSON archive.',
     detectedOn: 'Extension Active in Browser',
     detectedOff: 'Extension Not Detected Yet',
     downloadBtn: 'Download Chrome Extension (.zip)',
@@ -122,11 +122,11 @@ const COPY = {
       'Open chrome://extensions in Chrome, enable "Developer mode" at the top right, and click "Load unpacked" to select the extracted folder.',
       'Click "Generate & Connect Access Key" here or sign in directly inside the Side Panel on any Etsy page.',
     ],
-    featuresTitle: 'What’s Inside the v3.0 Side Panel Cockpit',
+    featuresTitle: 'What’s Inside the v3.1 Side Panel Cockpit',
     features: [
+      'Full-Depth Shop Sync + Raw JSON Archive: Paginates orders (addresses, tracking, taxes, refunds), all listing states (active/draft/inactive/expired), traffic stats, financial ledger, Etsy Ads, messages, reviews, and Open API v3 enrichment with zero data loss',
       'AI Buyer Message Translation & Reply Assistant: Detects order context, translates messages, and inserts 3 reply tone options into Etsy’s reply box (you always review and click Send)',
       'Smart Listing Form Filler: Fills SEO-validated titles (≤100 chars), descriptions, 13 unique tags, price, quantity, and images into Etsy’s listing editor (you always review and click Publish)',
-      'Passive + Safe 1-Click Shop Sync: Syncs orders, active listings, stats, finances, reviews, and Etsy Ads automatically while strictly blocking banking, payout, and security endpoints',
       'Listing & Competitor Intelligence + 365-Day Assistant: Live SEO tags, /sold bestseller scanner, Podsy AI Studio, and daily missions right beside Etsy',
     ],
     adsTitle: 'Synced Etsy Ads Performance',
@@ -146,9 +146,9 @@ const COPY = {
     activeLabel: 'Active',
   },
   id: {
-    badge: 'Kokpit Side Panel Etsy v3.0',
+    badge: 'Kokpit Side Panel Etsy v3.1',
     title: 'Ekstensi Chrome & Kokpit Penjual PodsyPro',
-    sub: 'Sinkronkan toko Etsy secara pasif atau 1 klik aman—terjemahkan & balas pesan pembeli dengan AI, isi formulir listing otomatis dari draf, dan jalankan Asisten Penjual 365 Hari langsung di Side Panel Chrome.',
+    sub: 'Sinkronkan seluruh toko Etsy secara pasif atau 1 klik aman—detail pesanan & pengiriman, semua status listing, statistik trafik, buku besar keuangan, Etsy Ads, pesan pembeli, ulasan, dan arsip JSON mentah.',
     detectedOn: 'Ekstensi Aktif di Browser',
     detectedOff: 'Menunggu Ekstensi di Browser',
     downloadBtn: 'Unduh Ekstensi Chrome (.zip)',
@@ -170,7 +170,7 @@ const COPY = {
       'Buka chrome://extensions di Chrome, aktifkan "Developer mode" di kanan atas, lalu klik "Load unpacked" dan pilih folder hasil ekstrak.',
       'Klik "Buat & Hubungkan Kunci Akses" di sini atau masuk langsung melalui Side Panel saat membuka Etsy.',
     ],
-    featuresTitle: 'Fitur Utama Kokpit Side Panel v3.0',
+    featuresTitle: 'Fitur Utama Kokpit Side Panel v3.1',
     features: [
       'Asisten Terjemahan & Balasan Pesan AI: Mengenali konteks pesanan, menerjemahkan pesan pembeli, dan mengisi draf balasan ke kotak Etsy (Anda selalu meninjau & menekan Kirim)',
       'Pengisi Formulir Listing Pintar: Mengisi judul SEO (≤100 karakter), deskripsi, 13 tag unik, harga, stok, dan gambar ke editor listing Etsy (Anda selalu menekan Publikasikan)',
@@ -361,8 +361,8 @@ export function EtsyExtensionView({ locale }: { locale: EtsyCopyLocale }) {
 
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <a
-            href="/api/extension/download?v=3.0.3"
-            download="podsypro-chrome-extension-v3.zip"
+            href="/api/extension/download?v=3.1.0"
+            download="podsypro-chrome-extension-v3.1.0.zip"
             className="inline-flex items-center gap-2 rounded-xl bg-[#F1641E] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#D95314]"
           >
             <Download className="h-4 w-4" />

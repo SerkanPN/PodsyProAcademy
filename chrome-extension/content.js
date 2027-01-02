@@ -26,7 +26,7 @@
       if (!data || typeof data !== 'object') return;
 
       if (data.type === 'PODSY_EXT_PING') {
-        window.postMessage({ type: 'PODSY_EXT_PING_ACK', version: '3.0.3' }, window.location.origin);
+        window.postMessage({ type: 'PODSY_EXT_PING_ACK', version: '3.1.0' }, window.location.origin);
       } else if (data.type === 'PODSY_EXT_TOKEN_SYNC' && typeof data.token === 'string' && data.token) {
         chrome.runtime.sendMessage(
           {
@@ -35,7 +35,7 @@
             apiBase: typeof data.apiBase === 'string' && data.apiBase ? data.apiBase : window.location.origin,
           },
           function () {
-            window.postMessage({ type: 'PODSY_EXT_CONNECTED', version: '3.0.3' }, window.location.origin);
+            window.postMessage({ type: 'PODSY_EXT_CONNECTED', version: '3.1.0' }, window.location.origin);
           }
         );
       } else if (data.type === 'PODSY_EXT_TRIGGER_SHOP_SYNC') {

@@ -3,6 +3,10 @@ import { executeEtsyApiCall } from '@/lib/etsy/endpoints.server';
 import { isEtsyApiConfigured } from '@/lib/etsy/server';
 import { upsertListingsIntoPool } from '@/lib/etsy/pool.server';
 import { pushToCpanelIngest } from '@/lib/etsy/cpanel-sync.server';
+import {
+  archiveRawSyncPayload,
+  mergeDailyShopSnapshot,
+} from '@/lib/etsy/extension-sync-normalizer.server';
 import type { EtsySearchListing } from '@/components/etsy/EtsyShellTypes';
 
 export interface EtsyOpenApiEnrichmentResult {
@@ -17,6 +21,8 @@ export interface EtsyOpenApiEnrichmentResult {
   reviewAverage: number;
   listingsFetched: number;
   reviewsFetched: number;
+  sectionsFetched: number;
+  featuredFetched: number;
   receiptItemsEnriched: number;
 }
 
@@ -34,6 +40,7 @@ interface RawV3Shop {
   currency_code?: string | null;
   url?: string | null;
   icon_url_fullxfull?: string | null;
+  image_url_760x100?: string | null;
   transaction_sold_count?: number;
   listing_active_count?: number;
   digital_listing_count?: number;
@@ -43,6 +50,11 @@ interface RawV3Shop {
   create_date?: number;
   created_timestamp?: number;
   is_vacation?: boolean;
+  vacation_message?: string | null;
+  sale_message?: string | null;
+  digital_sale_message?: string | null;
+  languages?: string[];
+  [key: string]: unknown;
 }
 
 interface RawV3Listing {
@@ -60,24 +72,32 @@ interface RawV3Listing {
   tags?: string[];
   materials?: string[];
   url?: string;
+  taxonomy_id?: number;
+  shop_section_id?: number;
+  shipping_profile_id?: number;
   creation_timestamp?: number;
   original_creation_timestamp?: number;
   last_modified_timestamp?: number;
   has_variations?: boolean;
   images?: Array<{ url_570xN?: string; url_fullxfull?: string; url_170x135?: string }>;
-  videos?: Array<{ video_id?: number }>;
+  videos?: Array<{ video_id?: number; video_url?: string; thumbnail_url?: string }>;
+  [key: string]: unknown;
 }
 
 interface RawV3Review {
   shop_id?: number;
   listing_id?: number;
   transaction_id?: number;
+  buyer_user_id?: number;
   rating?: number;
   review?: string | null;
   language?: string | null;
   image_url_fullxfull?: string | null;
   create_timestamp?: number;
   created_timestamp?: number;
+  update_timestamp?: number;
+  updated_timestamp?: number;
+  [key: string]: unknown;
 }
 
 function parseMoney(m?: RawV3Money | number | null): { amount: number; currency: string | null } {
@@ -152,10 +172,13 @@ function mapRawV3Listing(
 }
 
 /**
- * Enriches an extension-synced shop directly via Etsy Open API v3 (public keystring,
- * zero OAuth needed): fetches exact official shop metadata (real shop_id, real currency_code,
- * total sales, active listing count, reviews, icon), ALL active listings (up to 200 with
- * tags/views/favorites/images), shop reviews, and missing receipt listing details.
+ * Full-depth Etsy Open API v3 enrichment (public keystring, zero OAuth needed):
+ * 1. Official shop profile (exact shop_id, currency_code, sales, reviews, favorers, announcement, policies, digital count)
+ * 2. ALL active listings paginated up to 10 pages (1,000 listings) with Images & Videos
+ * 3. Featured listings + Shop Sections
+ * 4. Shop Reviews paginated up to 4 pages (400 reviews)
+ * 5. Batch enrichment for ANY listing IDs referenced in receipts/reviews missing from active catalog
+ * 6. Full raw JSON archival into `etsy_raw_sync_payloads` + non-destructive merge into `etsy_shop_daily_snapshots`
  */
 export async function enrichShopFromEtsyOpenApi(params: {
   userId: string;
@@ -174,6 +197,8 @@ export async function enrichShopFromEtsyOpenApi(params: {
     reviewAverage: 0,
     listingsFetched: 0,
     reviewsFetched: 0,
+    sectionsFetched: 0,
+    featuredFetched: 0,
     receiptItemsEnriched: 0,
   };
 
@@ -236,6 +261,8 @@ export async function enrichShopFromEtsyOpenApi(params: {
   const officialIconUrl = officialShop.icon_url_fullxfull || null;
   const totalSales = Math.max(0, Math.trunc(Number(officialShop.transaction_sold_count || 0)));
   const activeCount = Math.max(0, Math.trunc(Number(officialShop.listing_active_count || 0)));
+  const digitalCount = Math.max(0, Math.trunc(Number(officialShop.digital_listing_count || 0)));
+  const numFavorers = Math.max(0, Math.trunc(Number(officialShop.num_favorers || 0)));
   const reviewCount = Math.max(0, Math.trunc(Number(officialShop.review_count || 0)));
   const reviewAverage =
     Number.isFinite(Number(officialShop.review_average))
@@ -246,7 +273,7 @@ export async function enrichShopFromEtsyOpenApi(params: {
   const nowIso = new Date().toISOString();
   const today = nowIso.slice(0, 10);
 
-  // 2. Update etsy_connections + etsy_shops_pool + user_stores with 100% official shop metadata
+  // 2. Update etsy_connections + etsy_shops_pool + user_stores
   let connectionId = params.connectionId;
   if (!connectionId) {
     const { data: existingConn } = await admin
@@ -279,12 +306,10 @@ export async function enrichShopFromEtsyOpenApi(params: {
       .update(updatePayload)
       .eq('id', connectionId);
     if (upErr) {
-      // Retry without etsy_shop_id in case another row already holds it
       delete updatePayload.etsy_shop_id;
       await admin.from('etsy_connections').update(updatePayload).eq('id', connectionId);
     }
 
-    // Keep linked user_stores row updated with official KPIs
     const { data: connRow } = await admin
       .from('etsy_connections')
       .select('user_store_id')
@@ -304,7 +329,6 @@ export async function enrichShopFromEtsyOpenApi(params: {
     }
   }
 
-  // Upsert into public etsy_shops_pool
   await admin
     .from('etsy_shops_pool')
     .upsert(
@@ -326,20 +350,20 @@ export async function enrichShopFromEtsyOpenApi(params: {
     )
     .then(() => undefined, () => undefined);
 
-  // 3. Fetch ALL Active Listings (up to 200 across 2 pages) + Reviews + Shop Sections in parallel
-  const [listingsPage1, reviewsRes, sectionsRes] = await Promise.all([
+  // 3. Fetch Page 1 of Active Listings + Reviews + Shop Sections + Featured Listings in parallel
+  const [listingsPage1, reviewsPage1, sectionsRes, featuredRes] = await Promise.all([
     executeEtsyApiCall(
       'findAllActiveListingsByShop',
       null,
       { shop_id: officialShopId },
-      { limit: 100, offset: 0, includes: 'Images' },
+      { limit: 100, offset: 0, includes: 'Images,Videos' },
       { timeoutMs: 12000 }
     ),
     executeEtsyApiCall(
       'getReviewsByShop',
       null,
       { shop_id: officialShopId },
-      { limit: 50, offset: 0 },
+      { limit: 100, offset: 0 },
       { timeoutMs: 10000 }
     ),
     executeEtsyApiCall(
@@ -349,24 +373,37 @@ export async function enrichShopFromEtsyOpenApi(params: {
       {},
       { timeoutMs: 8000 }
     ),
+    executeEtsyApiCall(
+      'getFeaturedListingsByShop',
+      null,
+      { shop_id: officialShopId },
+      { limit: 25, offset: 0 },
+      { timeoutMs: 8000 }
+    ),
   ]);
 
+  // Paginate ALL remaining active listings (up to 10 pages = 1,000 listings)
   const rawListings: RawV3Listing[] = [];
   if (listingsPage1.ok && listingsPage1.data && typeof listingsPage1.data === 'object') {
     const p1 = listingsPage1.data as { count?: number; results?: RawV3Listing[] };
+    const totalExpected = Math.min(1000, Number(p1.count || activeCount || 0));
     if (Array.isArray(p1.results)) rawListings.push(...p1.results);
-    // Fetch page 2 if shop has > 100 active listings
-    if ((p1.count || 0) > 100 && rawListings.length === 100) {
-      const listingsPage2 = await executeEtsyApiCall(
-        'findAllActiveListingsByShop',
-        null,
-        { shop_id: officialShopId },
-        { limit: 100, offset: 100, includes: 'Images' },
-        { timeoutMs: 12000 }
-      );
-      if (listingsPage2.ok && listingsPage2.data && typeof listingsPage2.data === 'object') {
-        const p2 = listingsPage2.data as { results?: RawV3Listing[] };
-        if (Array.isArray(p2.results)) rawListings.push(...p2.results);
+
+    if (rawListings.length === 100 && totalExpected > 100) {
+      const maxPages = Math.min(10, Math.ceil(totalExpected / 100));
+      for (let page = 1; page < maxPages; page++) {
+        const nextPage = await executeEtsyApiCall(
+          'findAllActiveListingsByShop',
+          null,
+          { shop_id: officialShopId },
+          { limit: 100, offset: page * 100, includes: 'Images,Videos' },
+          { timeoutMs: 12000 }
+        );
+        if (!nextPage.ok || !nextPage.data || typeof nextPage.data !== 'object') break;
+        const batch = (nextPage.data as { results?: RawV3Listing[] }).results || [];
+        if (batch.length === 0) break;
+        rawListings.push(...batch);
+        if (batch.length < 100) break;
       }
     }
   }
@@ -399,23 +436,51 @@ export async function enrichShopFromEtsyOpenApi(params: {
   }
 
   if (poolListings.length > 0) {
-    await upsertListingsIntoPool(params.userId, poolListings);
-    const { error: snapErr } = await admin
-      .from('etsy_listing_daily_snapshots')
-      .upsert(listingSnapshots, { onConflict: 'listing_id,snapshot_date' });
-    if (!snapErr) {
-      void pushToCpanelIngest('listing_snapshots', listingSnapshots);
+    for (let i = 0; i < poolListings.length; i += 100) {
+      await upsertListingsIntoPool(params.userId, poolListings.slice(i, i + 100));
+    }
+    for (let i = 0; i < listingSnapshots.length; i += 100) {
+      const { error: snapErr } = await admin
+        .from('etsy_listing_daily_snapshots')
+        .upsert(listingSnapshots.slice(i, i + 100), { onConflict: 'listing_id,snapshot_date' });
+      if (!snapErr && i === 0) {
+        void pushToCpanelIngest('listing_snapshots', listingSnapshots);
+      }
     }
   }
 
-  // 4. Upsert official Shop Reviews
+  // 4. Paginate Official Shop Reviews (up to 4 pages = 400 reviews)
   let reviewsFetched = 0;
-  if (connectionId && reviewsRes.ok && reviewsRes.data && typeof reviewsRes.data === 'object') {
-    const rawReviews = (reviewsRes.data as { results?: RawV3Review[] }).results || [];
+  const rawReviews: RawV3Review[] = [];
+  if (reviewsPage1.ok && reviewsPage1.data && typeof reviewsPage1.data === 'object') {
+    const r1 = reviewsPage1.data as { count?: number; results?: RawV3Review[] };
+    if (Array.isArray(r1.results)) rawReviews.push(...r1.results);
+    const totalReviewsExpected = Math.min(400, Number(r1.count || reviewCount || 0));
+    if (rawReviews.length === 100 && totalReviewsExpected > 100) {
+      const maxRevPages = Math.min(4, Math.ceil(totalReviewsExpected / 100));
+      for (let rp = 1; rp < maxRevPages; rp++) {
+        const nextRev = await executeEtsyApiCall(
+          'getReviewsByShop',
+          null,
+          { shop_id: officialShopId },
+          { limit: 100, offset: rp * 100 },
+          { timeoutMs: 10000 }
+        );
+        if (!nextRev.ok || !nextRev.data || typeof nextRev.data !== 'object') break;
+        const batch = (nextRev.data as { results?: RawV3Review[] }).results || [];
+        if (batch.length === 0) break;
+        rawReviews.push(...batch);
+        if (batch.length < 100) break;
+      }
+    }
+  }
+
+  if (connectionId && rawReviews.length > 0) {
     const reviewRows: Record<string, unknown>[] = [];
     for (const rv of rawReviews) {
       const txId = Math.trunc(Number(rv.transaction_id || 0));
       const lid = Math.trunc(Number(rv.listing_id || 0));
+      const buyerUserId = Math.trunc(Number(rv.buyer_user_id || 0));
       const rating = Math.max(1, Math.min(5, Math.trunc(Number(rv.rating || 5))));
       const createdIso = toIso(rv.created_timestamp || rv.create_timestamp);
       const reviewKey =
@@ -427,6 +492,7 @@ export async function enrichShopFromEtsyOpenApi(params: {
         review_key: reviewKey.slice(0, 120),
         listing_id: lid > 0 ? lid : null,
         transaction_id: txId > 0 ? txId : null,
+        buyer_user_id: buyerUserId > 0 ? buyerUserId : null,
         rating,
         review_text: rv.review ? String(rv.review).slice(0, 3000) : null,
         language: rv.language ? String(rv.language).slice(0, 16) : null,
@@ -436,18 +502,20 @@ export async function enrichShopFromEtsyOpenApi(params: {
         synced_at: nowIso,
       });
     }
-    if (reviewRows.length > 0) {
+    for (let i = 0; i < reviewRows.length; i += 100) {
       const { error: revErr } = await admin
         .from('etsy_shop_reviews')
-        .upsert(reviewRows, { onConflict: 'etsy_connection_id,review_key' });
+        .upsert(reviewRows.slice(i, i + 100), { onConflict: 'etsy_connection_id,review_key' });
       if (!revErr) {
-        reviewsFetched = reviewRows.length;
-        void pushToCpanelIngest('reviews', reviewRows);
+        reviewsFetched += Math.min(100, reviewRows.length - i);
       }
+    }
+    if (reviewsFetched > 0) {
+      void pushToCpanelIngest('reviews', reviewRows);
     }
   }
 
-  // 5. Enrich any synced receipt line-items whose listing_id is missing details via batch API
+  // 5. Enrich ALL synced receipt line-items missing details via batch Open API v3
   let receiptItemsEnriched = 0;
   if (connectionId) {
     try {
@@ -456,7 +524,7 @@ export async function enrichShopFromEtsyOpenApi(params: {
         .select('id, items_json')
         .eq('etsy_connection_id', connectionId)
         .order('receipt_created_at', { ascending: false })
-        .limit(40);
+        .limit(120);
 
       if (Array.isArray(recentReceipts) && recentReceipts.length > 0) {
         const missingIds = new Set<number>();
@@ -470,13 +538,14 @@ export async function enrichShopFromEtsyOpenApi(params: {
           }
         }
 
-        if (missingIds.size > 0) {
-          const batchIds = Array.from(missingIds).slice(0, 50);
+        const missingArr = Array.from(missingIds).slice(0, 150);
+        for (let b = 0; b < missingArr.length; b += 50) {
+          const batchIds = missingArr.slice(b, b + 50);
           const batchRes = await executeEtsyApiCall(
             'getListingsByListingIds',
             null,
             {},
-            { listing_ids: batchIds, includes: 'Images' },
+            { listing_ids: batchIds, includes: 'Images,Videos' },
             { timeoutMs: 10000 }
           );
           if (batchRes.ok && batchRes.data && typeof batchRes.data === 'object') {
@@ -495,7 +564,6 @@ export async function enrichShopFromEtsyOpenApi(params: {
           }
         }
 
-        // Patch receipt items with enriched title / image_url / price if missing
         for (const rec of recentReceipts) {
           const items = Array.isArray(rec.items_json) ? (rec.items_json as Record<string, unknown>[]) : [];
           let changed = false;
@@ -528,34 +596,73 @@ export async function enrichShopFromEtsyOpenApi(params: {
       // Non-blocking receipt enrichment
     }
 
-    // Upsert today's official shop daily snapshot
     const sections =
       sectionsRes.ok && sectionsRes.data && typeof sectionsRes.data === 'object'
         ? (sectionsRes.data as { results?: unknown[] }).results || []
         : [];
-    const snapRow = {
-      etsy_connection_id: connectionId,
-      etsy_shop_id: officialShopId,
-      user_id: params.userId,
-      snapshot_date: today,
-      currency_code: officialCurrency,
-      transaction_sold_count: totalSales,
-      listing_active_count: activeCount,
-      review_count: reviewCount,
-      review_average: reviewAverage,
-      raw_shop_json: {
+    const featured =
+      featuredRes.ok && featuredRes.data && typeof featuredRes.data === 'object'
+        ? (featuredRes.data as { results?: RawV3Listing[] }).results || []
+        : [];
+    const featuredIds = featured.map((f) => Number(f.listing_id || 0)).filter((id) => id > 0);
+
+    // Non-destructively merge official shop profile + sections + featured into daily snapshot
+    await mergeDailyShopSnapshot({
+      userId: params.userId,
+      connectionId,
+      etsyShopId: officialShopId,
+      currencyCode: officialCurrency,
+      scalarUpdates: {
+        transaction_sold_count: totalSales,
+        listing_active_count: activeCount,
+        digital_listing_count: digitalCount,
+        num_favorers: numFavorers,
+        review_count: reviewCount,
+        review_average: reviewAverage,
+      },
+      sectionsJson: sections,
+      rawShopMerge: {
         ...officialShop,
         sections,
+        featured_listing_ids: featuredIds,
         api_enriched_at: nowIso,
       },
-      updated_at: nowIso,
+    });
+
+    // Archive official Open API v3 payload into raw archive table
+    await archiveRawSyncPayload({
+      userId: params.userId,
+      connectionId,
+      etsyShopId: officialShopId,
+      shopName: officialShopName,
+      category: 'shop_overview',
+      sourceType: 'etsy_open_api',
+      endpointPath: `https://openapi.etsy.com/v3/application/shops/${officialShopId}`,
+      itemCount: poolListings.length + reviewsFetched + sections.length,
+      payload: {
+        shop: officialShop,
+        sections,
+        featured_listing_ids: featuredIds,
+        listings_count: poolListings.length,
+        reviews_count: reviewsFetched,
+      },
+    });
+
+    return {
+      enriched: true,
+      etsyShopId: officialShopId,
+      shopName: officialShopName,
+      currencyCode: officialCurrency,
+      transactionSoldCount: totalSales,
+      listingActiveCount: activeCount,
+      reviewCount,
+      reviewAverage,
+      listingsFetched: poolListings.length,
+      reviewsFetched,
+      sectionsFetched: sections.length,
+      featuredFetched: featuredIds.length,
+      receiptItemsEnriched,
     };
-    const { error: snapErr } = await admin
-      .from('etsy_shop_daily_snapshots')
-      .upsert(snapRow, { onConflict: 'etsy_connection_id,snapshot_date' });
-    if (!snapErr) {
-      void pushToCpanelIngest('shop_snapshot', snapRow);
-    }
   }
 
   return {
@@ -569,6 +676,8 @@ export async function enrichShopFromEtsyOpenApi(params: {
     reviewAverage,
     listingsFetched: poolListings.length,
     reviewsFetched,
+    sectionsFetched: 0,
+    featuredFetched: 0,
     receiptItemsEnriched,
   };
 }

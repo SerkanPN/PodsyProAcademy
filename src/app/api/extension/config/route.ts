@@ -12,7 +12,7 @@ export interface ExtensionRemoteConfig {
   version: string;
   updated_at: string;
   passive_rules: Array<{
-    key: 'orders' | 'listings' | 'messages' | 'stats' | 'finances' | 'reviews' | 'ads';
+    key: 'orders' | 'listings' | 'messages' | 'stats' | 'finances' | 'reviews' | 'ads' | 'marketing';
     url_patterns: string[];
     methods: string[];
     throttle_ms: number;
@@ -24,9 +24,15 @@ export interface ExtensionRemoteConfig {
     maxPagesPerSync: number;
     circuitBreakerCooldownMs: number;
     syncEndpoints: Array<{
-      key: 'orders' | 'listings' | 'stats' | 'finances' | 'reviews' | 'ads';
+      key: 'shop_overview' | 'orders' | 'listings' | 'stats' | 'finances' | 'reviews' | 'ads' | 'messages' | 'marketing';
+      label?: string;
       path_template: string;
       fallback_paths?: string[];
+      extra_paths?: string[];
+      paginate?: {
+        pageSize: number;
+        maxPages: number;
+      };
     }>;
   };
   dom_selectors: {
@@ -56,55 +62,63 @@ export interface ExtensionRemoteConfig {
 }
 
 const REMOTE_CONFIG: ExtensionRemoteConfig = {
-  version: '3.0.3',
-  updated_at: '2026-06-03T00:00:00Z',
+  version: '3.1.0',
+  updated_at: '2026-06-05T00:00:00Z',
   passive_rules: [
     {
       key: 'orders',
       url_patterns: [
         '/api/v3/ajax/bespoke/member/neu/specs/order',
-        '/api/v3/ajax/shop/',
         '/receipts',
         '/orders/search',
+        '/orders/',
         '/your/orders/sold',
+        '/fulfillment',
+        '/shipments',
       ],
       methods: ['GET', 'POST'],
-      throttle_ms: 1200,
+      throttle_ms: 1000,
     },
     {
       key: 'listings',
       url_patterns: [
-        '/api/v3/ajax/shop/',
         '/listings/manager',
         '/listings/search',
         '/listings/active',
+        '/listings/draft',
+        '/listings/expired',
+        '/listings/inactive',
+        '/listings/sold',
         '/your/shops/me/tools/listings',
+        '/inventory',
       ],
-      methods: ['GET'],
-      throttle_ms: 2000,
+      methods: ['GET', 'POST'],
+      throttle_ms: 1200,
     },
     {
       key: 'messages',
       url_patterns: [
         '/api/v3/ajax/member/conversations',
         '/api/v3/ajax/bespoke/member/conversations',
-        '/conversations/',
+        '/conversations',
         '/messages/',
+        '/convo',
       ],
-      methods: ['GET'],
-      throttle_ms: 1500,
+      methods: ['GET', 'POST'],
+      throttle_ms: 1200,
     },
     {
       key: 'stats',
       url_patterns: [
-        '/api/v3/ajax/shop/',
         '/stats/',
         '/shop-stats',
         '/dashboard/stats',
         '/traffic',
+        '/analytics',
+        '/search-terms',
       ],
-      methods: ['GET'],
-      throttle_ms: 2500,
+      methods: ['GET', 'POST'],
+      throttle_ms: 1800,
     },
     {
       key: 'finances',
@@ -113,29 +127,29 @@ const REMOTE_CONFIG: ExtensionRemoteConfig = {
         '/payment-account',
         '/ledger-entries',
         '/monthly-statement',
+        '/finances/',
+        '/statements',
       ],
-      methods: ['GET'],
-      throttle_ms: 2500,
+      methods: ['GET', 'POST'],
+      throttle_ms: 1800,
     },
     {
       key: 'reviews',
-      url_patterns: [
-        '/reviews',
-        '/feedback',
-      ],
-      methods: ['GET'],
-      throttle_ms: 2500,
+      url_patterns: ['/reviews', '/feedback'],
+      methods: ['GET', 'POST'],
+      throttle_ms: 1800,
     },
     {
       key: 'ads',
-      url_patterns: [
-        '/advertising/',
-        '/promoted-listings',
-        '/etsy-ads',
-        '/campaigns',
-      ],
-      methods: ['GET'],
-      throttle_ms: 2500,
+      url_patterns: ['/advertising/', '/promoted-listings', '/etsy-ads', '/campaigns', '/offsite-ads'],
+      methods: ['GET', 'POST'],
+      throttle_ms: 1800,
+    },
+    {
+      key: 'marketing',
+      url_patterns: ['/promotions', '/coupons', '/shipping-profiles', '/return-policies', '/production-partners', '/sections'],
+      methods: ['GET', 'POST'],
+      throttle_ms: 2000,
     },
   ],
   blocked_url_patterns: [
@@ -158,41 +172,103 @@ const REMOTE_CONFIG: ExtensionRemoteConfig = {
     '/login',
   ],
   sync_policy: {
-    minDelayMs: 1800,
-    maxDelayMs: 3600,
-    maxPagesPerSync: 2,
+    minDelayMs: 1200,
+    maxDelayMs: 2200,
+    maxPagesPerSync: 4,
     circuitBreakerCooldownMs: 900_000,
     syncEndpoints: [
       {
         key: 'orders',
-        path_template: '/api/v3/ajax/shop/{shopId}/receipts?limit=50&offset=0&include_transactions=true',
+        label: 'Siparişler & Kargo',
+        path_template: '/api/v3/ajax/shop/{shopId}/receipts?limit=50&offset={offset}&include_transactions=true',
+        paginate: { pageSize: 50, maxPages: 4 },
         fallback_paths: [
           '/api/v3/ajax/bespoke/shop/{shopId}/orders/search?limit=50&offset=0',
           '/your/orders/sold?ref=seller-platform-mcnav',
         ],
+        extra_paths: [
+          '/your/orders/sold/completed?ref=seller-platform-mcnav',
+        ],
       },
       {
         key: 'listings',
-        path_template: '/api/v3/ajax/shop/{shopId}/listings?state=active&limit=40&offset=0',
+        label: 'Tüm İlanlar (Aktif/Taslak/Pasif)',
+        path_template: '/api/v3/ajax/shop/{shopId}/listings?state=active&limit=100&offset={offset}',
+        paginate: { pageSize: 100, maxPages: 3 },
         fallback_paths: [
-          '/api/v3/ajax/bespoke/shop/{shopId}/listings/search?state=active&limit=40',
+          '/api/v3/ajax/bespoke/shop/{shopId}/listings/search?state=active&limit=100',
           '/your/shops/me/tools/listings',
+        ],
+        extra_paths: [
+          '/api/v3/ajax/shop/{shopId}/listings?state=draft&limit=100&offset=0',
+          '/api/v3/ajax/shop/{shopId}/listings?state=inactive&limit=100&offset=0',
+          '/api/v3/ajax/shop/{shopId}/listings?state=expired&limit=100&offset=0',
+          '/api/v3/ajax/shop/{shopId}/listings?state=sold_out&limit=100&offset=0',
         ],
       },
       {
         key: 'stats',
+        label: 'İstatistikler & Trafik',
         path_template: '/api/v3/ajax/shop/{shopId}/stats/overview?date_range=last_30',
         fallback_paths: ['/your/shops/me/stats'],
+        extra_paths: [
+          '/api/v3/ajax/shop/{shopId}/stats/overview?date_range=last_7',
+          '/api/v3/ajax/shop/{shopId}/stats/overview?date_range=this_year',
+          '/api/v3/ajax/shop/{shopId}/stats/overview?date_range=all_time',
+          '/api/v3/ajax/shop/{shopId}/stats/traffic-sources?date_range=last_30',
+          '/api/v3/ajax/shop/{shopId}/stats/search-terms?date_range=last_30',
+          '/api/v3/ajax/shop/{shopId}/stats/listings?date_range=last_30&limit=50',
+        ],
       },
       {
         key: 'finances',
-        path_template: '/api/v3/ajax/shop/{shopId}/payment-account/ledger-entries?limit=30',
+        label: 'Finans & Kesintiler',
+        path_template: '/api/v3/ajax/shop/{shopId}/payment-account/ledger-entries?limit=50&offset={offset}',
+        paginate: { pageSize: 50, maxPages: 3 },
         fallback_paths: ['/your/shops/me/finances'],
+        extra_paths: [
+          '/api/v3/ajax/shop/{shopId}/payment-account/summary',
+          '/api/v3/ajax/shop/{shopId}/finances/monthly-statement',
+        ],
+      },
+      {
+        key: 'ads',
+        label: 'Etsy Ads & Kampanyalar',
+        path_template: '/api/v3/ajax/shop/{shopId}/advertising/summary',
+        fallback_paths: [
+          '/api/v3/ajax/shop/{shopId}/advertising/promoted-listings?limit=50',
+          '/your/shops/me/advertising',
+        ],
+        extra_paths: [
+          '/api/v3/ajax/shop/{shopId}/advertising/promoted-listings?limit=100',
+        ],
+      },
+      {
+        key: 'messages',
+        label: 'Müşteri Mesajları',
+        path_template: '/api/v3/ajax/member/conversations?limit=50&offset=0',
+        fallback_paths: [
+          '/api/v3/ajax/bespoke/member/conversations?limit=50&offset=0',
+          '/your/shops/me/messages',
+        ],
       },
       {
         key: 'reviews',
-        path_template: '/api/v3/ajax/shop/{shopId}/reviews?limit=25',
+        label: 'Müşteri Yorumları',
+        path_template: '/api/v3/ajax/shop/{shopId}/reviews?limit=50&offset={offset}',
+        paginate: { pageSize: 50, maxPages: 3 },
         fallback_paths: ['/your/shops/me/reviews'],
+      },
+      {
+        key: 'marketing',
+        label: 'Bölümler, Kargo & Promosyonlar',
+        path_template: '/api/v3/ajax/shop/{shopId}/sections',
+        fallback_paths: ['/api/v3/ajax/shop/{shopId}/shipping-profiles'],
+        extra_paths: [
+          '/api/v3/ajax/shop/{shopId}/shipping-profiles',
+          '/api/v3/ajax/shop/{shopId}/promotions',
+          '/api/v3/ajax/shop/{shopId}/return-policies',
+        ],
       },
     ],
   },

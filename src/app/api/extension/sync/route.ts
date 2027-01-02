@@ -22,7 +22,7 @@ import type { EtsySearchListing } from '@/components/etsy/EtsyShellTypes';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
-export const maxDuration = 30;
+export const maxDuration = 60;
 
 const lastPassiveEnrichAt = new Map<string, number>();
 const PASSIVE_ENRICH_TTL_MS = 10 * 60 * 1000;
@@ -592,6 +592,7 @@ export async function POST(request: NextRequest) {
       'finances',
       'reviews',
       'ads',
+      'marketing',
     ];
     const category = String(body.category || '').trim().toLowerCase() as ExtensionCaptureCategory;
     if (!validCategories.includes(category)) {
@@ -650,6 +651,7 @@ export async function POST(request: NextRequest) {
       payload: body.payload,
       shopMeta,
       sourceUrl: normalizedSourceUrl,
+      sourceType: 'extension_passive',
     });
 
     // Auto-enrich via Etsy Open API v3 (public key, no OAuth) on first sight or after 10-min TTL
@@ -714,6 +716,7 @@ export async function POST(request: NextRequest) {
       'finances',
       'reviews',
       'ads',
+      'marketing',
     ];
     const itemsRaw = Array.isArray(body.items) ? body.items : [];
     if (itemsRaw.length === 0) {
@@ -722,6 +725,8 @@ export async function POST(request: NextRequest) {
         { status: 400, headers: corsHeaders }
       );
     }
+
+    const runOpenApiEnrichment = body.runOpenApiEnrichment !== false;
 
     const shopMetaRaw =
       body.shopMeta && typeof body.shopMeta === 'object'
@@ -760,12 +765,14 @@ export async function POST(request: NextRequest) {
       reviews: 0,
       messages: 0,
       ads: 0,
+      marketing: 0,
+      rawArchived: 0,
     };
     let lastShopName = shopMeta.shopName || 'My Etsy Shop';
     let lastShopId = shopMeta.etsyShopId || null;
     let lastConnectionId: string | null = null;
 
-    for (const entry of itemsRaw.slice(0, 24)) {
+    for (const entry of itemsRaw.slice(0, 60)) {
       const rec = entry && typeof entry === 'object' ? (entry as Record<string, unknown>) : null;
       if (!rec) continue;
       const cat = String(rec.category || '').trim().toLowerCase() as ExtensionCaptureCategory;
@@ -787,6 +794,7 @@ export async function POST(request: NextRequest) {
         payload: rec.payload,
         shopMeta,
         sourceUrl: entrySourceUrl,
+        sourceType: 'extension_active',
       });
       if (summary.connectionId) {
         lastConnectionId = summary.connectionId;
@@ -807,24 +815,28 @@ export async function POST(request: NextRequest) {
       totals.reviews += summary.counts.reviews;
       totals.messages += summary.counts.messages;
       totals.ads += summary.counts.ads;
+      totals.marketing += summary.counts.marketing;
+      totals.rawArchived += summary.counts.rawArchived;
     }
 
-    // Always enrich shop with official Etsy Open API v3 data (real currency, full active listings, reviews, missing receipt details)
+    // Run full Etsy Open API v3 enrichment on the final chunk (or single-chunk batch)
     let apiEnrichment: EtsyOpenApiEnrichmentResult | null = null;
-    try {
-      apiEnrichment = await enrichShopFromEtsyOpenApi({
-        userId: auth.userId,
-        connectionId: lastConnectionId,
-        etsyShopId: lastShopId,
-        shopName: lastShopName,
-      });
-      if (apiEnrichment.enriched) {
-        if (apiEnrichment.shopName) lastShopName = apiEnrichment.shopName;
-        if (apiEnrichment.etsyShopId) lastShopId = apiEnrichment.etsyShopId;
-        lastPassiveEnrichAt.set(`${auth.userId}:${lastShopId || lastShopName}`, Date.now());
+    if (runOpenApiEnrichment) {
+      try {
+        apiEnrichment = await enrichShopFromEtsyOpenApi({
+          userId: auth.userId,
+          connectionId: lastConnectionId,
+          etsyShopId: lastShopId,
+          shopName: lastShopName,
+        });
+        if (apiEnrichment.enriched) {
+          if (apiEnrichment.shopName) lastShopName = apiEnrichment.shopName;
+          if (apiEnrichment.etsyShopId) lastShopId = apiEnrichment.etsyShopId;
+          lastPassiveEnrichAt.set(`${auth.userId}:${lastShopId || lastShopName}`, Date.now());
+        }
+      } catch {
+        apiEnrichment = null;
       }
-    } catch {
-      apiEnrichment = null;
     }
 
     await logExtensionAction({
@@ -841,6 +853,8 @@ export async function POST(request: NextRequest) {
               currencyCode: apiEnrichment.currencyCode,
               listingsFetched: apiEnrichment.listingsFetched,
               reviewsFetched: apiEnrichment.reviewsFetched,
+              sectionsFetched: apiEnrichment.sectionsFetched,
+              featuredFetched: apiEnrichment.featuredFetched,
               receiptItemsEnriched: apiEnrichment.receiptItemsEnriched,
               transactionSoldCount: apiEnrichment.transactionSoldCount,
             }

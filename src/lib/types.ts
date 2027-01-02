@@ -296,23 +296,43 @@ export interface EtsyReceiptItem {
   subtotal_amount?: number | null;
   total_shipping_cost?: number | null;
   total_tax_cost?: number | null;
+  total_vat_cost?: number | null;
   discount_amount?: number | null;
+  gift_wrap_price?: number | null;
   currency: string;
   is_paid: boolean;
   is_shipped: boolean;
   buyer_country_iso: string | null;
   buyer_name?: string | null;
+  buyer_email?: string | null;
+  first_line?: string | null;
+  second_line?: string | null;
   city?: string | null;
   state?: string | null;
+  zip?: string | null;
+  formatted_address?: string | null;
+  payment_method?: string | null;
   message_from_buyer?: string | null;
+  message_from_seller?: string | null;
   is_gift?: boolean | null;
   gift_message?: string | null;
+  gift_sender?: string | null;
+  shipments_json?: Array<{
+    carrier_name?: string | null;
+    tracking_code?: string | null;
+    tracking_url?: string | null;
+    mail_class?: string | null;
+    shipment_notification_timestamp?: string | null;
+    current_step?: string | null;
+  }>;
+  refunds_json?: Array<Record<string, unknown>>;
   items_count: number;
   items_json: Array<{
     transaction_id?: number | null;
     title?: string;
     quantity?: number;
     price?: number;
+    shipping_cost?: number;
     sku?: string | null;
     listing_id?: number | null;
     image_url?: string | null;
@@ -353,6 +373,93 @@ export interface EtsyShopReviewItem {
   language: string | null;
   image_url_fullxfull: string | null;
   review_created_at: string | null;
+}
+
+export interface EtsyShopStatsItem {
+  id: string;
+  snapshot_date: string;
+  period_key: string;
+  views: number;
+  visits: number;
+  orders: number;
+  revenue: number;
+  conversion_rate: number;
+  currency: string;
+  traffic_sources_json: Record<string, unknown>;
+  top_search_terms_json: unknown[];
+  captured_at: string;
+}
+
+export interface EtsyShopLedgerEntryItem {
+  id: string;
+  entry_id: number;
+  ledger_type: string | null;
+  reference_type: string | null;
+  reference_id: string | null;
+  description: string | null;
+  amount: number;
+  balance: number;
+  currency: string;
+  entry_created_at: string | null;
+}
+
+export interface EtsyShopAdsItem {
+  id: string;
+  shop_name: string;
+  snapshot_date: string;
+  spend: number;
+  clicks: number;
+  views: number;
+  orders_from_ads: number;
+  revenue_from_ads: number;
+  roas: number;
+  currency: string;
+  source: string;
+  raw_json?: Record<string, unknown>;
+  captured_at: string;
+}
+
+export interface EtsyShopMessageItem {
+  id: string;
+  conversation_id: string;
+  buyer_name: string | null;
+  buyer_username: string | null;
+  linked_receipt_id: number | null;
+  linked_listing_id: number | null;
+  last_message_snippet: string | null;
+  last_message_from: 'buyer' | 'seller' | 'unknown';
+  unread_count: number;
+  status: string;
+  last_message_at: string;
+}
+
+export interface EtsyShopProfileIntel {
+  title: string | null;
+  announcement: string | null;
+  is_vacation: boolean;
+  num_favorers: number;
+  digital_listing_count: number;
+  draft_listing_count: number;
+  inactive_listing_count: number;
+  expired_listing_count: number;
+  sold_out_listing_count: number;
+  sections: Array<{ shop_section_id?: number; title?: string; active_listing_count?: number }>;
+  shipping_profiles: Array<Record<string, unknown>>;
+  return_policies: Array<Record<string, unknown>>;
+  promotions: Array<Record<string, unknown>>;
+  ledger_summary: Record<string, unknown>;
+  featured_listing_ids: number[];
+}
+
+export interface EtsyRawSyncArchiveItem {
+  id: string;
+  category: string;
+  source_type: string;
+  endpoint_path: string | null;
+  byte_size: number;
+  item_count: number;
+  captured_at: string;
+  storage?: 'archive' | 'action';
 }
 
 export interface EtsyFavoriteItem {

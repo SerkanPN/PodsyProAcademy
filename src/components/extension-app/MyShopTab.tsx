@@ -2,13 +2,19 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import {
+  BarChart3,
+  Database,
   ExternalLink,
   Loader2,
+  Megaphone,
+  MessageSquare,
   Package,
   RefreshCw,
   ShoppingBag,
+  Star,
   Store,
   TrendingUp,
+  Wallet,
 } from 'lucide-react';
 import { COCKPIT_COPY } from './i18n';
 import { authedFetch, type ExtensionLocale } from './types';
@@ -40,6 +46,7 @@ interface WorkspaceResponse {
     city?: string | null;
     buyer_country_iso?: string | null;
     message_from_buyer?: string | null;
+    shipments_json?: Array<{ carrier_name?: string | null; tracking_code?: string | null }>;
     items_count: number;
     items_json?: Array<{
       title?: string;
@@ -53,12 +60,59 @@ interface WorkspaceResponse {
   shopListings?: Array<{
     listing_id: number;
     title: string;
+    state?: string;
     price: number;
     currency_code: string;
     views: number;
     num_favorers: number;
     image_url?: string | null;
     url?: string | null;
+  }>;
+  shopReviews?: Array<{
+    id: string;
+    rating: number;
+    review_text?: string | null;
+    review_created_at?: string | null;
+  }>;
+  shopStats?: Array<{
+    period_key: string;
+    views: number;
+    visits: number;
+    orders: number;
+    revenue: number;
+    conversion_rate: number;
+    currency: string;
+  }>;
+  shopFinances?: Array<{
+    id: string;
+    ledger_type?: string | null;
+    description?: string | null;
+    amount: number;
+    balance: number;
+    currency: string;
+  }>;
+  shopAds?: Array<{
+    id: string;
+    snapshot_date: string;
+    spend: number;
+    revenue_from_ads: number;
+    roas: number;
+    clicks: number;
+    views: number;
+    currency: string;
+  }>;
+  shopMessages?: Array<{
+    id: string;
+    conversation_id: string;
+    buyer_name?: string | null;
+    last_message_snippet?: string | null;
+    last_message_from: string;
+    unread_count: number;
+  }>;
+  rawSyncArchive?: Array<{
+    id: string;
+    category: string;
+    item_count: number;
   }>;
   podProviders?: Array<{
     id: string;
@@ -145,6 +199,12 @@ export function MyShopTab({
   const conn = workspace?.connection;
   const receipts = workspace?.receipts || [];
   const shopListings = workspace?.shopListings || [];
+  const shopReviews = workspace?.shopReviews || [];
+  const shopStats = workspace?.shopStats || [];
+  const shopFinances = workspace?.shopFinances || [];
+  const shopAds = workspace?.shopAds || [];
+  const shopMessages = workspace?.shopMessages || [];
+  const rawArchive = workspace?.rawSyncArchive || [];
   const podProviders = workspace?.podProviders || [];
 
   if (!conn) {
@@ -171,6 +231,15 @@ export function MyShopTab({
     );
   }
 
+  const shopCurr = (conn.currency_code || 'USD').toUpperCase();
+  const primaryStat =
+    shopStats.find((s) => s.period_key === 'last_30_days') || shopStats[0] || null;
+  const totalAdsSpend = shopAds.reduce((sum, a) => sum + Number(a.spend || 0), 0);
+  const totalAdsRev = shopAds.reduce((sum, a) => sum + Number(a.revenue_from_ads || 0), 0);
+  const adsRoas = totalAdsSpend > 0 ? totalAdsRev / totalAdsSpend : 0;
+  const unreadMessages = shopMessages.reduce((sum, m) => sum + Math.max(0, m.unread_count || 0), 0);
+  const latestBalance = shopFinances[0]?.balance;
+
   return (
     <div className="space-y-3">
       {/* Shop KPI Card */}
@@ -190,7 +259,7 @@ export function MyShopTab({
               </h2>
               <span className="inline-block rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
                 {conn.connection_source === 'extension' ? t.sourceExtension : t.sourceOauth} ·{' '}
-                {(conn.currency_code || 'USD').toUpperCase()}
+                {shopCurr}
               </span>
             </div>
           </div>
@@ -220,7 +289,6 @@ export function MyShopTab({
             }
           />
           {(() => {
-            const shopCurr = (conn.currency_code || 'USD').toUpperCase();
             const nativeSum = receipts
               .filter((r) => r.is_paid !== false && (r.currency || shopCurr).toUpperCase() === shopCurr)
               .reduce((s, r) => s + Number(r.grandtotal_amount || 0), 0);
@@ -243,13 +311,88 @@ export function MyShopTab({
           </button>
           <button
             type="button"
-            onClick={() => onOpenExternalUrl('https://podsy.pro/etsy')}
+            onClick={() => onOpenExternalUrl('https://podsy.pro/etsy?view=my-shop')}
             className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 px-3 py-2 text-xs font-bold text-neutral-700 hover:bg-neutral-50 dark:border-white/15 dark:text-neutral-200"
           >
             <ExternalLink className="h-3.5 w-3.5" />
             {t.openFull}
           </button>
         </div>
+      </div>
+
+      {/* Full-Depth Sync Coverage Matrix */}
+      <div className="rounded-xl border border-neutral-200 bg-white p-3.5 dark:border-white/10 dark:bg-[#151518]">
+        <div className="flex items-center justify-between text-xs font-bold text-[#212121] dark:text-white">
+          <span className="flex items-center gap-1.5">
+            <BarChart3 className="h-3.5 w-3.5 text-[#F1641E]" />
+            {locale === 'tr' ? 'Senkronize Veri Özeti' : locale === 'id' ? 'Ringkasan Data Sinkron' : 'Synced Data Overview'}
+          </span>
+          <span className="font-mono text-[10px] text-neutral-500">
+            {rawArchive.length} JSON
+          </span>
+        </div>
+
+        <div className="mt-2.5 grid grid-cols-2 gap-2">
+          <div className="rounded-lg border border-neutral-100 bg-neutral-50 px-2.5 py-2 dark:border-white/5 dark:bg-white/[0.04]">
+            <div className="flex items-center gap-1 text-[10px] text-neutral-500">
+              <BarChart3 className="h-3 w-3 text-sky-500" />
+              <span>{locale === 'tr' ? 'Trafik (30G)' : 'Traffic (30D)'}</span>
+            </div>
+            <p className="mt-0.5 font-mono text-xs font-extrabold text-[#212121] dark:text-white">
+              {primaryStat
+                ? `${primaryStat.views.toLocaleString()}v · ${Number(primaryStat.conversion_rate || 0).toFixed(1)}%`
+                : '—'}
+            </p>
+          </div>
+
+          <div className="rounded-lg border border-neutral-100 bg-neutral-50 px-2.5 py-2 dark:border-white/5 dark:bg-white/[0.04]">
+            <div className="flex items-center gap-1 text-[10px] text-neutral-500">
+              <Wallet className="h-3 w-3 text-emerald-500" />
+              <span>{locale === 'tr' ? 'Finans Defteri' : 'Ledger'}</span>
+            </div>
+            <p className="mt-0.5 font-mono text-xs font-extrabold text-[#212121] dark:text-white">
+              {latestBalance != null
+                ? fmtCurr(Number(latestBalance), shopFinances[0]?.currency || shopCurr)
+                : `${shopFinances.length} rec`}
+            </p>
+          </div>
+
+          <div className="rounded-lg border border-neutral-100 bg-neutral-50 px-2.5 py-2 dark:border-white/5 dark:bg-white/[0.04]">
+            <div className="flex items-center gap-1 text-[10px] text-neutral-500">
+              <Megaphone className="h-3 w-3 text-[#F1641E]" />
+              <span>Etsy Ads</span>
+            </div>
+            <p className="mt-0.5 font-mono text-xs font-extrabold text-[#212121] dark:text-white">
+              {totalAdsSpend > 0
+                ? `${fmtCurr(totalAdsSpend, shopAds[0]?.currency || shopCurr)} · ${adsRoas.toFixed(1)}x`
+                : `${shopAds.length} snap`}
+            </p>
+          </div>
+
+          <div className="rounded-lg border border-neutral-100 bg-neutral-50 px-2.5 py-2 dark:border-white/5 dark:bg-white/[0.04]">
+            <div className="flex items-center gap-1 text-[10px] text-neutral-500">
+              <MessageSquare className="h-3 w-3 text-amber-500" />
+              <span>{locale === 'tr' ? 'Mesaj / Yorum' : 'Msgs / Reviews'}</span>
+            </div>
+            <p className="mt-0.5 font-mono text-xs font-extrabold text-[#212121] dark:text-white">
+              {shopMessages.length} msg
+              {unreadMessages > 0 ? ` (${unreadMessages}!)` : ''} · {shopReviews.length}★
+            </p>
+          </div>
+        </div>
+
+        {rawArchive.length > 0 && (
+          <button
+            type="button"
+            onClick={() => onOpenExternalUrl('https://podsy.pro/etsy?view=my-shop')}
+            className="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-lg border border-neutral-200 py-1.5 text-[11px] font-bold text-neutral-700 hover:border-[#F1641E] hover:text-[#F1641E] dark:border-white/10 dark:text-neutral-200"
+          >
+            <Database className="h-3 w-3" />
+            {locale === 'tr'
+              ? `Tüm Detayları & ${rawArchive.length} Ham JSON Paketini Panelde Aç`
+              : `Open Full Details & ${rawArchive.length} Raw JSON Packets`}
+          </button>
+        )}
       </div>
 
       {/* Recent Synced Orders */}
@@ -266,6 +409,7 @@ export function MyShopTab({
               const items = Array.isArray(r.items_json) ? r.items_json : [];
               const firstTitle = items[0]?.title || `Order #${r.etsy_receipt_id}`;
               const loc = [r.city, r.buyer_country_iso].filter(Boolean).join(', ');
+              const track = r.shipments_json?.[0]?.tracking_code;
               return (
                 <div
                   key={r.id || r.etsy_receipt_id}
@@ -277,7 +421,7 @@ export function MyShopTab({
                       {r.buyer_name ? ` · ${r.buyer_name}` : ''}
                     </span>
                     <span className="font-mono text-xs font-extrabold text-emerald-600 dark:text-emerald-400">
-                      {fmtCurr(Number(r.grandtotal_amount || 0), r.currency || conn.currency_code)}
+                      {fmtCurr(Number(r.grandtotal_amount || 0), r.currency || shopCurr)}
                     </span>
                   </div>
                   <p className="mt-0.5 truncate text-[11px] text-neutral-700 dark:text-neutral-200">
@@ -290,11 +434,12 @@ export function MyShopTab({
                     </p>
                   )}
                   <div className="mt-1 flex items-center justify-between text-[10px] text-neutral-500">
-                    <span>
+                    <span className="truncate">
                       {r.is_shipped ? 'Shipped' : r.status}
                       {loc ? ` · ${loc}` : ''}
+                      {track ? ` · ${track}` : ''}
                     </span>
-                    <span>{new Date(r.receipt_created_at).toLocaleDateString()}</span>
+                    <span className="shrink-0">{new Date(r.receipt_created_at).toLocaleDateString()}</span>
                   </div>
                 </div>
               );
@@ -334,11 +479,76 @@ export function MyShopTab({
                     {l.title}
                   </p>
                   <p className="font-mono text-[10px] text-neutral-500">
-                    {fmtCurr(Number(l.price || 0), l.currency_code || conn.currency_code)} ·{' '}
-                    {l.views} views · {l.num_favorers} fav
+                    {fmtCurr(Number(l.price || 0), l.currency_code || shopCurr)} · {l.views} views ·{' '}
+                    {l.num_favorers} fav
                   </p>
                 </div>
               </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Recent Messages */}
+      {shopMessages.length > 0 && (
+        <div className="rounded-xl border border-neutral-200 bg-white p-3.5 dark:border-white/10 dark:bg-[#151518]">
+          <div className="flex items-center justify-between text-xs font-bold text-[#212121] dark:text-white">
+            <span className="flex items-center gap-1.5">
+              <MessageSquare className="h-3.5 w-3.5 text-[#F1641E]" />
+              {locale === 'tr' ? 'Son Müşteri Mesajları' : 'Recent Messages'} ({shopMessages.length})
+            </span>
+          </div>
+          <div className="mt-2 max-h-40 space-y-1.5 overflow-y-auto">
+            {shopMessages.slice(0, 6).map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                onClick={() =>
+                  onOpenExternalUrl(
+                    `https://www.etsy.com/messages/thread/${encodeURIComponent(m.conversation_id)}`
+                  )
+                }
+                className="w-full rounded-lg border border-neutral-100 bg-neutral-50 p-2 text-left transition hover:border-[#F1641E]/40 dark:border-white/5 dark:bg-white/[0.04]"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="truncate text-[11px] font-bold text-[#212121] dark:text-white">
+                    {m.buyer_name || `#${m.conversation_id}`}
+                  </span>
+                  {m.unread_count > 0 && (
+                    <span className="rounded-full bg-rose-500 px-1.5 py-0.5 font-mono text-[9px] font-bold text-white">
+                      {m.unread_count}
+                    </span>
+                  )}
+                </div>
+                <p className="mt-0.5 truncate text-[10px] text-neutral-500">
+                  {m.last_message_snippet || '—'}
+                </p>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Recent Reviews */}
+      {shopReviews.length > 0 && (
+        <div className="rounded-xl border border-neutral-200 bg-white p-3.5 dark:border-white/10 dark:bg-[#151518]">
+          <div className="flex items-center gap-1.5 text-xs font-bold text-[#212121] dark:text-white">
+            <Star className="h-3.5 w-3.5 text-amber-500" />
+            {locale === 'tr' ? 'Son Yorumlar' : 'Recent Reviews'} ({shopReviews.length})
+          </div>
+          <div className="mt-2 space-y-1.5">
+            {shopReviews.slice(0, 4).map((rev) => (
+              <div
+                key={rev.id}
+                className="rounded-lg bg-neutral-50 p-2 text-[11px] dark:bg-white/[0.04]"
+              >
+                <span className="font-mono text-amber-500">
+                  {'★'.repeat(Math.max(1, Math.min(5, Math.round(rev.rating))))}
+                </span>
+                <p className="mt-0.5 line-clamp-2 text-neutral-600 dark:text-neutral-300">
+                  {rev.review_text || '—'}
+                </p>
+              </div>
             ))}
           </div>
         </div>

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Podsy Pro — Etsy Side Panel Cockpit",
-  "version": "3.0.3",
+  "version": "3.1.0",
   "description": "Etsy Side Panel Cockpit & Seller Assistant: AI message reply & translation, smart listing form filler, passive & 1-click safe shop sync, SEO intelligence, and 365-Day Seller Assistant.",
   "permissions": [
     "storage",
