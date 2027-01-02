@@ -58,15 +58,29 @@ function num(v: unknown, fallback = 0): number {
   if (typeof v === 'number' && Number.isFinite(v)) return v;
   if (typeof v === 'string') {
     const cleaned = v.replace(/[^0-9.-]+/g, '');
+    if (!cleaned || cleaned === '-' || cleaned === '.') return fallback;
     const parsed = Number(cleaned);
     if (Number.isFinite(parsed)) return parsed;
   }
   const obj = asRecord(v);
-  if (obj && typeof obj.amount === 'number' && typeof obj.divisor === 'number' && obj.divisor > 0) {
-    return Math.round((obj.amount / obj.divisor) * 100) / 100;
-  }
-  if (obj && typeof obj.amount === 'number') {
-    return obj.amount > 10000 ? Math.round((obj.amount / 100) * 100) / 100 : obj.amount;
+  if (obj) {
+    // Standard Etsy v3 money object: { amount: 1999, divisor: 100, currency_code: "USD" }
+    if (typeof obj.amount === 'number' && typeof obj.divisor === 'number' && obj.divisor > 0) {
+      return Math.round((obj.amount / obj.divisor) * 100) / 100;
+    }
+    if (typeof obj.amount === 'number') {
+      return Math.abs(obj.amount) > 10000 ? Math.round((obj.amount / 100) * 100) / 100 : obj.amount;
+    }
+    // Mission Control payments money object: { value: -9435, currencyCode: "TRY" } (minor units / cents)
+    if (typeof obj.value === 'number' && Number.isFinite(obj.value)) {
+      if (typeof obj.divisor === 'number' && obj.divisor > 0) {
+        return Math.round((obj.value / obj.divisor) * 100) / 100;
+      }
+      if (typeof obj.currencyCode === 'string' || typeof obj.currency_code === 'string') {
+        return Math.round((obj.value / 100) * 100) / 100;
+      }
+      return obj.value;
+    }
   }
   return fallback;
 }
@@ -78,6 +92,11 @@ function str(v: unknown, fallback = ''): string {
 }
 
 export function detectCurrencyCode(v: unknown): string | null {
+  if (v && typeof v === 'object' && !Array.isArray(v)) {
+    const obj = v as Record<string, unknown>;
+    const nested = obj.currencyCode ?? obj.currency_code ?? obj.currency;
+    if (nested) return detectCurrencyCode(nested);
+  }
   const s = str(v);
   if (!s) return null;
   if (/^[A-Z]{3}$/i.test(s)) return s.toUpperCase();
@@ -146,13 +165,57 @@ function cleanValidShopName(raw: unknown): string | null {
   return s;
 }
 
+function normalizeListingState(rawState: unknown, inferredState: string): string {
+  const allowed = new Set([
+    'active',
+    'inactive',
+    'draft',
+    'expired',
+    'sold_out',
+    'edit',
+    'removed',
+    'vacation',
+    'unavailable',
+  ]);
+
+  if (typeof rawState === 'string') {
+    const lower = rawState.trim().toLowerCase();
+    if (allowed.has(lower)) return lower;
+  }
+
+  // Etsy listings/v3/search returns numeric states (e.g. 0 = active).
+  // Prefer URL-inferred state when valid; otherwise map numeric codes safely.
+  if (allowed.has(inferredState)) return inferredState;
+
+  const numericCode = typeof rawState === 'number' ? rawState : Number(rawState);
+  if (Number.isFinite(numericCode)) {
+    switch (Math.trunc(numericCode)) {
+      case 0:
+        return 'active';
+      case 1:
+        return 'inactive';
+      case 2:
+        return 'draft';
+      case 3:
+        return 'expired';
+      case 4:
+        return 'sold_out';
+      case 5:
+        return 'removed';
+      default:
+        return 'active';
+    }
+  }
+
+  return 'active';
+}
+
 function extractRecordsFromContainer(val: unknown): Record<string, unknown>[] {
   if (Array.isArray(val)) {
     return val.map(asRecord).filter((r): r is Record<string, unknown> => Boolean(r));
   }
   const obj = asRecord(val);
   if (!obj) return [];
-  // Handle Etsy ID-keyed object maps like { "3456789012": { receipt_id: ... } }
   const entries = Object.entries(obj);
   if (entries.length === 0) return [];
   const numericOrIdValues = entries
@@ -183,6 +246,7 @@ function extractArrayCandidates(
   }
 
   const wrapperKeys = [
+    'orders_search',
     'output',
     'data',
     'response',
@@ -257,7 +321,7 @@ function scanDeepShopMeta(
     if (sname) acc.shopName = sname;
   }
   if (!acc.currencyCode) {
-    const curr = str(rec.currency_code ?? rec.shop_currency);
+    const curr = str(rec.currency_code ?? rec.currencyCode ?? rec.shop_currency);
     if (/^[A-Z]{3}$/i.test(curr)) acc.currencyCode = curr.toUpperCase();
   }
   if (!acc.iconUrl) {
@@ -352,10 +416,6 @@ function inferShopMetaFromPayload(
   };
 }
 
-/**
- * Archives the COMPLETE raw JSON payload into `etsy_raw_sync_payloads` (zero data loss!).
- * Gracefully falls back if migration 0029 hasn't been applied on production yet.
- */
 export async function archiveRawSyncPayload(params: {
   userId: string;
   connectionId: string | null;
@@ -409,7 +469,6 @@ export async function archiveRawSyncPayload(params: {
 
     if (!error) return true;
     if (isMissingTableError(error.code, error.message)) {
-      // Fallback: archive compactly into etsy_extension_actions if migration 0029 not run yet
       if (serialized.length <= 400_000) {
         await admin
           .from('etsy_extension_actions')
@@ -439,10 +498,6 @@ export async function archiveRawSyncPayload(params: {
   return false;
 }
 
-/**
- * Safely merges partial JSON fields into today's `etsy_shop_daily_snapshots` row
- * without ever wiping previously saved sections, shipping profiles, finances, or official API shop data!
- */
 export async function mergeDailyShopSnapshot(params: {
   userId: string;
   connectionId: string;
@@ -474,6 +529,22 @@ export async function mergeDailyShopSnapshot(params: {
   const prevLedger = asRecord(existing?.ledger_summary_json) || {};
   const prevPolicies = asRecord(existing?.policies_json) || {};
 
+  // Deep-merge customer_insights if both prevRaw and rawShopMerge carry it
+  let mergedRawShop = params.rawShopMerge ? { ...prevRaw, ...params.rawShopMerge } : prevRaw;
+  if (
+    params.rawShopMerge &&
+    asRecord(params.rawShopMerge.customer_insights) &&
+    asRecord(prevRaw.customer_insights)
+  ) {
+    mergedRawShop = {
+      ...mergedRawShop,
+      customer_insights: {
+        ...(asRecord(prevRaw.customer_insights) || {}),
+        ...(asRecord(params.rawShopMerge.customer_insights) || {}),
+      },
+    };
+  }
+
   const row: Record<string, unknown> = {
     user_id: params.userId,
     etsy_connection_id: params.connectionId,
@@ -484,7 +555,7 @@ export async function mergeDailyShopSnapshot(params: {
         detectCurrencyCode(existing?.currency_code) ||
         'USD').toUpperCase(),
     ...(params.scalarUpdates || {}),
-    raw_shop_json: params.rawShopMerge ? { ...prevRaw, ...params.rawShopMerge } : prevRaw,
+    raw_shop_json: mergedRawShop,
     ledger_summary_json: params.ledgerSummaryMerge
       ? { ...prevLedger, ...params.ledgerSummaryMerge }
       : prevLedger,
@@ -512,7 +583,6 @@ export async function mergeDailyShopSnapshot(params: {
     .from('etsy_shop_daily_snapshots')
     .upsert(row, { onConflict: 'etsy_connection_id,snapshot_date' });
   if (error && !isMissingTableError(error.code, error.message)) {
-    // Retry without 0019 raw_* columns if only 0018 exists
     delete row.raw_shipping_profiles_json;
     delete row.raw_return_policies_json;
     delete row.raw_production_partners_json;
@@ -776,18 +846,85 @@ function normalizeShipments(raw: unknown): Array<Record<string, unknown>> {
   for (const s of arr) {
     const r = asRecord(s);
     if (!r) continue;
+    const carrierUrl = str(r.tracking_url ?? r.carrierUrl ?? r.carrier_url) || null;
+    let trackingCode = str(r.tracking_code ?? r.trackingCode ?? r.tracking_number ?? r.tracking) || null;
+    if (!trackingCode && carrierUrl) {
+      const tm = carrierUrl.match(/(?:tracking-id|number|tracking)=([A-Za-z0-9_-]{6,40})/i);
+      if (tm && tm[1]) trackingCode = tm[1];
+    }
     out.push({
-      receipt_shipping_id: Math.trunc(num(r.receipt_shipping_id ?? r.shipment_id ?? r.id, 0)) || null,
-      carrier_name: str(r.carrier_name ?? r.carrier ?? r.shipping_carrier) || null,
-      tracking_code: str(r.tracking_code ?? r.tracking_number ?? r.tracking) || null,
-      tracking_url: str(r.tracking_url) || null,
-      mail_class: str(r.mail_class ?? r.service_name) || null,
+      receipt_shipping_id:
+        Math.trunc(num(r.receipt_shipping_id ?? r.shipment_id ?? r.shipmentId ?? r.id, 0)) || null,
+      order_id: Math.trunc(num(r.order_id ?? r.orderId ?? r.receipt_id ?? r.receiptId, 0)) || null,
+      carrier_name: str(r.carrier_name ?? r.carrierName ?? r.carrier ?? r.shipping_carrier) || null,
+      tracking_code: trackingCode,
+      tracking_url: carrierUrl,
+      mail_class: str(r.mail_class ?? r.mailClass ?? r.service_name) || null,
       shipment_notification_timestamp:
-        optionalIsoDate(r.shipment_notification_timestamp ?? r.shipped_at ?? r.create_timestamp) || null,
-      current_step: str(r.current_step ?? r.status) || null,
+        optionalIsoDate(
+          r.shipment_notification_timestamp ?? r.shipDate ?? r.ship_date ?? r.mailingDate ?? r.shipped_at ?? r.create_timestamp
+        ) || null,
+      current_step: str(r.current_step ?? r.currentStep ?? r.status) || null,
     });
   }
   return out;
+}
+
+async function mergeShipmentsIntoReceipts(
+  connectionId: string,
+  rawShipments: unknown[]
+): Promise<number> {
+  const admin = createAdminClient();
+  const normalized = normalizeShipments(rawShipments);
+  if (!normalized.length) return 0;
+
+  const byOrderId = new Map<number, Array<Record<string, unknown>>>();
+  for (const sh of normalized) {
+    const oid = Number(sh.order_id || 0);
+    if (!oid || oid <= 0) continue;
+    const list = byOrderId.get(oid) || [];
+    list.push(sh);
+    byOrderId.set(oid, list);
+  }
+
+  let updated = 0;
+  for (const [orderId, shipList] of byOrderId.entries()) {
+    const { data: existing } = await admin
+      .from('etsy_receipts')
+      .select('id, shipments_json')
+      .eq('etsy_connection_id', connectionId)
+      .eq('etsy_receipt_id', orderId)
+      .maybeSingle();
+
+    if (!existing?.id) continue;
+    const prevShips = asArray(existing.shipments_json)
+      .map(asRecord)
+      .filter((x): x is Record<string, unknown> => Boolean(x));
+
+    const seenKeys = new Set(
+      prevShips.map((p) => String(p.receipt_shipping_id || p.tracking_code || p.tracking_url || ''))
+    );
+    const merged = [...prevShips];
+    for (const s of shipList) {
+      const k = String(s.receipt_shipping_id || s.tracking_code || s.tracking_url || '');
+      if (k && !seenKeys.has(k)) {
+        seenKeys.add(k);
+        merged.push(s);
+      }
+    }
+
+    const { error } = await admin
+      .from('etsy_receipts')
+      .update({
+        shipments_json: merged,
+        is_shipped: true,
+        last_synced_at: new Date().toISOString(),
+      })
+      .eq('id', existing.id);
+    if (!error) updated += 1;
+  }
+
+  return updated;
 }
 
 async function ingestOrders(
@@ -795,9 +932,30 @@ async function ingestOrders(
   connectionId: string | null,
   etsyShopId: number,
   rawPayload: unknown,
-  shopCurrency?: string | null
+  shopCurrency?: string | null,
+  sourceUrl?: string
 ): Promise<{ orders: number; transactions: number }> {
+  if (!connectionId) return { orders: 0, transactions: 0 };
   const admin = createAdminClient();
+  const rootObj = asRecord(rawPayload);
+
+  // 1. Handle /shipments/by-order payload
+  if (rootObj && Array.isArray(rootObj.shipments) && (sourceUrl?.includes('shipments/by-order') || !rootObj.orders_search)) {
+    const updated = await mergeShipmentsIntoReceipts(connectionId, rootObj.shipments);
+    return { orders: updated, transactions: 0 };
+  }
+
+  // 2. Handle /get-overdue-orders-count payload
+  if (rootObj && typeof rootObj.count === 'number' && sourceUrl?.includes('get-overdue-orders-count')) {
+    await mergeDailyShopSnapshot({
+      userId,
+      connectionId,
+      etsyShopId,
+      rawShopMerge: { overdue_orders_count: Math.trunc(rootObj.count) },
+    });
+    return { orders: 0, transactions: 0 };
+  }
+
   let candidates = extractArrayCandidates(rawPayload, [
     'orders',
     'receipts',
@@ -811,19 +969,17 @@ async function ingestOrders(
     'items',
     'sold_orders',
   ]);
-  // Also support single-order detail view payload
-  const rootObj = asRecord(rawPayload);
-  if (candidates.length === 0 && rootObj && (rootObj.receipt_id || rootObj.order_id)) {
+  if (candidates.length === 0 && rootObj && (rootObj.receipt_id || rootObj.order_id || rootObj.orderId)) {
     candidates = [rootObj];
   }
-  if (!candidates.length || !connectionId) return { orders: 0, transactions: 0 };
+  if (!candidates.length) return { orders: 0, transactions: 0 };
 
   const fallbackCurrency = detectCurrencyCode(shopCurrency) || 'USD';
   const nowIso = new Date().toISOString();
 
   const slice = candidates.slice(0, 500);
   const incomingIds = slice
-    .map((r) => Math.trunc(num(r.receipt_id ?? r.order_id ?? r.receiptId ?? r.id, 0)))
+    .map((r) => Math.trunc(num(r.receipt_id ?? r.order_id ?? r.receiptId ?? r.orderId ?? r.id, 0)))
     .filter((id) => id > 0);
 
   const existingMap = new Map<
@@ -871,7 +1027,7 @@ async function ingestOrders(
   const seenReceiptIds = new Set<number>();
 
   for (const r of slice) {
-    const receiptId = Math.trunc(num(r.receipt_id ?? r.order_id ?? r.receiptId ?? r.id, 0));
+    const receiptId = Math.trunc(num(r.receipt_id ?? r.order_id ?? r.receiptId ?? r.orderId ?? r.id, 0));
     if (!receiptId || receiptId <= 0 || seenReceiptIds.has(receiptId)) continue;
     seenReceiptIds.add(receiptId);
 
@@ -923,11 +1079,11 @@ async function ingestOrders(
     const giftWrapPrice = num(r.gift_wrap_price ?? asRecord(r.gift_info)?.wrap_price, 0);
 
     const currency =
-      detectCurrencyCode(r.currency_code) ||
-      detectCurrencyCode(asRecord(r.grandtotal)?.currency_code) ||
-      detectCurrencyCode(asRecord(r.total_cost)?.currency_code) ||
-      detectCurrencyCode(asRecord(r.total_price)?.currency_code) ||
-      detectCurrencyCode(totalsObj?.currency_code) ||
+      detectCurrencyCode(r.currency_code ?? r.currencyCode) ||
+      detectCurrencyCode(r.grandtotal) ||
+      detectCurrencyCode(r.total_cost) ||
+      detectCurrencyCode(r.total_price) ||
+      detectCurrencyCode(totalsObj?.currency_code ?? totalsObj?.currencyCode) ||
       detectCurrencyCode(paymentObj?.currency) ||
       detectCurrencyCode(r.currency) ||
       detectCurrencyCode(r.formatted_total ?? r.total_formatted) ||
@@ -1258,6 +1414,31 @@ async function ingestListings(
   sourceUrl?: string
 ): Promise<number> {
   const admin = createAdminClient();
+  const root = asRecord(rawPayload);
+
+  // 1. Handle /listings/elasticsearch/facets (tag distribution)
+  if (root && asRecord(root.facets) && connectionId) {
+    const facets = asRecord(root.facets) || {};
+    await mergeDailyShopSnapshot({
+      userId,
+      connectionId,
+      etsyShopId,
+      rawShopMerge: { listing_tag_facets: facets.tags ?? facets },
+    });
+    return Array.isArray(facets.tags) ? facets.tags.length : 1;
+  }
+
+  // 2. Handle /listing-manager-data (shop_summary)
+  if (root && asRecord(root.shop_summary) && connectionId) {
+    await mergeDailyShopSnapshot({
+      userId,
+      connectionId,
+      etsyShopId,
+      rawShopMerge: { listing_manager_summary: root.shop_summary },
+    });
+    return 1;
+  }
+
   const candidates = extractArrayCandidates(rawPayload, [
     'listings',
     'results',
@@ -1270,7 +1451,6 @@ async function ingestListings(
   ]);
   if (!candidates.length) return 0;
 
-  // Infer default state from sourceUrl query (e.g. ?state=draft)
   let inferredState = 'active';
   if (sourceUrl) {
     const sm = sourceUrl.match(/[?&]state=([a-z_]+)/i);
@@ -1288,21 +1468,21 @@ async function ingestListings(
     seenIds.add(listingId);
 
     const title = str(item.title).slice(0, 400);
-    const price = num(item.price ?? item.price_amount, 0);
+    const price = num(item.price ?? item.price_amount, 0) || (typeof item.price_int === 'number' ? Math.round((item.price_int / 100) * 100) / 100 : 0);
     const currency =
-      detectCurrencyCode(item.currency_code) ||
-      detectCurrencyCode(asRecord(item.price)?.currency_code) ||
+      detectCurrencyCode(item.currency_code ?? item.currencyCode) ||
+      detectCurrencyCode(item.price) ||
       'USD';
     const views = Math.max(0, Math.trunc(num(item.views ?? item.total_views, 0)));
     const favs = Math.max(0, Math.trunc(num(item.num_favorers ?? item.favorites, 0)));
     const quantity = Math.max(0, Math.trunc(num(item.quantity, 0)));
-    const state = str(item.state, inferredState).toLowerCase();
+    const state = normalizeListingState(item.state, inferredState);
     const isDigital = Boolean(item.is_digital || str(item.listing_type) === 'download');
     const tags = asArray(item.tags).map((t) => str(t)).filter(Boolean).slice(0, 13);
     const imagesArr = asArray(item.images);
     const firstImg = asRecord(imagesArr[0]);
     const imageUrl =
-      str(item.image_url) ||
+      str(item.image_url ?? item.image) ||
       str(firstImg?.url_570xN ?? firstImg?.url_fullxfull ?? firstImg?.url_170x135) ||
       null;
 
@@ -1364,7 +1544,6 @@ async function ingestListings(
     }
   }
 
-  // Track state breakdown in daily snapshot without clobbering active count with non-active batches
   if (connectionId && poolListings.length > 0) {
     const activeCount = poolListings.filter((l) => l.state === 'active').length;
     const draftCount = poolListings.filter((l) => l.state === 'draft').length;
@@ -1405,6 +1584,48 @@ async function ingestListings(
   return poolListings.length;
 }
 
+function extractTrafficDetailSearchTerms(root: Record<string, unknown>, sourceUrl?: string): Array<Record<string, unknown>> {
+  const pages = asArray(root.pages);
+  if (!pages.length) return [];
+
+  let trafficSource = 'etsy';
+  if (sourceUrl) {
+    const m = sourceUrl.match(/\/traffic-detail\/([a-z0-9_-]+)/i);
+    if (m && m[1]) trafficSource = m[1].toLowerCase();
+  }
+
+  const out: Array<Record<string, unknown>> = [];
+  for (const p of pages) {
+    const pageObj = asRecord(p);
+    const listArr = asArray(pageObj?.list);
+    for (const item of listArr) {
+      const itemObj = asRecord(item);
+      const pvArr = asArray(itemObj?.paginated_view);
+      for (const pv of pvArr) {
+        const pvObj = asRecord(pv);
+        const hlc = asRecord(pvObj?.horizontal_line_chart);
+        const datasets = asArray(hlc?.datasets);
+        for (const ds of datasets) {
+          const dsObj = asRecord(ds);
+          const entries = asArray(dsObj?.entries);
+          for (const e of entries) {
+            const eObj = asRecord(e);
+            if (!eObj) continue;
+            const term = str(eObj.label ?? eObj.term ?? eObj.query);
+            if (!term) continue;
+            out.push({
+              term,
+              visits: Math.max(0, Math.trunc(num(eObj.value ?? eObj.visits, 0))),
+              source: trafficSource,
+            });
+          }
+        }
+      }
+    }
+  }
+  return out;
+}
+
 async function ingestStats(
   userId: string,
   connectionId: string | null,
@@ -1414,8 +1635,45 @@ async function ingestStats(
   sourceUrl?: string
 ): Promise<number> {
   const admin = createAdminClient();
+  const today = new Date().toISOString().slice(0, 10);
+
+  // 1. Handle array payload from /customer-insights/stats-summary
+  if (Array.isArray(rawPayload)) {
+    const insightsMap: Record<string, unknown> = {};
+    for (const item of rawPayload) {
+      const rec = asRecord(item);
+      const itype = str(rec?.insight_type);
+      if (itype && rec && rec[itype] !== undefined) {
+        insightsMap[itype] = rec[itype];
+      }
+    }
+    if (Object.keys(insightsMap).length > 0 && connectionId) {
+      await mergeDailyShopSnapshot({
+        userId,
+        connectionId,
+        etsyShopId,
+        rawShopMerge: { customer_insights: insightsMap },
+      });
+      return Object.keys(insightsMap).length;
+    }
+    return 0;
+  }
+
   const root = asRecord(rawPayload);
   if (!root) return 0;
+
+  // 2. Handle /marketplace-insights/saved-search-terms
+  if (sourceUrl?.includes('marketplace-insights') && connectionId) {
+    await mergeDailyShopSnapshot({
+      userId,
+      connectionId,
+      etsyShopId,
+      rawShopMerge: {
+        marketplace_saved_search_terms: Array.isArray(root.results) ? root.results : root,
+      },
+    });
+    return Array.isArray(root.results) ? root.results.length : 1;
+  }
 
   const dataNode = asRecord(root.data) || asRecord(root.output) || root;
   const summary =
@@ -1455,18 +1713,20 @@ async function ingestStats(
     const pm = sourceUrl.match(/[?&](?:date_range|period|range)=([a-z0-9_-]+)/i);
     if (pm && pm[1]) urlPeriod = pm[1].toLowerCase();
   }
-  const rawPeriod = str(root.period_key ?? root.date_range ?? dataNode.period_key ?? urlPeriod ?? 'last_30').toLowerCase();
+  const rawPeriod = str(root.period_key ?? root.date_range ?? dataNode.period_key ?? urlPeriod ?? 'all_time').toLowerCase();
   const periodKey =
-    rawPeriod === 'last_30' ? 'last_30_days'
-      : rawPeriod === 'last_7' ? 'last_7_days'
-        : rawPeriod.slice(0, 40) || 'last_30_days';
+    rawPeriod === 'last_30'
+      ? 'last_30_days'
+      : rawPeriod === 'last_7'
+        ? 'last_7_days'
+        : rawPeriod.slice(0, 40) || 'all_time';
 
   const currency =
     detectCurrencyCode(summary.currency ?? summary.currency_code ?? dataNode.currency_code) || 'USD';
-  const today = new Date().toISOString().slice(0, 10);
 
-  // Extract traffic sources, search terms, daily series & per-listing stats
+  // Extract traffic breakdown from shop-analytics-stats or legacy traffic-sources
   const trafficSources =
+    asRecord(dataNode.traffic_breakdown) ||
     asRecord(dataNode.traffic_sources) ||
     asRecord(root.traffic_sources) ||
     asRecord(dataNode.referrers) ||
@@ -1474,7 +1734,9 @@ async function ingestStats(
     (Array.isArray(dataNode.sources) ? { sources: dataNode.sources } : null) ||
     (sourceUrl?.includes('traffic-sources') ? dataNode : null);
 
-  const searchTerms = asArray(
+  // Extract search terms from traffic-detail paginated_view OR legacy search-terms
+  const tdSearchTerms = extractTrafficDetailSearchTerms(root, sourceUrl);
+  const legacySearchTerms = asArray(
     dataNode.search_terms ??
       dataNode.top_search_terms ??
       dataNode.keywords ??
@@ -1482,19 +1744,23 @@ async function ingestStats(
       root.search_terms ??
       root.top_search_terms ??
       (sourceUrl?.includes('search-terms') ? dataNode.results ?? dataNode.items : [])
-  ).slice(0, 100);
+  );
+  const incomingSearchTerms = (tdSearchTerms.length > 0 ? tdSearchTerms : legacySearchTerms).slice(0, 200);
 
   const dailySeries = asArray(
     dataNode.daily ?? dataNode.series ?? dataNode.chart_data ?? dataNode.time_series ?? dataNode.points ?? root.series
   ).slice(0, 120);
 
   const perListingStats = asArray(
-    dataNode.listings ?? dataNode.top_listings ?? dataNode.listing_stats ?? (sourceUrl?.includes('/stats/listings') ? dataNode.results : [])
+    dataNode.listings ??
+      dataNode.top_listings ??
+      dataNode.listing_stats ??
+      (sourceUrl?.includes('/stats/listings') ? dataNode.results : [])
   ).slice(0, 100);
 
   const hasSubData =
     Boolean(trafficSources && Object.keys(trafficSources).length > 0) ||
-    searchTerms.length > 0 ||
+    incomingSearchTerms.length > 0 ||
     dailySeries.length > 0 ||
     perListingStats.length > 0;
 
@@ -1502,10 +1768,11 @@ async function ingestStats(
     return 0;
   }
 
-  // Merge with existing snapshot for today + periodKey so traffic-sources / search-terms enrich overview instead of zeroing it out!
   const { data: existingSnap } = await admin
     .from('etsy_shop_stats_snapshots')
-    .select('views, visits, orders, revenue, conversion_rate, currency, traffic_sources_json, top_search_terms_json, raw_json')
+    .select(
+      'views, visits, orders, revenue, conversion_rate, currency, traffic_sources_json, top_search_terms_json, per_listing_stats_json, raw_json'
+    )
     .eq('user_id', userId)
     .eq('etsy_shop_id', etsyShopId)
     .eq('snapshot_date', today)
@@ -1525,19 +1792,44 @@ async function ingestStats(
     ...(asRecord(existingSnap?.traffic_sources_json) || {}),
     ...(trafficSources || {}),
   };
-  const mergedSearchTerms =
-    searchTerms.length > 0 ? searchTerms : asArray(existingSnap?.top_search_terms_json);
+
+  // Deduplicate & accumulate search terms across multiple traffic-detail pages/sources
+  const existingTerms = asArray(existingSnap?.top_search_terms_json);
+  let mergedSearchTerms = existingTerms;
+  if (incomingSearchTerms.length > 0) {
+    const termMap = new Map<string, unknown>();
+    for (const t of [...existingTerms, ...incomingSearchTerms]) {
+      const rec = asRecord(t);
+      const key = rec
+        ? `${str(rec.source || 'etsy')}:${str(rec.term ?? rec.label ?? rec.query).toLowerCase()}`
+        : String(t).toLowerCase();
+      if (key) termMap.set(key, t);
+    }
+    mergedSearchTerms = Array.from(termMap.values()).slice(0, 400);
+  }
+
+  // Deduplicate & accumulate per-listing stats across offset pages
+  const existingListingStats = asArray(existingSnap?.per_listing_stats_json);
+  let mergedListingStats = existingListingStats;
+  if (perListingStats.length > 0) {
+    const lsMap = new Map<string, unknown>();
+    for (const ls of [...existingListingStats, ...perListingStats]) {
+      const rec = asRecord(ls);
+      const key = rec ? str(rec.id ?? rec.listing_id) : '';
+      if (key) lsMap.set(key, ls);
+    }
+    mergedListingStats = Array.from(lsMap.values()).slice(0, 200);
+  }
+
   const mergedRaw = {
     ...(asRecord(existingSnap?.raw_json) || {}),
-    ...(sourceUrl?.includes('traffic-sources')
-      ? { traffic_sources_payload: root }
-      : sourceUrl?.includes('search-terms')
-        ? { search_terms_payload: root }
-        : sourceUrl?.includes('/stats/listings')
-          ? { per_listing_payload: root }
-          : root),
+    ...(sourceUrl?.includes('traffic-detail')
+      ? { last_traffic_detail_payload: root }
+      : sourceUrl?.includes('shop-analytics-stats/listings')
+        ? { per_listing_payload: root }
+        : root),
     ...(dailySeries.length > 0 ? { daily_series: dailySeries } : {}),
-    ...(perListingStats.length > 0 ? { per_listing_stats: perListingStats } : {}),
+    ...(mergedListingStats.length > 0 ? { per_listing_stats: mergedListingStats } : {}),
   };
 
   const upsertRow: Record<string, unknown> = {
@@ -1556,7 +1848,7 @@ async function ingestStats(
     traffic_sources_json: mergedTraffic,
     top_search_terms_json: mergedSearchTerms,
     daily_series_json: dailySeries,
-    per_listing_stats_json: perListingStats,
+    per_listing_stats_json: mergedListingStats,
     raw_json: mergedRaw,
     captured_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
@@ -1567,7 +1859,6 @@ async function ingestStats(
     .upsert(upsertRow, { onConflict: 'user_id,etsy_shop_id,snapshot_date,period_key' });
 
   if (error && !isMissingTableError(error.code, error.message)) {
-    // Retry without 0029 columns if not migrated yet
     delete upsertRow.daily_series_json;
     delete upsertRow.per_listing_stats_json;
     await admin
@@ -1586,7 +1877,16 @@ async function ingestStats(
         ...(mergedOrders > 0 ? { receipts_count_window: mergedOrders } : {}),
         ...(revenueUsd > 0 ? { gross_revenue_usd: revenueUsd } : {}),
       },
-      rawShopMerge: { latest_stats_summary: { periodKey, views: mergedViews, visits: mergedVisits, orders: mergedOrders, revenue: mergedRevenue, conversion_rate: mergedConv } },
+      rawShopMerge: {
+        latest_stats_summary: {
+          periodKey,
+          views: mergedViews,
+          visits: mergedVisits,
+          orders: mergedOrders,
+          revenue: mergedRevenue,
+          conversion_rate: mergedConv,
+        },
+      },
     });
     if (revenueUsd > 0) {
       const { data: currConn } = await admin
@@ -1603,7 +1903,7 @@ async function ingestStats(
     }
   }
 
-  return 1;
+  return Math.max(1, incomingSearchTerms.length || perListingStats.length);
 }
 
 async function ingestFinances(
@@ -1617,8 +1917,9 @@ async function ingestFinances(
   const root = asRecord(rawPayload);
   const dataNode = asRecord(root?.data) || asRecord(root?.output) || root;
 
-  // 1. Parse ledger entries (up to 500)
+  // 1. Parse ledger entries (supports both legacy ledger_entries AND Mission Control ledger-entry-groups `groups`)
   const candidates = extractArrayCandidates(rawPayload, [
+    'groups',
     'entries',
     'ledger_entries',
     'activities',
@@ -1636,12 +1937,18 @@ async function ingestFinances(
   for (const e of candidates.slice(0, 500)) {
     const entryId = Math.trunc(num(e.entry_id ?? e.id ?? e.sequence_number, 0));
     if (!entryId || entryId <= 0) continue;
-    const amount = num(e.amount, 0);
-    const balance = num(e.balance, 0);
+
+    const activityObj = asRecord(e.activity);
+    const amountRaw = e.amount ?? activityObj?.amount ?? e.net_amount ?? e.salesAndCredits;
+    const amount = num(amountRaw, 0);
+    const balance = num(e.balance ?? activityObj?.balance, 0);
     const curr =
-      detectCurrencyCode(e.currency ?? e.currency_code ?? asRecord(e.amount)?.currency_code) || 'USD';
+      detectCurrencyCode(e.currency ?? e.currency_code ?? e.currencyCode) ||
+      detectCurrencyCode(amountRaw) ||
+      'USD';
     if (!detectedCurr) detectedCurr = curr;
-    const lType = str(e.ledger_type ?? e.type).slice(0, 60) || null;
+
+    const lType = str(e.ledger_type ?? e.parent_category ?? e.type).slice(0, 60) || null;
     if (amount < 0 && lType && /fee|tax|vat|shipping|ad|marketing/i.test(lType)) {
       sumFees += Math.abs(amount);
     }
@@ -1655,9 +1962,9 @@ async function ingestFinances(
       ledger_id: Math.trunc(num(e.ledger_id, 0)) || null,
       sequence_number: Math.trunc(num(e.sequence_number, 0)) || null,
       ledger_type: lType,
-      reference_type: str(e.reference_type).slice(0, 60) || null,
+      reference_type: str(e.reference_type ?? e.pinning_origin_reference_type ?? e.leader_reference_type).slice(0, 60) || null,
       reference_id: str(e.reference_id).slice(0, 80) || null,
-      description: str(e.description ?? e.title).slice(0, 400) || null,
+      description: str(e.description ?? activityObj?.title ?? e.title ?? e.label).slice(0, 400) || null,
       amount,
       balance,
       currency: curr.slice(0, 10).toUpperCase(),
@@ -1679,7 +1986,7 @@ async function ingestFinances(
     }
   }
 
-  // 2. Also extract Payment Account Summary / Monthly Statement breakdown (balance, deposit, reserve, fees, net profit)
+  // 2. Payment Account Summary / Activity Summary / Monthly Statement (camelCase & snake_case)
   const summaryNode =
     asRecord(dataNode?.summary) ||
     asRecord(dataNode?.payment_account) ||
@@ -1690,6 +1997,41 @@ async function ingestFinances(
   let savedSummary = 0;
   if (summaryNode) {
     const ledgerSummary: Record<string, unknown> = {};
+    const amountDueObj = asRecord(summaryNode.amountDue);
+    const salesObj = asRecord(summaryNode.sales);
+    const salesChildren = asRecord(salesObj?.children);
+    const refundsObj = asRecord(salesChildren?.refunds);
+
+    // Direct camelCase Mission Control mappings
+    if (summaryNode.netProfit !== undefined) {
+      ledgerSummary.net_profit = num(summaryNode.netProfit, 0);
+      detectedCurr = detectCurrencyCode(summaryNode.netProfit) || detectedCurr;
+    }
+    if (summaryNode.salesMoney !== undefined) {
+      ledgerSummary.total_sales = num(summaryNode.salesMoney, 0);
+      detectedCurr = detectCurrencyCode(summaryNode.salesMoney) || detectedCurr;
+    }
+    if (summaryNode.totalFeeAndTaxesMoney !== undefined) {
+      ledgerSummary.total_fees = Math.abs(num(summaryNode.totalFeeAndTaxesMoney, 0));
+      detectedCurr = detectCurrencyCode(summaryNode.totalFeeAndTaxesMoney) || detectedCurr;
+    }
+    if (salesObj?.amount !== undefined) {
+      ledgerSummary.total_sales = num(salesObj.amount, 0);
+      detectedCurr = detectCurrencyCode(salesObj.amount) || detectedCurr;
+    }
+    if (refundsObj?.amount !== undefined) {
+      ledgerSummary.refunds = Math.abs(num(refundsObj.amount, 0));
+    }
+    if (amountDueObj?.amountDueMoney !== undefined) {
+      ledgerSummary.amount_due = num(amountDueObj.amountDueMoney, 0);
+      ledgerSummary.is_overdue = Boolean(amountDueObj.isOverdue);
+      detectedCurr = detectCurrencyCode(amountDueObj.amountDueMoney) || detectedCurr;
+    }
+    if (asRecord(summaryNode.status)) {
+      ledgerSummary.payment_account_status = summaryNode.status;
+    }
+
+    // Legacy snake_case mappings
     const fields: Array<[string, string[]]> = [
       ['current_balance', ['current_balance', 'balance', 'amount_due']],
       ['available_for_deposit', ['available_for_deposit', 'available_balance', 'deposit_amount']],
@@ -1707,15 +2049,20 @@ async function ingestFinances(
       ['net_profit', ['net_profit', 'net_amount', 'net']],
     ];
     for (const [targetKey, sourceKeys] of fields) {
+      if (ledgerSummary[targetKey] !== undefined) continue;
       for (const sk of sourceKeys) {
         if (summaryNode[sk] !== undefined && summaryNode[sk] !== null) {
-          ledgerSummary[targetKey] = num(summaryNode[sk], 0);
-          break;
+          const val = num(summaryNode[sk], Number.NaN);
+          if (Number.isFinite(val)) {
+            ledgerSummary[targetKey] = val;
+            break;
+          }
         }
       }
     }
+
     const summaryCurr =
-      detectCurrencyCode(summaryNode.currency ?? summaryNode.currency_code) || detectedCurr;
+      detectCurrencyCode(summaryNode.currency ?? summaryNode.currency_code ?? summaryNode.currencyCode) || detectedCurr;
     if (summaryCurr) ledgerSummary.currency = summaryCurr;
 
     if (Object.keys(ledgerSummary).length > 0 || rows.length > 0) {
@@ -1804,6 +2151,19 @@ async function ingestMessages(
   rawPayload: unknown
 ): Promise<number> {
   const admin = createAdminClient();
+  const root = asRecord(rawPayload);
+
+  // Handle /conversations/unread-tag-counts
+  if (root && Array.isArray(root.system_tags) && connectionId) {
+    await mergeDailyShopSnapshot({
+      userId,
+      connectionId,
+      etsyShopId,
+      rawShopMerge: { message_tag_counts: root.system_tags },
+    });
+    return root.system_tags.length;
+  }
+
   const candidates = extractArrayCandidates(rawPayload, [
     'conversations',
     'threads',
@@ -1821,8 +2181,22 @@ async function ingestMessages(
     const otherUser = asRecord(c.other_user) || asRecord(c.buyer) || asRecord(c.sender) || {};
     const lastMsg = asRecord(c.last_message) || {};
     const snippet = str(
-      lastMsg.message ?? lastMsg.body ?? c.last_message_snippet ?? c.snippet ?? c.message ?? c.subject
+      lastMsg.message ??
+        lastMsg.body ??
+        c.last_message_snippet ??
+        c.excerpt ??
+        c.snippet ??
+        c.message ??
+        c.title ??
+        c.subject
     ).slice(0, 1000);
+
+    // Try extracting order ID from title like "Help with order #4295220247"
+    let linkedReceiptId = Math.trunc(num(c.receipt_id ?? c.order_id, 0)) || null;
+    if (!linkedReceiptId && typeof c.title === 'string') {
+      const om = c.title.match(/#(\d{7,14})/);
+      if (om && om[1]) linkedReceiptId = Math.trunc(Number(om[1]));
+    }
 
     rows.push({
       user_id: userId,
@@ -1832,11 +2206,11 @@ async function ingestMessages(
       buyer_name:
         str(c.buyer_name ?? otherUser.display_name ?? otherUser.real_name ?? otherUser.name).slice(0, 140) || null,
       buyer_username: str(c.buyer_username ?? otherUser.login_name ?? otherUser.username).slice(0, 120) || null,
-      linked_receipt_id: Math.trunc(num(c.receipt_id ?? c.order_id, 0)) || null,
+      linked_receipt_id: linkedReceiptId,
       linked_listing_id: Math.trunc(num(c.listing_id, 0)) || null,
       last_message_snippet: snippet || null,
       last_message_from:
-        c.last_message_from === 'seller' || c.is_from_seller ? 'seller' : 'buyer',
+        c.last_message_from === 'seller' || c.is_from_seller || c.has_replied ? 'seller' : 'buyer',
       unread_count: Math.max(0, Math.trunc(num(c.unread_count ?? (c.is_unread ? 1 : 0), 0))),
       status: c.is_archived ? 'archived' : c.is_spam ? 'spam' : 'open',
       last_message_at: isoDate(
@@ -1862,17 +2236,21 @@ async function ingestMessages(
 async function ingestAds(
   userId: string,
   shopName: string,
-  rawPayload: unknown
+  rawPayload: unknown,
+  sourceUrl?: string
 ): Promise<number> {
   const admin = createAdminClient();
   const root = asRecord(rawPayload);
   if (!root) return 0;
 
   const dataNode = asRecord(root.data) || asRecord(root.output) || root;
+  const campaignNode = asRecord(dataNode.campaign);
+  const campaignStatsNode = asRecord(dataNode.campaignShopStats);
   const summary =
     asRecord(dataNode.summary) ||
     asRecord(dataNode.stats) ||
     asRecord(dataNode.totals) ||
+    campaignStatsNode ||
     asRecord(root.summary) ||
     asRecord(root.stats) ||
     dataNode;
@@ -1888,33 +2266,41 @@ async function ingestAds(
 
   const perListingNormalized = perListingRaw
     .map((l) => {
-      const lid = Math.trunc(num(l.listing_id ?? l.id, 0));
+      const lid = Math.trunc(num(l.listing_id ?? l.listingId ?? l.id, 0));
       if (!lid) return null;
-      const spend = Math.max(0, num(l.spend ?? l.ad_spend ?? l.cost, 0));
+      const spend = Math.max(0, num(l.spend ?? l.ad_spend ?? l.cost ?? l.spendInCents, 0));
       const revenue = Math.max(0, num(l.revenue ?? l.revenue_from_ads ?? l.sales_revenue, 0));
       return {
         listing_id: lid,
-        title: str(l.title ?? l.listing_title).slice(0, 200) || `Listing #${lid}`,
-        is_promoted: l.is_promoted !== undefined ? Boolean(l.is_promoted) : true,
+        title: str(l.title ?? l.listing_title ?? l.listingTitle).slice(0, 200) || `Listing #${lid}`,
+        is_promoted: l.is_promoted !== undefined ? Boolean(l.is_promoted) : l.isPromoted !== undefined ? Boolean(l.isPromoted) : true,
         spend,
-        clicks: Math.max(0, Math.trunc(num(l.clicks, 0))),
-        views: Math.max(0, Math.trunc(num(l.views ?? l.impressions, 0))),
-        orders: Math.max(0, Math.trunc(num(l.orders ?? l.orders_from_ads, 0))),
+        clicks: Math.max(0, Math.trunc(num(l.clicks ?? l.clickCount ?? l.click_count, 0))),
+        views: Math.max(0, Math.trunc(num(l.views ?? l.impressions ?? l.impressionCount ?? l.impression_count, 0))),
+        orders: Math.max(0, Math.trunc(num(l.orders ?? l.orders_from_ads ?? l.orderCount ?? l.order_count, 0))),
         revenue,
         roas: spend > 0 ? Math.round((revenue / spend) * 100) / 100 : num(l.roas, 0),
-        image_url: str(l.image_url) || null,
+        image_url: str(l.image_url ?? l.imageUrl) || null,
       };
     })
     .filter((x): x is NonNullable<typeof x> => Boolean(x));
 
-  let spend = Math.max(0, num(summary.spend ?? summary.ad_spend ?? summary.cost ?? summary.total_spend, 0));
-  let clicks = Math.max(0, Math.trunc(num(summary.clicks ?? summary.total_clicks, 0)));
-  let views = Math.max(0, Math.trunc(num(summary.views ?? summary.impressions ?? summary.total_views, 0)));
-  let orders = Math.max(0, Math.trunc(num(summary.orders ?? summary.orders_from_ads ?? summary.total_orders, 0)));
-  let revenue = Math.max(0, num(summary.revenue ?? summary.revenue_from_ads ?? summary.total_revenue, 0));
-  const dailyBudget = Math.max(0, num(summary.daily_budget ?? summary.budget ?? dataNode.daily_budget, 0));
+  let spend = Math.max(0, num(summary.spend ?? summary.ad_spend ?? summary.cost ?? summary.total_spend ?? summary.totalSpend, 0));
+  let clicks = Math.max(0, Math.trunc(num(summary.clicks ?? summary.total_clicks ?? summary.clickCount ?? summary.totalClicks, 0)));
+  let views = Math.max(0, Math.trunc(num(summary.views ?? summary.impressions ?? summary.total_views ?? summary.impressionCount ?? summary.totalImpressions, 0)));
+  let orders = Math.max(0, Math.trunc(num(summary.orders ?? summary.orders_from_ads ?? summary.total_orders ?? summary.orderCount ?? summary.totalOrders, 0)));
+  let revenue = Math.max(0, num(summary.revenue ?? summary.revenue_from_ads ?? summary.total_revenue ?? summary.totalRevenue, 0));
 
-  // If summary was empty but per-listing ads came in, aggregate totals from per-listing ads!
+  // Daily budget from camelCase /etsyads (campaign.totalDailyBudget is in cents, or totalDailyBudgetFormatted "$1.00")
+  let dailyBudget = Math.max(0, num(summary.daily_budget ?? summary.budget ?? dataNode.daily_budget, 0));
+  if (dailyBudget === 0 && campaignNode) {
+    if (campaignNode.totalDailyBudgetFormattedNoCurrencySymbol) {
+      dailyBudget = num(campaignNode.totalDailyBudgetFormattedNoCurrencySymbol, 0);
+    } else if (typeof campaignNode.totalDailyBudget === 'number') {
+      dailyBudget = Math.round((campaignNode.totalDailyBudget / 100) * 100) / 100;
+    }
+  }
+
   if (spend === 0 && clicks === 0 && views === 0 && perListingNormalized.length > 0) {
     spend = Math.round(perListingNormalized.reduce((s, x) => s + x.spend, 0) * 100) / 100;
     clicks = perListingNormalized.reduce((s, x) => s + x.clicks, 0);
@@ -1923,17 +2309,35 @@ async function ingestAds(
     revenue = Math.round(perListingNormalized.reduce((s, x) => s + x.revenue, 0) * 100) / 100;
   }
 
-  const roas = spend > 0 ? Math.round((revenue / spend) * 100) / 100 : num(summary.roas, 0);
-  const currency = detectCurrencyCode(summary.currency ?? summary.currency_code ?? dataNode.currency_code) || 'USD';
-  const today = new Date().toISOString().slice(0, 10);
+  // Extra structured ad domains (Offsite Ads, Attribution Events, Listing Groups)
+  const extraAdsRaw: Record<string, unknown> = {};
+  if (asRecord(root.performanceStats)) {
+    extraAdsRaw.offsite_ads = root;
+  } else if (sourceUrl?.includes('offsite-ads-data/ad-traffic') && Array.isArray(root.stats)) {
+    extraAdsRaw.offsite_ads_traffic = root.stats;
+  } else if (sourceUrl?.includes('offsite-ads-data/channel-performance') && Array.isArray(root.list)) {
+    extraAdsRaw.offsite_ads_channels = root.list;
+  } else if (Array.isArray(root.attributionEvents)) {
+    extraAdsRaw.attribution_events = root.attributionEvents;
+  } else if (sourceUrl?.includes('prolist/listing-groups') && Array.isArray(root.groups)) {
+    extraAdsRaw.ad_listing_groups = root.groups;
+  }
 
-  if (spend === 0 && clicks === 0 && views === 0 && revenue === 0 && dailyBudget === 0 && perListingNormalized.length === 0) {
+  const hasExtraAds = Object.keys(extraAdsRaw).length > 0;
+  if (spend === 0 && clicks === 0 && views === 0 && revenue === 0 && dailyBudget === 0 && perListingNormalized.length === 0 && !hasExtraAds) {
     return 0;
   }
 
+  const roas = spend > 0 ? Math.round((revenue / spend) * 100) / 100 : num(summary.roas, 0);
+  const currency =
+    detectCurrencyCode(summary.currency ?? summary.currency_code ?? summary.currencyCode ?? dataNode.currency_code) ||
+    detectCurrencyCode(campaignNode?.totalDailyBudgetFormatted) ||
+    'USD';
+  const today = new Date().toISOString().slice(0, 10);
+
   const { data: existingAds } = await admin
     .from('etsy_ads_snapshots')
-    .select('spend, clicks, views, orders_from_ads, revenue_from_ads, roas, currency, raw_json')
+    .select('spend, clicks, views, orders_from_ads, revenue_from_ads, roas, daily_budget, per_listing_json, currency, raw_json')
     .eq('user_id', userId)
     .eq('shop_name', shopName.slice(0, 140))
     .eq('snapshot_date', today)
@@ -1942,7 +2346,7 @@ async function ingestAds(
   const prevRaw = asRecord(existingAds?.raw_json) || {};
   const mergedRaw = {
     ...prevRaw,
-    ...root,
+    ...(hasExtraAds ? extraAdsRaw : root),
     ...(dailyBudget > 0 ? { daily_budget: dailyBudget } : {}),
     ...(perListingNormalized.length > 0 ? { per_listing: perListingNormalized } : {}),
   };
@@ -1952,6 +2356,9 @@ async function ingestAds(
   const finalViews = views > 0 ? views : Number(existingAds?.views || 0);
   const finalOrders = orders > 0 ? orders : Number(existingAds?.orders_from_ads || 0);
   const finalRevenue = revenue > 0 ? revenue : Number(existingAds?.revenue_from_ads || 0);
+  const finalBudget = dailyBudget > 0 ? dailyBudget : Number(existingAds?.daily_budget || 0);
+  const finalPerListing =
+    perListingNormalized.length > 0 ? perListingNormalized : asArray(existingAds?.per_listing_json);
   const finalRoas = finalSpend > 0 ? Math.round((finalRevenue / finalSpend) * 100) / 100 : roas;
 
   const adsRow: Record<string, unknown> = {
@@ -1964,9 +2371,9 @@ async function ingestAds(
     orders_from_ads: finalOrders,
     revenue_from_ads: finalRevenue,
     roas: finalRoas,
-    daily_budget: dailyBudget,
-    per_listing_json: perListingNormalized,
-    currency,
+    daily_budget: finalBudget,
+    per_listing_json: finalPerListing,
+    currency: currency !== 'USD' || !existingAds?.currency ? currency : existingAds.currency,
     source: 'extension_passive',
     raw_json: mergedRaw,
     captured_at: new Date().toISOString(),
@@ -1996,8 +2403,8 @@ async function ingestAds(
       orders: finalOrders,
       revenue: finalRevenue,
       roas: finalRoas,
-      currency,
-      per_listing_count: perListingNormalized.length,
+      currency: adsRow.currency,
+      per_listing_count: finalPerListing.length,
     });
   }
 
@@ -2019,7 +2426,13 @@ async function ingestMarketing(
   const shippingProfiles = extractArrayCandidates(rawPayload, ['shipping_profiles', 'shippingProfiles']);
   const returnPolicies = extractArrayCandidates(rawPayload, ['return_policies', 'returnPolicies']);
   const productionPartners = extractArrayCandidates(rawPayload, ['production_partners']);
-  const promotions = extractArrayCandidates(rawPayload, ['promotions', 'coupons', 'sales', 'discounts']);
+  const promotions = extractArrayCandidates(rawPayload, [
+    'targeted_offers',
+    'promotions',
+    'coupons',
+    'sales',
+    'discounts',
+  ]);
 
   const lowerUrl = (sourceUrl || '').toLowerCase();
   const genericResults = extractArrayCandidates(rawPayload, ['results', 'items']);
@@ -2032,7 +2445,13 @@ async function ingestMarketing(
   const finalPartners =
     productionPartners.length > 0 ? productionPartners : lowerUrl.includes('production-partner') ? genericResults : [];
   const finalPromos =
-    promotions.length > 0 ? promotions : lowerUrl.includes('promotion') || lowerUrl.includes('coupon') ? genericResults : [];
+    promotions.length > 0
+      ? promotions
+      : lowerUrl.includes('promotion') || lowerUrl.includes('coupon') || lowerUrl.includes('sales-coupons')
+        ? genericResults
+        : [];
+
+  const shareAndSave = lowerUrl.includes('share-and-save') && root ? root : null;
 
   const totalItems =
     finalSections.length +
@@ -2054,6 +2473,7 @@ async function ingestMarketing(
       ...(finalShipping.length > 0 ? { shipping_profiles: finalShipping } : {}),
       ...(finalSections.length > 0 ? { sections: finalSections } : {}),
       ...(finalReturns.length > 0 ? { return_policies: finalReturns } : {}),
+      ...(shareAndSave ? { share_and_save: shareAndSave } : {}),
     },
   });
 
@@ -2066,34 +2486,62 @@ async function ingestShopOverview(
   etsyShopId: number,
   shopName: string,
   meta: ExtensionShopMeta,
-  rawPayload: unknown
+  rawPayload: unknown,
+  sourceUrl?: string
 ): Promise<{ listings: number; stats: number }> {
   let statsCount = 0;
+  const root = asRecord(rawPayload);
+  const lowerUrl = (sourceUrl || '').toLowerCase();
 
-  if (connectionId && (meta.transactionSoldCount || meta.listingActiveCount || meta.reviewCount)) {
-    await mergeDailyShopSnapshot({
-      userId,
-      connectionId,
-      etsyShopId,
-      currencyCode: meta.currencyCode,
-      scalarUpdates: {
-        ...(meta.transactionSoldCount ? { transaction_sold_count: Math.trunc(meta.transactionSoldCount) } : {}),
-        ...(meta.listingActiveCount ? { listing_active_count: Math.trunc(meta.listingActiveCount) } : {}),
-        ...(meta.reviewCount ? { review_count: Math.trunc(meta.reviewCount) } : {}),
-        ...(meta.reviewAverage ? { review_average: Math.round(meta.reviewAverage * 100) / 100 } : {}),
-      },
-      rawShopMerge: asRecord(rawPayload) || {},
-    });
-    statsCount = 1;
+  // Route Mission Control shop health, Star Seller, violations, activity & badges into raw_shop_json cleanly
+  if (connectionId && root) {
+    const rawShopMerge: Record<string, unknown> = {};
+    if (lowerUrl.includes('star-seller-data') || root.currentReviewPeriodData) {
+      rawShopMerge.star_seller = root;
+      statsCount = 1;
+    } else if (lowerUrl.includes('search-dashboard-data') || root.hasShopCompletenessIssues !== undefined) {
+      rawShopMerge.search_visibility = root;
+      statsCount = 1;
+    } else if (lowerUrl.includes('content-compliance-violations-data') || root.violations) {
+      rawShopMerge.policy_violations = root.violations ?? root;
+      statsCount = 1;
+    } else if (lowerUrl.includes('dashboard/activity') || root.feed) {
+      rawShopMerge.recent_activity = root.feed ?? root;
+      statsCount = 1;
+    } else if (lowerUrl.includes('nav-badge-counts') || root.counts) {
+      rawShopMerge.nav_badges = root.counts ?? root;
+      statsCount = 1;
+    } else if (lowerUrl.includes('mission-control/shop-data')) {
+      rawShopMerge.mission_control_shop_data = root;
+      statsCount = 1;
+    } else if (meta.transactionSoldCount || meta.listingActiveCount || meta.reviewCount) {
+      Object.assign(rawShopMerge, root);
+      statsCount = 1;
+    }
+
+    if (Object.keys(rawShopMerge).length > 0 || meta.transactionSoldCount || meta.listingActiveCount || meta.reviewCount) {
+      await mergeDailyShopSnapshot({
+        userId,
+        connectionId,
+        etsyShopId,
+        currencyCode: meta.currencyCode,
+        scalarUpdates: {
+          ...(meta.transactionSoldCount ? { transaction_sold_count: Math.trunc(meta.transactionSoldCount) } : {}),
+          ...(meta.listingActiveCount ? { listing_active_count: Math.trunc(meta.listingActiveCount) } : {}),
+          ...(meta.reviewCount ? { review_count: Math.trunc(meta.reviewCount) } : {}),
+          ...(meta.reviewAverage ? { review_average: Math.round(meta.reviewAverage * 100) / 100 } : {}),
+        },
+        rawShopMerge,
+      });
+    }
   }
 
   let listingsCount = 0;
-  const root = asRecord(rawPayload);
   if (root && Array.isArray(root.listings) && root.listings.length > 0) {
-    listingsCount = await ingestListings(userId, connectionId, etsyShopId, shopName, root);
+    listingsCount = await ingestListings(userId, connectionId, etsyShopId, shopName, root, sourceUrl);
   }
   if (root && root.stats && typeof root.stats === 'object') {
-    statsCount += await ingestStats(userId, connectionId, etsyShopId, shopName, root.stats);
+    statsCount += await ingestStats(userId, connectionId, etsyShopId, shopName, root.stats, sourceUrl);
   }
 
   return { listings: listingsCount, stats: statsCount };
@@ -2139,7 +2587,8 @@ export async function processExtensionCapture(params: {
       conn.etsyShopId,
       conn.shopName,
       inferred,
-      params.payload
+      params.payload,
+      params.sourceUrl
     );
     counts.listings = res.listings;
     counts.stats = res.stats;
@@ -2149,7 +2598,8 @@ export async function processExtensionCapture(params: {
       conn.connectionId,
       conn.etsyShopId,
       params.payload,
-      conn.currencyCode
+      conn.currencyCode,
+      params.sourceUrl
     );
     counts.orders = res.orders;
     counts.transactions = res.transactions;
@@ -2193,7 +2643,7 @@ export async function processExtensionCapture(params: {
       params.payload
     );
   } else if (params.category === 'ads') {
-    counts.ads = await ingestAds(params.userId, conn.shopName, params.payload);
+    counts.ads = await ingestAds(params.userId, conn.shopName, params.payload, params.sourceUrl);
   } else if (params.category === 'marketing') {
     counts.marketing = await ingestMarketing(
       params.userId,
@@ -2204,7 +2654,6 @@ export async function processExtensionCapture(params: {
     );
   }
 
-  // Always archive FULL raw JSON so ZERO fields are ever lost!
   const itemCount =
     counts.orders +
     counts.listings +
